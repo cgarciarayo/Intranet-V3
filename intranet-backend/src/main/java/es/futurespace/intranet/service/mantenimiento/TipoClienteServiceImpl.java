@@ -5,12 +5,10 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoClienteRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class TipoClienteServiceImpl implements TipoClienteService {
@@ -18,7 +16,6 @@ public class TipoClienteServiceImpl implements TipoClienteService {
     private final AuthenticationFacade principal;
     private final TipoClienteRepository tipoClienteRepository;
 
-    @Autowired
     public TipoClienteServiceImpl(TipoClienteRepository tipoClienteRepository, AuthenticationFacade principal) {
         this.tipoClienteRepository = tipoClienteRepository;
         this.principal = principal;
@@ -48,46 +45,49 @@ public class TipoClienteServiceImpl implements TipoClienteService {
     }
 
     /**
-     * Método que crea un nuevo tipo de cliente
+     * Crea un nuevo tipo de cliente.
      *
-     * @param tipoCliente es un objeto de tipo cliente que está formado por todos los parámeros
-     *                    necesarios para crear un nuevo tipoCliente.
-     * @return objeto con el tipoCliente que se ha creado
-     * @throws IntranetException si al falla crear el nuevo tipo de cliente
+     * Este método asigna el usuario que está creando el nuevo tipo de cliente y luego lo guarda en la base de datos.
+     * Si ya existe un tipo de cliente con el mismo nombre, se lanzará una excepción de integridad.
+     *
+     * @param tipoCliente Objeto que contiene los datos del nuevo tipo de cliente a crear.
+     * @return El objeto CtTiposCliente recién creado con los detalles guardados en la base de datos.
+     * @throws IntranetException Si ya existe un tipo de cliente con el mismo nombre o si ocurre un error en la operación.
      */
     @Override
     public CtTiposCliente createTipoCliente(CtTiposCliente tipoCliente) throws IntranetException {
-        // comprobar si ya existe un tipo de cliente con el nombre dado
-        if (tipoClienteRepository.existsByNombre(tipoCliente.getNombre())) {
+        try {
+            tipoCliente.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+            return tipoClienteRepository.save(tipoCliente);
+        } catch (DataIntegrityViolationException e) {
             throw new IntranetException(ErroresEnum.TIPO_CLIENTE_ALREADY_EXIST);
         }
-        // guardamos el nuevo tipo de cliente asignando como autor el usuario autenticado
-        tipoCliente.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
-        return tipoClienteRepository.save(tipoCliente);
     }
 
     /**
-     * Método que modifica un tipo de cliente
+     * Actualiza un tipo de cliente existente.
      *
-     * @param tipoCliente TipoCliente que se va a modificar
-     * @return objeto con el tipoCliente que se ha modificado
-     * @throws IntranetException en el caso de que falle la modificación
+     * Este método busca el tipo de cliente por su ID, actualiza su nombre y guarda los cambios.
+     * Si el nombre ya está en uso por otro registro, se lanzará una excepción de integridad.
+     *
+     * @param tipoCliente Objeto con los datos actualizados del tipo de cliente.
+     * @return El objeto CtTiposCliente modificado y actualizado en la base de datos.
+     * @throws IntranetException Si no se encuentra el tipo de cliente o si el nombre ya está en uso por otro tipo de cliente.
      */
     @Override
     public CtTiposCliente updateTipoCliente(CtTiposCliente tipoCliente) throws IntranetException {
-        CtTiposCliente oldTipoCliente = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_CLIENTE_NOT_FOUND));
-        // comprobar que el nombre sea distinto que el anterior
-        if (!Objects.equals(tipoCliente.getNombre(), oldTipoCliente.getNombre()) && tipoClienteRepository.existsByNombre(tipoCliente.getNombre())) {
+        try {
+            CtTiposCliente existingTipoCliente = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente())
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_CLIENTE_NOT_FOUND));
+
+            existingTipoCliente.setNombre(tipoCliente.getNombre());
+            existingTipoCliente.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+            existingTipoCliente.setFechaModi(new Date());
+            return tipoClienteRepository.save(existingTipoCliente);
+        } catch (DataIntegrityViolationException e) {
             throw new IntranetException(ErroresEnum.TIPO_CLIENTE_ALREADY_EXIST);
         }
-        // insertamos el usuario que la está realizando la modificación
-        oldTipoCliente.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        oldTipoCliente.setNombre(tipoCliente.getNombre());
-        // actualizamos el objeto en base de datos
-        return tipoClienteRepository.save(oldTipoCliente);
     }
-
 
     @Override
     public CtTiposCliente activarTipoCliente(CtTiposCliente tipoCliente) throws IntranetException {

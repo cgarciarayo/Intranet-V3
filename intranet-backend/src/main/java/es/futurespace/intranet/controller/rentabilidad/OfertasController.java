@@ -6,13 +6,11 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -23,7 +21,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
@@ -38,7 +36,6 @@ public class OfertasController {
     private final OfertasService ofertasService;
 
 
-    @Autowired
     public OfertasController(OfertasService ofertasService) {
         this.ofertasService = ofertasService;
     }
@@ -54,7 +51,6 @@ public class OfertasController {
     public ResponseEntity<List<PrOfertas>> getOfertaOfId(@NotNull @PathVariable Integer idProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_OFERTASPROYECTO, userLoggedIn, RequestMethod.GET, idProyecto);
@@ -75,9 +71,7 @@ public class OfertasController {
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Long>> getIdsProyectosWithOfertas() throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_PROYECTOSCONOFERTA, userLoggedIn, RequestMethod.GET);
         List<Long> idsProyectos = ofertasService.getOfertasProyectoIdOnly(userLoggedIn);
@@ -96,7 +90,6 @@ public class OfertasController {
     public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_OFERTASBYIDPROYECTO, userLoggedIn, RequestMethod.GET, idProyecto);
@@ -116,14 +109,14 @@ public class OfertasController {
      */
     @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> setBajaOferta(@RequestBody Integer idOferta) throws IntranetException {
+    public ResponseEntity<Integer> setBajaOferta(@RequestParam("idOferta") Integer idOferta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_DELETE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, idOferta);
-            Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta, userLoggedIn);
+            Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta,userLoggedIn);
+
             return new ResponseEntity<>(ofertaDadaDeBaja, HttpStatus.OK);
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -140,10 +133,9 @@ public class OfertasController {
     @PostMapping(value = ApiConstants.OFERTASCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> altaOfertas(@RequestParam("ofertaDTO") String oferta,
-                                                       @RequestParam("file") MultipartFile file) throws IntranetException {
+                                                 @RequestParam MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             ObjectMapper mapper = new ObjectMapper();
@@ -167,10 +159,9 @@ public class OfertasController {
     @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> updateOferta(@RequestParam("ofertaDTO") String oferta,
-                                                  @RequestParam(value = "file",required = false) MultipartFile file) throws IntranetException {
+                                                  @RequestParam(required = false) MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             ObjectMapper mapper = new ObjectMapper();
@@ -192,10 +183,9 @@ public class OfertasController {
      */
     @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTIVAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> activarOferta(@RequestParam("idOferta") Integer idOferta) throws IntranetException {
+    public ResponseEntity<Integer> activarOferta(@RequestParam Integer idOferta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_OFERTAID, userLoggedIn, RequestMethod.PUT, idOferta);
@@ -218,7 +208,6 @@ public class OfertasController {
     public ResponseEntity<PrOfertas> getOfertaVacia() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_OBTENER_OFERTASVACIAS, userLoggedIn, RequestMethod.GET);
@@ -240,7 +229,6 @@ public class OfertasController {
     public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam Integer idOferta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         Resource resource = ofertasService.descargaFicheroDeOferta(idOferta, SecurityUtils.getCurrentUserLogin());
 
@@ -261,7 +249,6 @@ public class OfertasController {
             // Formato de archivo incorrecto incorrecto
             throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
-
 
         // Se crean las cabeceras HTTP para que el front sepa de qué tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();

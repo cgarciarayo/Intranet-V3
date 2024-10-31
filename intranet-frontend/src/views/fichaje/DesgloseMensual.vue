@@ -23,6 +23,7 @@
                               :flagInitialMonth="true"
                               :flagFinalMonth="true"
                               :flag-selector-employee="true"
+                              :flagExport="getFlagExport"
                               :export-function="confirmExport"
                               :search-function="searchHorasTotales"
                               :flagMonthlyBreakdown="true"
@@ -262,6 +263,14 @@ export default {
   },
 
   computed: {
+    getFlagExport(){
+      let someoneHasHours = false;
+      for (let empleado of this.empleadosFichajesMap){
+        if (empleado.tiempoTotal > 0)
+          someoneHasHours = true;
+      }
+      return this.empleadosFichajesMap.length > 0 && someoneHasHours;
+    },
     pageTitle () {
       return this.$route.meta.title
     },

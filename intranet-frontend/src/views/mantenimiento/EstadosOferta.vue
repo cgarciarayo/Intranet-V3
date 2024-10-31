@@ -28,9 +28,12 @@
                         :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultPosition"
+                        :flagNoSpecialChar="true"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="true">
+                        :flagNombre="true"
+                        :key="componentKey"
+                        >
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
@@ -55,6 +58,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0, 
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -112,6 +116,9 @@ export default {
     }
   },
   methods: {
+    forceRerender(){
+      this.componentKey += 1;
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -135,6 +142,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
       this.nuevo = false
@@ -150,13 +158,14 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
       this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.deleteItemConfirm()
+              this.editedItem = Object.assign({}, item) //Modificación: para que no aparezca el formulario pre-rellenado, solo se...
+              this.deleteItemConfirm()                 //...cogen los datos cuando se confirma el borrado.
+              
             } else if (result.isDismissed) {
               this.closeDelete()
             }
@@ -205,8 +214,8 @@ export default {
             this.elements = response.data
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'), 
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           .finally(() => {
             this.desactivarSpinner()
@@ -237,48 +246,30 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            this.gestionAvisos('warning', this.$t('tWarning'),
+                this.$t('lErrorOperationOffer'), false, false)
           })
           .finally(() => {
             this.desactivarSpinner()
           })
     },
     saveEstadoOferta(editedItem) {
-      this.editedItem = editedItem
-      this.activaSpinner()
-      this.message = this.$t('lOnlySaving')
-      if (this.editedItem.idEstadoOferta === -1) {
-        estadosOfertaService.createEstadoOferta(this.editedItem)
-            .then(() => {
-              this.resetearEditedItem()
-              this.retrieveEstadosOferta()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
-      } else {
-        this.activaSpinner()
-        this.message = this.$t('lOnlySaving')
-        estadosOfertaService.updateEstadoOferta(this.editedItem)
-            .then(() => {
-              this.resetearEditedItem()
-              this.retrieveEstadosOferta()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
-      }
+      this.editedItem = editedItem;
+      this.activaSpinner();
+      this.message = this.$t('lOnlySaving');
+      const serviceMethod = (this.editedItem.idEstadoOferta !== null && this.editedItem.idEstadoOferta !== undefined && this.editedItem.idEstadoOferta !== -1) ? 'updateEstadoOferta' : 'createEstadoOferta';
+      estadosOfertaService[serviceMethod](this.editedItem)
+          .then(() => {
+              this.retrieveEstadosOferta();
+              this.resetearEditedItem();
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedItem.idEstadoOferta === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+          })
+          .catch((error) => {
+              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lErrorOperationOffer'), false, false)
+          })
+          .finally(() => {
+              this.desactivarSpinner();
+          });
     },
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)

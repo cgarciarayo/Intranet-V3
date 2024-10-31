@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.comunicacion;
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**

@@ -1,9 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.exception.IntranetException;
-
 import java.util.List;
 
 public interface EstadosOfertaService {
@@ -13,6 +11,8 @@ public interface EstadosOfertaService {
 
     /* Devuelve una lista con los estados de oferta activos */
     List<CtEstadosOferta> getAllEstadosOfertaActivas() throws IntranetException;
+
+    List<CtEstadosOferta> getAllEstadosOfertaAlta() throws IntranetException;
 
     /* Devuelve estado de oferta con el idEstadoOferta asociado */
     CtEstadosOferta getEstadoOfertaById(Integer idEstadoOferta) throws IntranetException;
@@ -31,5 +31,4 @@ public interface EstadosOfertaService {
 
     /* Da de alta el estado de oferta asociado al objeto estadoOferta  */
     CtEstadosOferta activarEstadosOferta(CtEstadosOferta estadoOferta) throws IntranetException;
-
 }

@@ -1,42 +1,41 @@
-import {AXIOS} from "@/plugins/axios";
+import { AXIOS } from "@/plugins/axios";
 
 export const solicitudCambioDomicilio = {
   retrieveDomicilioHabitual,
   retrieveDomicilioProvisional,
   createDomicilio,
   updateDomicilio,
-}
+};
 
 function retrieveDomicilioHabitual(idCiaEmpleado) {
   return AXIOS({
-    method: 'get',
-    url: '/api/domicilios/empleado/habitual',
+    method: "get",
+    url: "/api/domicilios/empleado/habitual",
     params: { idCiaEmpleado: idCiaEmpleado },
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: sessionStorage.getItem("token"),
+    },
+  });
 }
 
 function retrieveDomicilioProvisional(idCiaEmpleado) {
   return AXIOS({
-    method: 'get',
-    url: '/api/domicilios/empleado/provisional',
+    method: "get",
+    url: "/api/domicilios/empleado/provisional",
     params: { idCiaEmpleado: idCiaEmpleado },
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
+      "Content-Type": "application/x-www-form-urlencoded",
+      Authorization: sessionStorage.getItem("token"),
+    },
+  });
 }
 
-function createDomicilio (domicilio){
+function createDomicilio(domicilio) {
   return AXIOS({
-    method: 'post',
-    url: '/api/domicilios/nuevo',
+    method: "post",
+    url: "/api/domicilios/nuevo",
     data: JSON.stringify({
-      idDomicilio: null,
       idCiaEmpleado: domicilio.idCiaEmpleado,
       idPais: domicilio.idPais,
       idProvincia: domicilio.idProvincia,
@@ -48,16 +47,16 @@ function createDomicilio (domicilio){
       idTipoDomicilio: domicilio.idTipoDomicilio,
     }),
     headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
+      "Content-Type": "application/json",
+      Authorization: sessionStorage.getItem("token"),
+    },
+  });
 }
 
-function updateDomicilio (domicilio) {
+function updateDomicilio(domicilio) {
   return AXIOS({
-    method: 'put',
-    url: '/api/domicilios/update',
+    method: "put",
+    url: "/api/domicilios/update",
     data: JSON.stringify({
       idDomicilio: domicilio.idDomicilio,
       idCiaEmpleado: domicilio.idCiaEmpleado,
@@ -71,8 +70,8 @@ function updateDomicilio (domicilio) {
       idTipoDomicilio: domicilio.idTipoDomicilio,
     }),
     headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
+      "Content-Type": "application/json",
+      Authorization: sessionStorage.getItem("token"),
+    },
+  });
 }

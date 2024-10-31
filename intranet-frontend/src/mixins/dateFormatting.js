@@ -3,6 +3,7 @@ export default {
         //Metodo para los date pickers en los que se selecciona el dia
         setSeparatorToDatePickerDays(date){
             if (date==null || date ==='') return null
+            date = date.toString()
             if (date.includes('-'))
                 return date.split('-').reverse().join('.')
             else if (date.includes('/'))

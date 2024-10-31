@@ -19,19 +19,19 @@
             </v-row>
             <v-row class="mx-7">
               <v-col cols="auto" class="pa-3 pt-1">
-                <v-icon class="icon-color" color="socialMediaIconColor">mdi-facebook</v-icon>
-              </v-col>
-
-              <v-col cols="auto" class="pa-3 pt-1">
                 <v-icon class="icon-color" color="socialMediaIconColor" @click="goTo('https://es.linkedin.com/company/future-space-s.a.')">mdi-linkedin</v-icon>
               </v-col>
 
               <v-col cols="auto" class="pa-3 pt-1">
-                <v-icon class="icon-color" color="socialMediaIconColor" @click="goTo('https://twitter.com/FutureSpaceES?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor')">mdi-twitter</v-icon>
+                <v-icon class="icon-color-local" :style="{ filter: `invert(${isDarkTheme ? 1 : 0})` }" @click="goTo('https://twitter.com/FutureSpaceES?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor')">$customX</v-icon>
               </v-col>
 
               <v-col cols="auto" class="pa-3 pt-1">
-                <v-icon class="icon-color" color="socialMediaIconColor" @click="goTo('https://www.instagram.com/futurespace_es/')">mdi-instagram</v-icon>
+                <v-icon class="icon-color-local" :style="{ filter: `invert(${isDarkTheme ? 1 : 0})` }" @click="goTo('https://x.com/FutureSpaceINT')">$customXInteligencia</v-icon>
+              </v-col>
+
+              <v-col cols="auto" class="pa-3 pt-1">
+                <v-icon class="icon-color-local" :style="{ filter: `invert(${isDarkTheme ? 1 : 0})` }" @click="goTo('https://x.com/c1b3rtr4cks')">$customC1b3rt4cks</v-icon>
               </v-col>
             </v-row>
           </v-col>
@@ -155,6 +155,9 @@ export default {
 }
 </script>
 <style scoped>
+.icon-color-local {
+  filter: brightness(0) invert(0);
+}
 .social-network-icon :hover{
   cursor: pointer;
 }

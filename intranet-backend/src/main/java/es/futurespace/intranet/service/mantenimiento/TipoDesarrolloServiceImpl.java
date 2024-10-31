@@ -5,10 +5,9 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoDesarrolloRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.List;
 
@@ -16,10 +15,8 @@ import java.util.List;
 public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
     private final AuthenticationFacade principal;
-
     private final TipoDesarrolloRepository tipoDesarrolloRepository;
 
-    @Autowired
     TipoDesarrolloServiceImpl(TipoDesarrolloRepository tipoDesarrolloRepository, AuthenticationFacade principal) {
         this.tipoDesarrolloRepository = tipoDesarrolloRepository;
         this.principal = principal;
@@ -98,21 +95,27 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * Actualiza un tipo de desarrollo con el tipoDesarrollo de entrada
+     *  El objetivo de este método es actualizar un registro existente en la base de datos correspondiente a un tipo de
+     *  desarrollo (CtTiposDesarrollo). El método maneja la verificación de la existencia del registro
+     *  y la posible duplicación de nombres, y utiliza excepciones personalizadas para gestionar errores.
      *
      * @param tipoDesarrollo Objeto asociado a un tipo de desarrollo
      * @return CtTiposDesarrollo Objeto tipo de desarrollo actualizado
-     * @throws IntranetException TIPO_DESARROLLO_NOT_FOUND, ID_TIPO_DESARROLLO_NULL, NAME_NULL
+     * @throws IntranetException TIPO_DESARROLLO_NOT_FOUND, TIPO_DESARROLLO_ALREADY_EXIST
      */
+
     @Override
-    public CtTiposDesarrollo updateTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
+    public CtTiposDesarrollo updateTipoDesarrollo (CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         CtTiposDesarrollo oldTipoDesarrollo = tipoDesarrolloRepository.findById(tipoDesarrollo.getIdTipoDesarrollo())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_DESARROLLO_NOT_FOUND));
-        if (tipoDesarrolloRepository.existsByNombre(tipoDesarrollo.getNombre()) && !oldTipoDesarrollo.getNombre().equals(tipoDesarrollo.getNombre())) {
-            throw new IntranetException(new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST));
+
+        if (tipoDesarrolloRepository.existsByNombreAndDifferentId(tipoDesarrollo.getNombre(), tipoDesarrollo.getIdTipoDesarrollo())) {
+            throw new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST);
         }
+
         PropertyUtils.copyNonNullProperties(tipoDesarrollo, oldTipoDesarrollo);
         oldTipoDesarrollo.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+
         return tipoDesarrolloRepository.save(oldTipoDesarrollo);
     }
 

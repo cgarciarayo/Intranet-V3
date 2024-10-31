@@ -4,7 +4,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Data

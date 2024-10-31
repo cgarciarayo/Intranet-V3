@@ -1,9 +1,10 @@
 package es.futurespace.intranet.utils.enums;
 
 import es.futurespace.intranet.utils.constants.Constants;
-
+import lombok.Getter;
 import java.util.Arrays;
 
+@Getter
 public enum EstadoVacacionesEnum {
 
     PENDIENTE_PL(10, Constants.PENDIENTE_STR, "Pendiente Validación Project Leader"),
@@ -25,18 +26,6 @@ public enum EstadoVacacionesEnum {
         this.idEstadoVacaciones = idEstadoVacaciones;
         this.estado = estado;
         this.descripcion = descripcion;
-    }
-
-    public Integer getIdEstadoVacaciones() {
-        return idEstadoVacaciones;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
     }
 
     public static boolean isPendiente(Integer idEstadoVacaciones) {

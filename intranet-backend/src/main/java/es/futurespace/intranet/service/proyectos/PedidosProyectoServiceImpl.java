@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
@@ -12,7 +13,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosFilesUtils;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -45,7 +45,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     private final ProyectoRepository proyectoRepository;
 
-    @Autowired
     public PedidosProyectoServiceImpl(PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
         this.pedidoRepository = pedidoRepository;
         this.proyectoRepository = proyectoRepository;
@@ -60,27 +59,42 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PrPedidos createPedido(PedidoDTO pedido, MultipartFile file, String userLoggedIn) throws IntranetException {
-        PrPedidos nuevoPedido = new PrPedidos();
-
-        log.debug(LogConstants.LOG_PEDIDO, userLoggedIn);
-
-        nuevoPedido.setIdProyecto(pedido.getIdProyecto());
-
-        Path path = parseUrl(nuevoPedido, file.getOriginalFilename());
-        Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
-        ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
-        nuevoPedido.setUri(path.toString());
-
-        validateSpecialCharactersFilename(nuevoPedido.getUri(), userLoggedIn);
-        validateReservedFilenames(nuevoPedido.getUri(), userLoggedIn);
-        validateFilenameLength(nuevoPedido.getUri(), userLoggedIn);
-        validateFileExtension(nuevoPedido.getUri(), userLoggedIn);
-
         try {
+            /***
+             * MODIFICACIÓN:
+             * Se corrigió la inicialización del campo proyecto en createPedido, asegurando que se obtenga correctamente antes de crear la entidad PrPedidos,
+             * cumpliendo con la restricción @NotNull de PrPedidos y facilitando la persistencia sin errores.
+             */
+            PrProyectos proyecto = proyectoRepository.findById(pedido.getIdProyecto())
+                    .orElseThrow(() -> new IntranetException(NOT_PROJECTS_FOUNDS));
+
+
+            PrPedidos nuevoPedido = new PrPedidos();
+
+            log.debug(LogConstants.LOG_PEDIDO, userLoggedIn);
+
+            nuevoPedido.setIdProyecto(pedido.getIdProyecto());
+
+            // Obtener la ruta relativa y absoluta  donde se almacenará el archivo
+            Path path = parseUrl(nuevoPedido, file.getOriginalFilename());
+            Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
+
+            // Obtener la ruta relativa donde se almacenará el archivo
+            ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
+            nuevoPedido.setUri(path.toString());
+
+            validateSpecialCharactersFilename(nuevoPedido.getUri(), userLoggedIn);
+            validateReservedFilenames(nuevoPedido.getUri(), userLoggedIn);
+            validateFilenameLength(nuevoPedido.getUri(), userLoggedIn);
+            validateFileExtension(nuevoPedido.getUri(), userLoggedIn);
+
+            nuevoPedido.setProyecto(proyecto);
             nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             nuevoPedido.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            PrPedidos pedidoGuardado = pedidoRepository.save(nuevoPedido);
 
+            // Guardar el nuevo pedido en la base de datos
+            PrPedidos pedidoGuardado = pedidoRepository.save(nuevoPedido);
+           // Guardar el archivo físico en el sistema de archivos
             ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file,userLoggedIn);
 
             return pedidoGuardado;
@@ -103,7 +117,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     public Resource descargaFicheroPedido(Integer idPedido,  String userLoggedIn) throws IntranetException{
         Optional<PrPedidos> pedido = pedidoRepository.findById(idPedido);
 
-        if(!pedido.isPresent()){
+        if(pedido.isEmpty()){
             throw new IntranetException(ORDER_NOT_FOUND);
         }
 
@@ -133,11 +147,56 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updatePedido(PedidoDTO pedido, MultipartFile file, String userLoggedIn) throws IntranetException {
-        log.info(LogConstants.LOG_PEDIDO3, userLoggedIn,pedido.getIdPedido());
+        log.info(LogConstants.LOG_PEDIDO3, userLoggedIn, pedido.getIdPedido());
+
+        //EXPLICACION DE LA SOLUCION DEL BUG:
+        //APUNTE: Se entiende que el usuario va a adjuntar siempre documentos PDF, por lo que no se tiene en cuenta la extensión.
+        /*******************************************************************************
+         * En actualizar el documento de pedido se ha realizado esta modificacion del  *
+         * "if" de la línea 159. En el caso concreto de añadir un documento de pedido  *
+         * tras haber intentado añadir uno ya existente (salta el error de que ya      *
+         * existe correctamente), el programa pasa de crear pedido a editar pedido,    *
+         * y saltaba un error genérico al intentar guardar el nuevo documento. Para    *
+         * solventarlo se ha utilizado este bucle "if" con la comprobación de si       *
+         * "pedido" viene con "idPedido" o solo con "idProyecto". El caso a tratar     *
+         * solo trae "idProyecto", por lo que para obtener "idPedido" se consiguen     *
+         * todos los pedidos del proyecto (línea 168), y mediante "split" se           *
+         * consigue el nombre del fichero que hay guardado en BBDD, se recorren        *
+         * dichos ficheros comprobando con "equalsIgnoreCase" si el fichero nuevo      *
+         * es igual al de la BBDD (SE TIENE EN CUENTA QUE VAN A TENER EL MISMO         *
+         * NOMBRE) y una vez encontrado, se consigue el "idPedido" para "pedido".      *
+         * El usuario por tanto recibe el aviso de que el documento ya existe, y si    *
+         * trata de subir de nuevo el mismo, se entenderá como una edición de este.    *
+         *******************************************************************************/
+
+        if (pedido.getIdPedido() == null)
+        {
+            Integer idPedido = 0;
+            String[] partes1;
+            String partes2;
+            String[] partesFile;
+            String url;
+            List<PrPedidos> pedidos = getAllPedidos(pedido.getIdProyecto(), userLoggedIn);
+
+            for (PrPedidos p : pedidos)
+            {
+                url = p.getUri();
+                partes1 = url.split("\\\\");
+                partes2 = partes1[6];
+                String[] l = partes2.split("\\.");
+                partesFile = file.getOriginalFilename().split("\\.");
+
+                if(partesFile[0].equalsIgnoreCase(l[0]) == true)
+                {
+                    idPedido = p.getId();
+                }
+            }
+            pedido.setIdPedido(idPedido);
+        }
 
         Optional<PrPedidos> pedidosOptional = pedidoRepository.findById(pedido.getIdPedido());
 
-        if (!pedidosOptional.isPresent()){
+        if (pedidosOptional.isEmpty()){
             throw new IntranetException(ORDER_NOT_FOUND);
         }
 
@@ -209,12 +268,27 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
         Optional<PrPedidos> pedidosOptional = pedidoRepository.findById(idPedido);
 
-        if (!pedidosOptional.isPresent()){
+        if (pedidosOptional.isEmpty()){
             throw new IntranetException(ORDER_NOT_FOUND);
         }
 
         try {
-            pedidoRepository.bajaOrder(idPedido, new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+            pedidoRepository.bajaOrder(idPedido/*, new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia()*/);
+
+
+
+            /***********************************************************************************************
+             * Modificación: ya no se requiere que el archivo del documento antiguo que se ha borrado de   *
+             * la BBDD, permanezca guardado en el sistema de archivos, por lo que se consigue el path      *
+             * y se elimina con "deleteFichero"                                                            *
+             ***********************************************************************************************/
+
+            PrPedidos pedido = pedidosOptional.get();
+            Path oldPath = Paths.get(pedido.getUri());
+            ProyectosFilesUtils.deleteFichero(Paths.get(rootDirectory,oldPath.toString()),userLoggedIn);
+
+
+
         } catch (NullPointerException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
@@ -232,7 +306,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     public PrPedidos getPedido(Integer id, String userLoggedIn) {
         try {
             log.info(LogConstants.LOG_PEDIDO7, userLoggedIn,id);
-            PrPedidos prPedidos = pedidoRepository.getOne(id);
+            PrPedidos prPedidos = pedidoRepository.getById(id);
             return prPedidos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

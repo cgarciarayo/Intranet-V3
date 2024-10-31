@@ -8,8 +8,8 @@ import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -220,26 +220,14 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
                     iColumn++;
                     if (estado != null) {
                         Cell cellEstado = row.createCell(iColumn);
-                        String stringEstado;
-                        switch (estado) {
-                            case 1:
-                                stringEstado = LANGUAGE_FILE.getString("lPending");
-                                break;
-                            case 2:
-                                stringEstado = LANGUAGE_FILE.getString("lCompletada");
-                                break;
-                            case 3:
-                                stringEstado = LANGUAGE_FILE.getString("lValidated");
-                                break;
-                            case 4:
-                                stringEstado = LANGUAGE_FILE.getString("lRejected");
-                                break;
-                            case 5:
-                                stringEstado = LANGUAGE_FILE.getString("lModificada");
-                                break;
-                            default:
-                                stringEstado = "";
-                        }
+                        String stringEstado = switch (estado) {
+                            case 1 -> LANGUAGE_FILE.getString("lPending");
+                            case 2 -> LANGUAGE_FILE.getString("lCompletada");
+                            case 3 -> LANGUAGE_FILE.getString("lValidated");
+                            case 4 -> LANGUAGE_FILE.getString("lRejected");
+                            case 5 -> LANGUAGE_FILE.getString("lModificada");
+                            default -> "";
+                        };
 
                         cellEstado.setCellValue(stringEstado);
                         cellEstado.setCellStyle(setBackgroundStyle(stringEstado, workbook));

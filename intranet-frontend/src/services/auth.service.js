@@ -6,20 +6,14 @@ export const authService = {
     logout
 }
 
-// executes the authentication with the given username and password
-function authenticate (username, password) {
-    // set params
-    const seed = new Date().getTime().toString()
-    // execute the login
-    return AXIOS.post('/api/authentication', { username, password, seed })
+function authenticate(username, password) {
+    return AXIOS.post('/api/authentication', { username, password });
 }
 
-// executes the refresh token after the access token expires
 function refreshToken() {
-  return AXIOS.get('/api/token/refresh')
+    return AXIOS.get('/api/token/refresh');
 }
 
-// executes the logout for the given username
-function logout () {
-  return AXIOS.get('/auth/logout')
+function logout() {
+    return AXIOS.post('/api/logout');
 }

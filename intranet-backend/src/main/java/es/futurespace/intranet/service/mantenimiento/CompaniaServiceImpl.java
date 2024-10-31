@@ -12,13 +12,13 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.codehaus.plexus.util.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -30,7 +30,6 @@ public class CompaniaServiceImpl implements CompaniaService {
 
     private final CompaniaRepository companiaRepository;
 
-    @Autowired
     public CompaniaServiceImpl(CompaniaRepository companiaRepository) {
         this.companiaRepository = companiaRepository;
     }
@@ -55,6 +54,28 @@ public class CompaniaServiceImpl implements CompaniaService {
         try {
             return companiaRepository.findCoCompaniaPageable(pageable, userTextFilter);
         } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+
+    /**
+     * Método que devuelve una lista de compañías con paginación y filtra la lista según el texto introducido en el
+     * filtro de busqueda.
+     *
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter String que se utiliza para filtrar por Nombre o CIF. Input de busqueda.
+     *
+     * @return Devuelve la lista de clientes con paginación dependiendo del filtro de búsqueda
+     *
+     * @throws IntranetException IntranetException
+     */
+    @Override
+    public  Page<CoCompania> getCompaniaPageableActive(Pageable pageable, String userTextFilter) throws IntranetException {
+        try {
+            return companiaRepository.findCoCompaniaPageableActive(pageable, userTextFilter);
+        }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
@@ -137,7 +158,7 @@ public class CompaniaServiceImpl implements CompaniaService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             // Valida los campos de la compañia
-            validateCompania(compania);
+            validateCompaniaUpdate(compania);
             compania.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             // Actualiza los campos de la compañia
             companiaRepository.updateCompania(compania.getIdCompania(), compania.getNombre(), compania.getCif(),
@@ -214,7 +235,8 @@ public class CompaniaServiceImpl implements CompaniaService {
 
     private void validateCompania(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
-        CoCompania companiaAux;
+        boolean existeCif;
+        boolean existeNombre;
 
         // Validación nombre
         if (StringUtils.isBlank(nombre)) {
@@ -223,24 +245,75 @@ public class CompaniaServiceImpl implements CompaniaService {
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         } else { // Check nombre not exist already
-            companiaAux = companiaRepository.findByNombreLike(nombre);
-            if (companiaAux != null && !compania.getIdCompania().equals(companiaAux.getIdCompania())) {
-                log.error(LogConstants.LOG_COMPANIA_EXIST,
-                        SecurityUtils.getCurrentUserLogin(),
-                        companiaAux.getNombre(),
-                        companiaAux.getIdCompania(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
-            }
+            existeCif = companiaRepository.existsByCifAndFechaBajaNull(compania.getCif());
+            existeNombre = companiaRepository.existsByNombreAndFechaBajaNull(nombre);
 
+            if(existeNombre && existeCif){
+                throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
+            } else if (existeCif) {
+                throw new IntranetException(ErroresEnum.COMPANY_CIF_ALREADY_EXISTS);
+            } else if (existeNombre) {
+                throw new IntranetException(ErroresEnum.COMPANY_NAME_ALREADY_EXISTS);
+            }
         }
+    }
+
+    /**
+     * Método para comprobar nombre y cif de la compañia que se va a editar.
+     * @param compania
+     * @throws IntranetException
+     */
+    private void validateCompaniaUpdate(CoCompania compania) throws IntranetException {
+        String nombre = compania.getNombre();
+        String cif = compania.getCif();
+        int idCompania = compania.getIdCompania(); // Asumiendo que la entidad CoCompania tiene un ID
+
+
+        if (StringUtils.isBlank(nombre)) {
+            log.error(LogConstants.LOG_NOMBRE_COMPANIA_NOTNULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.NAME_NULL);
+        }
+
+        // Obtener compañías por nombre y CIF
+        List<CoCompania> companiasPorNombre = companiaRepository.getcompaniaNombre(nombre);
+        List<CoCompania> companiasPorCif = companiaRepository.getcompaniaCif(cif);
+
+
+        // Verificar si existe una compañía diferente con el mismo nombre o CIF
+        boolean nombreExiste = companiasPorNombre.stream().anyMatch(c -> !c.getIdCompania().equals(idCompania) && c.getNombre().equals(nombre));
+        boolean cifExiste = companiasPorCif.stream().anyMatch(c -> !c.getIdCompania().equals(idCompania) && c.getCif().equals(cif));
+
+        // Lanzar excepción si existe conflicto con el nombre o el CIF
+        if (nombreExiste || cifExiste) {
+            throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
+        }
+
     }
 
     @Override
     public Page<CoCompania> getAllCompanias(Pageable pageable, String userTextFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            return companiaRepository.findAllCoCompaniaPageable(pageable, userTextFilter);
+            //return companiaRepository.findAllCoCompaniaPageable(pageable, userTextFilter);
+            return companiaRepository.findAllCoCompaniaPageableActiveAndNoActive(pageable);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método que solo busca en BBDD las compañías activas.
+     * @param pageable
+     * @return
+     * @throws IntranetException
+     */
+    @Override
+    public Page<CoCompania> getAllCompaniasActive(Pageable pageable) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            return companiaRepository.findAllCoCompaniaPageableActive(pageable);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

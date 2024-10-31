@@ -28,6 +28,7 @@
                             :flagFinalMonth="true"
                             :flagSelectorProject="true"
                             :flagCliente="true"
+                            :flagExport="getFlagExport"
                             :searchFunction="getRentabilidadProyectos"
                             :exportFunction="confirmExport"
                             />
@@ -99,9 +100,9 @@ export default {
         {text: this.$t("lEU"), value: "unitExecution", align: "left", filterable: true, width: "20%", sortable: false,class: "headerTableColor"},
         {text: this.$t("lDevelopmentType"), value: "developmentType", align: "left", filterable: true, width: "15%", sortable: false,class: "headerTableColor"},
         {text: this.$t("lClient"), value: "client", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
-        {text: this.$t("lStartDate"), value: "fechaInicio", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
-        {text: this.$t("lEndDate"), value: "fechaFin", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
-        {text: this.$t("lWarrantyDate"), value: "fechaGarantia", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lStartDateShort"), value: "fechaInicio", align: "left", filterable: true, width: "125px", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lEndDateShort"), value: "fechaFin", align: "left", filterable: true, width: "125px", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lWarrantyDateShort"), value: "fechaGarantia", align: "left", filterable: true, width: "150px", sortable: false,class: "headerTableColor"},
         {text: "", value: "data-table-expand",align: "center", sortable: false, filterable: false,class: "headerTableColor"},
       ],
       headersDatails: [
@@ -218,6 +219,9 @@ export default {
 
   },
   computed: {
+    getFlagExport(){
+      return this.itemsProjects.length > 0
+    },
     pageTitle() {
       return this.$route.meta.title;
     },

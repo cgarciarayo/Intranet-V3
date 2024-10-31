@@ -72,22 +72,49 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)" v-if="callEdit && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+              <span v-if="flagProyectos">
+                <v-list-item @click="editItem(item)" v-if="callEdit && !(item.proyecto.fechaBaja != null || item.idCiaUsuarioBaja != null) && flagProyectos">
+                    <v-list-item-content>
+                      <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                    </v-list-item-content>
+                </v-list-item>
+                <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.proyecto.fechaBaja != null || item.idCiaUsuarioBaja != null) && flagIsAdmin">
                   <v-list-item-content>
-                    <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                    <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null || item.activo">{{ $t('ttDeactivate') }}</v-list-item-title>
+                    <v-list-item-title v-else>{{ $t('ttDeactivate') }}</v-list-item-title>
                   </v-list-item-content>
-              </v-list-item>
-              <!-- <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
-                <v-list-item-content>
-                  <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
-                  <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
-                </v-list-item-content>
-              </v-list-item> -->
-              <v-list-item  @click="activeItem(item)" v-if="(item.fechaBaja != null || item.idCiaUsuarioBaja != null) && callEdit">
-                <v-list-item-content>
-                  <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
+                </v-list-item>
+                <v-list-item  @click="activeItem(item)" v-if="callActiveItem && (item.proyecto.fechaBaja != null || item.idCiaUsuarioBaja != null) && flagIsAdmin">
+                  <v-list-item-content>
+                    <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </span> 
+
+              <span v-if="!flagProyectos">
+
+                  <v-list-item @click="editItem(item)" v-if="callEdit && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+                      <v-list-item-content>
+                        <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                      </v-list-item-content>
+                  </v-list-item>
+                  <v-list-item  @click="deleteItem(item)" v-if="callDelete && !item.noMostrar && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+                    <v-list-item-content>
+                      <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null || item.activo">{{ $t('ttDeactivate') }}</v-list-item-title>
+                      <v-list-item-title v-else>{{ $t('ttDeactivate') }}</v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                  <v-list-item  @click="activeItem(item)" v-if="!item.noMostrar && (item.fechaBaja != null || item.idCiaUsuarioBaja != null) && callEdit">
+                    <v-list-item-content>
+                      <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                  <v-list-item  @click="activeItem(item)" v-else-if="callActiveItem && (item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+                    <v-list-item-content>
+                      <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+              </span>
             </v-list>
           </v-menu>
         </template>
@@ -123,6 +150,12 @@
         <template v-slot:[`item.nombre`]="{item}">
           <tooltip-tabla
             :tooltipText= "item.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.email`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.email"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
@@ -276,7 +309,7 @@
             <v-list-item>
               <v-list-item-content>
                 <v-list-item-title>
-                    <span><strong>Responsable técnico:</strong></span>
+                    <span><strong>Jefe Proyecto:</strong></span>
                 </v-list-item-title>
               </v-list-item-content>
             </v-list-item>
@@ -288,6 +321,27 @@
             <v-list-item>
               <v-list-item-content>
                 <span>{{item.proyecto.responsableTecnico.nombre +" "+item.proyecto.responsableTecnico.primerApellido+" "+item.proyecto.responsableTecnico.segundoApellido}}</span>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+          <v-divider></v-divider>
+
+           <v-list>
+            <v-list-item>
+              <v-list-item-content>
+                <v-list-item-title>
+                    <span><strong>Responsable técnico:</strong></span>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+
+    
+
+          <v-list dense>
+            <v-list-item>
+              <v-list-item-content>
+                <span>{{item.proyecto.segundoResponsableTecnico.nombre +" "+item.proyecto.segundoResponsableTecnico.primerApellido+" "+item.proyecto.segundoResponsableTecnico.segundoApellido}}</span>
               </v-list-item-content>
             </v-list-item>
           </v-list>
@@ -389,7 +443,15 @@
           </v-row>
         </v-col>
         <v-col cols="auto" class="custom-pagination" >
-          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" class="mt-n2" @input="updateData"></v-pagination>
+          <!-- <v-pagination v-model="pageOptions.page" :key="paginationKey" :length="totalPages" :total-visible="totalPages < 5 ? totalPages : 5" class="mt-n2" @input="updateData"></v-pagination> -->
+          <v-pagination
+            v-model="pageOptions.page"
+            :length="totalPages"
+            :total-visible="totalPages < 7 ? totalPages : 7"
+            class="mt-4 pt-2 mr-4"
+            :key="paginationKey"
+            @input="updateData"
+          ></v-pagination>
         </v-col>
         <v-col cols="auto" class="mr-0">
           <v-row justify="end">
@@ -413,9 +475,11 @@ export default {
     TooltipTabla
   },
   props:{
+    flagIsAdmin: {type: Boolean},
     flagSearch: {type: Boolean},
     cardTitle: {type: String},
     flagTitle: {type: Boolean},
+    flagProyectos: {type: Boolean},
     flagClientRent: {Type: Boolean},
     headers: {type: Array, required: true},
     elements: {type: Array, required: true},
@@ -432,12 +496,14 @@ export default {
 
   data(){
     return{
+      itemsPage: 10,
       itemsPerPageList:[5,10,15,20],
       pageOptions: {
         page:1,
         itemsPerPage:10,
       },
       dataSearched: '',
+      paginationKey: 0,//Propiedad para forzar el reset de la paginación
 
       rolesEmpleados: [
         {label: this.$t('lRoleAdmin'), idRol:1},
@@ -449,6 +515,25 @@ export default {
         {label: this.$t('lRoleValidador'), idRol:9}
       ],
     }
+  },
+  watch: {
+    //Ordena la actualización cuando ve un cambio en items por pagina
+    'pageOptions.itemsPerPage': function (newVal, oldVal) {
+      if (newVal !== oldVal) {
+        this.updatePagination();
+        this.updateData();
+      }
+    },
+  //Ordena la actualización cuando ve un cambio en total de paginas, si el numero total de paginas es menor que el anterior se queda en la primera pagina
+    'totalPages':function (newVal, oldVal) {
+      if (newVal !== oldVal) {
+        if(newVal < oldVal){
+          this.pageOptions.page=1;
+        }
+        this.updatePagination();
+        this.updateData();
+      }
+    },
   },
   computed:{
     isDark(){
@@ -473,7 +558,19 @@ export default {
       this.callEdit(item)
     },
     updateData(){
-      this.$emit('updateData', this.pageOptions)
+      this.updatePage();
+      this.$emit('updateData', this.pageOptions) //Se emite el evento del componente hijo al padre.
+    },
+    /*****************************************************************
+     * Refactorización: función para actualizar los items por página *
+     *****************************************************************/
+    updatePage(){
+    if (this.pageOptions === undefined) { //Si es "undefined" se carga el último valor y primera página...
+        this.pageOptions.page = 1
+        this.pageOptions.itemsPerPage = this.itemsPage
+      } else {
+        this.itemsPage = this.pageOptions.itemsPerPage //...si se cambian los items por página, se actualiza el nuevo valor.
+      }
     },
     getArrayNumPages(value){
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
@@ -494,6 +591,13 @@ export default {
     confirmarRechazo(item){
       this.callReject(item)
     },
+    //Metodo que fuerza que se refresque la paginación
+    updatePagination() {
+      this.paginationKey++;
+    }
+  },
+  created() {
+    this.updatePagination();
   },
 }
 </script>

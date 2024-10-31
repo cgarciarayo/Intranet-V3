@@ -7,8 +7,8 @@ import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -124,7 +124,6 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         ////////////////////// HEADERS DE TABLA PROYECTOS CON RENTABILIDAD  /////////////////////////
 
         iRow = iRow + 2;
-        iColumn = 0;
         row = sheet.createRow(iRow);
 
         Cell cellWithRent = row.createCell(iColumn);
@@ -259,7 +258,6 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
             }
         } else {
             iRow = iRow + 2;
-            iColumn = 0;
             row = sheet.createRow(iRow);
 
             Cell cellNothing = row.createCell(iColumn);
@@ -362,7 +360,6 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
             }
         } else {
             iRow = iRow + 2;
-            iColumn = 0;
             row = sheet.createRow(iRow);
 
             Cell cellWithOut = row.createCell(iColumn);

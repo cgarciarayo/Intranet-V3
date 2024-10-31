@@ -1,9 +1,11 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.OfertaDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -11,8 +13,9 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosFilesUtils;
+import jakarta.validation.constraints.Null;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -48,10 +51,12 @@ public class OfertasServiceImpl implements OfertasService {
 
     private final ProyectoRepository proyectoRepository;
 
-    @Autowired
-    public OfertasServiceImpl(OfertasRepository ofertasRepository, ProyectoRepository proyectoRepository) {
+    private final EmpleadosRepository empleadosRepository;
+
+    public OfertasServiceImpl(OfertasRepository ofertasRepository, ProyectoRepository proyectoRepository,EmpleadosRepository empleadosRepository ) {
         this.ofertasRepository = ofertasRepository;
         this.proyectoRepository = proyectoRepository;
+        this.empleadosRepository = empleadosRepository;
     }
 
     /**
@@ -106,7 +111,8 @@ public class OfertasServiceImpl implements OfertasService {
         nuevaOferta.setNumeroOferta(oferta.getNumeroOferta());
         nuevaOferta.setNumeroVersion(oferta.getNumeroVersion());
         nuevaOferta.setNumeroRevision(oferta.getNumeroRevision());
-        nuevaOferta.setAutor(oferta.getAutor());
+        nuevaOferta.setAutor(obtenerAutor(nuevaOferta.getAutor(),SecurityUtils.getCurrentUserUidCia()));
+
         nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
         Path path = parseUrl(nuevaOferta,file.getOriginalFilename());
@@ -124,7 +130,7 @@ public class OfertasServiceImpl implements OfertasService {
             PrProyectos proyectoOferta = proyectoRepository.getProyectoById(oferta.getIdProyecto());
             Integer estadoProyecto= proyectoOferta.getIdEstadoProyecto();
 
-            if((estadoProyecto==3 | estadoProyecto==4) && (oferta.getIdEstadoOferta()==1)) {
+            if((estadoProyecto==3 || estadoProyecto==4) && (oferta.getIdEstadoOferta()==1)) {
                 List<PrOfertas> ofertas = ofertasRepository.findByProyecto(oferta.getIdProyecto());
 
                 for (PrOfertas o : ofertas) {
@@ -161,7 +167,7 @@ public class OfertasServiceImpl implements OfertasService {
 
         Optional<PrOfertas> ofertasOptional= ofertasRepository.findById(oferta.getIdOferta());
 
-        if(!ofertasOptional.isPresent()){
+        if(ofertasOptional.isEmpty()){
             throw new IntranetException(OFFER_NOT_FOUND);
         }
 
@@ -172,7 +178,7 @@ public class OfertasServiceImpl implements OfertasService {
         oferta2Update.setNumeroOferta(oferta.getNumeroOferta());
         oferta2Update.setNumeroVersion(oferta.getNumeroVersion());
         oferta2Update.setNumeroRevision(oferta.getNumeroRevision());
-        oferta2Update.setAutor(oferta.getAutor());
+        oferta2Update.setAutor(obtenerAutor(oferta.getAutor(),SecurityUtils.getCurrentUserUidCia()));
         oferta2Update.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
         Path path = null;
@@ -198,7 +204,7 @@ public class OfertasServiceImpl implements OfertasService {
             if (file != null){
                 ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file, userLoggedIn);
                 if (!path.getFileName().toString().equals(oldPath.getFileName().toString())){
-                    //Se eliminar el fichero antiguo en caso de que se haya generado un fichero nuevo
+                    //Se elimina el fichero antiguo en caso de que se haya generado un fichero nuevo
                     ProyectosFilesUtils.deleteFichero(Paths.get(rootDirectory,oldPath.toString()),userLoggedIn);
                 }
             }
@@ -211,7 +217,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public Integer bajaOferta(Integer idOferta, String userLoggedIn) throws IntranetException {
+    public Integer bajaOferta(Integer idOferta,String userLoggedIn) throws IntranetException {
         log.debug(LogConstants.LOG_RESET_USUOFERTA, idOferta);
         try {
             // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
@@ -219,19 +225,33 @@ public class OfertasServiceImpl implements OfertasService {
                 // Recuperamos una oferta
                 Optional<PrOfertas> ofertasOptional= ofertasRepository.findById(idOferta);
 
-                if(!ofertasOptional.isPresent()){
+                if(ofertasOptional.isEmpty()){
                     throw new IntranetException(OFFER_NOT_FOUND);
                 }
 
-                PrOfertas oferta = ofertasOptional.get();
-                log.debug(LogConstants.LOG_ID_FECHA_OFERTA, idOferta, oferta.getFechaBaja());
+                PrOfertas ofert = ofertasOptional.get();
+                log.debug(LogConstants.LOG_ID_FECHA_OFERTA, idOferta, ofert.getFechaBaja());
 
                 try {
-                    log.info(LogConstants.LOG_BORRAR_OFERTA, userLoggedIn, oferta.getUrl());
+                    log.info(LogConstants.LOG_BORRAR_OFERTA, userLoggedIn, ofert.getUrl());
                     ofertasRepository.darDeBajaOfertaPorId(idOferta);
-                    log.info(LogConstants.LOG_BORRAR_OFERTA2, userLoggedIn, oferta.getUrl());
+
+
+
+                    /***********************************************************************************************
+                     * Modificación: ya no se requiere que el archivo del documento antiguo que se ha borrado de   *
+                     * la BBDD, permanezca guardado en el sistema de archivos, por lo que se consigue el path      *
+                     * y se elimina con "deleteFichero"                                                            *
+                     ***********************************************************************************************/
+
+                    Path oldPath = Paths.get(ofert.getUrl());
+                    ProyectosFilesUtils.deleteFichero(Paths.get(rootDirectory,oldPath.toString()),userLoggedIn);
+
+
+
+                    log.info(LogConstants.LOG_BORRAR_OFERTA2, userLoggedIn, ofert.getUrl());
                 } catch (Exception e) {
-                    log.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
+                    log.error(LogConstants.LOG_BORRAR_OFERTA3, idOferta, e.getMessage());
                     throw new IntranetException(OFFER_DISABLE_GENERAL_ERROR);
                 }
             }
@@ -310,7 +330,7 @@ public class OfertasServiceImpl implements OfertasService {
     public Resource descargaFicheroDeOferta(Integer idOferta, String userLoggedIn) throws IntranetException {
         Optional<PrOfertas> oferta = ofertasRepository.findById(idOferta);
 
-        if(!oferta.isPresent()){
+        if(oferta.isEmpty()){
             throw new IntranetException(OFFER_NOT_FOUND);
         }
 
@@ -455,6 +475,14 @@ public class OfertasServiceImpl implements OfertasService {
             log.error(LogConstants.LOG_EXTENSION,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
+        }
+    }
+    private String obtenerAutor(String autor, Integer idCia) {
+        if (autor == null) {
+            EmEmpleados empleado = empleadosRepository.getEmployeeByidCia(idCia);
+            return empleado.getIdCiaEmpleado() + " - " + empleado.getNombre() + " " + empleado.getPrimerApellido()+ " " + empleado.getSegundoApellido();
+        } else {
+            return autor;
         }
     }
 

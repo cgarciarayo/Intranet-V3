@@ -3,7 +3,7 @@
     <componente-cabecera ref="componenteCabecera" :page-title="pageTitle"
                          :search="userTextFilter"
                          :flag-search-with-pagination="true"
-                         @datosParaBuscar="filterSearchFunction"
+                         :filter-search-function="filterSearchFunction"
                          :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos
@@ -21,6 +21,7 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"/>
     <componente-dialogo ref="componenteDialogo"
+                        :key="componentKey"
                         :ancho="ancho"
                         :cerrar="close"
                         :dialogo="dialogSave"
@@ -39,8 +40,8 @@
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
-                                   @updateData="retrieveClientes"
-    ></ComponenteTablaPaginacionBack>
+                                   @updateData="retrieveClientes">
+    </ComponenteTablaPaginacionBack>
   </div>
 </template>
 
@@ -66,6 +67,8 @@ export default {
   },
   data() {
     return {
+      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo cliente.
+      itemsPage: 10,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -81,6 +84,7 @@ export default {
       buttonAccpetOrReject: false,
 
       nuevo: false,
+      alta: false,
       elements: [],
       sectores: [],
       tiposCliente: [],
@@ -92,7 +96,6 @@ export default {
       userTextFilter: '',
       addButtonColor: this.$vuetify.theme.themes.light.primary,
       ancho: '900px',
-
       editedIndex: -1,
       editedItem: {
         idCliente: -1,
@@ -199,8 +202,17 @@ export default {
       afterSelectionEmpleado: [{}],
     }
   },
-
   methods: {
+
+    /**********************************************************************************************************
+     * Modificacion: el método "forceRerender" se utiliza para refrescar el formulario de dar de alta un      *
+     * nuevo cliente, ya que al intentar guardar un cliente con un CIF existente, al volver a entrar en       *
+     * este formulario, los campos obligatorios se mostraban de partida en rojo. Al refrescar el formulario,  *
+     * se ha solucionado este problema.                                                                       *
+     **********************************************************************************************************/
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -220,17 +232,26 @@ export default {
     },
     filterSearchFunction(userTextFilter) {
       this.userTextFilter = userTextFilter
-      this.retrieveClientes()
+      this.retrieveClientes(undefined)
     },
     addItem() {
       this.nuevo = true
+      this.alta = true // ---> Se utiliza para diferenciar "Alta" de "Editar".
       this.editItem(this.editedItem)
     },
     editItem(item) {
       this.nuevo = false
-      if (!this.nuevo) {
+      if (!this.nuevo && this.alta == false) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
+      }
+      else if(this.alta == true) //Solo si se está en el caso "Alta", se comprobará el campo TAM/SDM.
+      {
+        if((item.nombre == null)|(item.email = null)|(item.cif == null)|(item.pais == null)|(item.codigoPostal == null)|(item.localidad == null))
+        {
+              item.empleadoTAM = null; //Campo "empleadoTAM" a null para que no aparezca relleno al volver a entrar.
+              this.alta = false
+        }
       }
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
@@ -253,18 +274,38 @@ export default {
       this.saveCliente(editedItem)
       this.close()
     },
-    retrieveClientes(options) {
+
+    /*************************************************************************************************
+     * Modificación: para que se quede guardado el número de items por página seleccionado,          *
+     * se ha optado por actualizar la tabla con los emitido por el componente hijo,                  *
+     * "ComponenteTablaPaginacionBack", y se creará el objeto "options" según el caso en el que      *
+     * se esté ("undefined" se produce cuando se realiza una búsqueda, los restantes cuando solo se  *
+     * pulsa en el desplegable para cambiar items por página).                                       *
+     *************************************************************************************************/
+
+    retrieveClientes(options, showSpinner = false) {
       //activamos el LoadSpinner
-      this.activaSpinner()
+      if (showSpinner)
+        this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       if (options === undefined) {
-        options = {
+        options ={
           page: 1,
-          itemsPerPage: 10,
+          itemsPerPage: this.itemsPage,
           sorting: 'idCliente' + ',' + 'asc',
           userTextFilter: this.userTextFilter,
         }
+      } else {
+          this.itemsPage = options.itemsPerPage
+          options={
+          page: options.page,
+          itemsPerPage: options.itemsPerPage,
+          sorting: 'idCliente' + ',' + 'asc',
+          userTextFilter: this.userTextFilter,
+          }
       }
+
+      this.forceRerender() //Se refresca la parte de abajo del formulario al pulsar el aspa del buscador para resetear el nº de página.
       this.elements = []
 
       let optionsAux = JSON.parse(JSON.stringify(options))
@@ -280,7 +321,8 @@ export default {
                 this.$t('e' + error.response.data["errorKey"]), false, false)
           })
           .finally(() => {
-            this.desactivaSpinner()
+            if (showSpinner)
+              this.desactivaSpinner()
           })
     },
     retrieveSectores() {
@@ -317,40 +359,28 @@ export default {
           })
     },
     saveCliente(editedItem) {
-      this.editedItem = editedItem
-      this.message = this.$t('lOnlySaving')
-      this.activaSpinner()
-      if (this.editedItem.idCliente === -1 || null) {
-        clientesService.createCliente(this.editedItem)
-            .then(() => {
-              this.retrieveClientes()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch((error) => {
-              this.resetearEditedItem()
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      } else {
-        clientesService.createCliente(this.editedItem)
-            .then(() => {
-              this.retrieveClientes()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.resetearEditedItem()
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      }
+      // Refresca la interfaz para evitar validaciones prematuras
+      this.forceRerender(); 
+      this.editedItem = editedItem;
+      this.message = this.$t('lOnlySaving');
+      this.activaSpinner();
+
+      const action = (this.editedItem.idCliente !== null && this.editedItem.idCliente !== undefined && this.editedItem.idCliente !== -1) ? 'updateCliente' : 'createCliente';
+      
+      clientesService[action](this.editedItem)
+        .then(() => {
+          this.retrieveClientes();
+          this.resetearEditedItem();
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(action === 'createCliente' ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+        })
+        .catch((error) => {
+          this.retrieveClientes();
+          this.resetearEditedItem();
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+        })
+        .finally(() => {
+          this.desactivaSpinner();
+        });
     },
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
@@ -369,7 +399,7 @@ export default {
     },
   },
   created() {
-    this.retrieveClientes()
+    this.retrieveClientes(undefined,true)
     this.retrieveSectores()
     this.retrieveTiposCliente()
     this.retrieveUbicaciones()

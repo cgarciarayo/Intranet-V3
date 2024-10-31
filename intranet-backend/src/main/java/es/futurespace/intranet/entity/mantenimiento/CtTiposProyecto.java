@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -17,7 +17,7 @@ public class CtTiposProyecto {
     private Integer idTipoProyecto;
 
     @Column(name = "nombre", nullable = false, length = 50)
-    @Type(type = "string")
+    
     private String nombre;
 
     @Column(name = "fechaAlta",insertable = false,nullable = false,updatable = false)

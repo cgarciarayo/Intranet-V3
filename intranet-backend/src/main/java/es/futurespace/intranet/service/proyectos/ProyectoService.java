@@ -1,6 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
-
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
@@ -9,14 +9,16 @@ import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
+
+import java.sql.Date;
+import java.text.ParseException;
 import java.util.List;
 
 /**
  * Interfaz de contiene los metodos relacionado con alguno de los componentes de un proyecto
  */
 public interface ProyectoService {
-
     ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException;
 
     List<PrEquiposTrabajo> getEquipoDeTrabajoProyecto( Integer idProyecto) throws IntranetException;
@@ -24,11 +26,25 @@ public interface ProyectoService {
 
     ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException;
 
-    ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO,Boolean pasaActividad) throws IntranetException, MessagingException;
+    PrProyectos updateFechaBaja(Integer idProyecto) throws IntranetException;
+
+    PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException;
+
+    ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO, Boolean pasaActividad, Boolean migrarImputaciones) throws IntranetException, MessagingException;
 
     List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException;
 
     List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException;
+
+    void deleteEmployeeOfWorkteam(Integer idCiaEmpleado, Integer idProyecto) throws IntranetException;
+
+    void editEmployeeOfWorkteam(Integer idCiaEmpleado, Date fechaInicioOld, Date fechaFinOld,
+                                Date fechaInicioNew, Date fechaFinNew, Integer dedicationPorcentageEdit, Integer idProyecto) throws IntranetException;
+    void cancelEquipoTrabajo (List<EmpleadoEquipoDTO> equipo , Integer idProyecto) throws IntranetException, ParseException;
+
+    void deletevalidador (Integer idCiaEmpleado, Integer idProyecto) throws IntranetException, ParseException;
+
+    void addValidador (List<Integer> validadores, Integer idProyecto) throws IntranetException, ParseException;
 
     List<EmEmpleados> getEmpleadosCanBeValidators() throws IntranetException;
 
@@ -36,8 +52,9 @@ public interface ProyectoService {
 
     List<Integer> getAllEmployeesIdsByProjectsIds(List<Integer> projectsIds) throws IntranetException;
 
-    List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException;
+    Integer getIdProjectByName(String nombre) throws IntranetException;
 
+    List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException;
 
     List<PrProyectos> getHijos(Integer idProyecto) throws IntranetException;
 
@@ -52,4 +69,6 @@ public interface ProyectoService {
     List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
 
     List<IaImputacionesProyectos> pasarActividadDesarrolloProyectoHijo(Integer idProyectoPadre);
+
+
 }

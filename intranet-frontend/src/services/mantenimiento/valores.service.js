@@ -4,7 +4,8 @@ export const valoresService = {
     getAllValues,
     createValues,
     bajaValues,
-    updateValues
+    updateValues,
+    activateValor
 }
 
 // executes the request to get all positions
@@ -36,14 +37,14 @@ function createValues (valores) {
 // executes the request to add a new position
 function bajaValues (idValor) {
     return AXIOS({
-        method: 'delete',
-        url: '/api/valores/' + idValor,
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
+      method: 'put',
+      url: '/api/valores/' + idValor,
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Authorization: sessionStorage.getItem('token')
+      }
     })
-}
+  }
 
 // executes the request to update a position
 function updateValues (valores) {
@@ -57,3 +58,16 @@ function updateValues (valores) {
         }
     })
 }
+
+function activateValor (sector) {
+
+    return AXIOS({
+      method: 'put',
+      url: '/api/activarValores',
+      data: sector,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+      }
+    })
+  }

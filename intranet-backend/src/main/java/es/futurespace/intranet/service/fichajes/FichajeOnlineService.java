@@ -6,36 +6,21 @@ import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.util.Pair;
 import org.springframework.web.servlet.ModelAndView;
-
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;
 
 public interface FichajeOnlineService {
-
     AcFichajes setNewFichajeOnline(Integer idCiaEmpleado, String connectionType) throws IntranetException;
-
     AcFichajes getLastConnexion(Integer idCiaEmpleado, Integer idProcedencia) throws IntranetException;
-
     Date getLastConnectionDateByType(Integer idCiaEmpleado, Integer idProcedencia, Integer idCheckOutType) throws IntranetException;
-
-    Date getDatabaseCurrentTimestamp();
-
-    Long getConnectionTimestamp(Integer idCiaEmpleado);
-
-    List<Date> getTimesPause(Integer id) throws IntranetException;
+    Long getConnectionTimestamp(Integer idCiaEmpleado) throws IntranetException;
+    AcFichajes getLastConnectionByType(Integer idCiaEmpleado, Integer connectionType) throws IntranetException;
 
     /*CONSULTAS*/
-
     List<Pair<Pair<Integer, String>, List<AcFichajes>>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException;
-
     ModelAndView getConsultaExcel(List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response) throws IntranetException;
-
     List<AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException;
-
     ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, Boolean desglose, HttpServletResponse response, String userLogged) throws IntranetException;
-
     List<AcFichajesErroneos> getAllFichajesErroneosByFechas(Date fechaInicio, Date fechaFin, String userLogin) throws IntranetException;
-
-
 }

@@ -14,12 +14,13 @@
     <componente-cabecera ref="componenteCabecera"
                          class="mb-10"
                          :page-title="pageTitle"
+                         :flag-export="getFlagExport"
                          :flag-filter-only-active="true"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-offer="true"
                          :flag-pedido="true"
                          :flag-work-team="true"
-                         :add-function="this.$route.params.originView==='rrhh'||this.$route.params.originView==='responsableComercial'||this.$route.params.originView==='responsableTécnico'?addItem:null"
+                         :add-function="this.$route.params.originView==='rrhh'|| this.$route.params.originView==='director' || this.$route.params.originView==='responsableComercial'||this.$route.params.originView==='responsableTécnico'?addItem:null"
                          :export-function="confirmExport"
                          :search-function="clickSearchButton"
                          :flag-u-e="true"
@@ -40,12 +41,16 @@
     <componente-tabla-paginacion-back
         class="mt-5"
         ref="componenteTabla"
+        :flag-proyectos="true"
+        :flag-is-admin="empleadoAdmin"
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
         :headers="headers"
         :total-pages="optionsTable.totalPages"
         :loading-data="loadingData"
         :call-edit="editItem"
+        :call-delete="deleteItem"
+        :call-active-item="activeItem"
         @updateData="updatePage"
         @downloadOfferEvent="getLastOffer"
         @downloadOrderEvent="getLastOrder"
@@ -73,6 +78,7 @@ export default {
   },
   data() {
     return {
+      itemsPage: 10,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -112,9 +118,12 @@ export default {
       filterEquipoTrabajo:false,
       filterOferta:false,
       filterPedido:false,
+      roles: [],
+      empleadoAdmin: null,
       editedItem: {proyecto: {idProyecto: -1,},},
       //Para saber si se está esperando a recibir la lista de proyectos del servidor
       waitingForProjects: false,
+      userLoggedInRoles: null,
       estadosProyecto: [],
       headers: [
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
@@ -136,6 +145,25 @@ export default {
     }
   },
   methods: {
+    getUserLoggedInRolesAndIdCia() {
+      let user = JSON.parse(this.$store.getters.user)
+      this.userLoggedInRoles = user.roles
+      this.getUserRoles()
+      this.checkAdmin()
+    },
+    getUserRoles() {
+      this.userLoggedInRoles.forEach((rol, index) => {
+        this.roles[index] = this.userLoggedInRoles[index].nombre;
+      });
+    },
+    checkAdmin() {
+      if (this.roles.includes('ROLE_ADMIN')) {
+        this.empleadoAdmin = true
+      }
+      else {
+        this.empleadoAdmin = false
+      }
+    },
     activarSpinner(){
       this.dialogLoadSpinner = true
     },
@@ -154,7 +182,7 @@ export default {
       }
     },
     addItem() {
-      this.$router.push('/intranet/gestionProyectos/proyecto/');
+      this.$router.push('/intranet/gestionProyectos/proyecto');
     },
     editItem(item) {
       this.editedIndex = this.projectsItems.indexOf(item)
@@ -164,19 +192,131 @@ export default {
 
     },
 
+    deleteItem(item) {
+      this.editedIndex = this.projectsItems.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.gestionAvisos(
+        "question",
+        this.$t("tDeactivateItem"),
+        this.$t("lDeactivateProject"),
+        true,
+        true
+      );
+      this.$refs.modalDialog.popUpPromise().then((result) => {
+        if (result.isConfirmed) {
+          this.deleteItemConfirm();
+        } else if (result.isDismissed) {
+          //this.closeDelete();
+        }
+      });
+    },
+
+    deleteProject(){
+      this.activarSpinner();
+      this.message = this.$t("lPerformingOperation");
+      gestionProyectosService
+        .updateFechaBaja(this.editedItem.proyecto.idProyecto)
+        .then(() => {
+          this.desactivarSpinner();
+          this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
+          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
+          this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
+          // this.gestionAvisos(
+          //   "success",
+          //   this.$t("tOkAlert"),
+          //   this.$t("lDeleteAlert"),
+          //   false,
+          //   false
+          // );
+        })
+        .catch((error) => {
+          console.log(error);
+          this.desactivarSpinner();
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.data["errorKey"]),
+            false,
+            false
+          );
+        });
+    },
+
+    deleteItemConfirm() {
+      this.deleteProject();
+      //this.closeDelete();
+    },
+
+    activeItem(item) {
+      this.editedIndex = this.projectsItems.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateItemConfirm();
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+          
+    },
+
+    activeProject(){
+      this.activarSpinner();
+      this.message = this.$t("lPerformingOperation");
+      gestionProyectosService
+        .borrarFechaBaja(this.editedItem.proyecto.idProyecto)
+        .then(() => {
+          this.desactivarSpinner();
+          this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
+          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
+          this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
+          // this.gestionAvisos(
+          //   "success",
+          //   this.$t("tOkAlert"),
+          //   this.$t("lDeleteAlert"),
+          //   false,
+          //   false
+          // );
+        })
+        .catch((error) => {
+          console.log(error);
+          this.desactivarSpinner();
+          this.gestionAvisos(
+            "success",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.data["errorKey"]),
+            false,
+            false
+          );
+        });
+    },
+    activateItemConfirm(){
+      this.activeProject();
+    },
+
+
     updatePage(pageOptions){
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
           this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
           this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido, pageOptions)
     },
-    getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
+    getProjects(filterActive, UE, code, name, originProject, startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
-      if(pageOptions == undefined){
+
+      /*****************************************************************************************
+       * Modificación: para que se quede guardado el número de items por página seleccionado,  *
+       * se guarda el último valor en "itemsPerPage", así se carga siempre el último valor.    *
+       *****************************************************************************************/
+
+      if (pageOptions === undefined) {
         this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 10
-      } else{
+        this.optionsTable.itemsPerPage = this.itemsPage
+      } else {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        this.itemsPage = pageOptions.itemsPerPage
       }
 
       this.loadingData = true
@@ -208,14 +348,17 @@ export default {
           filterOferta: filterOferta,
           filterPedido: filterPedido,
         }
-
+        /**
+         * Modificacion: se quita el warning al no encontrar registros, ya que en la tabla ya aparece un mensaje indicando,
+         * lo mismo y es menos invasivo para el usuario
+         */
         gestionProyectosService.retrieveProjects(params, this.$route.params.originView)
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
               if (this.projectsItems.length === 0) {
-                this.desactivarSpinner()
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
+                this.desactivarSpinner();
+               
               } else {
                 this.filteredElements = true;
               }
@@ -277,6 +420,9 @@ export default {
     },
     confirmExport(){
       this.getDataChild()
+      this.searchVariableByCode = this.searchVariableByCode === null? '' : this.searchVariableByCode;
+      this.searchVariableByName = this.searchVariableByName === null? '' : this.searchVariableByName;
+      this.proyectosPadreSelectedIds = this.proyectosPadreSelectedIds === null? '' : this.proyectosPadreSelectedIds;
       if(this.unidadesEjecucionSelectedIds.toString().length == 0 &&
           this.rtsSelectedIds.toString().length == 0 &&
           this.rcsSelectedIds.toString().length == 0 &&
@@ -367,6 +513,7 @@ export default {
             this.estadosProyecto = response.data
           })
           .catch((error) => {
+            console.log(error.response);
             this.gestionAvisos('error',this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false )
           })
@@ -424,16 +571,21 @@ export default {
     }
   },
   computed: {
-        pageTitle () {
+    pageTitle () {
       return this.$route.meta.title
     },
+    getFlagExport(){
+      return this.projectsItems.length > 0;
+    }
   },
   mounted() {
     this.getEstadosProyecto()
     this.getProjects(this.filterActive,'', '','','','','','','' ,'',
         '',
         '','','','','', false,false,false)
+    this.getUserLoggedInRolesAndIdCia();
   }
 }
 </script>
+
 

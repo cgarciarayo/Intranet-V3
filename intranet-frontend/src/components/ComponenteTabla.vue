@@ -257,9 +257,7 @@
         </table>
       </v-row>
       <v-row v-if="messageOverlaps" class="ml-4">
-        <span
-          >Coincidencias de periodos de vacaciones con el resto del equipo</span
-        >
+        <span>Coincidencias de periodos de vacaciones con el resto del equipo</span>
       </v-row>
 
       <v-row
@@ -279,16 +277,11 @@
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex"
-            >{{ elements.length }} {{ $t("lElementsFounded") }}</v-subheader
-          >
-          <p
-            v-if="deshabilitarPaginacion(pageCount)"
-            class="mb-0 mt-3 pr-0 hide_element1000px"
-          >
+            >{{ elements.length }} {{ $t("lElementsFounded") }}</v-subheader>
+          <p class="mb-0 mt-3 pr-0 hide_element1000px">
             {{ $t("lGoToPage") }}
           </p>
           <v-select
-            v-if="deshabilitarPaginacion(pageCount)"
             v-model="page"
             :items="getArrayNumPages(pageCount)"
             class="px-3 mr-1 mt-2 py-0"
@@ -298,6 +291,7 @@
       </v-row>
       <v-data-table
         v-if="historial"
+        :no-data-text="customNoDataText"
         :headers="headers"
         :disable-sort="false"
         :items="elements"
@@ -306,7 +300,7 @@
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
         :loading="this.loadingData"
-        class="elevation-0 table mt-3 mb-3 pb-3"
+        class="elevation-0 table mt-3 mb-3"
         :class="{
           headerTablaDark: isDark,
           headerTablaLight: !isDark,
@@ -317,9 +311,20 @@
         :search="dataSearched"
         :no-results="this.elements.length === 0"
         :header-props="{ sortIcon: null }"
-        :no-data-text="this.$t('tNoDataAvailable')"
         :item-class="itemClass"
       >
+        <template #[`header.estado.nombre`]="{ header }" v-if="flagTooltipEstado">
+          <v-tooltip bottom max-width="400">
+            <template v-slot:activator="{ on, attrs }">
+              <span
+                v-bind="attrs"
+                v-on="on"
+              >{{ header.text }}</span>
+            </template>
+            <span>{{ $t('lStateDescription') }}</span>
+          </v-tooltip>
+        </template>
+
         <template #[`header.nombreActividad`]="{ header }" v-if="infoActividad">
           <div class="d-flex flex-row justify-start help-button">
             <v-icon
@@ -357,6 +362,9 @@
         </template>
 
         <!-- PUESTOS -->
+        <template #[`item.fechaInicioAplicacion`]="{ item }">
+          <span>{{ formatDateFechaAlta(item.fechaInicioAplicacion) }}</span>
+        </template>
         <template #[`item.costeHora`]="{ item }">
           <span>{{ item.costeHora }} </span>
         </template>
@@ -364,6 +372,7 @@
           <span v-if="item.conRentabilidad">{{ "Si" }} </span>
           <span v-else>{{ "No" }} </span>
         </template>
+
         <!-- Sobreesfuerzo -->
         <template #[`item.emSolicitor`]="{ item }">
           <tooltip-tabla
@@ -386,7 +395,6 @@
           ></tooltip-tabla>
         </template>
          
-        
         <!-- Dias de sobreesfuerzo -->
         <template #[`item.estadoSolicitud`]="{ item }">
           <badge
@@ -421,11 +429,31 @@
           </badge>
         </template>
 
-        <!-- Validacion sobreesfuerzo -->
+        <template #[`item.estadoValidada`]="{ item }">
+          <div class="d-flex justify-center">
+            <v-tooltip bottom>
+                <template #activator="{ on, attrs }">
+                  <v-btn
+                    icon
+                    small
+                    color="red"
+                    @click="confirmarRechazo(item)"
+                    v-bind="attrs"
+                    v-on="on"
+                  >
+                    <v-icon>mdi-close-circle-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{ $t("bReject") }}</span>
+              </v-tooltip>
+          </div> 
+        </template>
+
         <template #[`item.validarSobreesfuerzo`]="{ item }">
           <v-tooltip bottom>
             <template #activator="{ on, attrs }">
-              <v-btn
+              <v-btn v-if="flagValidacionSobreesfuerzo"
+                :disabled="item.estadoSolicitud.estado === 'Cancelada' || item.estadoSolicitud.estado === 'Validada' || item.estadoSolicitud.estado === 'Rechazada'"
                 icon
                 small
                 color="green"
@@ -438,6 +466,7 @@
             </template>
             <span>{{ $t("tValidate") }}</span>
           </v-tooltip>
+         
           <v-tooltip bottom>
             <template #activator="{ on, attrs }">
               <v-btn
@@ -1058,11 +1087,6 @@
             :tooltipText="item.url"
             textMaxLength="25"
           ></tooltip-tabla>
-          <!--<tooltip-tabla
-            v-if="flagOfertas"
-            :tooltipText="getLastURLITEM(item.url)"
-            textMaxLength="25"
-          ></tooltip-tabla>-->
            <a v-if="flagOfertas" @click="downloadOffer(item.idOferta)" style="cursor: pointer">
            {{ getLastURLItem(item.url) }}
            </a>
@@ -1443,6 +1467,12 @@
             :type="'solicitudRechazada'"
           >
           </badge>
+          <badge
+            v-if="item.nombreEstado === 'Modificada'"
+            :title="item.nombreEstado"
+            :type="'solicitudModificada'"
+          >
+          </badge>
         </template>
         <template #[`item.fechaJornada`]="{ item }">
           {{
@@ -1540,9 +1570,6 @@
             <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
         </template>
-        <!-- <template v-if="flagVacacionesPasadas"  #[`item.empleado`]="{ item }">
-          {{ item.empleado }}
-        </template> -->
         <!-- actions to menu for redirect -->
         <template v-if="redirect" #[`item.actions`]="{ item }">
           <v-icon
@@ -1567,10 +1594,9 @@
                 @click="callDelete(item)"
                 style="color: red"
                 :disabled="
-                  item.solicitudesVacaciones.estadoVacaciones.estado !==
-                    'Pendiente' &&
-                  item.solicitudesVacaciones.estadoVacaciones.estado !==
-                    'Validada'
+                  item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
+                  item.solicitudesVacaciones.estadoVacaciones.estado !== 'Disfrutada' && 
+                  item.solicitudesVacaciones.estadoVacaciones.estado !==    'Validada' 
                 "
                 v-bind="attrs"
                 v-on="on"
@@ -1694,9 +1720,33 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)">
+              <v-list-item @click="editItem(item)"
+              v-if="
+                  (item.fechaBaja == null || item.idCiaUsuarioBaja == null) &&
+                  callEdit
+                ">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t("bEdit") }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item @click="deleteItem(item)"
+                v-if="
+                  (item.fechaBaja == null || item.idCiaUsuarioBaja == null) &&
+                  callEdit
+                ">
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t("bDeactivate") }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item
+                @click="activeItem(item)"
+                v-if="
+                  (item.fechaBaja != null || item.idCiaUsuarioBaja != null) &&
+                  callEdit
+                "
+              >
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t("ttActivate") }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -1722,6 +1772,17 @@
                   <v-list-item-title>{{ $t("ttEdit") }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
+              <v-list-item
+              @click="editAddPeriod(item)"
+              v-if="
+                callAdd &&
+                !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)
+              "
+            >
+              <v-list-item-content>
+                <v-list-item-title>{{ $t("ttAdd") }}</v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
               <v-list-item
                 @click="activeItem(item)"
                 v-if="
@@ -1784,16 +1845,14 @@
         </v-col>
         <v-col cols="auto" class="custom-pagination">
           <v-pagination
-            v-if="deshabilitarPaginacion(pageCount)"
             v-model="page"
             :length="pageCount"
-            :total-visible="5"
+            :total-visible="7"
             class="mt-n2"
           ></v-pagination>
         </v-col>
         <v-col
           cols="auto"
-          v-if="deshabilitarPaginacion(pageCount)"
           class="mr-0"
         >
           <v-row justify="end">
@@ -1848,10 +1907,12 @@ export default {
     callEdit: { type: Function },
     callActiveItem: { type: Function },
     callDelete: { type: Function },
+    callAdd: { type: Function },
     search: { type: String },
     itemClass: { type: Function },
     viewAlarm: { type: Boolean, default: false },
     redirect: { type: Boolean },
+    flagTooltipEstado: { type: Boolean},
     flagTitleWithRent: { type: Boolean },
     flagTitleWithoutRent: { type: Boolean },
     flagTitle: { type: Boolean },
@@ -1880,6 +1941,8 @@ export default {
     callReject: { type: Function },
     callEmail: { type: Function },
     flagValidacionVacacionesPL: { Type: Boolean },
+    flagValidacionSobreesfuerzo: { Type: Boolean },
+    flagSobreesfuerzoValidadas: { Type: Boolean },
     flagValidacionVacacionesManager: { Type: Boolean },
     flagHistorialVacaciones: { Type: Boolean },
     flagOfertas: { type: Boolean },
@@ -2103,7 +2166,16 @@ export default {
 
       return result.format(value);
     },
+    isDatePastOneMonth(date){
+    let date2 = new Date(date)
+    let today = new Date();
+    let mesEnMilis = 30*24*60*60*1000;
+    console.log(date.getTime())
+    let fechaUnMesAntes = new Date(date2.getTime() - mesEnMilis);
 
+    // Comparar si la fecha está en el rango de hace un mes hasta hoy
+    return (today - fechaUnMesAntes) > mesEnMilis;
+    },
     colorStates(item) {
       switch (item.estadoImputacion.idEstadoImputacion) {
         case 1:
@@ -2122,6 +2194,9 @@ export default {
     },
     editItem(item) {
       this.callEdit(item);
+    },
+    editAddPeriod(item) {
+      this.callAdd(item);
     },
     activeItem(item) {
       this.callActiveItem(item);
@@ -2151,7 +2226,7 @@ export default {
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
-            this.$t("lEditAlert"),
+            item.estado ? this.$t("lActiveAlarm") : this.$t("lNotActiveAlarm") ,
             false,
             false
           );
@@ -2293,6 +2368,14 @@ export default {
     },
   },
   computed: {
+    customNoDataText(){
+      if ((this.flagValidacionVacacionesPL || this.flagValidacionVacacionesManager) && !this.flagValidacionSobreesfuerzo){
+        return this.$t('lNoHolidaysValidation');
+      }
+      else{
+        return this.$t('tNoDataAvailable');
+      }
+    },
     searchData: {
       get: function () {
         return this.search;
@@ -2377,7 +2460,10 @@ export default {
 };
 </script>
 <style scoped>
-.v-data-table .v-data-table__wrapper table thead tr th {
-  font-size: 14px !important;
-}
+  .v-data-table .v-data-table__wrapper table thead tr th {
+    font-size: 14px !important;
+  }
+  .v-data-table .v-data-table__wrapper table td {
+    padding: 0 15px 0 0;
+  }
 </style>

@@ -17,7 +17,7 @@
         :persistent="isPersistent">
     </dialog-avisos>
     <componente-cabecera :page-title="pageTitle"
-                         @datosParaBuscar="buscarInformacion"
+                         :filter-search-function="buscarInformacion"
                          :flag-search-with-pagination="true"
                          :add-function="addItem">
     </componente-cabecera>

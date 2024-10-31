@@ -6,6 +6,4 @@ import lombok.Data;
 public class UsernamePasswordDTO {
     private String username;
     private String password;
-
-    private String seed;
 }

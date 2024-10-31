@@ -3,15 +3,14 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
+import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @CrossOrigin
@@ -27,7 +26,6 @@ public class AlarmaController {
      *
      * @param alarmaService alarmaService
      */
-    @Autowired
     public AlarmaController(AlarmaService alarmaService) {
         this.alarmaService = alarmaService;
     }
@@ -38,7 +36,6 @@ public class AlarmaController {
      * @param alAlarmas la alarma recibida de front
      * @return Un ResponseEntity con la alarma creada o el error correspondiente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> createAlarm(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
@@ -53,7 +50,6 @@ public class AlarmaController {
      */
     @GetMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<List<AlAlarmas>> getAllAlarmas(@RequestParam boolean filterActive) {
         return ResponseEntity.ok(alarmaService.getAllAlarmas(filterActive));
     }
@@ -67,7 +63,6 @@ public class AlarmaController {
      * @param alAlarmas alarma existente con datos nuevos
      * @return ResponseEntity con la alarma creado y/o la respuesta pertinente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
@@ -93,12 +88,27 @@ public class AlarmaController {
      * Devuelve NOT_FOUND si la alarma que se intento dar de baja no existe <br>
      *
      * @param idAlarma id del probabilidad de ventas a dar de baja
-     * @return ResponseEntity con la alarma dado de baja y/o la respuesta pretinente
+     * @return ResponseEntity con la alarma dado de baja y/o la respuesta pertinente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
-    @PutMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
+    @DeleteMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) throws IntranetException {
         return ResponseEntity.ok(alarmaService.deleteAlarma(idAlarma));
+    }
+
+    @PutMapping(value = ApiConstants.ALARMACONTROLLER_ACTIVAR_ALARMAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AlAlarmas> activarAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info(LogConstants.LOG_ALARMA_ACTIVE, userLoggedIn, RequestMethod.PUT, alAlarmas.getIdAlarma());
+
+            AlAlarmas retrievedAlarmas = alarmaService.activarAlarma(alAlarmas, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(AlAlarmas.class.getName(),
+                    alAlarmas.getIdAlarma().toString())).body(retrievedAlarmas);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 }

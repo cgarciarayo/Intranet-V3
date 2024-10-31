@@ -5,9 +5,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.sql.Date;
 
 @Data
@@ -32,6 +32,8 @@ public class FichaProyectoDTO {
 
     private Date fechaArranqueProyecto;
 
+    private Date fechaBaja;
+
     @NotNull
     @NotBlank(message = LogConstants.LOG_PLACE_NULL)
     private String lugar;
@@ -51,6 +53,8 @@ public class FichaProyectoDTO {
     private String nombreCliente;
     @NotNull(message = LogConstants.LOG_VALID_EJECUTION)
     private Integer idUnidadEjecucion;
+
+    private Integer idLineaNegocio;
 
     @NotNull
     private Integer idCiaRT;
@@ -73,15 +77,17 @@ public class FichaProyectoDTO {
     private String nombreCompania;
 
     public FichaProyectoDTO(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin,
-                            Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre,
+                            Date fechaGarantia, Date fechaBaja, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre,
                             String nombreProyectoPadre, Integer idCliente, String nombreCliente, Integer idUnidadEjecucion,
                             Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo,
-                            Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania, Date fechaArranqueProyecto) {
+                            Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania, Date fechaArranqueProyecto,
+                            Integer idLineaNegocio) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.fechaGarantia = fechaGarantia;
+        this.fechaBaja = fechaBaja;
         this.fechaArranqueProyecto = fechaArranqueProyecto;
         this.lugar = lugar;
         this.observaciones = observaciones;
@@ -98,5 +104,6 @@ public class FichaProyectoDTO {
         this.idTipoGestorDocumental = idTipoGestorDocumental;
         this.idCompania = idCompania;
         this.nombreCompania = nombreCompania;
+        this.idLineaNegocio = idLineaNegocio;
     }
 }

@@ -7,15 +7,15 @@
         <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
       </v-row>
       <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-        <v-subheader class="pr-5 d-none d-md-flex">{{ elements.length -1 }} {{$t('lElementsFounded')}}</v-subheader>
+        <v-subheader class="pr-5 d-none d-md-flex">{{ elements.length }} {{$t('lElementsFounded')}}</v-subheader>
         <p class="mb-0 mt-3 pr-0 hide_element1300px">{{$t('lGoToPage')}}</p>
-        <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
+        <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
       </v-row>
     </v-row>
     <v-data-table
         :id="!isDark ? 'tableSelecableLight' : 'tableSelecableDark'"
         :headers="headers"
-        :items="elements"
+        :items="filteredElements"
         :page.sync="page"
         :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
         headerTablaDark: isDark, headerTablaLight: !isDark, 'elevation-0': true, 'ma-1': true }"
@@ -31,7 +31,7 @@
         :single-select="selection"
         :loading-text="$t('lLoading')"
         :search="search"
-        :no-reults="elements.length===0"
+        :no-reults="filteredElements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :options="options"
         @input="saveObjects"
@@ -132,10 +132,7 @@ export default {
       return range(1, value, 1);
     },
     deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-      return true
+      return pageCount != 1;
     },
     getNombreCompleto(item){
       return item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido
@@ -162,6 +159,19 @@ export default {
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
+    },
+    // Propiedad computada que filtra los elementos según el término de búsqueda
+    filteredElements() {
+      if (!this.search) {
+        return this.elements; // Si no hay búsqueda, devuelve todos los elementos
+      }
+      return this.elements.filter(item => {
+        // Aquí ajusta según los campos que quieras buscar
+        const searchLower = this.search.toLowerCase();
+        return Object.values(item).some(value =>
+          String(value).toLowerCase().includes(searchLower)
+        );
+      });
     }
   },
   mounted(){

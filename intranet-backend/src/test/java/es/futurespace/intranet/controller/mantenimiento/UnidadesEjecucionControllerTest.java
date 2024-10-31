@@ -6,13 +6,15 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -25,6 +27,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+@ExtendWith(MockitoExtension.class)
 public class UnidadesEjecucionControllerTest {
 
     @InjectMocks
@@ -32,11 +35,6 @@ public class UnidadesEjecucionControllerTest {
 
     @Mock
     private UnidadesEjecucionService unidadesEjecucionService;
-
-    @Before
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testGetAll() {
@@ -51,11 +49,11 @@ public class UnidadesEjecucionControllerTest {
                     .thenReturn(unidadesEjecucionList);
             result = unidadesEjecucionController.getAll();
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result);
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result);
     }
 
     @Test
@@ -81,11 +79,11 @@ public class UnidadesEjecucionControllerTest {
                     StringUtils.EMPTY
             );
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assert.assertNotNull(Objects.requireNonNull(response.getBody()).getContent());
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertNotNull(Objects.requireNonNull(response.getBody()).getContent());
 
 
 
@@ -104,11 +102,11 @@ public class UnidadesEjecucionControllerTest {
                     .thenReturn(unidadesEjecucion);
             result = unidadesEjecucionController.updateUnidadEjecucion(unidadesEjecucion);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result);
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result);
     }
 
     @Test
@@ -133,14 +131,14 @@ public class UnidadesEjecucionControllerTest {
             result2 = unidadesEjecucionController.searchUnidadesActivas(true);
 
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertNotNull(result1);
+        Assertions.assertEquals(HttpStatus.OK, result1.getStatusCode());
+        Assertions.assertNotNull(result1);
 
-        Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertNotNull(result2);
+        Assertions.assertEquals(HttpStatus.OK, result2.getStatusCode());
+        Assertions.assertNotNull(result2);
     }
 
     @Test
@@ -156,11 +154,11 @@ public class UnidadesEjecucionControllerTest {
                     .thenReturn(unidadesEjecucion);
             result = unidadesEjecucionController.deleteUnidadEjecucion(0);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result);
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result);
 
     }
 

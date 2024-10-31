@@ -1,9 +1,7 @@
 package es.futurespace.intranet.entity.fichajes;
 
-
 import lombok.Data;
-
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Entidad de la tabla AC_TIPO_FICHAJE con sus campos correspondientes tipoFichaje y nombre

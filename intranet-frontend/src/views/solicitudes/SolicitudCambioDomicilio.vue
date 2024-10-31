@@ -18,38 +18,38 @@
         <div v-if="pageTitle"><h2>{{ this.tabs === 1 ? 'Domicilio Provisional' : 'Domicilio Habitual' }}</h2></div>
       </v-row>
       <v-row class="mt-5 mb-5 ml-0">
-        <span class="font-weight-bold mr-3">Dirección:</span>
+        <span class="font-weight-bold mr-3">{{ $t('lAddress') }}:</span>
         <span>{{ this.tabs === 1 ? domProvisional.direccion : domHabitual.direccion }}</span>
       </v-row>
       <v-row class="mt-5" :class="this.tabs === 1 ? 'mb-5' : ''">
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">C.P:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lCountryCode') }}:</span>
           <span>{{ this.tabs === 1 ? domProvisional.codigoPostal : domHabitual.codigoPostal }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">País:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lCountry') }}:</span>
           <span>{{ this.tabs === 1 ? this.getPais(domProvisional.idPais) : this.getPais(domHabitual.idPais) }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">Provincia:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lProvince') }}:</span>
           <span>{{
               this.tabs === 1 ? this.getProvincia(domProvisional.idProvincia) : this.getProvincia(domHabitual.idProvincia)
             }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">Localidad:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lCity') }}:</span>
           <span>{{ this.tabs === 1 ? domProvisional.localidad : domHabitual.localidad }}</span>
         </v-col>
       </v-row>
 
       <v-row class="mt-5" v-if="this.tabs === 1">
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">Fecha inicio:</span>
-          <span>{{ domProvisional.fechaInicio }}</span>
+          <span class="font-weight-bold mr-3">Fecha Inicio:</span>
+          <span>{{ cambiarFormatoFecha(domProvisional.fechaInicio) }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">Fecha fin</span>
-          <span>{{ domProvisional.fechaFin }}</span>
+          <span class="font-weight-bold mr-3">Fecha Fin:</span>
+          <span>{{ cambiarFormatoFecha(domProvisional.fechaFin) }}</span>
         </v-col>
       </v-row>
 
@@ -94,13 +94,19 @@
                         class="text-field-class"
                         v-model.trim="editedHabitual.direccion"
                         :rules="[rules.validations.required, rules.length100ValidationMax]"
-                        :label="$t('lAddress')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         counter="100"
                         :maxlength="100"
                         append-icon="mdi-map-marker-outline"
                         type="text"
-                    ></v-text-field>
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddress') }}
+                        <span class="red-text">*</span>
+                      </div>
+                    </template>
+                  </v-text-field>
                   </v-col>
                 </v-row>
 
@@ -112,12 +118,19 @@
                         class="text-field-class"
                         v-model.trim="editedHabitual.codigoPostal"
                         :rules="[rules.validations.required, rules.validations.numeric]"
-                        :label="$t('lPostalCode')" :placeholder="$t('lRequiredPlaceholder')"
+                        :placeholder="$t('lRequiredPlaceholder')"
                         counter="32"
                         :maxlength="32"
                         append-icon="mdi-mailbox-up-outline"
                         type="text"
-                    ></v-text-field>
+                    >
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lPostalCode') }}
+                          <span class="red-text">*</span>
+                        </div>
+                      </template>
+                    </v-text-field>
                   </v-col>
                   <!-- Pais -->
                   <v-col cols="12" md="3" sm="6">
@@ -129,10 +142,16 @@
                         v-model="editedHabitual.idPais" :placeholder="$t('lRequiredPlaceholder')"
                         :items="paises"
                         :rules="[rules.validations.required]"
-                        :label="$t('lCountry')"
                         append-icon="mdi-map-marker-outline"
                         @change="editedHabitual.idPais !== 79 ? editedHabitual.idProvincia = 1: editedHabitual.idProvincia"
-                    ></v-autocomplete>
+                    >
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lCountry') }}
+                          <span class="red-text">*</span>
+                        </div>
+                      </template>
+                    </v-autocomplete>
                   </v-col>
                   <!-- Provincia -->
                   <v-col cols="12" md="3" sm="6">
@@ -144,10 +163,16 @@
                         v-model="editedHabitual.idProvincia"
                         :items="provincias"
                         :rules="[rules.validations.required]"
-                        :label="$t('lProvince')" :placeholder="$t('lRequiredPlaceholder')"
+                        :placeholder="$t('lRequiredPlaceholder')"
                         append-icon="mdi-map-marker-outline"
                         :disabled="editedHabitual.idPais == null || editedHabitual.idPais !== 79"
-                    ></v-autocomplete>
+                    >
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lProvince') }}
+                        </div>
+                      </template>
+                    </v-autocomplete>
                   </v-col>
                   <!-- Localidad -->
                   <v-col cols="12" md="3" sm="6">
@@ -156,12 +181,19 @@
                         class="text-field-class"
                         v-model.trim="editedHabitual.localidad"
                         :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
-                        :label="$t('lCity')" :placeholder="$t('lRequiredPlaceholder')"
+                        :placeholder="$t('lRequiredPlaceholder')"
                         counter="50"
                         :maxlength="50"
                         append-icon="mdi-map-marker-outline"
                         type="text"
-                    ></v-text-field>
+                    >
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lCity') }}
+                          <span class="red-text">*</span>
+                        </div>
+                      </template>
+                    </v-text-field>
                   </v-col>
                 </v-row>
               </v-card-text>
@@ -182,12 +214,18 @@
                         class="text-field-class"
                         v-model.trim="editedProvisonal.direccion"
                         :rules="[rules.validations.required, rules.length100ValidationMax, rules.validations.alphanumericPlus]"
-                        :label="$t('lAddress')"
                         counter="100"
                         :maxlength="100"
                         append-icon="mdi-map-marker-outline"
                         type="text"
-                    ></v-text-field>
+                    >
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lAddress') }}
+                          <span class="red-text">*</span>
+                        </div>
+                      </template>
+                    </v-text-field>
                   </v-col>
                 </v-row>
 
@@ -199,12 +237,18 @@
                         class="text-field-class"
                         v-model.trim="editedProvisonal.codigoPostal"
                         :rules="[rules.validations.required, rules.validations.numeric]"
-                        :label="$t('lPostalCode')"
                         counter="32"
                         :maxlength="32"
                         append-icon="mdi-mailbox-up-outline"
                         type="text"
-                    ></v-text-field>
+                    >
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lPostalCode') }}
+                          <span class="red-text">*</span>
+                        </div>
+                      </template>
+                    </v-text-field>
                   </v-col>
                   <!-- Pais -->
                   <v-col cols="12" md="3" sm="6">
@@ -216,10 +260,16 @@
                         v-model="editedProvisonal.idPais"
                         :items="paises"
                         :rules="[rules.validations.required]"
-                        :label="$t('lCountry')"
                         append-icon="mdi-map-marker-outline"
                         @change="editedProvisonal.idPais !== 79 ? editedProvisonal.idProvincia = 1: editedProvisonal.idProvincia"
-                    ></v-autocomplete>
+                    >
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lCountry') }}
+                          <span class="red-text">*</span>
+                        </div>
+                      </template>
+                    </v-autocomplete>
                   </v-col>
                   <!-- Provincia -->
                   <v-col cols="12" md="3" sm="6">
@@ -231,10 +281,15 @@
                         v-model="editedProvisonal.idProvincia"
                         :items="provincias"
                         :rules="[rules.validations.required]"
-                        :label="$t('lProvince')"
                         append-icon="mdi-map-marker-outline"
                         :disabled="editedProvisonal.idPais == null || editedProvisonal.idPais !== 79"
-                    ></v-autocomplete>
+                    >
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lProvince') }}
+                        </div>
+                      </template>
+                    </v-autocomplete>
                   </v-col>
                   <!-- Localidad -->
                   <v-col cols="12" md="3" sm="6">
@@ -243,12 +298,18 @@
                         class="text-field-class"
                         v-model.trim="editedProvisonal.localidad"
                         :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
-                        :label="$t('lCity')"
                         counter="50"
                         :maxlength="50"
                         append-icon="mdi-map-marker-outline"
                         type="text"
-                    ></v-text-field>
+                    >
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lCity') }}
+                          <span class="red-text">*</span>
+                        </div>
+                      </template>
+                    </v-text-field>
                   </v-col>
                 </v-row>
                 <v-row>
@@ -260,7 +321,7 @@
                         :close-on-content-click="false"
                         transition="scale-transition"
                         offset-y
-                        max-width="300"
+                        min-width="350px"
                     >
                       <template v-slot:activator="{ on, attrs }">
                         <v-text-field
@@ -270,18 +331,26 @@
                             :rules="[rules.validations.required]"
                             append-icon="mdi-calendar-month"
                             @click:append="on.click"
-                            :label="$t('lStartDate')"
                             readonly
                             v-bind="attrs"
                             v-on="on"
-                        ></v-text-field>
+                        >
+                          <template v-slot:label>
+                            <div>
+                              {{ $t('lStartDateShort') }}
+                              <span class="red-text">*</span>
+                            </div>
+                          </template>
+                        </v-text-field>
                       </template>
                       <v-date-picker
                           @input="modalInit = false"
                           v-model="editedProvisonal.fechaInicio"
                           :max="editedProvisonal.fechaFin"
-                          full-width
+                          first-day-of-week="1"
+                          width="350px"
                           locale="es-ES"
+                          clearable=true
                       >
                       </v-date-picker>
                     </v-menu>
@@ -294,7 +363,7 @@
                         :close-on-content-click="false"
                         transition="scale-transition"
                         offset-y
-                        max-width="300"
+                        min-width="350px"
                     >
                       <template v-slot:activator="{ on, attrs }">
                         <v-text-field
@@ -303,6 +372,7 @@
                             :value="setSeparatorToDatePickerDays(editedProvisonal.fechaFin)"
                             append-icon="mdi-calendar-month"
                             @click:append="on.click"
+                            clearable
                             :label="$t('lEndDate')"
                             :disabled="!editedProvisonal.fechaInicio"
                             readonly
@@ -314,9 +384,12 @@
                           @input="modalFin = false"
                           v-model="editedProvisonal.fechaFin"
                           :min="editedProvisonal.fechaInicio"
-                          full-width
+                          width="350px"
+                          first-day-of-week="1"
                           locale="es-ES"
+                          clearable=true
                       >
+                        
                       </v-date-picker>
                     </v-menu>
                   </v-col>
@@ -328,7 +401,11 @@
       </v-tabs-items>
 
       <v-row class="mt-1 justificacion-botonera">
-        <v-btn class="mr-2" color="primary" @click="validateForm">{{ $t('bSave') }}</v-btn>
+        <v-btn class="mr-2" color="primary" @click="resetAmbos">{{ $t('bReset') }}</v-btn>
+        <v-btn class="mr-2" color="primary" :disabled="tabs == 1 ? !editedProvisonal.direccion || !editedProvisonal.codigoPostal || 
+        !editedProvisonal.idPais || !editedProvisonal.localidad || !editedProvisonal.fechaInicio
+        : !editedHabitual.direccion || !editedHabitual.codigoPostal || 
+        !editedHabitual.idPais || !editedHabitual.localidad" @click="validateForm">{{ $t('bSave') }}</v-btn>
       </v-row>
     </v-card>
   </div>
@@ -436,11 +513,23 @@ export default {
   },
 
   methods: {
+    cambiarFormatoFecha(fecha) {
+      // Divide la fecha en partes (Año, Mes, Día)
+      let partes = fecha.split("-");
+      
+      // Reorganiza las partes en el formato DD-MM-AAAA
+      let nuevaFecha = `${partes[2]}-${partes[1]}-${partes[0]}`;
+      
+      return nuevaFecha;
+    },
+
     getPais(idPais) {
+      if (this.paises.length === 0) return ''
       const pais = this.paises.find(element => element.idPais === idPais)
       return pais.nombre
     },
     getProvincia(idProvincia) {
+      if (this.provincias.length === 0) return ''
       const provincia = this.provincias.find(element => element.idProvincia === idProvincia)
       return provincia.nombre
     },
@@ -464,7 +553,6 @@ export default {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.getDomicilios()
     },
-
     retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
@@ -478,7 +566,7 @@ export default {
     },
     showDomHabitual() {
       this.resetDomProvisional()
-      this.$refs.formDomProvisional.reset()
+      //this.$refs.formDomProvisional.reset()
       /*
       if (JSON.stringify(this.editedProvisonal) !== JSON.stringify(this.domProvisional)  && this.$refs.formDomProvisional.validate()) {
         this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), true, true)
@@ -499,7 +587,7 @@ export default {
     },
     showDomProvisional() {
       this.resetDomHabitual()
-      this.$refs.formDomHabitual.reset()
+      //this.$refs.formDomHabitual.reset()
       /*
       if (JSON.stringify(this.editedHabitual) !== JSON.stringify(this.domHabitual) && this.$refs.formDomHabitual.validate()) {
         this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), true, true)
@@ -507,7 +595,6 @@ export default {
             .then((result) => {
               if (result.isConfirmed && this.$refs.formDomHabitual.validate()) {
                 this.$refs.formDomHabitual.reset()
-                console.log(this.editedHabitual)
                 this.saveDomicilio(this.editedHabitual)
               } else if (result.isDenied) {
                 Object.assign(this.editedHabitual, this.domHabitual)
@@ -603,12 +690,20 @@ export default {
 
 
     },
+    resetAmbos(){
+      this.resetDomHabitual()
+      this.resetDomProvisional()
+    },
     resetDomHabitual() {
       for (let i in this.editedHabitual) {
         delete this.editedHabitual[i]
       }
       this.editedHabitual.idDomicilio = this.domHabitual.idDomicilio
       this.editedHabitual.idTipoDomicilio = this.domHabitual.idTipoDomicilio
+      
+      if(this.domHabitual.direccion === null){
+        this.editedHabitual.idCiaEmpleado = null
+      }
       this.$refs.formDomHabitual.reset()
     },
     resetDomProvisional() {
@@ -617,7 +712,14 @@ export default {
       }
       this.editedProvisonal.idDomicilio = this.domProvisional.idDomicilio
       this.editedProvisonal.idTipoDomicilio = this.domProvisional.idTipoDomicilio
-      this.$refs.formDomProvisional.reset()
+      
+      if(this.domProvisional.direccion === null){
+        this.editedProvisonal.idCiaEmpleado = null
+      }
+
+      if (this.$refs.formDomProvisional !== undefined) {
+        this.$refs.formDomProvisional.reset()
+      }
     }
   },
 
@@ -635,6 +737,17 @@ export default {
 </script>
 
 <style>
+
+.v-date-picker-table .v-btn {
+  padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+}
+
+.v-date-picker-table .v-btn:hover {
+  background-color: transparent !important; /* Elimina el fondo en hover */
+  box-shadow: none !important; /* Evita que haya sombra en hover */
+  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+}
+
 
 </style>
 

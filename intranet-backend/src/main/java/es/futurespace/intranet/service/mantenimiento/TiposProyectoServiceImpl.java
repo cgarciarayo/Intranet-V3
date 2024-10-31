@@ -7,7 +7,6 @@ import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -20,7 +19,6 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
 
     private final TipoProyectoRepository tipoProyectoRepository;
 
-    @Autowired
     public TiposProyectoServiceImpl(TipoProyectoRepository tipoProyectoRepository, AuthenticationFacade principal) {
         this.tipoProyectoRepository = tipoProyectoRepository;
         this.principal = principal;
@@ -59,9 +57,8 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
      */
     @Override
     public CtTiposProyecto createTipoProyectos(CtTiposProyecto ctTiposProyecto) throws IntranetException {
-        // TODO: Cambiar error por uno propio para los tipos de proyecto
         if (tipoProyectoRepository.existsByNombre(ctTiposProyecto.getNombre())) {
-            throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_ALREADY_EXISTS);
+            throw new IntranetException(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS);
         }
         ctTiposProyecto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
         return tipoProyectoRepository.save(ctTiposProyecto);
@@ -77,14 +74,16 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
      */
     @Override
     public CtTiposProyecto updateTipoProyectos(CtTiposProyecto ctTiposProyecto) throws IntranetException {
-        // TODO: Modificar errores para que pertenezcan a tipo proyectos
         CtTiposProyecto oldTipoProyecto = tipoProyectoRepository.findById(ctTiposProyecto.getIdTipoProyecto())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_CLIENTE_NOT_FOUND));
-        if (tipoProyectoRepository.existsByNombre(ctTiposProyecto.getNombre())) {
-            throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_ALREADY_EXISTS);
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PROJECT_TYPE_NOT_FOUND));
+
+        if (tipoProyectoRepository.existsByNombreAndDifferentId(ctTiposProyecto.getNombre(), ctTiposProyecto.getIdTipoProyecto())) {
+            throw new IntranetException(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS);
         }
+
         PropertyUtils.copyNonNullProperties(ctTiposProyecto, oldTipoProyecto);
         oldTipoProyecto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+
         return tipoProyectoRepository.save(oldTipoProyecto);
     }
 
@@ -98,9 +97,29 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
     @Override
     public CtTiposProyecto bajaTipoProyectos(Integer idTipoProyecto) throws IntranetException {
         CtTiposProyecto oldTipoProyecto = tipoProyectoRepository.findById(idTipoProyecto)
-                .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_CLIENTE_NOT_FOUND));
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PROJECT_TYPE_NOT_FOUND));
         oldTipoProyecto.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
         oldTipoProyecto.setFechaBaja(new Date(System.currentTimeMillis()));
         return tipoProyectoRepository.save(oldTipoProyecto);
     }
+
+    /**
+     * Método que activa una Categoría de proyecto (tipo de proyecto) que previamente se había dado de baja.
+     * @param tiposProyecto Objeto categoría de proyecto (tipo de proyecto) seleccionado.
+     * @return Devuelve la categoría de proyecto (tipo proyecto) con fecha de baja, usuario que hace la modificación y
+     * que había dado de baja en null.
+     * @throws IntranetException Llama al error en caso que no se pueda activar la categoría de proyecto (tipo proyecto).
+    */
+    @Override
+    public CtTiposProyecto ActivarTipoProyecto(CtTiposProyecto tiposProyecto) throws IntranetException {
+        CtTiposProyecto oldTiposProyecto = tipoProyectoRepository.findById(tiposProyecto.getIdTipoProyecto())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PROJECT_TYPE_NOT_FOUND));
+
+        oldTiposProyecto.setFechaBaja(null);
+        oldTiposProyecto.setIdCiaUsuarioBaja(null);
+        oldTiposProyecto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+
+        return tipoProyectoRepository.save(oldTiposProyecto);
+    }
+
 }

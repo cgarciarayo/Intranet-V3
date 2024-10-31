@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 
@@ -27,12 +27,14 @@ public interface TiposActividadRepository extends JpaRepository<CtTiposActividad
     @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad="+ ProyectosConstants.DESARROLLO_PRODUCTO+" order by tipoActividad.nombre asc ")
     List<CtTiposActividad> findTiposActividadActivosOtrosProyectos();
 
-    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad="+ ProyectosConstants.ACTIVIDAD_COMERCIAL+" or tipoActividad.idTipoActividad="+ ProyectosConstants.DESARROLLO_PRODUCTO+" order by tipoActividad.nombre asc ")
+    @Query(value = "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null and tipoActividad.idTipoActividad="+ ProyectosConstants.ACTIVIDAD_COMERCIAL+" order by tipoActividad.nombre asc ")
     List<CtTiposActividad> findTiposActividadActivosOtrosProyectosEstadoPropuesta();
 
     // Obtiene una lista de tipos de actividad activos para un rango de fechas
-    @Query(value = "SELECT ta from CtTiposActividad ta WHERE ta.fechaAlta <= :fechaFin AND (ta.fechaBaja IS NULL" +
-            " OR (ta.fechaBaja BETWEEN :fechaInicio AND :fechaFin))")
+    @Query(value = """
+            SELECT ta from CtTiposActividad ta WHERE ta.fechaAlta <= :fechaFin AND (ta.fechaBaja IS NULL\
+             OR (ta.fechaBaja BETWEEN :fechaInicio AND :fechaFin))\
+            """)
     List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(@Param("fechaInicio") Date fechaInicio,
                                                                 @Param("fechaFin") Date fechaFin);
 

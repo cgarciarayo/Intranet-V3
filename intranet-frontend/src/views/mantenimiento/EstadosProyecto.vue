@@ -5,7 +5,7 @@
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
-                         :flag-filter-active="false"
+                         :flag-filter-active="true"
                          :filter-active-function="getEstadosProyecto"
                          :add-function="addItem">
     </componente-cabecera>
@@ -30,49 +30,41 @@
                         :itemPorDefecto="defaultEstadosProyecto"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="true">
+                        :flagNombre="true"
+                        :key = "componentKey"
+                        :flagNoSpecialChar="true"
+                        >
     </componente-dialogo>
-    <!--
     <componente-tabla :elements="filteredElements" 
                       :headers="headers" 
                       :call-edit="editItem"
                       :call-delete="deleteItem" 
-                      :call-active-item="activateItem"></componente-tabla>
-                      -->
-    <ComponenteTablaPaginacionBack :headers="headers"
-                                   :elements="filteredElements"
-                                   :call-edit="editItem"
-                                   :call-delete="deleteItem"
-                                   :call-active-item="activateItem"
-                                   :total-pages="optionsTable.totalPages"
-                                   :total-items="optionsTable.totalItems"
-                                   :loading-data="loadingData"
-                                   @updateData="getEstadosProyecto"
-    ></ComponenteTablaPaginacionBack>
+                      :call-active-item="activateItem">
+    </componente-tabla>
   </div>
 </template>
 
 <script>
 import {estadosProyectoService} from '@/services/mantenimiento/estadosProyecto.service'
-//import componenteTabla from "@/components/ComponenteTabla";
+import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
-import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
+//cambio a componente tabla puesto que al hacer filtrado no funciona correctamente con componentetablapaginacionback
 
 
 export default {
   components: {
-   // componenteTabla,
+    componenteTabla,
     ComponenteCabecera,
     ComponenteDialogo,
-    ComponenteTablaPaginacionBack,
     LoadSpinner,
     dialogAvisos
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -136,6 +128,9 @@ export default {
     }
   },
   methods: {
+    forceRerender(){
+      this.componentKey += 1;
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -158,6 +153,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
       this.nuevo = false
@@ -172,13 +168,14 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
       this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.deleteItemConfirm()
+              this.editedItem = Object.assign({}, item) //Modificación: para que no aparezca el formulario pre-rellenado, solo se...
+              this.deleteItemConfirm()                 //...cogen los datos cuando se confirma el borrado.
+              
             } else if (result.isDismissed) {
               this.closeDelete()
             }
@@ -217,28 +214,17 @@ export default {
     saveItemConfirm(editedItem) {
       this.sendEstadosProyecto(editedItem)
     },
-    getEstadosProyecto(pageOptions) {
+
+    
+     getEstadosProyecto() {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
-      this.filterActive = this.$refs.componenteCabecera.filterActive
-      if (pageOptions === undefined) {
-        this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 10
-      } else {
-        this.optionsTable.page = pageOptions.page
-        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
-      }
-      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
-      optionsAux.page = optionsAux.page - 1
       this.elements = []
-      this.loadingData = true
-      estadosProyectoService.retrieveEstadosProyecto(optionsAux, this.filterActive)
+      this.filterActive = this.$refs.componenteCabecera.filterActive
+      estadosProyectoService.retrieveEstadosProyectoList(this.filterActive)
           .then((response) => {
-            this.elements = response.data.content
-            this.optionsTable.totalItems = response.data.totalElements
-            this.optionsTable.totalPages = response.data.totalPages
-            this.loadingData = false
+            this.elements = response.data
           })
           .catch((error) => {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
@@ -248,6 +234,7 @@ export default {
               this.desactivaSpinner()
             })
     },
+    
     deleteEstadosProyecto() {
       this.message = this.$t('lDeleting')
       this.activaSpinner()
@@ -284,7 +271,7 @@ export default {
       this.message = this.$t('lSaving')
       this.activaSpinner()
       this.editedItem = editedItem
-      if (this.editedItem.idEstadoProyecto === -1) {
+      if (this.editedItem.idEstadoProyecto === undefined) { // ---> Debe ser undefined y no "-1" para que guarde el nuevo estado a crear.
         estadosProyectoService.addEstadosProyecto(this.editedItem)
             .then(() => {
               this.getEstadosProyecto()
@@ -293,8 +280,8 @@ export default {
               
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEstadoProyecto'),
+                  false, false)
             })
             .finally(() => {
               this.close();
@@ -308,8 +295,8 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos('error', this.$t('tWarning'),
+                  this.$t('lEstadoProyecto'), false, false)
             })
             .finally(() => {
               this.close();

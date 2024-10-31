@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * An authority (a security role) used by Spring Security.

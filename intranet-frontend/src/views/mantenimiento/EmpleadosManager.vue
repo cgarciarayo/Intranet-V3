@@ -5,7 +5,8 @@
                          :export-function="exportResult"
                          :search-function="searchEmployeesAssigned2Manager"
                          @dialogSelector="dialogSelector"
-                         :flag-employees-managers="true">
+                         :flag-employees-managers="true"
+                         :flagExport="flagExport">
                     </componente-cabecera>
     <dialog-avisos
         ref="modalDialog"
@@ -125,6 +126,7 @@ export default {
   },
   data() {
     return {
+      flagExport:false,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -187,6 +189,26 @@ export default {
       idCiaManager: null,
     }
   },
+  watch: {
+    tab(newValue, oldValue) {
+      let aux
+      if(newValue == undefined)
+        aux = oldValue
+      else
+        aux = newValue
+
+
+      if(this.idCiaSelectedManagersList.length != 0)
+        this.idCiaSelectedManager = this.idCiaSelectedManagersList[aux]
+      else
+        this.idCiaSelectedManager = this.managersList[aux].idCiaEmpleado
+
+      if (this.idCiaSelectedManager != undefined)
+        this.checkIfCanAssignNewEmployee()
+      
+    }
+  },
+
   methods: {
     activarSpinner(){
       this.dialogLoadSpinner = true
@@ -212,7 +234,8 @@ export default {
      * Obtiene todos los managers para seleccionar
      **/
     getAllManagerList () {
-      this.filterActive = this.$refs.componenteCabecera.filterActive
+      //this.filterActive = this.$refs.componenteCabecera.filterActive
+      this.filterActive = false
       empleadosService.getAllManagers(this.filterActive)
           .then((response) => {
             this.managersList=response.data
@@ -256,28 +279,31 @@ export default {
             }
           }
         }
-      }
-        else{
-          this.menu = this.managersList
-          for(let manager of this.managersList){
-            managerSelectedAux.push(manager.idCiaEmpleado)
-            this.selectedManagerTab = this.menu[0].idCiaEmpleado
-          }
+      } else{
+        this.menu = this.managersList
+        for(let manager of this.managersList){
+          managerSelectedAux.push(manager.idCiaEmpleado)
+          this.selectedManagerTab = this.menu[0].idCiaEmpleado
         }
-
-        empleadosService.getAllEmpleadosByManager(managerSelectedAux)
-            .then((response) => {
-              this.desactivarSpinner()
-              this.empleadosForEachManager = response.data
-
-              this.idCiaSelectedManager = managerSelectedAux[this.tab]
-              this.checkIfCanAssignNewEmployee()
-            })
-            .catch((error) => {
-              this.desactivarSpinner()
-              this.gestionAvisos('error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
+      }
+      empleadosService.getAllEmpleadosByManager(managerSelectedAux)
+          .then((response) => {
+            this.desactivarSpinner()
+            this.empleadosForEachManager = response.data
+            if (this.empleadosForEachManager[0].length > 0)
+              this.flagExport = true;
+            else
+              this.flagExport = false;
+            
+            this.tab = 0
+            /*this.idCiaSelectedManager = managerSelectedAux[this.tab]
+            this.checkIfCanAssignNewEmployee()*/
+          })
+          .catch((error) => {
+            this.desactivarSpinner()
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.data["errorKey"]), false, false)
+          })
     },
     cancel(){
       this.dialogAssignEmployee2ManagerActive = false
@@ -285,6 +311,7 @@ export default {
       this.selectedEmployees=[]
     },
     async saveAssignEmployees(empleados){
+      this.activarSpinner()
       this.dialogAssignEmployee2ManagerActive = false
       this.selectedEmployees = empleados
       for(let employee of this.selectedEmployees){
@@ -299,6 +326,7 @@ export default {
       this.assignSearch=''
       this.getAllManagerList()
       this.searchEmployeesAssigned2Manager()
+      this.desactivarSpinner()
       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lAssignAlert'), false, false)
     },
     getEmployeesCanBeAssigned2Manager(idCiaManager){
@@ -389,6 +417,8 @@ export default {
           return
         }
       }
+
+      //Esto comprueba que son managers (lo cual creo que es redundante)
       this.assignEmployeeButtonDisabled = (managerSelected.roles.find(role => role.idRol === 6) === undefined);
     },
     setAssignableManagersForEmpleado(empleado){

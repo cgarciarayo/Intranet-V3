@@ -2,7 +2,7 @@ package es.futurespace.intranet.entity.mantenimiento.calendario;
 
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.sql.Date;
 
 @Entity

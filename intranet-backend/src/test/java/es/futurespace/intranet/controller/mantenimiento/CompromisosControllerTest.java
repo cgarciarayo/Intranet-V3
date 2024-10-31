@@ -6,13 +6,15 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.CompromisosService;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -23,6 +25,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class CompromisosControllerTest{
 
     @InjectMocks
@@ -30,11 +33,6 @@ public class CompromisosControllerTest{
 
     @Mock
     private CompromisosService compromisosService;
-
-    @Before
-    public void init(){
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testCreateCompromiso() {
@@ -50,11 +48,11 @@ public class CompromisosControllerTest{
 
             result = compromisosController.createCompromiso(new CtCompromisos());
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertNotNull(result.getBody());
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
 
     }
 
@@ -82,13 +80,13 @@ public class CompromisosControllerTest{
            result1 = compromisosController.getCompromisos(true, StringUtils.EMPTY, pageable);
            result2 = compromisosController.getCompromisos(false, StringUtils.EMPTY, pageable);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertTrue(!result1.getBody().isEmpty());
-        Assert.assertTrue(!result2.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result1.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result2.getStatusCode());
+        Assertions.assertTrue(!result1.getBody().isEmpty());
+        Assertions.assertTrue(!result2.getBody().isEmpty());
     }
 
     @Test
@@ -105,11 +103,11 @@ public class CompromisosControllerTest{
 
             result = compromisosController.updateCompromiso(compromisos);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -126,11 +124,11 @@ public class CompromisosControllerTest{
 
             result = compromisosController.getCompromisoProyecto(0);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -146,11 +144,11 @@ public class CompromisosControllerTest{
 
             result = compromisosController.bajaCompromiso(0);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result);
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result);
 
     }
 
@@ -168,11 +166,11 @@ public class CompromisosControllerTest{
 
             result = compromisosController.activarCompromiso(compromisos);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
 }

@@ -10,11 +10,9 @@ import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.text.DateFormat;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
@@ -215,17 +213,16 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     iColumn++;
                     ldFechaPuntero = ldFechaPuntero.plusDays(1);
                 }
-                for (int i = 0; i < imp.size(); i++) {
+                for (ImputacionesProyectoDTO imputacionesProyectoDTO : imp) {
                     iRow++;
                     row = sheet.createRow(iRow);
                     iColumn = 0;
-                    ImputacionesProyectoDTO imputacion = imp.get(i);
                     // Cód. Empleado
                     Cell cellEmpleado = row.createCell(iColumn);
-                    cellEmpleado.setCellValue(imputacion.getEmpleados().getIdCiaEmpleado().toString());
+                    cellEmpleado.setCellValue(imputacionesProyectoDTO.getEmpleados().getIdCiaEmpleado().toString());
                     // Empleado
                     iColumn++;
-                    EmpleadosIaDTO empleado = imputacion.getEmpleados();
+                    EmpleadosIaDTO empleado = imputacionesProyectoDTO.getEmpleados();
                     Cell cellEmp = row.createCell(iColumn);
                     cellEmp.setCellValue(empleado.getNombre() + " " +
                             empleado.getPrimerApellido() + " " +
@@ -233,7 +230,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     // Unidad de Ejecución
                     iColumn++;
                     Cell cellUnidadEjecucion = row.createCell(iColumn);
-                    cellUnidadEjecucion.setCellValue(imputacion.getUnidadEjecucion());
+                    cellUnidadEjecucion.setCellValue(imputacionesProyectoDTO.getUnidadEjecucion());
                     // Actividad
                     iColumn++;
                     Cell cellActividad = row.createCell(iColumn);
@@ -251,16 +248,14 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     List<String> fechaImputacion = empleado.getFechaImputacion();
 
                     // Formateo de fechas para la comparación con fechaPuntero (formato dd.MM.yyyy)
-                    for (int f = 0; f < fechaImputacion.size(); f++) {
-                        fechaImputacion.set(f, fechaImputacion.get(f).replace("/", "."));
-                    }
+                    fechaImputacion.replaceAll(s -> s.replace("/", "."));
 
                     List<Pair<Float, Integer>> horasImputadas = empleado.getHorasImputadas();
                     int j = 0;
                     int k = 0;
                     while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
-                        String fechaPuntero = formatter.format(java.sql.Date.valueOf(ldFechaPuntero.toString()));
-                        Float horasDia;
+                        String fechaPuntero = formatter.format(Date.valueOf(ldFechaPuntero.toString()));
+                        float horasDia;
                         Cell cellHoras = row.createCell(iColumn);
                         cellHoras.setCellStyle(cellStyleNumber);
                         if (j < fechaImputacion.size() && fechaPuntero.equals(fechaImputacion.get(j))) {
@@ -292,8 +287,8 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                 cellCTiempoTotal.setCellStyle(headerCellStyle);
                 // Suma de horas totales
                 Float sumaTiempoTotal = 0.0f;
-                for (int i = 0; i < tiempoTotal.size(); i++) {
-                    sumaTiempoTotal += tiempoTotal.get(i);
+                for (Float aFloat : tiempoTotal) {
+                    sumaTiempoTotal += aFloat;
                 }
                 iColumn++;
                 Cell cellTiempoTotal = row.createCell(iColumn);

@@ -14,13 +14,13 @@
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex">{{ elements.length }} {{$t('lElementsFounded')}}</v-subheader>
           <p class="mb-0 mt-4 pr-0">{{$t('lGoToPage')}}</p>
-          <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
+          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
       <!-- buscador de vista rentabilidad -->
       <v-card-title v-if="flagDMI">
               <v-text-field class="text-field-class"
-                            v-model="search"
+                            v-model="dataSearched"
                             append-icon="mdi-magnify"
                             outlined
                             :label="$t('lConsultsFilter')"
@@ -30,12 +30,12 @@
     <v-data-table
         :headers="headers"
         :items="elements"
-        :search="search"
+        :search="dataSearched"
         :page.sync="page"
         hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
         :loading="loading"
         :class="{headerTablaDark: isDark, headerTablaLight: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
-        :loading-text="$t('prueba')"
+        :loading-text="$t('lOnlyLoading')"
         :no-reults="this.elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :header-props="{ sortIcon: null }"
@@ -214,7 +214,7 @@
 
       <template v-if="flagDMI" v-slot:expanded-item="{ headers, item }" >
                 <td :colspan="headers.length" >
-                  <v-data-table :items="listFinal(item.months)"
+                  <v-data-table :items="item.months"
                                 :headers="headersDatails"
                                 :hide-default-footer="(item.months.length < 10 ? true : false)"
                                 class="elevation-1 mb-5 mt-5"
@@ -307,6 +307,7 @@ export default {
   },
   data(){
     return{
+      dataSearched: '',
       page:1,
       pageCount:0,
       itemsPerPage:10,
@@ -321,41 +322,6 @@ export default {
      return result.format(value)
     },
 
-    listFinal(listMoths) {
-      let list = [];
-
-      listMoths.forEach(function(mes) {
-
-        let ob = {};
-        if (mes.progress !== null) {
-          ob = {
-            month: mes.month,
-            progress: mes.progress,
-            earnings: 0,
-          };
-        } else if (mes.earnings !== null) {
-          ob = {
-            month: mes.month,
-            earnings: mes.earnings,
-          };
-        }
-
-        let nombreMes = ob["month"];
-        // buscamos el objeto mes en la lista, si esta lo fusinamos
-        if (list.findIndex((element) => element.month === nombreMes) != -1) {
-          list.map(function(element) {
-            if (element.month === nombreMes) {
-              Object.assign(element, ob); // los fusinamos
-            }
-          });
-        } else if(Object.keys(ob).length !== 0) {
-          // si no existe lo agregamos
-          list.push(ob);
-        }
-      });
-
-      return list;
-    },
     confirmarVerSolape(item){
       this.callShowSolape(item)
     },
@@ -376,19 +342,17 @@ export default {
       return range(1, value, 1);
     },
     deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-      return true
+      return pageCount != 1;
     },
   },computed:{
     isDark(){
       return this.$vuetify.theme.dark
+    },
+    computedSearch(){
+      return this.search;
     }
   }
 }
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

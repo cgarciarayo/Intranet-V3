@@ -8,7 +8,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.util.List;
 
 public class MockMailSender implements MailSender {
@@ -16,7 +16,7 @@ public class MockMailSender implements MailSender {
     private static final Log log = LogFactory.getLog(MockMailSender.class);
 
     @Override
-    public void send(List<String> to, List<String> cc, List<String> bcc, String subject, String body) throws MessagingException {
+    public void send(List<String> to, List<String> cc, List<String> bcc, String subject, String body) {
 
     }
 

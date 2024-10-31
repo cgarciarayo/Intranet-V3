@@ -15,16 +15,17 @@
     </dialog-avisos>
     <componente-cabecera ref="componenteCabecera"
                         :pageTitle="pageTitle"
-                        :flag-search-with-pagination="true"
+                        :flag-search-with-pagination-cia-code="true"
                          @datosParaBuscar="buscarInformacion"
                         />
-    <ComponenteTablaPaginacionBack :headers="headers"
-                                   :elements="validacion"
-                                   :total-pages="totalPages"
-                                   :total-items="totalItems"
-                                   :flag-rechazo-sobreesfuerzo-manager="true"
-                                   :call-reject="confirmarRechazo"
-                                    @updateData="fetchSolicitudesSobreesfuerzoValidacion"
+    <ComponenteTablaPaginacionBack 
+      :headers="headers"
+      :elements="validacion"
+      :total-pages="totalPages"
+      :total-items="totalItems"
+      :flag-rechazo-sobreesfuerzo-manager="true"
+      :call-reject="confirmarRechazo"
+      @updateData="(pageOptions) => fetchSolicitudesSobreesfuerzoValidacion(pageOptions, false)"
     ></ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
@@ -54,6 +55,8 @@ export default {
   },
   data() {
     return {
+      previousPage: 1,
+      itemsPage: 10,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -110,35 +113,46 @@ export default {
     },
     buscarInformacion(search) {
       this.search = search
-      this.fetchSolicitudesSobreesfuerzoValidacion()
+      this.fetchSolicitudesSobreesfuerzoValidacion(undefined,false)
     },
-    fetchSolicitudesSobreesfuerzoValidacion(pageOptions) {
-      if(pageOptions === undefined)
-        pageOptions = {
-          page:1,
-          itemsPerPage:10,
-         }
-      // Activamos el LoadSpinner
-      this.activarSpinner()
-      this.message = this.$t('lPerformingSearch')
+    fetchSolicitudesSobreesfuerzoValidacion(pageOptions, showSpinner = true) {
+      if (pageOptions === undefined) {
+          pageOptions = {
+              page: this.previousPage,
+              itemsPerPage: this.itemsPage,
+          };
+      } else {
+          this.itemsPage = pageOptions.itemsPerPage;
+          this.previousPage = pageOptions.page;
+          pageOptions = {
+              page: pageOptions.page,
+              itemsPerPage: pageOptions.itemsPerPage,
+          };
+      }
+
+      if (showSpinner) this.activarSpinner();
+      this.message = this.$t('lPerformingSearch');
+      
       solicitudesService.retrieveSolicitudesSobreesfuerzoConsulta(this.$route.params.originView, pageOptions, this.search)
           .then((response) => {
-            this.validacion = response.data.content
-            this.totalPages = response.data.totalPages
-            this.totalItems = response.data.totalElements
-            this.desactivarSpinner()
-            if (this.validacion.length === 0) {
-              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
-              this.vistaSolicitudes = false
-            } else{
-              this.vistaSolicitudes = true
-            }
+              // Ordenar de forma descendente para que el más reciente aparezca primero
+              this.validacion = response.data.content.sort((a, b) => new Date(b.fechaAlta) - new Date(a.fechaAlta));
+              this.totalPages = response.data.totalPages;
+              this.totalItems = response.data.totalElements;
+
+              if (showSpinner) this.desactivarSpinner();
+
+              if (this.validacion.length === 0) {
+                  this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false);
+                  this.vistaSolicitudes = false;
+              } else {
+                  this.vistaSolicitudes = true;
+              }
           })
           .catch((error) => {
-            this.desactivarSpinner()
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+              this.desactivarSpinner();
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          });
     },
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivo) {
       this.buttonYesOrNo = false
@@ -183,11 +197,12 @@ export default {
     headers(){
       let headers = [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '8%', align: 'left', class:'headerTableColor'},
-        {text: this.$t('lEmployee'), value: 'empleado', width: '15%', align: 'left', class:'headerTableColor'},
-        {text: this.$t('hApplicant'), value: 'emSolicitor', width: '15%', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '8%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lEmployee'), value: 'empleado', width: '10%', align: 'left', class:'headerTableColor'},
+        {text: this.$t('hApplicant'), value: 'emSolicitor', width: '10%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '4%', align: 'left', filterable: false, class:'headerTableColor'},
         {text: this.$t('hJustification'), value: 'justificacion', width: '34%', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '10%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '5%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('hObservation'), value: 'observaciones', width: '600px', align: 'left', filterable: false, class:'headerTableColor'},
       ]
       if(this.$route.params.originView === 'manager'){
         let columnaRechazar = { text: this.$t('bReject'), value: 'rechazarM', align: 'center', sortable:true, class:'headerTableColor'}
@@ -223,5 +238,4 @@ export default {
     )
   }
 }
-
 </script>

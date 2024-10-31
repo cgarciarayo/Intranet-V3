@@ -18,36 +18,50 @@
         <v-icon color="iconColor">{{ !mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
       </v-app-bar-nav-icon>
       <v-toolbar-title class="pt-0 px-3 mx-2 logo-future" style="cursor: pointer">
-        <v-img  v-if="!this.$vuetify.theme.dark" :src="require('../assets/logo_fs_sinfondo.png')"
-                alt="Left image" min-width="150px" max-width="180px"  @click="toHome()" class="logoFull">
-        </v-img>
-        <v-img  v-if="!this.$vuetify.theme.dark" :src="require('../assets/logo_fs_sinfondo-.png')"
-                alt="Left image" min-width="30px" max-width="30px" @click="toHome()" class="logoMini" >
-        </v-img>
-        <v-img  v-if="this.$vuetify.theme.dark" :src="require('../assets/logo_fs_sinfondo_blanco.png')"
-                alt="Left image" min-width="150px" max-width="180px" @click="toHome()" class="logoFull" style="padding-bottom: 1%;">
-        </v-img>
-        <v-img  v-if="this.$vuetify.theme.dark" :src="require('../assets/logo_fs_sinfondo_blanco-.png')"
-                alt="Left image" min-width="30px" max-width="30px" @click="toHome()" class="logoMini" >
-        </v-img>
+        <v-img
+          v-if="!this.$vuetify.theme.dark"
+          :src="require('../assets/logo_fs_sinfondo.png')"
+          :alt="isAltVisible ? 'Left image' : ''"
+          min-width="150px"
+          max-width="180px"
+          @click="toHome"
+          class="logoFull"
+        ></v-img>
+        <v-img
+          v-if="!this.$vuetify.theme.dark"
+          :src="require('../assets/logo_fs_sinfondo-.png')"
+          :alt="isAltVisible ? 'Left image' : ''"
+          min-width="30px"
+          max-width="30px"
+          @click="toHome"
+          class="logoMini"
+        ></v-img>
+        <v-img
+          v-if="this.$vuetify.theme.dark"
+          :src="require('../assets/logo_fs_sinfondo_blanco.png')"
+          :alt="isAltVisible ? 'Left image' : ''"
+          min-width="150px"
+          max-width="180px"
+          @click="toHome"
+          class="logoFull"
+          style="padding-bottom: 1%;"
+        ></v-img>
+        <v-img
+          v-if="this.$vuetify.theme.dark"
+          :src="require('../assets/logo_fs_sinfondo_blanco-.png')"
+          :alt="isAltVisible ? 'Left image' : ''"
+          min-width="30px"
+          max-width="30px"
+          @click="toHome"
+          class="logoMini"
+        ></v-img>
       </v-toolbar-title>
       <v-spacer></v-spacer>
       <v-spacer></v-spacer>
 
+      <!-- Menu de fichajes -->
       <v-toolbar-items class="mx-2">
-        <!--Botón de correos que tendrá funcionalidad más adelante - NO QUITAR
-        <v-tooltip bottom>
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn class="messages_btn" icon v-bind="attrs" v-on="on" @click="goTo('https://mail.google.com/mail/u/0/?hl=es')">
-              <v-badge bordered color="green" dot
-                       offset-x="10" offset-y="10">
-                <v-icon>mdi-email-outline</v-icon>
-              </v-badge>
-            </v-btn>
-          </template>
-          <span>{{$t('menu.tooltips.messages')}}</span>
-        </v-tooltip>-->
-        <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y nudge-left="285px">
+        <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y nudge-left="295px">
           <template v-slot:activator="{ on:menu, attrs }">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on:tooltip }">
@@ -58,10 +72,10 @@
               <span>{{$t('menu.tooltips.signing')}}</span>
             </v-tooltip>
           </template>
-          <fichaje-menu ref="fichajeMenu" @getStatusColor="changeStatusColor" :open="isOpenSigning" :user="user" ></fichaje-menu>
+          <fichaje-menu ref="fichajeMenu" @getStatusColor="changeStatusColor" :open="isOpenSigning" :user="this.user" class="fichaje-menu-width"></fichaje-menu>
         </v-menu>
-        <v-divider  class="mx-4" vertical></v-divider>
 
+        <v-divider  class="mx-4" vertical></v-divider>
 
         <div max-height="30px" class="px-0 justify-end avatar_icon" max-width="800px" style="margin-bottom: 10px">
           <v-menu v-model="isMyAccountOpened" :close-on-content-click="false"  transition="slide-y-transition" offset-y>
@@ -73,7 +87,7 @@
                   </v-badge>
                 </v-list-item-avatar>
                 <v-list-item-content style="max-width:250px" class="userData">
-                  <v-list-item-title class="mx-2 pa-0">{{user.nombre }} {{user.primerApellido}} {{user.segundoApellido }}</v-list-item-title>
+                  <v-list-item-title class="mx-2 pa-0">{{ user.nombre }} {{user.primerApellido}} {{user.segundoApellido }}</v-list-item-title>
                   <v-list-item-subtitle  class="mx-2 pa-0">{{ user.email }}</v-list-item-subtitle>
                 </v-list-item-content>
               </v-list-item>
@@ -81,6 +95,7 @@
             <perfil  :open="isMyAccountOpened" @closeMyAccount="closeMyAccount" />
           </v-menu>
         </div>
+        
         <v-tooltip content-class="custom-tooltip" bottom class="text-no-wrap">
           <template v-slot:activator="{ on, attrs }">
             <v-btn class="logOut" icon @click="logout()" v-bind="attrs" v-on="on">
@@ -119,11 +134,10 @@
 
 <script>
 
-import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
+import { fichajesOnlineService } from "@/services/fichaje/fichajesOnline.service";
 import Perfil from "@/components/Perfil";
 import FichajeMenu from "@/components/FichajeMenu";
 import dialogAvisos from "@/components/Avisos/Dialog";
-import { AUTH_LOGOUT } from '@/store/actions/auth';
 
 export default {
   components: {
@@ -137,6 +151,7 @@ export default {
   },
   data () {
     return {
+      isAltVisible: true,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -162,6 +177,7 @@ export default {
   },
   computed:{
     isDarkTheme(){
+      document.documentElement.style.setProperty('--list-item-icon-color', this.$vuetify.theme.dark? 'white' : 'black');
       return this.$vuetify.theme.dark
     },
   },
@@ -174,10 +190,7 @@ export default {
 
     },
     logout() {
-      this.$vuetify.theme.dark=false
-      this.$router.push('/')
-      // execute the logout
-      this.$store.dispatch(AUTH_LOGOUT, true)
+      this.$store.dispatch('AUTH_LOGOUT');
     },
     miniSwitch(){
       this.$emit('miniSwitch')
@@ -185,14 +198,14 @@ export default {
     // My accounts Settings
     openMyAccount() {
       this.isMyAccountOpened = true
-
     },
     // Close my accounts Settings
     closeMyAccount() {
       this.isMyAccountOpened = false
     },
     openSigning(){
-      this.isOpenSigning = true
+      this.isOpenSigning = true;
+      this.isAltVisible = false;
     },
     // My accounts Settings
     openMyAccountMini(item) {
@@ -215,17 +228,18 @@ export default {
     },
     changeStatusColor(estadoFichaje){
       switch(estadoFichaje){
-        case 0: 
-          this.statusColor = 'green'
-          break
+        case 0:
+          this.statusColor = 'green';  // Cambia el color a verde si es conexión
+          break;
         case 1:
-          this.statusColor = 'yellow'
-          break
+          this.statusColor = 'red';  // Cambia a amarillo si es desconexión
+          break;
         case 2:
-          this.statusColor = 'red'
-          break
+          this.statusColor = 'yellow';  // Cambia a rojo si es pausa
+          break;
         default:
-          break
+          this.statusColor = 'gray';  // Default es gris
+          break;
       }
     },
     gestionAvisos(icon, title, message, persistent, buttons){
@@ -236,33 +250,32 @@ export default {
       this.buttonYesOrNo = buttons
       if (this.buttonYesOrNo) this.$refs.modalDialog.popUp()
     },
-    getEstadoFichaje(){
-      let fichaje=2
+    getEstadoFichaje() {
+      let fichaje;
+
       fichajesOnlineService.statusEmpleado()
-          .then((response) => {
-            if (response.data == null){
-              fichaje = 1
-            }else{
-              fichaje = response.data.acTipoFichaje.tipoFichaje
-              if (fichaje>2 || fichaje===1){ //estado 2 = OFF
-                this.changeStatusColor(2)
-              }
-              else if(fichaje===2){
-                this.changeStatusColor(1) //estado 1 = pausa 
-              }
-              else{
-                this.changeStatusColor(0)//estado 0 = ON
-              }
+        .then((response) => {
+            if (response !== null && response !== undefined && response.data.acTipoFichaje) {
+                fichaje = response.data.acTipoFichaje.tipoFichaje;
+            } else {
+                fichaje = 4;
             }
-          })
-          .catch((error) => {
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-    },
+
+            this.changeStatusColor(fichaje);
+        })
+        .catch((error) => {
+            if (error.response && error.response.headers) {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false);
+            } else {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('eUnknownError'), false, false);
+            }
+        });
+      }
   },
   mounted(){
-    this.getEstadoFichaje()
+    this.getEstadoFichaje();
   }
 }
 </script>
@@ -297,10 +310,14 @@ export default {
   min-width: 0 !important;
 }
 .v-list-item__icon i {
-  color: white !important;
+  color: var(--list-item-icon-color)!important;
 }
 
 .v-list--dense .v-list-item .v-list-item__title{
   padding-left: 16px;
+}
+
+.fichaje-menu-width {
+  width: 360px;
 }
 </style>

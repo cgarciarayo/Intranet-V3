@@ -19,8 +19,20 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-
-    <v-list v-show="vistaSolicitudes" v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
+    <componente-tabla
+      v-if="elementsTable.length === 0"
+      :elements="[]"
+      :headers="headers"
+      :flag-empleado-data="false"
+      :empleado-data="null"
+      :loading-data="dialogLoadSpinner"
+      :call-check="reviewValidation"
+      :flag-title="true"
+      :card-title="pageTitle"
+      :flag-validacion-vacaciones-p-l="true"
+    >
+    </componente-tabla>
+    <v-list v-else v-show="vistaSolicitudes" v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
       <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
         <v-list-item-content class="py-0 mb-5">
           <componente-tabla :elements="item.validacionesVacacionesDTOList"
@@ -168,7 +180,7 @@ const DIA_SOLICITADO = "Solicitado"
 const ESTADO_SOLICITUD_COMP = "EmpleadoEquipo"
 
 //Colores de fondo con transparencia
-const COLOR_DIA_SOLICITADO = 'rgb(250, 231, 67, 0.1)'
+const COLOR_DIA_SOLICITADO = 'rgb(250, 224, 0, 0.25)'
 const COLOR_SOLICITUD_COMPANERO = 'rgb(237, 138, 0, 0.1)'
 const COLOR_DIA_COINCIDENTE = 'rgb(9, 203, 227, 0.1)'
 const COLOR_DIA_FESTIVO = 'rgb(245, 32, 124, 0.1)'
@@ -351,10 +363,6 @@ export default {
           .then((response) => {
             try{
               this.validacion = response.data
-              if(this.validacion.length === 0){
-                this.gestionAvisos('warning',  this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'),
-                    false, false)
-              }
             }catch (e) {
               console.log(e)
             }
@@ -590,7 +598,7 @@ export default {
         switch(dataSourceItem.name){
           case DIA_SOLICITADO:
             element.parentElement.style.backgroundColor = COLOR_DIA_SOLICITADO;
-            element.style.color = '#FAE743'
+            element.style.color = '#FAAF4B'
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_SOLICITADO;
             break;
@@ -661,7 +669,7 @@ export default {
         switch(dataSourceItem.name){
           case DIA_SOLICITADO:
             element.parentElement.style.backgroundColor = COLOR_DIA_SOLICITADO;
-            element.style.color = 'rgb(250, 231, 67)'
+            element.style.color = 'rgb(250, 175, 75)'
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_SOLICITADO;
             break;

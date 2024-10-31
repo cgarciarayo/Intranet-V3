@@ -4,11 +4,9 @@ import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.oficinas.OficinasService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +24,6 @@ public class OficinasController {
 
     private final OficinasService oficinasService;
 
-    @Autowired
     public OficinasController(OficinasService oficinasService) {
         this.oficinasService = oficinasService;
     }
@@ -35,7 +32,6 @@ public class OficinasController {
     public ResponseEntity<List<CtOficinas>> getAllOffices(String vistaOrigen)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GETALL_OFICINAS, userLoggedIn, RequestMethod.GET, vistaOrigen);
             List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);

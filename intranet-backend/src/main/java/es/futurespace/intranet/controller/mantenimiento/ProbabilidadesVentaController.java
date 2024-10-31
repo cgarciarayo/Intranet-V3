@@ -5,16 +5,12 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ProbabilidadesVentaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,7 +23,6 @@ public class ProbabilidadesVentaController {
 
     private final ProbabilidadesVentaService probabilidadesVentaService;
 
-    @Autowired
     public ProbabilidadesVentaController(ProbabilidadesVentaService probabilidadesVentaService) {
         this.probabilidadesVentaService = probabilidadesVentaService;
     }
@@ -40,13 +35,11 @@ public class ProbabilidadesVentaController {
      * @param ctProbabilidadesVenta probabilidad de ventas a crear
      * @return ResponseEntity con la probabilidad de ventas creado
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtProbabilidadesVenta> createProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.POST);
@@ -67,11 +60,9 @@ public class ProbabilidadesVentaController {
      */
     @GetMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(@RequestParam boolean filterActive) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.GET);
         return probabilidadesVentaService.getAllProbabilidadesVenta(userLoggedIn, filterActive);
@@ -87,13 +78,11 @@ public class ProbabilidadesVentaController {
      * @param ctProbabilidadesVenta probabilidad de ventas existente con datos nuevos
      * @return ResponseEntity con el probabilidad de ventas creado y/o la respuesta pertinente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtProbabilidadesVenta> updateProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_UPDATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.PUT,ctProbabilidadesVenta.getIdProbabilidadesVenta());
@@ -119,7 +108,6 @@ public class ProbabilidadesVentaController {
     public ResponseEntity<CtProbabilidadesVenta> getProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.GET);
@@ -141,12 +129,10 @@ public class ProbabilidadesVentaController {
      * @param ctProbabilidadesVenta probabilidad de ventas existente con datos nuevos
      * @return ResponseEntity con el probabilidad de ventas creado y/o la respuesta pertinente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_ACTIVAR_PROBABILIDAD_VENTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtProbabilidadesVenta> activarProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_PROBABILIDAD_VENTA, userLoggedIn, RequestMethod.PUT,ctProbabilidadesVenta.getIdProbabilidadesVenta());
@@ -166,13 +152,11 @@ public class ProbabilidadesVentaController {
      * @param idProbabilidadesVenta id del probabilidad de ventas a dar de baja
      * @return ResponseEntity con el probabilidad de ventas dado de baja y/o la respuesta pertinente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_BORRARPROBABILIDADESVENTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtProbabilidadesVenta> bajaProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_DELETE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.PUT,idProbabilidadesVenta);

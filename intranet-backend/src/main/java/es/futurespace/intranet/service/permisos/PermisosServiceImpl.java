@@ -6,17 +6,13 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
 import es.futurespace.intranet.repository.permisos.SolicitudesPermisosRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
@@ -26,17 +22,13 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
 @Service
 @Log4j2
 public class PermisosServiceImpl implements PermisosService {
-
     private final PermisosRepository permisosRepository;
-
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
 
-    @Autowired
     public PermisosServiceImpl(PermisosRepository permisosRepository, SolicitudesPermisosRepository solicitudesPermisosRepository) {
         this.permisosRepository = permisosRepository;
         this.solicitudesPermisosRepository = solicitudesPermisosRepository;
     }
-
 
     /**
      * Método para obtener todos los permisos
@@ -46,7 +38,6 @@ public class PermisosServiceImpl implements PermisosService {
      */
     public List<TipoPermisoDTO> getAllPermisos() throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
             //Obtengo todos los permisos
             List<CtTipoPermiso> permisos = permisosRepository.findAll();
@@ -66,7 +57,6 @@ public class PermisosServiceImpl implements PermisosService {
             throw new IntranetException(TipoPermisoDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
-
 
     /**
      * Método para dar de alta un nuevo permiso
@@ -89,9 +79,6 @@ public class PermisosServiceImpl implements PermisosService {
             permisoNuevo.setDescripcion(permiso.getDescripcion());
             permisoNuevo.setCasoPorHoras(permiso.getCasoPorHoras());
             permisoNuevo.setDias(permiso.getDias());
-            permisoNuevo.setCondicionEspecial(permiso.getCondicionEspecial());
-            permisoNuevo.setDescCondicionEspecial(permiso.getDescCondicionEspecial());
-            permisoNuevo.setDiasExtra(permiso.getDiasExtra());
             permisoNuevo.setIdActividad(permiso.getIdActividad());
             //Guardamos objeto en la Base de datos
             permisosRepository.save(permisoNuevo);
@@ -99,7 +86,6 @@ public class PermisosServiceImpl implements PermisosService {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-
     }
 
     /**
@@ -122,17 +108,15 @@ public class PermisosServiceImpl implements PermisosService {
             permisoActualizado.setDescripcion(permiso.getDescripcion());
             permisoActualizado.setDias(permiso.getDias());
             permisoActualizado.setCasoPorHoras(permiso.getCasoPorHoras());
-            permisoActualizado.setDescCondicionEspecial(permiso.getDescCondicionEspecial());
-            permisoActualizado.setDiasExtra(permiso.getDiasExtra());
-            permisoActualizado.setCondicionEspecial(permiso.getCondicionEspecial());
             permisoActualizado.setIdTipoPermiso(permiso.getIdTipoPermiso());
             permisoActualizado.setIdActividad(permiso.getIdActividad());
             //Compruebo que el nombre no es el mismo
-            if (permiso.getNombre().equals(oldPermission.getNombre()) && permisosRepository.existsByNombre(permiso.getNombre())) {
+            //if (permiso.getNombre().equals(oldPermission.getNombre()) || permisosRepository.existsByNombre(permiso.getNombre())) {
+            if (oldPermission.equalsDTO(permiso) || permisosRepository.existsByNombreNotId(permiso.getNombre(), permiso.getIdTipoPermiso())) {
+                throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
+            } else {
                 //Guardo el objeto
                 return permisosRepository.save(permisoActualizado);
-            } else {
-                throw new IntranetException(ErroresEnum.PERMISSION_NAME_SAME);
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
@@ -193,10 +177,9 @@ public class PermisosServiceImpl implements PermisosService {
      * Método para activar un permiso
      *
      * @param idPermiso Identificador del permiso que se quiere activar
-     * @return El permiso activado
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
-    public CtTipoPermiso activarPermiso(Integer idPermiso) throws IntranetException {
+    public void activarPermiso(Integer idPermiso) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
             log.info(LogConstants.LOG_FIND_PERMISO, userLogged,idPermiso);
@@ -208,7 +191,7 @@ public class PermisosServiceImpl implements PermisosService {
                 log.info(LogConstants.LOG_ACTIVAR_PERMISO_NOMBRE,userLogged,permisoConBajaNoNUll.getNombre());
                 //Pongo la fecha de baja a null
                 permisoConBajaNoNUll.setFechaBaja(null);
-                return permisosRepository.save(permisoConBajaNoNUll);
+                permisosRepository.save(permisoConBajaNoNUll);
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());

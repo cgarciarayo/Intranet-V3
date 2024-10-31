@@ -5,18 +5,14 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.EstadosProyectoService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,7 +28,6 @@ public class EstadosProyectoController {
 
     private final EstadosProyectoService estadosProyectoService;
 
-    @Autowired
     public EstadosProyectoController(EstadosProyectoService estadosProyectoService) {
         this.estadosProyectoService = estadosProyectoService;
     }
@@ -46,7 +41,6 @@ public class EstadosProyectoController {
      */
     @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public Page<CtEstadosProyecto> getAllEstadosProyecto(Pageable pageable,boolean filterActive) throws IntranetException {
         return estadosProyectoService.getAllEstadosProyecto(pageable,filterActive);
     }
@@ -59,7 +53,6 @@ public class EstadosProyectoController {
      */
     @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLERLIST_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public List<CtEstadosProyecto> getAllEstadosProyectoList(boolean filterActive) throws IntranetException {
         return estadosProyectoService.getAllEstadosProyectoList(filterActive);
     }
@@ -76,10 +69,6 @@ public class EstadosProyectoController {
     @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTOLISTAACTIVOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosProyecto>> getEstadosProyectoForActiveProjectsOrAllProjects(boolean filterActive) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         List<CtEstadosProyecto> resultList;
         resultList = estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(filterActive);
         return new ResponseEntity<>(resultList, HttpStatus.OK);
@@ -94,13 +83,11 @@ public class EstadosProyectoController {
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
      * @throws IntranetException IntranetException si el usuario loggeado es null
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosProyecto> createEstadosProyecto(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_ESTADOPROYECTO,userLoggedIn,RequestMethod.POST);
@@ -122,13 +109,11 @@ public class EstadosProyectoController {
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
      * @throws IntranetException si el susuario loggeado es null
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosProyecto> actualizarEstadoProyecto(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.debug(LogConstants.LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER, userLoggedIn, RequestMethod.PUT,estadosProyecto);
@@ -142,12 +127,10 @@ public class EstadosProyectoController {
         }
     }
 
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.ESTADOS_PROYECTO_CONTROLLER_ACTIVAR_ESTADO_PROYECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosProyecto> activarEstadosProyecto(@RequestBody CtEstadosProyecto estadoProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_ESTADOPROYECTO, userLoggedIn, RequestMethod.PUT,estadoProyecto.getIdEstadoProyecto());
@@ -169,14 +152,12 @@ public class EstadosProyectoController {
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
      * @throws IntranetException si el susuario loggeado es null
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
     public ResponseEntity<Void> darDeBajaEstadoProyecto(@PathVariable Integer idEstadoProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_BAJA_ESTADOPROYECTO,userLoggedIn,RequestMethod.PUT,idEstadoProyecto);

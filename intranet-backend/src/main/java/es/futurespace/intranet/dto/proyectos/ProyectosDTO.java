@@ -33,6 +33,12 @@ public class ProyectosDTO {
     private List<PrPedidos> pedidos;
 
     private List<PrOfertas> ofertas;
+
+
+
+    public List<EmpleadoEquipoDTO> getEmpleadosEquipo(){
+        return empleadosEquipo;
+    }
 }
 
 

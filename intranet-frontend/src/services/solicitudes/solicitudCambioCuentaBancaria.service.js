@@ -5,21 +5,27 @@ export const solicitudCambioCuentaBancariaService = {
   updateAccount
 }
 
-// executes the request to get all positions
-function retrieveActualAccount (idCiaEmpleado) {
+/**
+ * Solicita la cuenta bancaria actual de un empleado específico.
+ * @returns {Promise} - Promesa con la respuesta del servidor.
+ */
+function retrieveActualAccount() {
   return AXIOS({
     method: 'get',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado',
-    params: { idCiaEmpleado: idCiaEmpleado },
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
+      'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
-  })
+  });
 }
 
-// executes the request to change the account of the employ for a new one
-function updateAccount (newAccount) {
+/**
+ * Actualiza la cuenta bancaria de un empleado.
+ * @param {Object} newAccount - Objeto con la cuenta bancaria cifrada y sus metadatos.
+ * @returns {Promise} - Promesa con la respuesta del servidor.
+ */
+function updateAccount(newAccount) {
   return AXIOS({
     method: 'post',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/actualizarCuentaBancariaEmpleado',
@@ -28,5 +34,5 @@ function updateAccount (newAccount) {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
-  })
+  });
 }

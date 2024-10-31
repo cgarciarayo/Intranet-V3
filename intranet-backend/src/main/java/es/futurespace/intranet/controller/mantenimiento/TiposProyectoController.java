@@ -4,11 +4,9 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TiposProyectoService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +20,6 @@ public class TiposProyectoController {
 
     private final TiposProyectoService tiposProyectoService;
 
-    @Autowired
     public TiposProyectoController(TiposProyectoService tiposProyectoService) {
         this.tiposProyectoService = tiposProyectoService;
     }
@@ -39,7 +36,7 @@ public class TiposProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_CREATE_TIPOPROYECTO,userLoggedIn,RequestMethod.POST,tiposProyecto.getNombre());
             return ResponseEntity.ok(tiposProyectoService.createTipoProyectos(tiposProyecto));
@@ -58,8 +55,6 @@ public class TiposProyectoController {
      */
     @GetMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-
-    @ResponseBody
     public ResponseEntity<List<CtTiposProyecto>> getAllTiposProyecto(@RequestParam boolean filterActive) {
         return ResponseEntity.ok(tiposProyectoService.getAllTipoProyectos(filterActive));
     }
@@ -78,7 +73,7 @@ public class TiposProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> updateTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_UPDATE_TIPOPROYECTO,userLoggedIn,RequestMethod.PUT,tiposProyecto.getIdTipoProyecto());
             return ResponseEntity.ok(tiposProyectoService.updateTipoProyectos(tiposProyecto));
@@ -114,11 +109,31 @@ public class TiposProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> bajaTiposProyecto(@PathVariable Integer idTipoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_BAJA_TIPOPROYECTO,userLoggedIn,RequestMethod.DELETE,idTipoProyecto);
             return ResponseEntity.ok(tiposProyectoService.bajaTipoProyectos(idTipoProyecto));
         }catch (IntranetException e){
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método que devuelve Ok al activar una categoría de proyecto(tipo de proyecto)
+     * @param tiposProyecto Categoría de proyecto(tipo de proyecto) seleccionada
+     * @return ResponseEntity con la categoría de proyecto(tipo de proyecto) activada y/o la respuesta pertinente
+     * @throws IntranetException
+     */
+    @PutMapping(value = ApiConstants.TIPOSPROYECTO_ACTIVAR_PATH,
+                produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposProyecto> activarTipoProyectos(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info(LogConstants.LOG_ACTIVATE_TIPOPROYECTO, userLoggedIn, RequestMethod.PUT, tiposProyecto.getIdTipoProyecto());
+            return ResponseEntity.ok(tiposProyectoService.ActivarTipoProyecto(tiposProyecto));
+        }catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }

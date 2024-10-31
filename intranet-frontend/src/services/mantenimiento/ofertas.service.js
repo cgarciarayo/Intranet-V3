@@ -13,20 +13,21 @@ function deleteOffers (idOferta) {
     return AXIOS({
         method: 'put',
         url: '/api/ofertas/bajaOferta',
-        data: idOferta,
+        params: { idOferta: idOferta },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
+
 // executes the request to activate an existing offer
 function activateOffer (idOferta) {
 
     return AXIOS({
       method: 'put',
       url: '/api/ofertas/activarOferta',
-      params: {idOferta: idOferta},
+      params: { idOferta: idOferta },
       headers: {
         'Content-Type': 'application/json',
         Authorization: sessionStorage.getItem('token')
@@ -42,6 +43,7 @@ function createOffers (offerDTO,file) {
         url: '/api/ofertas/crearOferta',
         data: formData,
         headers: {
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
@@ -55,6 +57,7 @@ function updateOffer (offerDTO,file) {
         url: '/api/ofertas/editarOferta',
         data: formData,
         headers: {
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })

@@ -9,6 +9,8 @@ public class EstadosMesDTO {
 
     private String month;
 
+    private int year;
+
     private List<String> estados;
 
     private List<Float> totalHoras;

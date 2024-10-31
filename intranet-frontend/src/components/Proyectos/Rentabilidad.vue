@@ -46,7 +46,8 @@
               class="px-4 ma-4"
               :close-on-content-click="false"
               transition="scale-transition"
-              offset-y min-width="auto"
+              offset-y min-width="350px"
+
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined readonly
@@ -63,7 +64,7 @@
             <v-date-picker
                 @input="calendarFechaFin=false"
                 v-model="newFinalDate"
-                width="300"
+                width="350px"
                 locale="es-ES"
                 first-day-of-week="1"
             >
@@ -486,7 +487,7 @@ const CIERRE = 7
           });
 
           if (sum !== 0 && isFinite(sum)){
-            return sum.toString().replace(".", ",")
+            return sum.toFixed(2).toString().replace(".", ",")
           }
           else{
             return null
@@ -669,6 +670,14 @@ const CIERRE = 7
   width: 90px;
   text-align: center
 }
+.v-date-picker-table .v-btn {
+  padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+}
 
+.v-date-picker-table .v-btn:hover {
+  background-color: transparent !important; /* Elimina el fondo en hover */
+  box-shadow: none !important; /* Evita que haya sombra en hover */
+  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+}
 </style>
 

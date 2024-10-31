@@ -1,45 +1,19 @@
 <template>
   <div>
-    <dialog-avisos
-      ref="modalDialog"
-      :string="stringAviso"
-      :title="titleAviso"
-      :flag-button-yes-or-no="buttonYesOrNo"
-      :icon="icon"
-      :flag-button-cancel-or-reject="buttonAccpetOrReject"
-      :flag-text-area="flagTextArea"
-      :text-area-validation="textAreaValidation"
-      :text-area-label="labelTextArea"
-      :persistent="isPersistent"
-    >
+    <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon" :flag-button-cancel-or-reject="buttonAccpetOrReject" :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation" :text-area-label="labelTextArea" :persistent="isPersistent">
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
-    <componente-cabecera
-      :page-title="pageTitle"
-      :search="search"
-      :filter-search-function="filterSearchFunction"
-      :flag-search="true"
-      :add-function="addItem"
-    >
+    <componente-cabecera :page-title="pageTitle" :search="search" :filter-search-function="filterSearchFunction"
+      :flag-search="true" :add-function="addItem">
     </componente-cabecera>
-    <componente-dialogo
-      ref="componenteDialogo"
-      :ancho="ancho"
-      :cerrar="close"
-      :dialogo="dialogEdit"
-      :flagDocumento="true"
-      :flagNombre="true"
-      @guardarDatos="saveItemConfirm"
-      :titulo="itemDialogTitle"
-    >
+    <componente-dialogo ref="componenteDialogo" :ancho="ancho" :cerrar="close" :dialogo="dialogEdit" :flagDocumento="true"
+      :flagNombre="true" @guardarDatos="saveItemConfirm" :titulo="itemDialogTitle" :key="componentKey">
     </componente-dialogo>
-    <componente-tabla
-      v-if="documents && documents.length > 0"
-      :elements="filteredElements"
-      :headers="headers"
-      :call-edit="editItem"
-      :call-delete="deleteItem"
-    ></componente-tabla>
+    <componente-tabla v-if="documents && documents.length > 0" :elements="filteredElements" :headers="headers"
+      :call-edit="editItem" :call-delete="deleteItem">
+    </componente-tabla>
   </div>
 </template>
 
@@ -66,6 +40,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: "",
@@ -105,7 +80,7 @@ export default {
           cellClass: "text-truncate truncate-config",
           width: 100,
           align: "left",
-          class: "headerTableColor" /* TODO REVISAR , width: '15%' */,
+          class: "headerTableColor",
         },
         {
           text: this.$t("lOffice"),
@@ -139,7 +114,7 @@ export default {
           width: 100,
           align: "left",
           class:
-            "headerTableColor" /* TODO REVISAR , width: '10%',align:'left'*/,
+            "headerTableColor",
         },
         {
           value: "actions",
@@ -165,14 +140,10 @@ export default {
     },
     filteredElements() {
       return this.documents.filter((element) => {
-        let toSearch = element.nombre;
-
-        return this.search
-          ? !this.search
-              .toLowerCase()
-              .split(" ")
-              .some((p) => !toSearch.toLowerCase().includes(p))
-          : " ";
+        let toSearch = element.nombre ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "") : '';
+        let searchTerm = this.search ? this.search.normalize('NFD').replace(/[\u0300-\u036f]/g, "") : '';
+        return (this.search ? !searchTerm.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : true);
       });
     },
     isDark() {
@@ -180,6 +151,9 @@ export default {
     },
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1
+    },
     activarSpinner() {
       this.dialogLoadSpinner = true;
     },
@@ -199,7 +173,6 @@ export default {
       this.search = search;
     },
     getDocuments() {
-      //activamos el LoadSpinner
       this.activarSpinner();
       this.message = this.$t("lPerformingSearch");
       comunicacionService
@@ -219,7 +192,7 @@ export default {
     },
     actionSelection(editedItem) {
       this.editedItem = editedItem;
-      if (this.editedItem.idDocumento === -1) {
+      if (this.editedItem.idDocumento === undefined) {
         this.newDocument(this.editedItem);
       } else {
         this.updateDocument(this.editedItem);
@@ -228,6 +201,7 @@ export default {
     addItem() {
       this.nuevo = true;
       this.editItem(this.editedItem);
+      this.forceRerender();
     },
     editItem(item) {
       this.nuevo = false
@@ -260,12 +234,17 @@ export default {
       });
     },
     newDocument() {
+      for (let document of this.documents){
+        if (document.nombre.trim().toUpperCase() == this.editedItem.nombre.trim().toUpperCase()){
+          this.gestionAvisos("error", this.$t("tErrorAlert"), "Ya existe un documento con ese nombre");
+          return;
+        }
+      }
       this.activarSpinner();
       this.message = this.$t("lSaving");
       this.editedItem.fechaPublicacion = new Date();
       this.editedItem.idOficina = this.user.oficina.idOficina;
-      comunicacionService
-        .newDocument(this.editedItem)
+      comunicacionService.newDocument(this.editedItem)
         .then(() => {
           this.getDocuments();
           this.desactivarSpinner();
@@ -290,10 +269,17 @@ export default {
         });
     },
     updateDocument() {
+      for (let document of this.documents){
+        if (document.idDocumento != this.editedItem.idDocumento && document.nombre.trim().toUpperCase() == this.editedItem.nombre.trim().toUpperCase()){
+          this.gestionAvisos("error", this.$t("tErrorAlert"), "Ya existe un documento con ese nombre");
+          delete this.editedItem.editing;
+          return;
+        }
+      }
+      delete this.editedItem.editing;
       this.message = this.$t("lSaving");
       this.activarSpinner();
-      comunicacionService
-        .updateDocument(this.editedItem)
+      comunicacionService.updateDocument(this.editedItem)
         .then(() => {
           this.desactivarSpinner();
           this.getDocuments();
@@ -346,7 +332,7 @@ export default {
     },
     close() {
       if (this.dialogEdit) {
-        this.dialogEdit = false; // Cierra el diálogo de edición sin restablecer los valores
+        this.dialogEdit = false;
       } else {
         if (!this.nuevo) {
           this.editedIndex = -1;

@@ -6,18 +6,14 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,7 +28,6 @@ public class UnidadesEjecucionController {
 
     private final UnidadesEjecucionService unidadesEjecucionService;
 
-    @Autowired
     public UnidadesEjecucionController(UnidadesEjecucionService unidadesEjecucionService) {
         this.unidadesEjecucionService = unidadesEjecucionService;
     }
@@ -46,14 +41,13 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request) si la unidad de ejecución ya existe
      * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecución no se pudo crear
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> createUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion)
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_CREATE_UNIDADESEJECUCION,userLogin,RequestMethod.POST,unidadEjecucion.getNombre());
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.createUnidadEjecucion(unidadEjecucion);
@@ -70,10 +64,6 @@ public class UnidadesEjecucionController {
      **/
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getAll() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         return new ResponseEntity<>(unidadesEjecucionService.getAllUnits(), HttpStatus.OK);
     }
 
@@ -84,12 +74,9 @@ public class UnidadesEjecucionController {
     public ResponseEntity<Page<UnidadesEjecucionDTO>> getUnidadesEjecucion(
             Pageable pageable,
             Boolean activos,
-            @RequestParam(value = "userTextFilter", required = false,
+            @RequestParam(required = false,
                     defaultValue = "") String userTextFilter)
             throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         return new ResponseEntity<>(unidadesEjecucionService.getUnidadesEjecicion(activos, pageable, userTextFilter), HttpStatus.OK);
     }
@@ -99,7 +86,6 @@ public class UnidadesEjecucionController {
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_UNIDADEJECUCION, userLoggedIn, RequestMethod.GET, vistaOrigen);
 
@@ -117,13 +103,11 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
      * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo actualizar
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> updateUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_UPDATE_UNIDADEJECUCIONID,userLoggedIn,RequestMethod.PUT,unidadEjecucion.getIdUnidadEjecucion());
             return ResponseEntity.ok().body(unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion));
@@ -147,19 +131,18 @@ public class UnidadesEjecucionController {
     public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_UNIDADEJECUCION, userLoggedIn, RequestMethod.GET,filtroActivo);
 
             List<UnidadesEjecucionDTO> unidadesEjecucionDTOList;
+            List<CtUnidadesEjecucion> unidadesEjecucion;
             if (filtroActivo) {
-                List<CtUnidadesEjecucion> unidadesEjecucion = unidadesEjecucionService.getUnidadesEjecucionActivasList();
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion);
+                unidadesEjecucion = unidadesEjecucionService.getUnidadesEjecucionActivasList();
             } else {
-                List<CtUnidadesEjecucion> unidadesEjecucion = unidadesEjecucionService.getAllUnidadesEjecucionNoPage();
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion);
+                unidadesEjecucion = unidadesEjecucionService.getAllUnidadesEjecucionNoPage();
             }
+            unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion);
             return new ResponseEntity<>(unidadesEjecucionDTOList, HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -177,13 +160,11 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
 
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteUnidadEjecucion(@PathVariable Integer id) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_DELETE_UNIDADEJECUCIONID, userLoggedIn, RequestMethod.PUT, id);
@@ -204,12 +185,9 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_ALTA_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> activarUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVATE_UNIDADEJECUCION, userLoggedIn, RequestMethod.PUT,unidadEjecucion.getIdUnidadEjecucion());
@@ -220,5 +198,4 @@ public class UnidadesEjecucionController {
             throw e;
         }
     }
-
 }

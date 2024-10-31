@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
@@ -39,12 +39,25 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query(value = "SELECT DISTINCT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto IN :projectsIds")
     List<EmEmpleados> getEmployeesByProjectsIds(@Param("projectsIds") List<Integer> projectsIds);
 
-    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado " +
-            "and pe.idProyecto = :idProyecto")
+    @Query(value = """
+            SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado \
+            and pe.idProyecto = :idProyecto\
+            """)
     PrEquiposTrabajo findByIdCiaEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                       @Param("idProyecto") Integer idProyecto);
 
-    @Query("SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaInicio <= :fechaInicio AND pr.fechaFin > current_date")
+    @Query(value = """
+            SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado \
+            and pe.fechaInicio = :fechaInicioEmEdit \
+            and pe.fechaFin = :fechaFinEmEdit \
+            and pe.idProyecto = :idProyecto\
+            """)
+    PrEquiposTrabajo findByIdCiaEmpleadoIdProyectoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                          @Param("fechaInicioEmEdit") Date fechaInicioEmEdit,
+                                                          @Param("fechaFinEmEdit") Date fechaFinEmEdit,
+                                                          @Param("idProyecto") Integer idProyecto);
+
+    @Query("SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaArranqueProyecto <= :fechaInicio AND pr.fechaFin > current_date")
     List<PrProyectos> findProjectsByIdCiaEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 
     @Modifying
@@ -58,6 +71,21 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query(value = "UPDATE PrEquiposTrabajo pe SET pe.fechaFin = :fechaFin WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")
     void updateFechaFinEquipoTrabajo(@Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
 
+    @Modifying
+    @Query(value = "UPDATE PrEquiposTrabajo pe SET pe.estado = :estado WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")
+    void updateEstado(@Param("estado") Integer estado, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+
     @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado" )
     List<PrEquiposTrabajo> findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
+
+
+
+
+
+    // ---------> AQUI PROBAR A HACER UN INSERT DESDE EL ELSE DE LA 105 DE EQUIPOTRABAJOSERVICEIMPL
+    //@Query(value = "INSERT into PrEquiposTrabajo pe (pe.fechaInicio, pe.fechaFin, pe.idCiaEmpleado, pe.idProyecto")
+    //void insertNuevoPeriodoEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+
 }

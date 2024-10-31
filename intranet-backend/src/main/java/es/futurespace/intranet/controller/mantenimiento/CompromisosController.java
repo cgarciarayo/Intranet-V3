@@ -5,32 +5,26 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.CompromisosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 /**
  * Controller para gestionar los Compromisos
  */
-@Controller
+@RestController
 @RequestMapping(ApiConstants.API_PATH)
 @Log4j2
 public class CompromisosController {
 
     private final CompromisosService compromisosService;
 
-    @Autowired
     public CompromisosController(CompromisosService compromisosService) {
         this.compromisosService = compromisosService;
     }
@@ -44,12 +38,10 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request) si el compromiso ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo crear
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.COMPROMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> createCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_COMPROMISO, userLoggedIn, RequestMethod.POST);
@@ -72,12 +64,10 @@ public class CompromisosController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = ApiConstants.COMPROMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    public ResponseEntity<Page<CtCompromisos>> getCompromisos(boolean filtroActivo, @RequestParam(value = "userTextFilter", required = false,
+    public ResponseEntity<Page<CtCompromisos>> getCompromisos(boolean filtroActivo, @RequestParam(required = false,
             defaultValue = "") String userTextFilter, Pageable pageable) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_CTCOMPROMISOS, userLoggedIn, RequestMethod.GET);
@@ -103,12 +93,10 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request) si el compromiso no es valido
      * ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo actualizar
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_UPDATE_COMPROMISO, userLoggedIn, RequestMethod.PUT);
@@ -135,7 +123,6 @@ public class CompromisosController {
     public ResponseEntity<CtCompromisos> getCompromisoProyecto(@PathVariable Integer id) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_COMPROMISOS, userLoggedIn, RequestMethod.GET, id);
@@ -157,12 +144,10 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaCompromiso(@PathVariable Integer id) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_DELETE_COMPROMISOSID, userLoggedIn, RequestMethod.DELETE, id);
@@ -176,12 +161,10 @@ public class CompromisosController {
         }
     }
 
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ACTIVAR_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> activarCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_COMPROMISOS, userLoggedIn, RequestMethod.PUT,compromiso.getIdCompromiso());

@@ -4,7 +4,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.rss.FeedReaderService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.rss.RssPosts;
@@ -20,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.List;
 
 @RestController
@@ -31,10 +30,9 @@ public class FeedReaderController {
     private static final String FEED_RSS_PUBLIC = "rss.public";
     private static final String FEED_INTERNAL_CATEGORY = "rss.internal.parametro";
 
+    private final FeedReaderService feedReaderService;
 
-    private FeedReaderService feedReaderService;
-
-    private Environment env;
+    private final Environment env;
 
     @Inject
     public FeedReaderController(FeedReaderService feedReaderService,Environment env){
@@ -44,15 +42,17 @@ public class FeedReaderController {
     @GetMapping(value = ApiConstants.FEEDREADERCONTROLLER_OBTENERPOSTSINTERNOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<RssPosts>> getInternalBlogPosts2(Pageable pageable,
-                                                                @RequestParam(value = "category", required = false) String category) throws IntranetException {
+                                                                @RequestParam(required = false) String category) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             Page<RssPosts> posts;
             if (pageable.getPageNumber() == 0) {
                 posts = feedReaderService.readWithCategory(env.getProperty(FEED_INTERNAL_CATEGORY), category);
+                log.info("INFO POSTS BLOG: " +posts);
             } else {
                 posts = feedReaderService.readWithCategory(env.getProperty(FEED_INTERNAL_CATEGORY), category, pageable);
+                log.info("INFO POSTS BLOG: " +posts);
             }
             return new ResponseEntity<>(posts,
                     PaginationUtil.generatePaginationHttpHeaders(posts, "/api/feedreader/getInternalBlogPosts2"),
@@ -67,7 +67,7 @@ public class FeedReaderController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<RssPosts>> getPublicBlogPosts() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             return new ResponseEntity<>(feedReaderService.readEventosYNoticias(env.getProperty(FEED_RSS_PUBLIC), 4), HttpStatus.OK);
         } catch (Exception e) {

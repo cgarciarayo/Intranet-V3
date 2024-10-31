@@ -8,9 +8,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.SesionConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
@@ -22,7 +20,6 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
 
     private final EmpleadosRepository empleadosRepository;
 
-    @Autowired
     public EmDatosSesionServiceImpl(EmpleadosRepository empleadosRepository,
                                     EmDatosSesionRepository emDatosSesionRepository) {
         this.empleadosRepository = empleadosRepository;

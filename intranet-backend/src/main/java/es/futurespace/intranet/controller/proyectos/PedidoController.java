@@ -6,13 +6,11 @@ import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -22,8 +20,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.ServletContext;
-import javax.validation.constraints.NotNull;
+import jakarta.servlet.ServletContext;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPEMSWORD_OFERTAS;
@@ -41,12 +39,8 @@ public class PedidoController {
 
     private final PedidosProyectoService pedidosProyectoService;
 
-    private final ServletContext servletContext;
-
-    @Autowired
     public PedidoController(PedidosProyectoService pedidosProyectoService, ServletContext servletContext) {
         this.pedidosProyectoService = pedidosProyectoService;
-        this.servletContext = servletContext;
     }
 
     /**
@@ -61,7 +55,6 @@ public class PedidoController {
     public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PEDIDO, userLoggedIn, RequestMethod.GET,idPedido);
             PrPedidos prPedidos = pedidosProyectoService.getPedido(idPedido, userLoggedIn);
@@ -81,10 +74,9 @@ public class PedidoController {
      */
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERTODOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) throws IntranetException {
+    public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam Integer idProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_ALLPEDIDO, userLoggedIn, RequestMethod.GET,idProyecto);
             List<PrPedidos> prPedidos = pedidosProyectoService.getAllPedidos(idProyecto, userLoggedIn);
@@ -103,10 +95,9 @@ public class PedidoController {
      */
     @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZARFECHABAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> setBajaPedido(@RequestParam("idPedido") Integer idPedido) throws IntranetException {
+    public ResponseEntity<Integer> setBajaPedido(@RequestParam Integer idPedido) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_BAJA_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);
@@ -126,11 +117,10 @@ public class PedidoController {
      */
     @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrPedidos> createPedido(@RequestParam("pedidoDTO") String pedidoDTO,
-                                                  @RequestParam("file") MultipartFile file) throws IntranetException {
+    public ResponseEntity<PrPedidos> createPedido(@RequestParam String pedidoDTO,
+                                                  @RequestParam MultipartFile file) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             ObjectMapper mapper = new ObjectMapper();
@@ -158,7 +148,6 @@ public class PedidoController {
     public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam Integer idPedido) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         Resource resource = pedidosProyectoService.descargaFicheroPedido(idPedido, SecurityUtils.getCurrentUserLogin());
 
@@ -206,13 +195,14 @@ public class PedidoController {
      */
     @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> updatePedido(@RequestParam("pedidoDTO") String pedidoDTO,
-                                                  @RequestParam("file") MultipartFile file) throws IntranetException {
+    public ResponseEntity<Integer> updatePedido(@RequestParam String pedidoDTO,
+                                                  @RequestParam MultipartFile file) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             ObjectMapper mapper = new ObjectMapper();
             PedidoDTO pedido = mapper.readValue(pedidoDTO, PedidoDTO.class);
+
             log.info(LogConstants.LOG_UPDATE_PEDIDOID, userLoggedIn, RequestMethod.PUT, pedido.getIdPedido());
             pedidosProyectoService.updatePedido(pedido, file, userLoggedIn);
             return new ResponseEntity<>(1, httpStatus);
@@ -235,10 +225,9 @@ public class PedidoController {
      */
     @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTIVAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> activarPedido(@RequestParam("idPedido") Integer idPedido) throws IntranetException {
+    public ResponseEntity<Integer> activarPedido(@RequestParam Integer idPedido) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);

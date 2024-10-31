@@ -5,13 +5,15 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +24,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.Arrays;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class ContactoControllerTest{
 
     @InjectMocks
@@ -29,11 +32,6 @@ public class ContactoControllerTest{
 
     @Mock
     private ContactosService contactosService;
-
-    @Before
-    public void init(){
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testCreateContacto() {
@@ -48,10 +46,10 @@ public class ContactoControllerTest{
                     .thenReturn(contactos);
             result = contactoController.createContacto(contactos);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -67,10 +65,10 @@ public class ContactoControllerTest{
                     .thenReturn(contactos);
             result = contactoController.updateContacto(contactos);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -91,11 +89,11 @@ public class ContactoControllerTest{
             result = contactoController.getContactos(pageable,
                     StringUtils.EMPTY);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
 
@@ -109,11 +107,11 @@ public class ContactoControllerTest{
             Mockito.when(contactosService.getContacto(Mockito.anyInt())).thenReturn(ctContactos);
             result = contactoController.getContacto(0);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
 
@@ -126,9 +124,9 @@ public class ContactoControllerTest{
             Mockito.when(contactosService.deleteContacto(Mockito.anyInt(),Mockito.anyInt())).thenReturn(0);
             result = contactoController.bajaContactos(0, 0);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 }

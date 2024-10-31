@@ -9,8 +9,8 @@ import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -113,7 +113,6 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
         if (map.containsKey(RT_NAMES) || map.containsKey(PRO_NAMES)) {
 
             iRow += 2;
-            iColumn = 0;
             row = sheet.createRow(iRow);
             Cell cellParametros = row.createCell(iColumn);
             cellParametros.setCellValue(LANGUAGE_FILE.getString("lConsultParameters"));
@@ -124,7 +123,6 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
                 List<String> rts = (List<String>) map.get(RT_NAMES);
 
                 iRow++;
-                iColumn = 0;
                 row = sheet.createRow(iRow);
                 Cell cellRts = row.createCell(iColumn);
                 cellRts.setCellValue(LANGUAGE_FILE.getString("lRoleFilter1s"));

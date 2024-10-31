@@ -1,12 +1,14 @@
 package es.futurespace.intranet.service.comunicacion;
 
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
+import es.futurespace.intranet.entity.comunicacion.CmNotificaciones;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
+import es.futurespace.intranet.repository.comunicacion.NotificacionesRepository;
 import es.futurespace.intranet.repository.comunicacion.VideosRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
@@ -15,11 +17,11 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,16 +35,18 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     private final VideosRepository videosRepository;
     private final DocumentosRepository documentosRepository;
     private final EmpleadosRepository empleadosRepository;
+    private final NotificacionesRepository notificacionesRepository;
 
-    @Autowired
     public ComunicacionServiceImpl(AuthenticationFacade principal,
                                    VideosRepository videosRepository,
                                    DocumentosRepository documentosRepository,
-                                   EmpleadosRepository empleadosRepository) {
+                                   EmpleadosRepository empleadosRepository,
+                                   NotificacionesRepository notificacionesRepository) {
         this.principal = principal;
         this.videosRepository = videosRepository;
         this.documentosRepository = documentosRepository;
         this.empleadosRepository = empleadosRepository;
+        this.notificacionesRepository =notificacionesRepository;
     }
 
     /////////////////////////////////////////////// Documentos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -184,7 +188,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     }
 
     public String getUrlByNameAndIdOficina(Integer idOficina, String tipoDocumento) {
-
         try {
             switch (tipoDocumento) {
                 case ComunicacionConstants.TIPO_CHEQUE:
@@ -211,8 +214,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.NEXUS).get(0);
                 case ComunicacionConstants.TIPO_SONAR:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.SONAR).get(0);
-                case ComunicacionConstants.TIPO_WEKAN:
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.WEKAN).get(0);
+                case ComunicacionConstants.TIPO_AZURE_BOARDS:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.AZURE_BOARDS).get(0);
                 case ComunicacionConstants.TIPO_CORPORATE:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.CORPORATE).get(0);
                 case ComunicacionConstants.TIPO_ASESORIA:
@@ -249,8 +252,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return null;
         }
     }
-    ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+    ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     /**
      * Método para obtener la lista de vídeos dependiendo de la vista desde la que se realice la petición
      *
@@ -259,7 +262,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
      */
     public List<CmVideos> getAllVideos(String vistaOrigen, Integer idTipoVideo) {
-
         List<CmVideos> listVideos = new ArrayList<>();
 
         try {
@@ -272,6 +274,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             log.error(LogConstants.LOG_ERROR_GET_LIST_VIDEOS, vistaOrigen, e);
             throw e;
         }
+        log.info("LISTA DE VIDEOS: " +listVideos);
         return listVideos;
     }
 
@@ -309,7 +312,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * @throws IntranetException excepción lanzada en las validaciones
      */
     public CmVideos updateVideo(CmVideos video, Integer userUidCia, String userLoggedIn) throws IntranetException {
-
         try {
             Integer idVideo = video.getIdVideo();
             CmVideos videoExist = getVideoByID(idVideo);
@@ -341,7 +343,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * @throws IntranetException excepción lanzada cuando no se el id del vídeo es nulo
      */
     public CmVideos deleteVideo(Integer idVideo, String userLoggedIn) throws IntranetException {
-
         CmVideos videoToDelete;
 
         try {
@@ -400,13 +401,31 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * @throws IntranetException excepción del campo que sea nulo
      */
     private void validateVideo(CmVideos video, String userLoggedIn) throws IntranetException {
-
         log.debug(LogConstants.LOG_VALIDATION_VIDEO, userLoggedIn, video);
 
         Date fechaPublicacion = video.getFechaPublicacion();
         String nombre = video.getNombre();
         String descripcion = video.getDescripcion();
         String url = video.getUrl();
+        Integer id = video.getIdVideo();
+
+        if(id != null) {
+            if (videosRepository.existsByNombreNotId(nombre, id)) {
+                throw new IntranetException(ErroresEnum.VIDEO_NAME_DUPLICATE);
+            }
+
+            if (videosRepository.existsByUrlNotId(url, id)) {
+                throw new IntranetException(ErroresEnum.VIDEO_URL_DUPLICATE);
+            }
+        } else {
+            if (videosRepository.existsByNombre(nombre)) {
+                throw new IntranetException(ErroresEnum.VIDEO_NAME_DUPLICATE);
+            }
+
+            if (videosRepository.existsByUrl(url)) {
+                throw new IntranetException(ErroresEnum.VIDEO_URL_DUPLICATE);
+            }
+        }
 
         validateDocumentAndVideoCommonsCamps(fechaPublicacion, nombre, url, userLoggedIn);
 
@@ -425,7 +444,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * @throws IntranetException excepción del campo que sea nulo
      */
     private void validateDocument(CmDocumentos documento, String userLoggedIn) throws IntranetException {
-
         log.debug(LogConstants.LOG_VALIDATION_DOCUMENT, userLoggedIn, documento);
 
         Date fechaPublicacion = documento.getFechaPublicacion();
@@ -453,7 +471,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      */
     private void validateDocumentAndVideoCommonsCamps(Date fechaPublicacion, String nombre,
                                                       String url, String userLoggedIn) throws IntranetException {
-
         if (fechaPublicacion == null) {
             log.error(LogConstants.LOG_NULL_FECHA,
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
@@ -469,5 +486,40 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.URL_NULL);
         }
+    }
+
+    /**
+     * Método que devuelve todos los registros de CmNotificaciones que estén activos
+     * @return Lista de los registros activos
+     * @throws IntranetException
+     */
+    public List<CmNotificaciones> getNotificationsActive() throws IntranetException {
+        return notificacionesRepository.findByActivoTrue();
+    }
+
+    /**
+     * Método que obtiene el registro que corresponde con el día actual.
+     * @return una lista con un objeto cuyo id se corresponda con el día del año en el que nos encontramos u otro en caso de no existir un coincidente
+     * @throws IntranetException
+     */
+    public CmNotificaciones getTodayNotification()throws IntranetException {
+        //Obtenemos todas las notificaciones activas
+        List<CmNotificaciones> allNotificationsActives = notificacionesRepository.findByActivoTrue();
+
+        if (allNotificationsActives.isEmpty()) {
+            throw new IntranetException("No hay notificaciones activas disponibles.");
+        }
+
+        int dayOfYear = LocalDate.now().getDayOfYear(); // obtenemos el nº de día correpondiente al año
+        int index = dayOfYear % allNotificationsActives.size(); //Con este cálculo nos aseguramos que el índice no sea mayor que la cantidad de registros activos
+
+        CmNotificaciones notificationForToday = allNotificationsActives.get(index); //escogemos la notificación correspondiente al día
+
+        if (notificationForToday == null) { //En caso de que no haya una notificación para ese id
+            Collections.shuffle(allNotificationsActives); // Baraja la lista para obtener una aleatoria y cogemos la primera que salga
+            notificationForToday = allNotificationsActives.get(0);
+        }
+
+        return notificationForToday;
     }
 }

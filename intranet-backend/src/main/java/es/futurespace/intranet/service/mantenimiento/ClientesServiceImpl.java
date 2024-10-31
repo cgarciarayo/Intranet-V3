@@ -16,16 +16,13 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
-
 import java.util.List;
 import java.util.stream.Collectors;
-
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
@@ -37,13 +34,10 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 public class ClientesServiceImpl implements ClientesService {
 
     private final AuthenticationFacade principal;
-
     private final ClienteRepository clienteRepository;
-
     private final ProyectoRepository proyectoRepository;
     private final EmpleadosRepository empleadosRepository;
 
-    @Autowired
     public ClientesServiceImpl(AuthenticationFacade principal, ClienteRepository clienteRepository,
                                ProyectoRepository proyectoRepository,
                                EmpleadosRepository empleadosRepository) {
@@ -51,6 +45,49 @@ public class ClientesServiceImpl implements ClientesService {
         this.clienteRepository = clienteRepository;
         this.proyectoRepository = proyectoRepository;
         this.empleadosRepository = empleadosRepository;
+    }
+
+    /**
+     * Método que obtiene todos los clientes para poder mostrarlos.
+     * @param pageable
+     * @return PageImpl
+     * @throws IntranetException
+     */
+    @Override
+    public Page<ClClientes> getAllClientsPageable(Pageable pageable) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Page<ClClientes> clientes;
+        Pageable pag;
+
+        /*****************************************************************************************************
+         * Modificación: el problema de recalcular el número de páginas dependiendo del número de clientes   *
+         * seleccionado por página, surgía al estar en las últimas páginas y recalcular a un intervalo       *
+         * más pequeño de estas con menos clientes por página. La solución que se ha adoptado es que         *
+         * cada vez que ocurra ese caso, se devuelva siempre la primera página.                              *
+         *****************************************************************************************************/
+
+        try {
+
+            int totalClientesBBDD = clienteRepository.numberClients(); //Numero total de clientes en BBDD.
+            int clientesPorPagina = pageable.getPageSize(); //Cuantos clientes se han seleccionado por página en la web.
+            int pagTotales = totalClientesBBDD/clientesPorPagina; //Cuantas páginas hay que mostrar para el nº de clientes.
+
+            if(pageable.getPageNumber() > pagTotales) //Si la página en la que se estaba, es mayor que el total de páginas al recalcular...
+            {
+                pag = pageable.first(); //...se muestra la primera página.
+                clientes = clienteRepository.findAllClientesPageable(pag);
+                return new PageImpl<>(clientes.getContent().stream().map(ClientesUtil::generarCliente).collect(Collectors.toList()), pag, clientes.getTotalElements());
+            }
+            else
+            {
+                clientes = clienteRepository.findAllClientesPageable(pageable);
+                return new PageImpl<>(clientes.getContent().stream().map(ClientesUtil::generarCliente).collect(Collectors.toList()), pageable, clientes.getTotalElements());
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 
     /**
@@ -164,8 +201,7 @@ public class ClientesServiceImpl implements ClientesService {
             throw e;
         }
     }
-
-
+    
     /**
      * Método para dar de alta un nuevo cliente
      *
@@ -199,7 +235,6 @@ public class ClientesServiceImpl implements ClientesService {
     public ClClientes updateCliente(ClClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            // Valida los campos del cliente
             validateCliente(cliente);
 
             // Actualiza los campos del cliente
@@ -213,7 +248,7 @@ public class ClientesServiceImpl implements ClientesService {
             log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_CLIENT,
                     userLoggedIn,
                     RequestMethod.POST,userLoggedIn,cliente.getNombre());
-            ClClientes cl = clienteRepository.getOne(cliente.getIdCliente());
+            ClClientes cl = clienteRepository.getReferenceById(cliente.getIdCliente());
             return ClientesUtil.generarCliente(cl);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -231,59 +266,46 @@ public class ClientesServiceImpl implements ClientesService {
      */
     private void validateCliente(ClClientes cliente) throws IntranetException {
         String nombre = cliente.getNombre();
-        ClClientes clienteAux;
         CtProvincias provincia = cliente.getProvincia();
         CtPaises pais = cliente.getPais();
 
-        //Validación Pais
-        if (pais == null) {
-            log.error(LogConstants.LOG_PAIS_NOT_NULL,
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
+        /*******************************************************************************
+         * Modificación: se ha pedido que solo sea obligatorio el campo nombre, se     *
+         * deja comentado el código anterior por si se vuelve a solicitar hacer        *
+         * obligatorios los campos que antes lo eran.                                  *
+         *******************************************************************************/
+
+        // Validación de país
+        /*if (pais == null) {
+            log.error(LogConstants.LOG_PAIS_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
-        } else {
-            //Validación Provincia, el numero 79 es la valor asignado a spain
-            if (pais.getIdPais() == 79 && provincia == null) {
-                log.error(LogConstants.LOG_PROVINCIA_NOT_NULL,
-                        SecurityUtils.getCurrentUserLogin(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
-            }
-        }
+        } else if (pais.getIdPais() == 79 && provincia == null) { // Simplificado
+            log.error(LogConstants.LOG_PROVINCIA_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
+        }*/
 
-        // Validación nombre
+        // Validación de nombre
         if (nombre == null) {
-            log.error(LogConstants.LOG_CLIENTE_NOT_NULL,
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_CLIENTE_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
-        } else {   // Check nombre not exist already
-            clienteAux = clienteRepository.findByNombreLike(nombre);
-            if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {
-                log.error(LogConstants.LOG_CLIENTE_EXIST,
-                        SecurityUtils.getCurrentUserLogin(),
-                        clienteAux.getNombre(),
-                        clienteAux.getIdCliente(),
-                        IntranetException.class.getSimpleName());
+        } else {
+            List<ClClientes> clientesConMismoNombre = clienteRepository.findByNombreAndNotId(nombre, cliente.getIdCliente());
+            if (!clientesConMismoNombre.isEmpty()) {
+                log.error(LogConstants.LOG_CLIENTE_EXIST, SecurityUtils.getCurrentUserLogin(), nombre, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
             }
-
         }
 
-        if (cliente.getCif() != null) {
-            clienteAux = clienteRepository.findByCif(cliente.getCif());
-            if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {
-                log.error(LogConstants.LOG_CLIENTE_EXIST,
-                        SecurityUtils.getCurrentUserLogin(),
-                        clienteAux.getNombre(),
-                        clienteAux.getIdCliente(),
-                        IntranetException.class.getSimpleName());
+        // Validación de CIF
+        //if (cliente.getCif() != null) {
+            List<ClClientes> clientesConMismoCif = clienteRepository.findByCifAndNotId(cliente.getCif(), cliente.getIdCliente());
+            if (!clientesConMismoCif.isEmpty()) {
+                log.error(LogConstants.LOG_CLIENTE_EXIST, SecurityUtils.getCurrentUserLogin(), cliente.getCif(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
             }
+        //}
 
-        }
-
-        /* Common validations */
+        // Validaciones comunes adicionales
         validateClientes2(cliente);
     }
 
@@ -371,7 +393,6 @@ public class ClientesServiceImpl implements ClientesService {
         }
     }
 
-
     /**
      * Método para comprobar si el empleado tiene rol de RT o de administrador
      *
@@ -389,5 +410,4 @@ public class ClientesServiceImpl implements ClientesService {
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
-
 }

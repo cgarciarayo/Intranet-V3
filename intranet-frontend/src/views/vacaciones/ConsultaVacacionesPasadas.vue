@@ -19,20 +19,23 @@
     </dialog-avisos>
     <componente-cabecera
                   ref="componenteCabecera"
+                  :flagNotRequiredEmployee="true"
                   :pageTitle="this.pageTitle"
                   :flagSelectorEmployee="true"
                   :flagManagers="true"
                   :flagEmpleadosVacacionesPasadas="true"
+                  :flagExport="getFlagExport"
                   :filter-active-function="toggleFilterCheckbox"
                   :searchFunction="searchVacations"
                   :exportFunction="confirmExport">
     </componente-cabecera>
 
-    <componente-tabla v-if="filteredEmpleados && filteredEmpleados.length > 0"
+    <componente-tabla v-if="renderTable"
                       :elements="filteredEmpleados"
                       :headers="headers"
                       :flag-search="true"
                       :flag-vacaciones-pasadas="true"
+                      class="mt-10"
     />
   </div>
 </template>
@@ -56,6 +59,8 @@ export default {
 
   data() {
     return {
+      //Renderizador de la tabla
+      renderTable: false,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -133,7 +138,7 @@ export default {
     },
 
     searchVacations(){
-
+      this.renderTable = true;
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       /**Para acceder a variables del hijo */
@@ -199,6 +204,9 @@ export default {
   },
 
   computed: {
+    getFlagExport(){
+      return this.filteredEmpleados.length > 0;
+    },
     pageTitle() {
       return this.$route.meta.title
     },

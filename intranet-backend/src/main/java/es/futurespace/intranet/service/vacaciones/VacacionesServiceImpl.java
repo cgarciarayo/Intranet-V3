@@ -15,16 +15,19 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.excel.ConsultaAdminVacacionesExcelView;
 import es.futurespace.intranet.excel.ConsultaDiasVacacionesPasadasExcelView;
+import es.futurespace.intranet.excel.ConsultaVacacionesRestantesExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
@@ -35,10 +38,9 @@ import es.futurespace.intranet.utils.constants.VacacionesConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
+import es.futurespace.intranet.utils.enums.RolesEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.tuple.Triple;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -49,13 +51,16 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.mail.MessagingException;
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotNull;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -72,6 +77,9 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     /* Constantes de clase */
     private static final String CONTENIDO_LITERAL = Constants.CONTENIDO_LITERAL;
+
+    private static final String VACACIONES_RESTANTES = Constants.VACACIONES_RESTANTES;
+
     private static final String CONTENT_DISPOSITION = Constants.CONTENT_DISPOSITION;
     private static final String ADMINISTRACION = Constants.ADMINISTRACION;
     private static final String DIRECTOR = Constants.DIRECTOR;
@@ -81,6 +89,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final String FORMATO_EXCEL = Constants.FORMATO_EXCEL;
     private static final String ESTADO = Constants.ESTADO;
     private static final String PROYECTOS = VacacionesConstants.PROYECTOS_VACACIONES;
+
     // Opciones del gestor de envio de correos de vacaciones
     private static final String MAIL_OPTION_SAVE = VacacionesConstants.MAIL_OPTION_SAVE;
     private static final String MAIL_OPTION_CANCEL = VacacionesConstants.MAIL_OPTION_CANCEL;
@@ -97,6 +106,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final Integer RESPONSE_REJECTED_BY_PL = 5;
 
     private final EmpleadosService empleadosService;
+    private final RolesService rolesService;
     private final EmpleadosRepository empleadosRepository;
     private final EquiposTrabajoService equiposTrabajoService;
     private final CalendarioService calendarioService;
@@ -106,21 +116,23 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final ProyectoRepository proyectoRepository;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
-    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final ConsultaAdminVacacionesExcelView consultaAdminVacaciones;
+    private final ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes;
     private final ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas;
     private final EmailService mailService;
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
-    @Autowired
-    public VacacionesServiceImpl(EmpleadosService empleadosService, EmpleadosRepository empleadosRepository,
+    public VacacionesServiceImpl(EmpleadosService empleadosService, RolesService rolesService, EmpleadosRepository empleadosRepository,
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
                                  PeriodosVacacionesRepository periodosVacacionesRepository,
                                  SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
                                  PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
-                                 ImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
-                                 EmailService mailService) {
+                                 IaImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
+                                 EmailService mailService, ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes, RolesEmpleadoRepository rolesEmpleadoRepository) {
 
+        this.rolesService = rolesService;
         this.mailService = mailService;
         this.empleadosService = empleadosService;
         this.empleadosRepository = empleadosRepository;
@@ -135,6 +147,8 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
         this.consultaAdminVacaciones = consultaAdminVacaciones;
         this.consultaDiasVacacionesPasadas = consultaDiasVacacionesPasadas;
+        this.consultaVacacionesRestantes = consultaVacacionesRestantes;
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
     }
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -187,18 +201,20 @@ public class VacacionesServiceImpl implements VacacionesService {
      *
      * @param idCiaEmpleado   idCia del empleado que al que se le quieren guardar vacaciones
      * @param diasSolicitados lista de solicitudes de vacaciones que se quieren guardar
-     * @return List<VcPeriodosVacaciones> lista de todas las solicitudes de vacaciones del empleado dado por su idCio e idOficina
+     * @return GeneratedRequestDTO objeto cuyos parámetros son:
+     * 1- Una lista de todas las solicitudes de vacaciones del empleado dado por su idCio e idOficina
+     * 2- Un booleano el cual sirve para saber si han ocurrido o no errores a la hora de enviar algún correo
      * @throws IntranetException:  Error al validar las solicitudes o los parametros de entrada
      * @throws MessagingException: Error al enviar correos
      */
     @Override
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class, isolation = Isolation.SERIALIZABLE)
-    public List<VcPeriodosVacaciones> saveUserVacationPeriods(List<Date> diasSolicitados, Integer idCiaEmpleado,String vista) throws IntranetException, MessagingException {
+    public List<VcPeriodosVacaciones> saveUserVacationPeriods(List<Date> diasSolicitados, Integer idCiaEmpleado,String vista) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         log.info(LogConstants.LOG_SAVE_PERIODO_VACACIONES,
                 userLoggedIn, idCiaEmpleado, diasSolicitados.size());
-
+        int correoCodError=0;
         try {
             /* Validaciones iniciales */
             EmEmpleados empleadoSolicitante = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
@@ -238,6 +254,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 VcSolicitudesVacaciones vcSolicitudesVacaciones = solicitudesVacacionesRepository
                         .findByIdSolicitudVacaciones(generatedRequest.get(0).getIdSolicitudVacaciones());
 
+
                 empleadosService.updateVacationDaysEmployee(
                         idCiaEmpleado,
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPasadoConsumidos()).orElse(0),
@@ -247,13 +264,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                 String vistaRRHH="solicitudVacacionesAdmin";
                 if(vistaRRHH.equals(vista)){
                     saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),VALIDADA.getIdEstadoVacaciones(),proyectsEmployeeList);
-                    if(diasSolicitados.get(0).before(new java.util.Date())) {
-                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),DISFRUTADA.getIdEstadoVacaciones(),
+                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),PENDIENTE_RRHH.getIdEstadoVacaciones(),
                                 vcSolicitudesVacaciones.getIdCiaUsuarioModi(), null);
-                    } else{
-                        solicitudesVacacionesRepository.updateEstadoVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones(), VALIDADA.getIdEstadoVacaciones(),
-                                vcSolicitudesVacaciones.getIdCiaUsuarioModi(), null);
-                    }
                 }else{
                     /* Save projects of employee */
                     saveSolicitudProyectos(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
@@ -266,9 +278,20 @@ public class VacacionesServiceImpl implements VacacionesService {
                 }
 
                 /* Sending mails to validators */
-                VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(generatedRequest.get(0).getIdSolicitudVacaciones());
+                Integer idSolicitudVacaciones= generatedRequest.get(0).getIdSolicitudVacaciones();
+                VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(idSolicitudVacaciones);
                 SolicitudesVacacionesDTO solVacDto = new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), null, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
-                vacationPeriodMailSender(solVacDto, MAIL_OPTION_SAVE, userUidCia, false);
+
+
+
+                try {
+                    vacationPeriodMailSender(solVacDto, MAIL_OPTION_SAVE, userUidCia, false);
+                }
+                catch (Exception e){
+                    correoCodError = 1;
+                    solicitudesVacacionesRepository.updateVacationRequestCorreoCodError(correoCodError,idSolicitudVacaciones);
+                }
+                
             }
 
             return generatedRequest;
@@ -309,7 +332,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             Optional<VcSolicitudesVacaciones> response = solicitudesVacacionesRepository.findById(idSolicitudVacaciones);
 
-            if (!response.isPresent()) {
+            if (response.isEmpty()) {
                 log.error(LogConstants.LOG_SOLICITUD_VACACIONES_ID_NOT_NULL,
                         userLoggedIn, idSolicitudVacaciones, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NULL_ID);
@@ -476,9 +499,11 @@ public class VacacionesServiceImpl implements VacacionesService {
         int diasPresenteEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasVacacionesPresente()).orElse(0);
         int diasPasadoEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasVacacionesPasado()).orElse(0);
         int diasSobreEsfuerzoEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasSobreesfuerzo()).orElse(0);
+        int diasFuturoEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasVacacionesFuturo()).orElse(0);
         int contadorPresente;
         int contadorPasado;
         int contadorSobreEsfuerzo;
+        int contadorFuturo;
 
         for (int i = 0; i < diasSolicitados.size(); i++) {
             if (i == 0) {
@@ -502,9 +527,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                 userLoggedIn, fechasSolicitudes.size(), diasSolicitados.stream().map(Date::toLocalDate).collect(Collectors.toList()));
 
         //Calculamos los días consumidos en la solicitud
-        Optional<Triple<Integer, Integer, Integer>> contadoresDias = calculateVacationCounters(
+        ContadorVacacionesDTO contadoresDias = calculateVacationCounters(
                 diasSolicitados, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
-                diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
+                diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, diasFuturoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
 
         if (!contadoresDias.isPresent()) {
             log.error(LogConstants.LOG_DIAS_SOLICITADOS_CONSUMIDOS_MISMATCH,
@@ -512,9 +537,10 @@ public class VacacionesServiceImpl implements VacacionesService {
             throw new IntranetException(ErroresEnum.VACATION_DAYS_DATES_MISMATCH);
         }
 
-        contadorPresente = diasPresenteEmpleado - contadoresDias.get().getLeft();
-        contadorPasado = diasPasadoEmpleado - contadoresDias.get().getMiddle();
-        contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.get().getRight();
+        contadorPresente = diasPresenteEmpleado - contadoresDias.getDiasPresente();
+        contadorPasado = diasPasadoEmpleado - contadoresDias.getDiasPasado();
+        contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.getDiasSobreEsfuerzo();
+        contadorFuturo = diasFuturoEmpleado - contadoresDias.getDiasFuturo();
 
         // Generamos tantas solicitudes como divisiones de fechas se hayan hecho anteriormente
         int i = 0;
@@ -547,6 +573,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                 solicitudVacaciones.setDiasPresenteConsumidos(contadorPresente);
                 solicitudVacaciones.setDiasPasadoConsumidos(contadorPasado);
                 solicitudVacaciones.setDiasSobreEsfuerzoConsumidos(contadorSobreEsfuerzo);
+                //solicitudVacaciones.setDiasFuturoConsumidos(contadorFuturo);
+
 
                 //Guardo la solicitud en base de datos para que se genere su ID y después lo recupero
                 VcSolicitudesVacaciones solicitudVacacionesAux = solicitudesVacacionesRepository.save(solicitudVacaciones);
@@ -1196,6 +1224,36 @@ public class VacacionesServiceImpl implements VacacionesService {
                 solicitudesVacacionesDTO.getEstadoVacaciones().setIdEstadoVacaciones(DISFRUTADA.getIdEstadoVacaciones());
                 solicitudesVacacionesDTO.setDescripcion(DISFRUTADA.getDescripcion());
 
+                /*****************************************************************************************************
+                 * Modificación: en este caso Disfrutada-Pendiente, también se guardan las horas, antes no se hacía. *
+                 *****************************************************************************************************/
+
+                List<VcPeriodosVacaciones> periodosVacacionesList = validacionesVacacionesDTO.getPeriodosVacaciones();
+
+                int idCiaEmpleado = solicitudesVacacionesDTO.getIdCiaEmpleado();
+
+                EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+
+                for (VcPeriodosVacaciones periodoVacaciones: periodosVacacionesList)
+                {
+                    Date fechaInicio = periodoVacaciones.getFechaInicio();
+                    Date fechaFin = periodoVacaciones.getFechaFin();
+
+                    IaPeriodoImputaciones iaPeriodoImputaciones = new IaPeriodoImputaciones();
+                    iaPeriodoImputaciones.setIdCiaEmpleado(idCiaEmpleado);
+                    iaPeriodoImputaciones.setFechaInicio(fechaInicio);
+                    iaPeriodoImputaciones.setFechaFin(fechaFin);
+                    iaPeriodoImputaciones.setIdEstadoImputacion(3);
+                    iaPeriodoImputaciones.setObservaciones(HOLIDAYS);
+                    iaPeriodoImputaciones.setIdCiaValidador(userUidCia);
+                    iaPeriodoImputaciones.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                    iaPeriodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
+                    iaPeriodoImputaciones.setIdCiaUsuarioModi(null);
+                    iaPeriodoImputaciones.setFechaModi(null);
+
+                    guardarIaImputaciones(solicitudesVacacionesDTO, fechaInicio, fechaFin, idCiaEmpleado, empleado, iaPeriodoImputaciones);
+                }
+
                 log.info(LogConstants.LOG_RRHH_VALIDACION_VACACIONES_PASADO_ID, userLoggedIn,
                         solicitudesVacacionesDTO.getIdSolicitudVacaciones());
                 vacationPeriodMailSender(solicitudesVacacionesDTO, MAIL_OPTION_VALIDATED, userUidCia, false);
@@ -1263,7 +1321,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             //Jornada que tiene el empleado
             BigDecimal jornadaEmpleado = empleado.getHorasSemanales();
-            if(jornadaEmpleado == null){
+            if (jornadaEmpleado == null) {
                 jornadaEmpleado = new BigDecimal(40);
             }
             int jornada = jornadaEmpleado.intValue();
@@ -1287,32 +1345,246 @@ public class VacacionesServiceImpl implements VacacionesService {
             //Uso de variables LocalDate para poder sumar días, previamente al envío a BBDD se cambian a sql.date
             LocalDate date = LocalDate.parse(fechaInicio.toString());
 
-            //Bucle para el rellenado de las tablas de IAs
-            for (int i = 0; i <= diffDays; i++) {
-                if (i == 0) { //Guardo el dia inicial
-                    iaImputacionesHoras.setFechaImputacion(fechaInicio);
-                    imputacionesHorasRepository.save(iaImputacionesHoras);
-                } else { //Guardo los demás días
-                    //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD
-                    IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
-                    iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
-                    iaImputacionesHoras2.setHorasImputadas(horasImputadas);
-                    iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
-                    iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-                    iaImputacionesHoras2.setFechaModi(null);
-                    iaImputacionesHoras2.setIdCiaUsuarioModi(null);
+            /*************************************************************************************************************************************
+             * Modificación: se realiza la comprobación de si se han cogido días sueltos de vacaciones ó días seguidos (periodo) mediante        *
+             * "diffDays". Se completa el array semana colocando las horas imputadas en el día que corresponda y los días restantes tendran      *
+             * el valor de cero horas. Para hacer esto, se comprueba a que día de la semana corresponden los días de vacaciones escogidos        *
+             * y el resto se rellena con ceros. Seguidamente, se guardarán todas las horas de la semana en la BBDD (iaImputacionesHoras),        *
+             * para ello primero se localiza el lunes para guardar las filas en orden, y posteriormente                                          *
+             * se guardan el resto de días en la tabla IA_IMPUTACIONES_HORAS.                                                                    *
+             *                                                                                                                                   *
+             * Días Sueltos de vacaciones---> línea 1366 a 1470.                                                                                 *
+             * Periodo de vacaciones ---> línea 1471 a 1594.                                                                                     *
+             *************************************************************************************************************************************/
+            if(diffDays == 0) //Caso de ----> Días Sueltos de Vacaciones.
+            {
+                ArrayList<Float> semana = new ArrayList<>();
+                semana.add((float) 0);//Lunes --> 1
+                semana.add((float) 0); //Martes
+                semana.add((float) 0); //Miércoles
+                semana.add((float) 0);//Juves
+                semana.add((float) 0); //Viernes
+                semana.add((float) 0);//Sabado
+                semana.add((float) 0);//Domingo --> 7
+
+                DayOfWeek dayIni = fIni.getDayOfWeek(); //Se comprueba a que día de la semana corresponde la fecha.
+                int diaInicial = dayIni.getValue();
+                DayOfWeek dayFin = fFin.getDayOfWeek();
+                dayFin.getValue();
+
+                for (int i = 0; i < semana.size(); i++) //Dia de Inicio.
+                {
+                    if (dayIni.getValue() == 1) {
+                        semana.set(0, horasImputadas);
+                    } else if (dayIni.getValue() == 2) {
+                        semana.set(1, horasImputadas);
+                    } else if (dayIni.getValue() == 3) {
+                        semana.set(2, horasImputadas);
+                    } else if (dayIni.getValue() == 4) {
+                        semana.set(3, horasImputadas);
+                    } else if (dayIni.getValue() == 5) {
+                        semana.set(4, horasImputadas);
+                    }
+                }
+                //if (fechaInicio.equals(fechaFin)) {
+                    for (int i = 0; i < semana.size(); i++) //Dia de Fin.
+                    {
+                        if (dayFin.getValue() == 1) {
+                            semana.set(0, horasImputadas);
+                        } else if (dayFin.getValue() == 2) {
+                            semana.set(1, horasImputadas);
+                        } else if (dayFin.getValue() == 3) {
+                            semana.set(2, horasImputadas);
+                        } else if (dayFin.getValue() == 4) {
+                            semana.set(3, horasImputadas);
+                        } else if (dayFin.getValue() == 5) {
+                            semana.set(4, horasImputadas);
+                        }
+                    }
+                //}
+
+                LocalDate lun = null;
+                for (int i = 0; i < semana.size(); i++) {
+                    if (i == 0) {     //Guardo el dia inicial (BUSCO EL LUNES A PARTIR DE LA FECHA DE INICIO). Si uno de los días
+                                     //seleccionado resulta ser lunes, se guardan las horas del empleado, en caso contrario, se busca el lunes
+                                    //y se pondría dicho dia con cero horas.
+
+                        IaImputacionesHoras iaImputacionesHorasLun = iaImputacionesHoras;
+                        iaImputacionesHorasLun.setHorasImputadas((float) 0);
+
+                        if (diaInicial == 1) {
+                            lun = fIni;
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            iaImputacionesHorasLun.setHorasImputadas(horasImputadas);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+
+                        } else if (diaInicial == 2) {
+                            lun = fIni.minusDays(1);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 3) {
+                            lun = fIni.minusDays(2);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 4) {
+                            lun = fIni.minusDays(3);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 5) {
+                            lun = fIni.minusDays(4);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        }
+                    } else { //Guardo el resto de días
+                            //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD.
+                        IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
+                        iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
+                        iaImputacionesHoras2.setHorasImputadas(semana.get(i));
+                        iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
+                        iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                        iaImputacionesHoras2.setFechaModi(null);
+                        iaImputacionesHoras2.setIdCiaUsuarioModi(null);
 
 
-                    LocalDate localdateFechaImputacion = date.plusDays(i); //Añado 1 dia
-                    Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para posterarlo
-                    iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
-                    int idImputacion = iaImputacionesHoras.getIdImputacion();
-                    idImputacion = idImputacion + i;
-                    iaImputacionesHoras2.setIdImputacion(idImputacion);
-                    imputacionesHorasRepository.save(iaImputacionesHoras2);
+                        LocalDate localdateFechaImputacion = lun.plusDays(i); //Añado 1 dia
+                        Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para posterarlo
+                        iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
+                        int idImputacion = iaImputacionesHoras.getIdImputacion();
+                        idImputacion = idImputacion + i;
+                        iaImputacionesHoras2.setIdImputacion(idImputacion);
+                        imputacionesHorasRepository.save(iaImputacionesHoras2);
+                    }
                 }
             }
+            else //Caso de ---> Periodo de Vacaciones.
+            {
+                ArrayList<Float> semana = new ArrayList<>();
+                semana.add((float) 0);//Lunes --> 1
+                semana.add((float) 0); //Martes
+                semana.add((float) 0); //Miércoles
+                semana.add((float) 0);//Juves
+                semana.add((float) 0); //Viernes
+                semana.add((float) 0);//Sabado
+                semana.add((float) 0);//Domingo --> 7
 
+                DayOfWeek dayIni = fIni.getDayOfWeek();
+                int diaInicial = dayIni.getValue();
+                DayOfWeek dayFin = fFin.getDayOfWeek();
+                dayFin.getValue();
+
+                int indiceInicio = 0;
+                int indiceFin = 0;
+
+                for(int i=0; i<semana.size(); i++) //Dia de Inicio.
+                {
+                    if (dayIni.getValue() == 1) {
+                        semana.set(0, horasImputadas);
+                        indiceInicio = 0;
+                    } else if (dayIni.getValue() == 2) {
+                        semana.set(1, horasImputadas);
+                        indiceInicio = 1;
+                    } else if (dayIni.getValue() == 3) {
+                        semana.set(2, horasImputadas);
+                        indiceInicio = 2;
+                    } else if (dayIni.getValue() == 4) {
+                        semana.set(3, horasImputadas);
+                        indiceInicio = 3;
+                    } else if (dayIni.getValue() == 5) {
+                        semana.set(4, horasImputadas);
+                        indiceInicio = 4;
+                    }
+                }
+                for (int i = 0; i < semana.size(); i++) //Dia de Fin.
+                {
+                    if (dayFin.getValue() == 1) {
+                        semana.set(0, horasImputadas);
+                        indiceFin = 0;
+                    } else if (dayFin.getValue() == 2) {
+                        semana.set(1, horasImputadas);
+                        indiceFin = 1;
+                    } else if (dayFin.getValue() == 3) {
+                        semana.set(2, horasImputadas);
+                        indiceFin = 2;
+                    } else if (dayFin.getValue() == 4) {
+                        semana.set(3, horasImputadas);
+                        indiceFin = 3;
+                    } else if (dayFin.getValue() == 5) {
+                        semana.set(4, horasImputadas);
+                        indiceFin = 4;
+                    }
+                }
+                for (int i = 0; i < semana.size(); i++) //Se rellenan los dias entre medias de Fecha Inicio y Fecha Fin.
+                {
+                    if((i>indiceInicio) && (i<indiceFin))
+                    {
+                        semana.set(i, horasImputadas);
+                    }
+                }
+
+                LocalDate lun = null;
+                for (int i = 0; i < semana.size(); i++)
+                {
+                    if (i == 0) {     //Guardo el dia inicial (BUSCO EL LUNES A PARTIR DE LA FECHA DE INICIO). Si uno de los días
+                                     //seleccionado resulta ser lunes, se guardan las horas del empleado, en caso contrario, se busca el lunes
+                                    //y se pondría dicho dia con cero horas.
+
+                        IaImputacionesHoras iaImputacionesHorasLun = iaImputacionesHoras;
+                        iaImputacionesHorasLun.setHorasImputadas((float) 0);
+
+                        if (diaInicial == 1) {
+                            lun = fIni;
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            iaImputacionesHorasLun.setHorasImputadas(horasImputadas);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+
+                        } else if (diaInicial == 2) {
+                            lun = fIni.minusDays(1);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 3) {
+                            lun = fIni.minusDays(2);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 4) {
+                            lun = fIni.minusDays(3);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        } else if (diaInicial == 5) {
+                            lun = fIni.minusDays(4);
+                            Date fech = Date.valueOf(lun);
+                            iaImputacionesHorasLun.setFechaImputacion(fech);
+                            imputacionesHorasRepository.save(iaImputacionesHorasLun);
+                        }
+                    } else { //Guardo los demás días
+                            //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD
+                        IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
+                        iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
+                        iaImputacionesHoras2.setHorasImputadas(semana.get(i));
+                        iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
+                        iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                        iaImputacionesHoras2.setFechaModi(null);
+                        iaImputacionesHoras2.setIdCiaUsuarioModi(null);
+
+
+                        LocalDate localdateFechaImputacion = lun.plusDays(i); //Añado 1 dia
+                        Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para posterarlo
+                        iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
+                        int idImputacion = iaImputacionesHoras.getIdImputacion();
+                        idImputacion = idImputacion + i;
+                        iaImputacionesHoras2.setIdImputacion(idImputacion);
+                        imputacionesHorasRepository.save(iaImputacionesHoras2);
+                    }
+                }
+            }
             log.info(LogConstants.LOG_RRHH_VALIDACION_VACACIONES_ID, userLoggedIn,
                     solicitudesVacacionesDTO.getIdSolicitudVacaciones());
             vacationPeriodMailSender(solicitudesVacacionesDTO, MAIL_OPTION_VALIDATED, userUidCia, false);
@@ -1511,16 +1783,34 @@ public class VacacionesServiceImpl implements VacacionesService {
                 return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
             case RT:
             case VALIDADOR:
-                if(idProyectos.isEmpty()){
+                if(idProyectos.isEmpty() && idEmpleadosList.isEmpty()){ // AL NO SELECCIONAR EMPLEADO O PROYECTO, SE MUESTRAN TODOS LOS DE LOS PROYECTOS
                     idProyectos = proyectoRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUserUidCia());
+
+                    List<Integer> idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                    Set<Integer> idEmpleadosSet = new HashSet<>(idsEmpleadosPorProyectos);
+                    idEmpleadosList = new ArrayList<>(idEmpleadosSet);
+
+                    return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
+
+                } else if (idProyectos.isEmpty()) { // SE DEVUELVEN LOS EMPLEADOS SELECCIONADOS
+                    return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
+
+                } else if (idEmpleadosList.isEmpty()){  // SE DEVUELVEN LOS PROYECTOS SELECCIONADOS
+                    List<Integer> idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                    Set<Integer> idEmpleadosSet = new HashSet<>(idsEmpleadosPorProyectos);
+                    idEmpleadosList = new ArrayList<>(idEmpleadosSet);
+
+                    return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
+
+                } else {    // SE DEVUELVEN LOS EMPLEADOS Y PROYECTOS SELECCIONADOS
+                    List<Integer> idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                    Set<Integer> idEmpleadosSet = new HashSet<>(idEmpleadosList);
+                    idEmpleadosSet.addAll(idsEmpleadosPorProyectos);
+                    idEmpleadosList = new ArrayList<>(idEmpleadosSet);
+
+                    return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
                 }
 
-                List<Integer> idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
-                Set<Integer> idEmpleadosSet = new HashSet<>(idEmpleadosList);
-                idEmpleadosSet.addAll(idsEmpleadosPorProyectos);
-                idEmpleadosList = new ArrayList<>(idEmpleadosSet);
-
-                return devolverVacacionesEmpleado(estado, idEmpleadosList, fechaInicio, fechaFin);
             default:
                 return new ArrayList<>();
         }
@@ -1558,8 +1848,30 @@ public class VacacionesServiceImpl implements VacacionesService {
         if (proyectos != null) {
             mapaAuxiliar.put(PROYECTOS, proyectos);
         }
+
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsulta" + originView + FORMATO_EXCEL);
         return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+    }
+
+    /**
+     * Método que recibe la lista de empleados asignados a un manager junto a sus vacaciones pendientes, y devuelve
+     * el ModelAndView con el archivo Excel.
+     * @param listaVacacionesRestantes
+     * @param response
+     * @param userLogged
+     * @return
+     * @throws IntranetException
+     */
+    @Override
+    public ModelAndView getConsultaExcelVacacionesRestantes(List<VacacionesRestantesDTO> listaVacacionesRestantes, HttpServletResponse response, String userLogged)
+            throws IntranetException {
+
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+
+        mapaAuxiliar.put(VACACIONES_RESTANTES, listaVacacionesRestantes);
+
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsulta" + FORMATO_EXCEL);
+        return new ModelAndView(consultaVacacionesRestantes, mapaAuxiliar);
     }
 
     @Override
@@ -1606,7 +1918,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     periodosVacacionesRepository.findByIdCiaEmpleadoAndFechaInicioAndFechaFin(idCiaEmpleado, fechaInicio, fechaFin, solVac.getIdSolicitudVacaciones()),
                     createSolicitudVacacionesDTO(solVac),
                     fechaInicio,
-                    fechaFin,""));
+                    fechaFin,"",true));
         }
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
@@ -1669,12 +1981,14 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param caducanDiasPasado         flag que indica si los diasPasadoEmpleado caducan en la fecha caducidad
      * @return Optional<Triple < Integer, Integer, Integer>> (En caso de haber error retorna Optional<Void>)
      */
-    private Optional<Triple<Integer, Integer, Integer>> calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad,
+    private ContadorVacacionesDTO calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad,
                                                                                   Integer diasPresenteEmpleado, Integer diasPasadoEmpleado,
-                                                                                  Integer diasSobreEsfuerzoEmpleado, boolean caducanDiasPasado) {
+                                                                                  Integer diasSobreEsfuerzoEmpleado,Integer diasFuturoEmpleado, boolean caducanDiasPasado) {
+
         int diasPresente = Optional.ofNullable(diasPresenteEmpleado).orElse(0);
         int diasPasado = Optional.ofNullable(diasPasadoEmpleado).orElse(0);
         int diasSobreEsfuerzo = Optional.ofNullable(diasSobreEsfuerzoEmpleado).orElse(0);
+        int diasFuturo = Optional.ofNullable(diasFuturoEmpleado).orElse(0);
         LocalDate fechaCaducidad = caducidad.toLocalDate();
 
         for (Date fecha : fechasSolicitadas) {
@@ -1682,21 +1996,21 @@ public class VacacionesServiceImpl implements VacacionesService {
             /* Caso especial en el que se solicita fecha anterior a la caducidad o días a pasado no caducan */
             if((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)){
                 diasPasado--;
-            } else if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
-                diasSobreEsfuerzo--;
             } else if (diasPresente > 0) {     // No quedan días a presente pero sí de sobreesfuerzo
                 diasPresente--;
-            } else {                                // No quedan dias
-                return Optional.empty();
+            } else if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
+                diasSobreEsfuerzo--;
+            } else if (diasFuturo > 0) {
+                diasFuturo--;
             }
         }
-
-        return Optional.of(Triple.of(diasPresente, diasPasado, diasSobreEsfuerzo));
+        ContadorVacacionesDTO contador = new ContadorVacacionesDTO(diasPresente,diasPasado,diasSobreEsfuerzo,diasFuturo);
+        return contador;
     }
 
     /**
-     * Valida que una solicitud de vacaciones es apta para ser cancelada
-     *
+     * Valida que una solicitud de vacaciones es apta para ser cancelada, si eres admin puedes cancelar cualquier fecha,
+     * en caso contrario solo puedes cancelar un periodo que sea inferior a 30 días desde la fecha de alta de la solicitud.
      * @param solicitudVacaciones solicitud de vacaciones a validar
      * @param userUidCia          idCia del usuario que va a cancelar las vacaciones
      * @throws IntranetException: INVALID_VACATION_STATE
@@ -1706,12 +2020,35 @@ public class VacacionesServiceImpl implements VacacionesService {
                 empleadosService.findEmpleadoByIdCia(0).getNombre() :
                 SecurityUtils.getCurrentUserLogin();
 
+        //Obtenemos al empleado que está logeado y está realizando la operación para luego evaluar si es admin
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia())
+                                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+
         VcSolicitudesVacaciones vcSolicitudesVacaciones;
         vcSolicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
 
+        //Se crea un array de los periodos de vacaciones seleccionados
+        List <VcPeriodosVacaciones> vcPeriodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacacionesEntityList(solicitudVacaciones.getIdSolicitudVacaciones());
+
         CtEstadosVacaciones estado = vcSolicitudesVacaciones.getEstadoVacaciones();
 
-        if (!estado.getEstado().equals(Constants.PENDIENTE_STR) && !estado.getEstado().equals(Constants.VALIDADA_STR)) {
+        // Comprobar si el usuario no es administrador
+        if(rolesEmpleadoRepository.isAdmin(empleado.getIdCiaEmpleado())==0){
+            for(VcPeriodosVacaciones periodo : vcPeriodosVacaciones){
+                //Guardamos en la variable la diferencia de días entre la fecha de inicio del periodo de vacaciones y el
+                //día de hoy
+                long diferenciaDias = DAYS.between(periodo.getFechaInicio().toLocalDate(), LocalDate.now());
+                //Comprueba si hay más de 30 días desde la fecha de inicio a la de hoy
+                if(diferenciaDias > 30){
+                    log.error(LogConstants.LOG_ERROR_UNAUTHORIZED_PERIOD_CANCELLATION,
+                            userLoggedIn, diferenciaDias, IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.UNAUTHORIZED_PERIOD_CANCELLATION);
+                }
+            }
+        }
+
+        if (!estado.getEstado().equals(Constants.PENDIENTE_STR) && !estado.getEstado().equals(Constants.VALIDADA_STR)
+                && !estado.getEstado().equals(Constants.DISFRUTADA)) {
             log.error(LogConstants.LOG_ERROR_CANCEL_SOLICITUD_VACACIONES,
                     userLoggedIn, estado.getDescripcion(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_VACATION_STATE);
@@ -1723,8 +2060,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
-
-
     /**
      * Método encargado de validar los dias solicitados con los parámetros de entrada. En caso de no cumplir con alguna
      * validación se lanzará la exception correspondiente. Las fechas solicitadas son validadas si:
@@ -1740,14 +2075,22 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     private void validateDatesRequested(List<Date> diasSolicitados, EmEmpleados empleadoSolicitante, CaCalendariosVacaciones calendariosVacaciones,
                                         String userLoggedIn) throws IntranetException {
-
+        Integer idCiaEmpleado= SecurityUtils.getCurrentUserUidCia();
+        EmpleadosDTO empleado=rolesService.getEmpleadoWithRoles(idCiaEmpleado);
+        Boolean isAdmin= false;
+        for (Integer rol:empleado.getIdRoles()){
+            if(RolesEnum.ROLE_ADMIN.getIdRol()==rol){
+                isAdmin=true;
+                break;
+            }
+        }
         LocalDate fechaActual = LocalDate.now();
         Date fechaCaducidad = calendariosVacaciones.getFechaCaducidad();
         List<VcPeriodosVacaciones> solicitudesExistentes = periodosVacacionesRepository.findByIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
 
         for (Date fechaSolicitada : diasSolicitados) {
             List<Date> diasJornada = calendarioService.getWorkdaysBetweenDates(fechaSolicitada, Date.valueOf(fechaActual), empleadoSolicitante.getIdOficina());
-            if (diasJornada.size() > 10) {
+            if (diasJornada.size() > 10 && Boolean.FALSE.equals(isAdmin)) {
                 log.error(LogConstants.LOG_ERROR_FECHA_DEBE_SER_DIEZ_DIAS_ANTERIOR,
                         userLoggedIn, fechaSolicitada.toLocalDate(), fechaActual, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_DATES);
@@ -1769,7 +2112,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         if (!calculateVacationCounters(diasSolicitados, fechaCaducidad,
                 empleadoSolicitante.getDiasVacacionesPresente(), empleadoSolicitante.getDiasVacacionesPasado(),
-                empleadoSolicitante.getDiasSobreesfuerzo(),
+                empleadoSolicitante.getDiasSobreesfuerzo(),empleadoSolicitante.getDiasVacacionesFuturo(),
                 !empleadoSolicitante.isVacacionesPasadoNoCaducan()).isPresent()) {
             log.error(LogConstants.LOG_DIAS_SOLICITADOS_CONSUMIDOS_MISMATCH,
                     userLoggedIn, IntranetException.class.getSimpleName());
@@ -1941,7 +2284,9 @@ public class VacacionesServiceImpl implements VacacionesService {
 
 
     private List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> devolverVacacionesEmpleado (String estado, List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin) throws IntranetException{
-
+        if(estado == null){
+            estado = "";
+        }
         if(estado.isEmpty() || estado.equals("Todos")){
             return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
         }

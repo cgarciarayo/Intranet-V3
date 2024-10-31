@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -34,20 +34,24 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
     /**
      * Consulta todas las solicitudes por administración ordenadas por fecha de alta
      **/
-    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE " +
-            "(CAST(ss.idCiaEmpleado as string) LIKE %:textFilter% OR " +
-            "CONCAT(ss.empleado.nombre, ' ', ss.empleado.primerApellido) LIKE %:textFilter% )" +
-            " ORDER BY ss.fechaAlta DESC")
+    @Query(value = """
+            SELECT ss FROM EmDiasSobreesfuerzo ss WHERE \
+            (CAST(ss.idCiaEmpleado as string) LIKE %:textFilter% OR \
+            CONCAT(ss.empleado.nombre, ' ', ss.empleado.primerApellido) LIKE %:textFilter% )\
+             ORDER BY ss.fechaAlta DESC\
+            """)
     Page<EmDiasSobreesfuerzo> getAllSolicitudesByAdminOrderByFechaAlta(Pageable pageable,
                                                                        @Param("textFilter") String textFilter);
 
     /**
      * Consulta todas las solicitudes por mánager ordenadas por fecha de alta
      **/
-    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idCiaSolicitor =:idCiaEmpleado AND " +
-            "(CAST(ss.idCiaEmpleado as string) LIKE %:textFilter% OR ss.empleado.nombre LIKE %:textFilter% OR " +
-            " ss.empleado.nombre LIKE %:textFilter% )" +
-            "ORDER BY ss.fechaAlta DESC")
+    @Query(value = """
+            SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idCiaSolicitor =:idCiaEmpleado AND \
+            (CAST(ss.idCiaEmpleado as string) LIKE %:textFilter% OR ss.empleado.nombre LIKE %:textFilter% OR \
+             ss.empleado.nombre LIKE %:textFilter% )\
+            ORDER BY ss.fechaAlta DESC\
+            """)
     Page<EmDiasSobreesfuerzo> getAllSolicitudesByManagerOrderByFechaAlta(Pageable pageable,
                                                                          @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                          @Param("textFilter") String textFilter);
@@ -56,8 +60,10 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
      * Actualiza los datos de la solicitud
      **/
     @Modifying
-    @Query(value = "UPDATE EmDiasSobreesfuerzo ss SET ss.idEstado = :idEstado, ss.fechaModi = :fechaModi, " +
-            "ss.idCiaUsuarioModi = :idCiaUsuarioModi WHERE ss.idSolicitudSE = :idSol")
-    Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idSol") Integer idSol);
+    @Query(value = """
+            UPDATE EmDiasSobreesfuerzo ss SET ss.idEstado = :idEstado, ss.fechaModi = :fechaModi, \
+            ss.idCiaUsuarioModi = :idCiaUsuarioModi, ss.observaciones = :observaciones WHERE ss.idSolicitudSE = :idSol\
+            """)
+    Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idSol") Integer idSol, @Param("observaciones") String observaciones);
 
 }

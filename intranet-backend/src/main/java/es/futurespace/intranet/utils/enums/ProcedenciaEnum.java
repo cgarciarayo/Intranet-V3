@@ -1,7 +1,9 @@
 package es.futurespace.intranet.utils.enums;
 
 import es.futurespace.intranet.utils.constants.Constants;
+import lombok.Getter;
 
+@Getter
 public enum ProcedenciaEnum {
     FICHAJE_ONLINE(0, Constants.CONTROL_PROCEDENCIA),
     MADRID(1, Constants.CONTROL_LOCALIZACION2),
@@ -17,13 +19,5 @@ public enum ProcedenciaEnum {
         this.nombreOficina = nombreOficina;
     }
 
-    public int getIdProcedencia() {
-        return idProcedencia;
-    }
-
-
-    public String getNombreOficina() {
-        return nombreOficina;
-    }
 
 }

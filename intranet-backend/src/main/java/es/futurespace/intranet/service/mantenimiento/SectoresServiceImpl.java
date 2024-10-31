@@ -8,13 +8,10 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
-
 import java.util.Date;
 import java.util.List;
-
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
@@ -24,7 +21,6 @@ public class SectoresServiceImpl implements SectoresService {
 
     private final SectoresRepository sectoresRepository;
 
-    @Autowired
     public SectoresServiceImpl(SectoresRepository sectoresRepository) {
         this.sectoresRepository = sectoresRepository;
     }
@@ -80,19 +76,25 @@ public class SectoresServiceImpl implements SectoresService {
 
             String nombre = ctSectores.getNombre();
             //Se comprueba que no exista uno con el mismo nombre
-            if(sectoresRepository.existsByNombre(ctSectores.getNombre())){
+            if(sectoresRepository.existsByNombreAndFechaBajaNull(ctSectores.getNombre())){
                 throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
             }
+            if(sectoresRepository.existsByNombreAndFechaBajaNotNull(ctSectores.getNombre())){
+                CtSectores sectorExistente = sectoresRepository.findByNombre(ctSectores.getNombre());
+                sectoresRepository.dischargeSector(sectorExistente.getIdSector(),null,null);
+                ctSectores.setIdSector(sectorExistente.getIdSector());
+                ctSectores.setIdCiaUsuarioModi(sectorExistente.getIdCiaUsuarioModi());
+            }
+            else {
+                //añadimos el usuario creación al objeto
+                ctSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                ctSectores = sectoresRepository.save(ctSectores);
 
-            //añadimos el usuario creación al objeto
-            ctSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            ctSectores = sectoresRepository.save(ctSectores);
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_SECTOR,
-                    userLoggedIn,
-                    RequestMethod.POST,userLoggedIn,
-                    nombre);
-
+                log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_SECTOR,
+                        userLoggedIn,
+                        RequestMethod.POST, userLoggedIn,
+                        nombre);
+            }
             return ctSectores;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -111,19 +113,11 @@ public class SectoresServiceImpl implements SectoresService {
     @Override
     public CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
         try {
-
-            //setteamos el id del usuario de modificación
+            if (sectoresRepository.existsByNombreAndDifferentId(ctSectores.getNombre(), ctSectores.getIdSector())) {
+                throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
+            }
             ctSectores.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            sectoresRepository.updateSector(
-                    ctSectores.getIdSector(),
-                    ctSectores.getNombre(),
-                    ctSectores.getIdCiaUsuarioModi());
-
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_SECTOR,
-                    userLoggedIn,
-                    RequestMethod.POST,userLoggedIn,
-                    ctSectores.getIdSector());
+            sectoresRepository.save(ctSectores);
 
             return ctSectores;
         } catch (Exception e) {
@@ -174,9 +168,9 @@ public class SectoresServiceImpl implements SectoresService {
     @Override
     public CtSectores bajaSector(Integer idSector, String userLoggedIn) throws IntranetException {
         try {
-            CtSectores ctSectores = sectoresRepository.findById(idSector).get();
+            CtSectores ctSectores = sectoresRepository.findById(idSector)
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.SECTOR_NOT_FOUND));
 
-            validateIdSector(idSector, userLoggedIn);
             ctSectores.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctSectores.setFechaBaja(new Date(System.currentTimeMillis()));
 
@@ -184,12 +178,6 @@ public class SectoresServiceImpl implements SectoresService {
                     ctSectores.getIdSector(),
                     ctSectores.getFechaBaja(),
                     ctSectores.getIdCiaUsuarioBaja());
-
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_DELETE_SECTOR,
-                    userLoggedIn,
-                    RequestMethod.POST,userLoggedIn,
-                    idSector);
 
             return ctSectores;
         } catch (Exception e) {

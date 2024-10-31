@@ -4,13 +4,15 @@ import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class PedidoControllerTest {
 
     @InjectMocks
@@ -28,11 +31,6 @@ public class PedidoControllerTest {
 
     @Mock
     private PedidosProyectoService pedidosProyectoService;
-
-    @Before
-    public void init(){
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void getPedidoTest(){
@@ -43,10 +41,10 @@ public class PedidoControllerTest {
             Mockito.when(pedidosProyectoService.getPedido(Mockito.anyInt(),Mockito.any())).thenReturn(prPedidos);
             result=pedidoController.getPedido(0);
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
     @Test
     public void getAllPedidosTest(){
@@ -60,11 +58,11 @@ public class PedidoControllerTest {
             Mockito.when(pedidosProyectoService.getAllPedidos(Mockito.anyInt(),Mockito.any())).thenReturn(prPedidos);
             result=pedidoController.getAllPedidos(0);
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertFalse(result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertFalse(result.getBody().isEmpty());
     }
 
     @Test
@@ -74,9 +72,9 @@ public class PedidoControllerTest {
         try{
             Mockito.doNothing().when(pedidosProyectoService).bajaPedido(Mockito.anyInt(),Mockito.any());
             result = pedidoController.setBajaPedido(0);
-            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+            Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         }catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
     }
     @Test
@@ -91,10 +89,10 @@ public class PedidoControllerTest {
                     .thenReturn(pedidos);
             result=pedidoController.createPedido("{\"idPedido\": 1,\"idProyecto\":1}", multipartFile);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertNotNull(result.getBody());
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
@@ -109,9 +107,9 @@ public class PedidoControllerTest {
             result =pedidoController.descargaPedido(1);
 
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
@@ -126,10 +124,10 @@ public class PedidoControllerTest {
             Mockito.doNothing().when(pedidosProyectoService).updatePedido(Mockito.any(),Mockito.any(),Mockito.anyString());
             result=pedidoController.updatePedido("{\"idPedido\": 1,\"idProyecto\":1}", multipartFile);
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
 
@@ -141,10 +139,10 @@ public class PedidoControllerTest {
         try{
             result = pedidoController.getPedidoVacio();
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -154,9 +152,9 @@ public class PedidoControllerTest {
         try{
             Mockito.doNothing().when(pedidosProyectoService).activarPedido(Mockito.anyInt(),Mockito.any());
             result = pedidoController.activarPedido(0);
-            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+            Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         }catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
     }
 }

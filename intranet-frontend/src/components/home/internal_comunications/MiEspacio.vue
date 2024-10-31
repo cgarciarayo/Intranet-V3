@@ -34,10 +34,10 @@
               </div>
             </v-row>
             <v-row class="justify-center mt-3" >
-              <h3 class="pb-0 px-2" align="center">{{ $t("menu.personalSpace.menuIA.title")}}</h3>
+              <h3 class="pb-0 px-2" text-center>{{ $t("menu.personalSpace.menuIA.title")}}</h3>
             </v-row>
             <v-row class="justify-center">
-              <p class="pt-0 mt-0 mb-2 px-3" align="center">{{ $t("home.mySpace.IA.subtitle")}}</p>
+              <p class="pt-0 mt-0 mb-2 px-3" text-center>{{ $t("home.mySpace.IA.subtitle")}}</p>
             </v-row>
             <v-spacer></v-spacer>
             <v-card-actions class="ma-0 px-0 pb-0 mt-5 justify-end">
@@ -70,7 +70,8 @@
                         <v-list-item link :to="{ name: 'semanalIA' }" dense>
                           <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor"> mdi-square</v-icon></v-list-item-icon>
                           <v-list-item-title>{{ $t("home.mySpace.IA.pending")}}</v-list-item-title>
-                          <v-list-item-avatar v-if="totalImputations!==0" color="red" size="20" v-text="totalImputations">
+                          <v-list-item-avatar v-if="totalImputations !== 0" color="red" size="20">
+                            {{ totalImputations }}
                           </v-list-item-avatar>
                         </v-list-item>
                       </span>
@@ -92,10 +93,10 @@
               </div>
             </v-row>
             <v-row class="justify-center pt-2">
-              <h3 class="pt-1" align="center">{{$t("documents.title") }}</h3>
+              <h3 class="pt-1" text-center>{{$t("documents.title") }}</h3>
             </v-row>
             <v-row class="justify-center">
-              <p class="pt-0 mt-0 mb-2 px-3" align="center">{{$t("documents.subtitle") }}</p>
+              <p class="pt-0 mt-0 mb-2 px-3" text-center>{{$t("documents.subtitle") }}</p>
             </v-row>
             <v-spacer></v-spacer>
             <v-card-actions class="max-0 px-0 pb-0 mt-5 justify-end">
@@ -133,10 +134,10 @@
               </div>
             </v-row>
             <v-row class="justify-center pt-2">
-              <h3 class="pt-1" align="center">{{ $t("home.mySpace.Holidays.title")}}</h3>
+              <h3 class="pt-1" text-center>{{ $t("home.mySpace.Holidays.title")}}</h3>
             </v-row>
             <v-row class="justify-center">
-              <p class="pt-0 mt-0 mb-2 px-3" align="center">{{ $t("home.mySpace.Holidays.subtitle")}}</p>
+              <p class="pt-0 mt-0 mb-2 px-3" text-center>{{ $t("home.mySpace.Holidays.subtitle")}}</p>
             </v-row>
             <v-spacer></v-spacer>
             <v-card-actions class="max-0 px-0 pb-0 mt-5 justify-end">
@@ -180,10 +181,10 @@
               </v-img>
             </v-row>
             <v-row class="justify-center pt-2">
-              <h3 class="pt-1 justify-end" align="center">{{ $t("home.mySpace.Request.title")}}</h3>
+              <h3 class="pt-1 justify-end" text-center>{{ $t("home.mySpace.Request.title")}}</h3>
             </v-row>
             <v-row class="justify-center">
-              <p class="pt-0 mt-0 mb-2 px-3" align="center">{{ $t("home.mySpace.Request.subtitle")}}</p>
+              <p class="pt-0 mt-0 mb-2 px-3" text-center>{{ $t("home.mySpace.Request.subtitle")}}</p>
             </v-row>
             <v-spacer></v-spacer>
             <v-card-actions class="max-0 px-0 pb-0 mt-5 justify-end">
@@ -235,10 +236,7 @@
   </v-card>
   </div>
 </template>
-
-
 <script>
-
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import { comunicacionService } from "../../../services/comunicacion/comunicacion.service"
 import dialogAvisos from "@/components/Avisos/Dialog";
@@ -292,8 +290,10 @@ export default {
         this.isPersistent = persistent
         this.buttonYesOrNo = buttons
 
-        !this.buttonYesOrNo ?
-            this.$refs.modalDialog.popUp(): ''
+        if (!this.buttonYesOrNo) {
+          this.$refs.modalDialog.popUp();
+        }
+
       },
       goTo(link) {
         window.open(link)
@@ -346,16 +346,18 @@ export default {
 }
 </script>
 <style lang="scss">
+.text-center {
+  text-align: center;
+}
 .columnasIAs{
-  background-color: rgba(2, 111, 193, 0.1);
+  background-color: rgba(2, 111, 193, 0.1); 
   max-height: 40px !important;
-
 }
 @media(min-width: 600px){
-  .border_right{
-    border-right: solid 1px #C0BCBCBA !important;
+    .border_right{
+      border-right: solid 1px #C0BCBCBA !important;
+    }
   }
-}
 .border-top{
   border-top: solid 1px #C0BCBCBA !important;
 }

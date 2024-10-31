@@ -8,7 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 public interface EmpleadosService {
@@ -30,9 +30,11 @@ public interface EmpleadosService {
     EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException;
 
     EmEmpleados updateEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException;
-    Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException;
+//    Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException;
 
     List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException;
+
+    Page<EmEmpleados> findEmployeesPlMngDir(Pageable pageable, Boolean activos, String userTextFilter);
 
     List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException;
 
@@ -59,4 +61,5 @@ public interface EmpleadosService {
 
     Page<EmEmpleados> getEmpleados(Pageable pageable, Boolean activos, String userTextFilter) throws IntranetException;
 
+    void activarEmpleado(Integer idCiaEmpleado) throws IntranetException;
 }

@@ -6,7 +6,7 @@ export const consultasFichajes = {
     getAllFichajesErroneos
 }
 
-function getAllFichajesByIdList (listaIds, fechaInicio, fechaFin) {
+function getAllFichajesByIdList(listaIds, fechaInicio, fechaFin) {
     return AXIOS({
         method: 'get',
         url: '/api/fichajes/ids/',

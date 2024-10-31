@@ -31,8 +31,7 @@
 		  <v-row>
 			  <v-col cols="12" md="12">
 				  <span>{{ $t('lPeriodsPending2Validate') }}: </span>
-				  <label>{{formatPendingPeriods(periodosIAsPendientes)}}
-				  </label>
+				  <label>{{formatPendingPeriods(periodosIAsPendientes)}}</label>
 			  </v-col>
 		  </v-row>
 	  </v-card>
@@ -590,107 +589,82 @@ export default {
       return new Date(firsDayOfWeek).toISOString().substring(0, 10)
     },
     getIAs() {
-      this.message = this.$t('lOnlyLoading')
-      this.activarSpinner()
+      this.message = this.$t('lOnlyLoading');
+      this.activarSpinner();
 
-      this.iasPendientesValidar = false
-      this.showIAs = true
-      this.showLoading = true
+      this.iasPendientesValidar = false;
+      this.showIAs = true;
+      this.showLoading = true;
+
       if (this.$refs.componenteCabecera.periodOfValidation.first.length === 0) {
-        this.gestionAvisos('warning', 'Introduce una fecha', 'No ha introducido ninguna fecha para realizar la consulta', false, false)
+          this.gestionAvisos('warning', 'Introduce una fecha', 'No ha introducido ninguna fecha para realizar la consulta', false, false);
+          this.desactivarSpinner();  // Desactivar el spinner si no hay fecha
+          return;
+      }
+
+      // Obtener las fechas de validación
+      if (this.$refs.componenteCabecera.validationDate) {
+          this.dateSelection(this.selectImputationPeriodByDateValidation(this.$refs.componenteCabecera.validationDate));
       } else {
-	      //obtenemos las fechas de las que queremos tener los proyectos
-				if(this.$refs.componenteCabecera.validationDate !== undefined && this.$refs.componenteCabecera.validationDate !== ''){
-					this.dateSelection(this.selectImputationPeriodByDateValidation(this.$refs.componenteCabecera.validationDate))
-				}else{
-					let now = new Date()
-					// Fecha de validacion inicial
-					let day = now.getDay()
-					let diff = now.getDate() - day + 1 -7; // cambiar fecha al lunes de la semana actual
-					let firsDayOfWeek = new Date(now.setDate(diff))
-					this.dateSelection(this.selectImputationPeriodByDateValidation(firsDayOfWeek.toISOString().substring(0, 10)))
-				}
-	      
-	      imputacionesActividadService.getPeriodosIAsPendientes(this.$refs.componenteCabecera.periodOfValidation.first, this.$refs.componenteCabecera.periodOfValidation.last, 2, this.$route.params.originView)
-			      .then((response) => {
-				      this.periodosIAsPendientes = response.data
-			      }).catch((error) => {
-		      this.gestionAvisos('error', this.$t('tErrorAlert'),
-				      this.$t('e' + error.response.headers["errorKey"]), false, false)
-		      reject(this.$t('e' + error.response.headers["errorKey"]))
-	      })
+          let now = new Date();
+          let day = now.getDay();
+          let diff = now.getDate() - day + 1 - 7;  // Obtener el lunes de la semana anterior
+          let firstDayOfWeek = new Date(now.setDate(diff));
+          this.dateSelection(this.selectImputationPeriodByDateValidation(firstDayOfWeek.toISOString().substring(0, 10)));
+      }
 
-        let p1 = new Promise((resolve, reject) => {
-          //las IAs con estado=2 son las que están completadas y pendientes de validar
-          imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView)
-              .then((response) => {
-                this.iasItems = response.data
-                this.mostrarIAs = Object.values(this.iasItems).length !== 0;
-                resolve(this.mostrarIAs)
-              }).catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-            reject(this.$t('e' + error.response.headers["errorKey"]))
+      // Consultar periodos pendientes
+      imputacionesActividadService.getPeriodosIAsPendientes(this.$refs.componenteCabecera.periodOfValidation.first, this.$refs.componenteCabecera.periodOfValidation.last, 2, this.$route.params.originView)
+          .then((response) => {
+              this.periodosIAsPendientes = response.data;
           })
-        });
+          .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          });
 
-
-        let p2 = new Promise((resolve, reject) => {
-          //las IAs rechazadas son las que se han rechazado previamente y ahora están modificadas por el empleado por eso se busca por el estado 5
-          imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView)
-              .then((responseRejectedIAs) => {
-                this.iasRechazadasItems = responseRejectedIAs.data
-                this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
-                resolve(this.mostrarIAsRechazadas)
-              }).catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-            reject(this.$t('e' + error.response.headers["errorKey"]))
+      // Promesas para consultar IAs por semana
+      let p1 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView)
+          .then((response) => {
+              this.iasItems = response.data;
+              this.mostrarIAs = Object.values(this.iasItems).length !== 0;
           })
-        })
+          .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          });
 
-        this.imputationsOtherProjects = null
-        Promise.all([p1, p2]).then(values => {
-          if (!values[0] && !values[1]) {
-            this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false)
-            this.imputationsOtherProjects = null
-          } else {
-            if (this.isManager && this.mostrarIAs || (this.isManager && this.mostrarIAsRechazadas)) {
-              this.activarSpinner()
+      let p2 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView)
+          .then((responseRejectedIAs) => {
+              this.iasRechazadasItems = responseRejectedIAs.data;
+              this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
+          })
+          .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          });
+
+      // Esperar a ambas promesas
+      Promise.all([p1, p2]).then((values) => {
+          if (!this.mostrarIAs && !this.mostrarIAsRechazadas) {
+              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false);
+          } else if (this.isManager && (this.mostrarIAs || this.mostrarIAsRechazadas)) {
               imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView)
                   .then((response) => {
-                    if (Object.keys(response.data).length !== 0) {
-                      this.imputationsOtherProjects = response.data
-                    }
-                  }).catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })
-                  .finally(() => {
-                    this.desactivarSpinner()
-
+                      if (Object.keys(response.data).length !== 0) {
+                          this.imputationsOtherProjects = response.data;
+                      }
                   })
-
-            }
+                  .catch((error) => {
+                      this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+                  });
           }
-          this.showLoading = false
-          this.loadDaysOnTable()
-
-        }).catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
-            .finally(() => {
-              this.desactivarSpinner()
-              if (Object.values(this.iasItems).length === 0 && Object.values(this.iasRechazadasItems).length === 0) {
-                this.activarSpinner()
-                this.message = this.$t('lLoading')
-                this.IAsPendienteValidacion(this.$route.params.originView)
-              }
-            })
-      }
+          this.showLoading = false;
+          this.loadDaysOnTable();
+      }).finally(() => {
+          this.desactivarSpinner();
+          if (!this.mostrarIAs && !this.mostrarIAsRechazadas) {
+              this.IAsPendienteValidacion(this.$route.params.originView);
+          }
+      });
     },
-
     loadHeaders(object) {
       const myData = Object.keys(object).map(key => {
         return object[key].fechaImputacion;

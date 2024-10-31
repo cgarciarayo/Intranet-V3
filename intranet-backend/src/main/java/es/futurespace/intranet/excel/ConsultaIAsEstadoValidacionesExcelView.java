@@ -9,8 +9,8 @@ import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -124,7 +124,6 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                 //cabecera de la tabla empleados de manager
                 iRow++;
                 row = sheet.createRow(iRow);
-                iColumn = 0;
                 Cell cellCodigoEmp = row.createCell(iColumn);
                 cellCodigoEmp.setCellValue(LANGUAGE_FILE.getString("lEmployees"));
                 cellCodigoEmp.setCellStyle(headers);
@@ -170,7 +169,6 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
             /**Si está vacia la lista imprimimos un msj indicandolo **/
             iRow++;
             row = sheet.createRow(iRow);
-            iColumn = 0;
 
             Cell cellListaVacia = row.createCell(iColumn);
             cellListaVacia.setCellValue(LANGUAGE_FILE.getString("lNoManagers"));
@@ -250,7 +248,6 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
             /**Si está vacia la lista imprimimos un msj indicandolo **/
             iRow++;
             row = sheet.createRow(iRow);
-            iColumn = 0;
 
             Cell cellListaVacia = row.createCell(iColumn);
             cellListaVacia.setCellValue(LANGUAGE_FILE.getString("lNoRTs"));

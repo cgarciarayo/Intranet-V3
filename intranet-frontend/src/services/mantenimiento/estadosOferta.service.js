@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const estadosOfertaService = {
     getAllEstadosOferta,
+    getAllEstadosOfertaAlta,
     createEstadoOferta,
     dischargeEstadoOferta,
     updateEstadoOferta,
@@ -9,21 +10,28 @@ export const estadosOfertaService = {
     activateEstadoOferta
 }
 
-// executes the request to get all items
-function getAllEstadosOferta (filtroActivos) {
+function getAllEstadosOferta(filtroActivos) {
     return AXIOS({
         method: 'get',
         url: '/api/estadoOferta',
         params: { filtroActivos: filtroActivos },
         headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
 
-// executes the request to add a new item
-function createEstadoOferta (estadoOferta) {
+function getAllEstadosOfertaAlta() {
+    return AXIOS({
+        method: 'get',
+        url: '/api/estadoOfertaAlta',
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function createEstadoOferta(estadoOferta) {
     return AXIOS({
         method: 'post',
         url: '/api/estadoOferta',
@@ -34,8 +42,8 @@ function createEstadoOferta (estadoOferta) {
         }
     })
 }
-function activateEstadoOferta (estadoOferta) {
 
+function activateEstadoOferta(estadoOferta) {
     return AXIOS({
       method: 'put',
       url: '/api/activarEstadoOferta',
@@ -46,11 +54,11 @@ function activateEstadoOferta (estadoOferta) {
       }
     })
   }
-// executes the request to delete an item
-function dischargeEstadoOferta (idEstadoOferta) {
+
+function dischargeEstadoOferta(idEstadoOferta) {
     return AXIOS({
         method: 'put',
-        url: '/api/estadoOferta/' + idEstadoOferta,
+        url: '/api/estadoOferta/baja/' + idEstadoOferta,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -58,27 +66,26 @@ function dischargeEstadoOferta (idEstadoOferta) {
     })
 }
 
-// executes the request to update an item
-function updateEstadoOferta (estadoOferta) {
+function updateEstadoOferta(estadoOferta) {
     return AXIOS({
         method: 'put',
-        url: '/api/estadoOferta',
-        data: JSON.stringify({ idEstadoOferta: estadoOferta.idEstadoOferta, nombre: estadoOferta.nombre }),
+        url: `/api/estadoOferta/${estadoOferta.idEstadoOferta}`,
+        data: JSON.stringify(estadoOferta),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
-    })
+    });
 }
-function getEstadoOfertaByName (nombreOferta) {
+
+function getEstadoOfertaByName(nombreOferta) {
     return AXIOS({
         method: 'get',
         url: '/api/estadoOferta/nombre',
-        params:{nombreOferta : nombreOferta},
+        params: { nombreOferta: nombreOferta },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
-    })
+    });
 }
-

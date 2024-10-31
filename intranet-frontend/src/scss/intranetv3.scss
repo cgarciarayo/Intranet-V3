@@ -4,7 +4,7 @@
 $primaryColor: #026FC1;
 $secondaryColor: #028CF5;
 $accent: #028CF5;
-$backgroundLight1: #001021;
+$backgroundLight1: #FFFFFF;
 $backgroundLight2: #F3F7FB;
 $backgroundLight3: #F6F6F6;
 $backgroundLight4: #FFFFFF;
@@ -646,6 +646,21 @@ status*/
   border-color: $blue-mouse-over !important;
   border: 1px solid !important;
 }
+.btn_selector_light_volver{
+  margin-left: 7%;
+  background-color: $backgroundLight4 !important;
+  text-transform: none;
+  color: $primaryColor !important;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+}
+.btn_selector_light_volver:hover{
+  color: $text-button-white !important;
+  background: $blue-mouse-over !important;
+  border-color: $blue-mouse-over !important;
+  border: 1px solid !important;
+}
 
 .btn_selector_dark{
   background-color: transparent !important;
@@ -656,6 +671,20 @@ status*/
   box-shadow: none !important;
 }
 .btn_selector_dark:hover{
+  color: $text-button-white !important;
+  background-color: $blue-mouse-over !important;
+  border: none !important;
+}
+.btn_selector_dark_volver{
+  margin-left: 7%;
+  background-color: transparent !important;
+  text-transform: none;
+  color: white !important;
+  border-color: white !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+}
+.btn_selector_dark_volver:hover{
   color: $text-button-white !important;
   background-color: $blue-mouse-over !important;
   border: none !important;
@@ -1416,6 +1445,11 @@ status*/
   border-color: rgb(251, 187, 97);
   background-color: rgb(251, 187, 97, 0.05);
   color: rgb(251, 187, 97);
+}
+.solicitudModificada{
+  border-color: rgb(137, 117, 226);
+  background-color: rgb(2, 111, 193, 0.05);
+  color: rgb(137, 117, 226);
 }
 .disabledIcon{
   color: grey;

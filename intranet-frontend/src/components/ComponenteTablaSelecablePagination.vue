@@ -5,15 +5,15 @@
         <v-row class="mt-3">
           <v-subheader class="pr-0 hide_element1300px">{{ this.$t('lRowsPerPage') }}</v-subheader>
           <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0"
-                    style="max-width: 90px" @update:items-per-page="updateData"></v-select>
+                    style="max-width: 90px" @update:items-per-page="updateData(false)"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex hide_element1300px">{{ totalItems }} {{ $t('lElementsFounded') }}
           </v-subheader>
           <p class="mb-0 mt-3 pr-0 hide_element1300px">{{ $t('lGoToPage') }}</p>
-          <v-select disabled v-model="pageOptions.page" :items="getArrayNumPages(totalPages)"
+          <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)"
                     class="px-3 mr-1 mt-2 py-0 hide_element1300px" style="max-width: 90px"
-                    @update:items-per-page="updateData"></v-select>
+                    @change="updateData(false)"></v-select>
         </v-row>
       </v-row>
       <v-data-table
@@ -50,7 +50,7 @@
         <template v-slot:[`item.nombreCompletoEmpleado`]="{ item }">
           {{ item.nombre + " " + item.primerApellido + " " + item.segundoApellido }}
         </template>
-
+        
         <template v-slot:[`item.nombreCompletoManager`]="{ item }">
           {{ item.manNombre + ' ' + item.manPrimerApellido }}
         </template>
@@ -88,19 +88,20 @@
           <v-row>
             <p class="mb-0 mt-3 pr-0 hide_element1300px">{{ this.$t('lRowsPerPage') }}</p>
             <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList"
-                      class="px-3 mx-3 mt-2 py-0 hide_element1300px" style="max-width: 90px"></v-select>
+                      class="px-3 mx-3 mt-2 py-0" style="max-width: 90px" 
+                      @update:items-per-page="updateData(false)"></v-select>
           </v-row>
         </v-col>
         <v-col cols="auto" class="custom-pagination">
-          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" class="mt-n2"
-                        @input="updateData"></v-pagination>
+          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" :key="paginationkey" class="mt-n2" 
+                        @input="updateData(true)"></v-pagination>
         </v-col>
         <v-col cols="auto" class="mr-0">
           <v-row justify="end">
             <p class="mb-0 mt-3 pr-0 hide_element1300px">{{ this.$t('lGoToPage') }}</p>
             <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)"
                       class="px-3 mr-1 mt-2 py-0 hide_element1300px" style="max-width: 90px"
-                      @change="updateData"></v-select>
+                      @change="updateData(false)"></v-select>
           </v-row>
         </v-col>
       </v-row>
@@ -115,6 +116,7 @@ export default {
   name: "componenteTablaSelecable.vue",
   mixins: [dateFormatting],
   props: {
+    flagAllEmployees: {type: Boolean},
     headers: {type: Array, required: true},
     elements: {type: Array, required: true},
     selectedElements: {type: Array},
@@ -130,12 +132,14 @@ export default {
     return {
       itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
-        page: 0,
+        page: 1,
         itemsPerPage: 5,
+        numPag: false, // Nueva variable utilizada para los casos de "retrieveEmpleados" (línea 292 de "EmpleadoSelector").
       },
       objectsList: [],
       selectedObject: [],
-      allElementsSelected: false
+      allElementsSelected: false,
+      paginationkey:0
     }
   },
   methods: {
@@ -148,7 +152,14 @@ export default {
         this.selectedObject = []
       }
     },
-    updateData() {
+
+    /****************************************************************************************************
+     * Modificación: se recoge true o false del template según el caso del desplegable del nº de items  *
+     * por página o del cambio de página.                                                               *
+     ****************************************************************************************************/
+
+    updateData(val) {
+      this.pageOptions.numPag = val
       this.$emit('updateData', this.pageOptions)
     },
     getAllElements() {
@@ -162,6 +173,10 @@ export default {
     getArrayNumPages(value) {
       let range = (start, stop, step) => Array.from({length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
+    },
+     //Metodo que fuerza que se refresque la paginación
+     updatePagination() {
+      this.paginationKey++;
     },
   },
   watch: {
@@ -183,7 +198,25 @@ export default {
       },
       deep: true,
       immediate: true
-    }
+    },
+
+    //Ordena la actualización cuando ve un cambio en items por pagina
+    'pageOptions.itemsPerPage': function (newVal, oldVal) {
+      if (newVal !== oldVal) {
+        this.updatePagination();
+        this.updateData();
+      }
+    },
+      //Ordena la actualización cuando ve un cambio en total de paginas, si el numero total de paginas es menor que el anterior se queda en la primera pagina
+      'totalPages':function (newVal, oldVal) {
+      if (newVal !== oldVal) {
+        if(newVal < oldVal){
+          this.pageOptions.page=1;
+        }
+        this.updatePagination();
+        this.updateData();
+      }
+    },
   },
   computed: {
     isDark() {

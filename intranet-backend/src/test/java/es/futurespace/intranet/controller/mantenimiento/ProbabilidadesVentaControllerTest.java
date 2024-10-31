@@ -4,19 +4,22 @@ import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.ProbabilidadesVentaService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class ProbabilidadesVentaControllerTest {
 
     @InjectMocks
@@ -24,11 +27,6 @@ public class ProbabilidadesVentaControllerTest {
 
     @Mock
     private ProbabilidadesVentaService probabilidadesVentaService;
-
-    @Before
-    public void init() {
-        MockitoAnnotations.initMocks(this);
-    }
 
     /**
      * Mock CtProbabilidadesVenta
@@ -51,10 +49,10 @@ public class ProbabilidadesVentaControllerTest {
 
             result = probabilidadesVentaController.createProbabilidadesVenta(mockCtProbabilidadesVenta());
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -70,9 +68,9 @@ public class ProbabilidadesVentaControllerTest {
 
         try {
             result = probabilidadesVentaController.getAllProbabilidadesVenta(true);
-            Assert.assertFalse(result.isEmpty());
+            Assertions.assertFalse(result.isEmpty());
         } catch (IntranetException e) {
-            Assert.fail(e.getLocalizedMessage());
+            Assertions.fail(e.getLocalizedMessage());
         }
     }
 
@@ -87,11 +85,11 @@ public class ProbabilidadesVentaControllerTest {
 
             result = probabilidadesVentaController.updateProbabilidadesVenta(mockCtProbabilidadesVenta());
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -108,10 +106,10 @@ public class ProbabilidadesVentaControllerTest {
 
             result = probabilidadesVentaController.getProbabilidadesVenta(idProbabilidadesVenta);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
 
@@ -128,9 +126,9 @@ public class ProbabilidadesVentaControllerTest {
 
             result = probabilidadesVentaController.bajaProbabilidadesVenta(0);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
@@ -147,10 +145,10 @@ public class ProbabilidadesVentaControllerTest {
 
             result = probabilidadesVentaController.activarProbabilidadesVenta(ctProbabilidadesVenta);
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 }

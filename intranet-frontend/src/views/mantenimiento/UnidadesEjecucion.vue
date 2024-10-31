@@ -18,8 +18,8 @@
                          :page-title="pageTitle"
                          :search="search"
                          @datosParaBuscar="buscarInformacion"
-                         :flag-search-with-pagination="true"
-                         :flag-filter-active="false"
+                         :flag-search-with-pagination-name="true"
+                         :flag-filter-active="true"
                          :filter-active-function="getEU"
                          :add-function="addItem">
     </componente-cabecera>
@@ -35,10 +35,11 @@
                         @guardarDatos="saveItemConfirm"
                         :productManagers="productManagers"
                         :pmPlaceholder="pmPlaceholder"
-                        :titulo="itemDialogTitle">
+                        :titulo="itemDialogTitle"
+                        :key="componentKey">
     </componente-dialogo>
     <ComponenteTablaPaginacionBack :headers="headers"
-                                   :elements="elements"
+                                   :elements="filteredElements"
                                    :call-edit="editItem"
                                    :call-delete="deleteItem"
                                    :call-active-item="activateItem"
@@ -56,7 +57,7 @@ import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
 export default {
   components: {
@@ -68,6 +69,8 @@ export default {
   },
   data() {
     return {
+      componentKey:0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo unidad de ejecucion.
+      itemsPage: 10,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -160,11 +163,14 @@ export default {
     }
   },
   mounted() {
-    this.getEU()
+    this.getEU(undefined, true)
     this.getEmpleadosPM()
     this.getDirectores()
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     buscarInformacion(userTextFilter) {
       this.userTextFilter = userTextFilter
       this.getEU()
@@ -182,8 +188,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
     filterSearchFunction(search) {
       this.search = search
@@ -191,12 +198,14 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender() 
     },
     editItem(item) {
       this.nuevo = false
+
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
-        this.editedItem = Object.assign({}, item)
+        this.editedItem = { ...item };
       }
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
@@ -205,7 +214,7 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      this.editedItem = { ...item };
       this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
       this.$refs.modalDialog.popUpPromise()
@@ -234,7 +243,7 @@ export default {
       } else {
         if (!this.nuevo) {
           this.editedIndex = -1;
-          this.editedItem = Object.assign({}, {});
+          this.editedItem = {};
         }
         this.nuevo = false;
         this.dialogSave = false;
@@ -253,7 +262,6 @@ export default {
     },
     deleteEU() {
       this.message = this.$t('lDeleting')
-      this.activaSpinner()
       unidadesEjecucionService.deleteEU(this.editedItem.idUnidadEjecucion)
           .then(() => {
             this.getEU()
@@ -262,7 +270,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.data.errorKey), false, false)
           })
           .finally(() => {
             this.desactivaSpinner()
@@ -270,7 +278,6 @@ export default {
     },
     activateUnidadEjecucion(item) {
       this.message = this.$t('lActivatingItem')
-      this.activaSpinner()
       unidadesEjecucionService.activateUnidadEjecucion(item)
           .then(() => {
             this.getEU()
@@ -278,89 +285,84 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.data.errorKey), false, false)
           })
           .finally(() => {
             this.desactivaSpinner()
           })
     },
     saveEU(editedItem) {
-      this.message = this.$t('lSaving')
-      this.activaSpinner()
-      this.editedItem = editedItem
-      if (this.editedIndex === -1) {
-        unidadesEjecucionService.addEU(this.editedItem)
-            .then(() => {
-              this.getEU()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      } else {
-        unidadesEjecucionService.updateEU(this.editedItem)
-            .then(() => {
-              this.getEU()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      }
+      this.editedItem = editedItem;
+      this.message = this.$t('lSaving');
+      const serviceMethod = this.editedIndex === -1 ? unidadesEjecucionService.addEU : unidadesEjecucionService.updateEU;
+
+      serviceMethod(this.editedItem)
+        .then(() => {
+          this.getEU();
+          this.resetearEditedItem();
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedIndex === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+        })
+        .finally(() => {
+          this.desactivaSpinner();
+        });
     },
-    getEU(pageOptions) {
+    getEU(pageOptions, showSpinner = false) {
       //activamos el LoadSpinner
-      this.activaSpinner()
+      if (showSpinner)
+        this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
 
+      /************************************************************************
+       * Modificación: se ha creado una variable nueva "this.itemsPage"       *
+       * con la que poder guardar el último valor de items/pag seleccionado,  *
+       * así cada vez que borre, se pulse "Activas" o se haga una búsqueda,   *
+       * cómo "pageOptions" es undefined, pues que se cargue el último valor. *
+       ************************************************************************/
+
       if (pageOptions === undefined) {
         this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 10
+        this.optionsTable.itemsPerPage = /*10*/this.itemsPage
       } else {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        this.itemsPage = pageOptions.itemsPerPage
       }
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
       unidadesEjecucionService.getUnidadesEjecicion(this.filterActive, this.userTextFilter, optionsAux)
-          .then((response) => {
-            this.elements = response.data.content
-            this.optionsTable.totalItems = response.data.totalElements
-            this.optionsTable.totalPages = response.data.totalPages
-            this.desactivaSpinner()
-          })
-          .catch((error) => {
-            this.desactivaSpinner()
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.elements = response.data.content
+          this.optionsTable.totalItems = response.data.totalElements
+          this.optionsTable.totalPages = response.data.totalPages
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.data.errorKey), false, false)
+        })
+        .finally(()=>{
+          if (showSpinner)
+            this.desactivaSpinner();
+        })
     },
     getEmpleadosPM() {
       let idPuestoPM = 12
       empleadosService.getEmployeesByIdPuesto(idPuestoPM)
-          .then((response) => {
-            this.productManagers = response.data
-            this.desactivaSpinner()
-          })
-          .catch((error) => {
-            this.desactivaSpinner()
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.productManagers = response.data
+          this.desactivaSpinner()
+        })
+        .catch((error) => {
+          this.desactivaSpinner()
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.data.errorKey), false, false)
+        })
     },
     getDirectores() {
       let idRolDirector = 4
@@ -372,12 +374,12 @@ export default {
           .catch((error) => {
             this.desactivaSpinner()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.data.errorKey), false, false)
           })
     },
     resetearEditedItem() {
-      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
-      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+      this.$refs.componenteDialogo.editedItem = this.editedItem = { ...this.defaultPosition };
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1;
     }
   },
   computed: {
@@ -402,23 +404,32 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
+    filteredElements() {
+      if (!this.search) {
+        return this.elements;
+      }
+
+      let searchTerm = this.search.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+      return this.elements.filter((element) => {
+        let toSearch = element.nombre ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase() : '';
+        return searchTerm.split(' ').every(p => toSearch.includes(p));
+      });
+    }
   }
 }
 </script>
 
 <style>
-tbody tr:nth-of-type(odd) {
-  background-color: rgba(0, 0, 0, .03) !important;
-}
+  tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, .03) !important;
+  }
 
-.v-data-table > .v-data-table__wrapper > table > thead > tr > th {
+  .v-data-table > .v-data-table__wrapper > table > thead > tr > th {
+    font-size: 18px !important;
+  }
 
-  font-size: 18px !important;
-}
-
-
-:focus {
-  outline: none;
-}
-
+  :focus {
+    outline: none;
+  }
 </style>

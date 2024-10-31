@@ -54,8 +54,10 @@
             :item-key="itemKey"
             :total-items="optionsTable.totalItems"
             :total-pages="optionsTable.totalPages"
-            :elements="elements"
+            :elements="flagAllEmployees ? allElements : elements"
             :headers="headers"
+            :key="componenteKey"
+            :flag-all-employees="true"
             @getAllElements="getAllElements"
             @updateData="retrieveEmpleados"
             @saveObjects="saveEmpleados">
@@ -88,6 +90,7 @@ import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagin
 import loadSpinner from "@/components/LoadSpinner";
 
 const GESTION_PROYECTOS = 'proyectos';
+const PL_EMPLEADOS_EQUIPO = 'PLEmpleadosEquipo';
 
 const CONSULTA_IAS = 'consultaIAs';
 const CONSULTA_PL = 'responsableTécnico';
@@ -106,6 +109,8 @@ export default {
   },
   name: 'empleadoSelector',
   props: {
+    flagAllEmployees: {type: Boolean},
+    flagPLMngDir: {type: Boolean},
     dialogEmpleadoSelector: {
       type: Boolean,
       default: false
@@ -140,6 +145,7 @@ export default {
   },
   data() {
     return {
+      componenteKey: 0,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -150,11 +156,9 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
+      userTextFilter: '',
       dialogLoadSpinner: false,
       message: '',
-
-
       optionsTable: {
         page: 1,
         itemsPerPage: 5,
@@ -174,13 +178,11 @@ export default {
         sortDesc: [true],
         sorting: 'idCiaEmpleado' + ',' + 'asc'
       },
-
       selectedAllElements: [],
-
-
       usserLoggedIn: {},
       idCiaUsserLoggedIn: null,
       elements: [],
+      allElements: [],
       esAdmin: false,
       esRT: false,
       esManager: false,
@@ -190,7 +192,6 @@ export default {
       search: '',
       itemKey: 'idCiaEmpleado',
       loadingData: false,
-
       selectedEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
@@ -212,7 +213,7 @@ export default {
           width: 'auto',
           class: 'headerTableColor'
         },
-        {
+        /*{
           text: this.$t('lManager'),
           value: 'nombreCompletoManager',
           align: 'left',
@@ -220,7 +221,7 @@ export default {
           filterable: true,
           width: 'auto',
           class: 'headerTableColor'
-        }
+        }*/
       ],
 
       filterActive: true,
@@ -233,6 +234,9 @@ export default {
     dialogEmpleadoSelector(newValue) {
       if (!newValue) {
         this.$refs.componenteTablaSelecable.selectedObject = []
+        this.$refs.componenteTablaSelecable.pageOptions.page = 1
+        this.$refs.componenteTablaSelecable.pageOptions.itemsPerPage = 5
+        this.filterActive = true
       }
     },
     //En el caso en el que cambie la ruta, se resetean los parámetros
@@ -249,6 +253,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+        this.componenteKey += 1;
+      },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -276,12 +283,35 @@ export default {
 
       }, 500)
     },
+
+    /***************************************************************************
+     * Modificación: se añade al objeto "pageOptions" una nueva variable para  *
+     * poder diferenciar el caso de pulsar el desplegable de cuantos registros *
+     * se quieren mostrar por página, del de cambiar de página en los números  *
+     * que se muestran abajo. No ha hecho falta refresar el formulario.        *
+     ***************************************************************************/
+
     retrieveEmpleados: function (pageOptions) {
       this.elements = []
       this.loadingData = true
       if (pageOptions !== undefined) {
-        this.optionsTable.page = pageOptions.page
-        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        if(pageOptions.numPag == true) //Cambiar de página.
+        {
+          this.optionsTable.page = pageOptions.page
+          this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        }
+        else if (pageOptions.numPag == false) //Desplegable para items por página.
+        {
+          this.optionsTable.page = pageOptions.page
+          this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        }
+        else
+        {
+          this.optionsTable.page = 1
+          this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+        }
+        //this.forceRerender();
+
       } else {
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 5
@@ -290,13 +320,13 @@ export default {
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
-
       if (this.$route.name !== GESTION_PROYECTOS) {
-
         if (this.flagManagers) {
           this.originView = GET_MANAGERS
         } else if (this.$route.params.originView === CONSULTA_PL) {
           this.originView = this.$route.params.originView
+        }else if(this.$route.name === PL_EMPLEADOS_EQUIPO){
+          this.flagPLMngDir = true
         } else {
           if (this.$route.params.originView === undefined) {
             this.originView = this.$route.name
@@ -315,37 +345,66 @@ export default {
      if(this.filterActive===null){
       this.filterActive=false
      }
+
+
       let params = {
         pageOptions: optionsAux,
         userTextFilter: this.search,
         filterActive: this.filterActive,
         originView: this.originView,
-        idCiaEmpleado: this.idCiaEmpleado
+        idCiaEmpleado: this.idCiaEmpleado,
       }
-      empleadosService.getSelectorEmpleados(params)
-          .then((response) => {
-            if (response.data.content.length === 0) {
-              if (this.dialogEmpleadoSelector) {
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
-              }
-            } else {
-              this.elements = response.data.content
-              this.optionsTable.totalPages = response.data.totalPages
-              this.optionsTable.totalItems = response.data.totalElements
-            }
+      this.userTextFilter = this.search;
+      if (this.flagAllEmployees){
+        empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
+        .then((response) => {
+          this.desactivarSpinner()
+          this.allElements = response.data.content
+          this.optionsTable.totalItems = response.data.totalElements
+          this.optionsTable.totalPages = response.data.totalPages
+          for(let empleado of this.allElements){
+          if (empleado.manager.nombre){
+            empleado.manNombre = empleado.manager.nombre;
+            empleado.manPrimerApellido = empleado.manager.primerApellido;
+          }
+        }
+        })
 
-            this.loadingData = true
-          
-          })
-          .catch((error) => {
-            console.log(error)
-            this.loadingData=false
-            this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
-          })
+        .catch((error) => {
+          this.desactivarSpinner()
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+        })
+      }else if(this.flagPLMngDir){
+        empleadosService.getEmployeesPlsMngsDirs(this.filterActive, this.userTextFilter, optionsAux)
+        .then((response) => {
+          if (response.data.content.length != 0) {
+            this.elements = response.data.content
+            this.optionsTable.totalPages = response.data.totalPages
+            this.optionsTable.totalItems = response.data.totalElements
+          }
+          this.loadingData = true
+        })
+        .catch((error) => {
+          this.loadingData=false
+        })
+      }
+      else{
+        empleadosService.getSelectorEmpleados(params)
+        .then((response) => {
+          if (response.data.content.length != 0) {
+            this.elements = response.data.content
+            this.optionsTable.totalPages = response.data.totalPages
+            this.optionsTable.totalItems = response.data.totalElements
+          }
+          this.loadingData = true
+        })
+        .catch((error) => {
+          this.loadingData=false
+        })
+      }
     },
 
     getAllElements: function () {
-
       this.message = 'Cargando empleados...'
       this.activaSpinner()
 
@@ -368,16 +427,9 @@ export default {
           .then((response) => {
             if (response.data.content.length !== 0) {
               this.$refs.componenteTablaSelecable.selectedObject = response.data.content
-             
-
-            } else {
-              if (this.dialogEmpleadoSelector) {
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
-              }
-            }
+            } 
           })
           .catch((error) => {
-            console.log(error)
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
@@ -386,12 +438,13 @@ export default {
           })
     },
     cancel() {
+      this.search = ''
       this.$emit('cancel')
-      this.selectedEmpleado = this.afterSelectionEmpleado
+      this.selectedEmpleado = this.afterSelectionEmpleado;
+      this.retrieveEmpleados();
     },
     /**Almacena los elementos traídos desde el hijo */
     saveEmpleados(empleados) {
-
       if (this.$refs.componenteTablaSelecable.allElementsSelected) {
         this.selectedEmpleado = this.$refs.componenteTablaSelecable.selectedObject
       } else {
@@ -399,6 +452,7 @@ export default {
       }
     },
     save() {
+      this.search = ''
       if (this.singleSelection) {
         this.$emit('save', this.selectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
@@ -410,8 +464,8 @@ export default {
 
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
-
       }
+      this.retrieveEmpleados();
     },
     toggleFilterCheckbox(filterActive) {
       this.retrieveEmpleados(this.optionsTable)

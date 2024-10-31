@@ -8,11 +8,8 @@ import lombok.NoArgsConstructor;
 public class ClienteLimitedDTO {
 
     Integer idCliente;
-
     String nombre;
-
     String cif;
-
     String pais;
 
     public ClienteLimitedDTO(Integer idCliente, String nombre, String cif, String pais) {

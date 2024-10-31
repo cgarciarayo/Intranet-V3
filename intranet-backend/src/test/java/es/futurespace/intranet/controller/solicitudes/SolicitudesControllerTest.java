@@ -5,14 +5,15 @@ import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.solicitudes.SolicitudesService;
+import jakarta.mail.MessagingException;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -20,21 +21,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import javax.mail.MessagingException;
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class SolicitudesControllerTest {
 
     @InjectMocks
     SolicitudesController solicitudesController;
     @Mock
     SolicitudesService solicitudesService;
-
-    @Before
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testGetSolicitudesSobreesfuerzoValidacion() {
@@ -48,9 +44,9 @@ public class SolicitudesControllerTest {
             response = solicitudesController.getSolicitudesSobreesfuerzoValidacion();
 
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test
@@ -72,13 +68,13 @@ public class SolicitudesControllerTest {
 
             response = solicitudesController.getSolicitudesSobreesfuerzoConsulta(
                     ogirinViewManager, page, StringUtils.EMPTY);
-            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+            Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
 
             response = solicitudesController.getSolicitudesSobreesfuerzoConsulta(
                     ogirinViewAdministracion, page, StringUtils.EMPTY);
-            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+            Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
     }
 
@@ -92,9 +88,9 @@ public class SolicitudesControllerTest {
                     Mockito.any());
             response = solicitudesController.setSolicitudSobreesfuerzoValidacion(new EmDiasSobreesfuerzo(),
                     StringUtils.EMPTY);
-            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+            Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (Exception e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
     }
@@ -109,10 +105,10 @@ public class SolicitudesControllerTest {
             Mockito.doNothing().when(solicitudesService).saveSolicitudSobreesfuerzo(Mockito.any());
             response = solicitudesController.saveSobreesfuerzo(solicitudSobreesfuerzo);
         } catch (IntranetException | MessagingException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
 
     }
 }

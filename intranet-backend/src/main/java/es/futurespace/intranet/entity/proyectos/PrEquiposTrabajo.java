@@ -4,8 +4,8 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
-import javax.validation.constraints.NotNull;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -17,7 +17,7 @@ public class PrEquiposTrabajo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-    @Type(type = "integer")
+    
     @Column(name = "idEquipoTrabajo", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEquipoTrabajo;
@@ -59,4 +59,7 @@ public class PrEquiposTrabajo implements Serializable {
 
     @Column(name = "fechaFin")
     private java.sql.Date fechaFin;
+
+    @Column(name = "estado", length = 3, nullable = false)
+    private Integer estado;
 }

@@ -64,9 +64,9 @@ def setEnvironmentVariablesForEnvironment(environment)
 {
 /*TODO: Repasar Ips, Revisa SSH_Credenciales*/
     if (environment == "dev") {
-        env.DEPLOY_SERVER_IP="192.168.9.89"
+        env.DEPLOY_SERVER_IP="10.0.22.4"
         // ssh connect sshPublisher plugin
-        env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_"
+        env.DEPLOY_SERVER_CREDENTIALS_ID="ssh_f004011az-f-d01"
         env.DEPLOY_SERVER_ALIAS="dev"
         env.DEPLOY_TARGET_DIR_PATH="/data/intranetv3"
     }

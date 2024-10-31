@@ -1,8 +1,7 @@
 package es.futurespace.intranet.utils.enums;
 
-
-import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.ErrorConstants;
+import lombok.Getter;
 
 /**
  * Esta clase es un enumerado de los tipos de errores del back
@@ -11,6 +10,7 @@ import es.futurespace.intranet.utils.constants.ErrorConstants;
  * @version: 23/06/2020
  */
 
+@Getter
 public enum ErroresEnum {
 
     //En este enum se van a almacear los errores del back. Se van a utilizar códigos a partir del 600 y se va a agrupar
@@ -37,6 +37,7 @@ public enum ErroresEnum {
     ID_CIA_EMPLOYEE_NULL("1017", "Id Cia employee null"),
     FILE_JUST_EXISTS("1018","Ya existe un fichero con este nombre"),
     FILE_WRITE_ERROR("1019", "Error al guardar el fichero"),
+    FILE_IS_EMPTY("1020", "El archivo recibido está vacío o es nulo"),
 
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
@@ -59,15 +60,15 @@ public enum ErroresEnum {
     NULL_FIELD_VACATION_REQUEST("1204", "There is a null field in the vacation request that cannot be null"),
     INVALID_VACATION_STATE("1205", "The vacation state is invalid or do not exist"),
     NOT_A_WORKDAY("1206", "All the vacation days requested must be workdays"),
-    ALREADY_REQUESTED_DATE("1206", "Date requested is already in a vacation request"),
-    VACATION_CALENDAR_NOT_FOUND("1206", "Vacation calendar associated not found"),
     SOLICITUD_NOT_FOUND("1207", "Holiday request not found in database"),
     USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE("1208", "Manager logged is not equals to manager of the employee that does the holiday request"),
     REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_MANAGER("1209", "Holiday request is not pending of validation by manager"),
     DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST("1210", "Description can not be null when reject request"),
     CAN_NOT_REQUEST_PAST_AND_PRESENT_DAYS_AT_ONCE("1211", "You can't request past and future days at once"),
     REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_PL("1212", "Holiday request is not pending of validation by PL"),
-
+    ALREADY_REQUESTED_DATE("1213", "Date requested is already in a vacation request"),
+    VACATION_CALENDAR_NOT_FOUND("1214", "Vacation calendar associated not found"),
+    UNAUTHORIZED_PERIOD_CANCELLATION("1215", "Unauthorized cancellation of vacation period"),
 
     //Modulo Proyectos (1300 - 1399, 1928)
     INVALID_EXECUTION_UNIT_PROYECTO("1300", "Código de unidad de ejecución no válido"),
@@ -76,8 +77,10 @@ public enum ErroresEnum {
     NOT_PROJECTS_FOUNDS("1303", "No se han encontrado proyectos que cumplan los filtros de busqueda"),
     NOT_OFFER_ASSOCIATED_IN_LOST_STATUD("1304", "Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
     PROJECT_OFERTA_GENERAL_ERROR("1305", "Se ha encontrado un error durante el guardado de las ofertas"),
-    PROJECT_OFERTA_LOGGED_USER_ERROR("1306", "Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
-            " perteneciente al proyecto. Error EmEmpleados logeado"),
+    PROJECT_OFERTA_LOGGED_USER_ERROR("1306", """
+            Error durante el guardado de la oferta. No ha sido posible guardar la oferta\
+             perteneciente al proyecto. Error EmEmpleados logeado\
+            """),
     N_OFERTA_NOT_NULL("1308", "NOferta no puede ser nulo"),
     N_VERSION_NOT_NULL("1309", "NVersion no puede ser nulo"),
     N_REVISION_NOT_NULL("1310", "NRevision no puede ser nulo"),
@@ -153,7 +156,7 @@ public enum ErroresEnum {
     OFFER_NOT_FOUND("1374", "Oferta no encontrada en base de datos"),
     ORDER_NOT_FOUND("1375", "Pedido no encontrado en base de datos"),
     OFFER_DISABLE_GENERAL_ERROR("1376", "Error durante el guardado, No ha sido posible dar de baja la oferta asociada"),
-
+    OFFER_STATUS_MUST_BE_ACCEPTED("1377", "El estado de la oferta debe ser '1' (aceptada) para cambiar el estado del proyecto a pedido."),
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
 //    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
@@ -194,6 +197,8 @@ public enum ErroresEnum {
     URL_NULL("1506", "null url"),
     VIDEO_NOT_FOUND("1507", "video not found"),
     OFFICE_ID_NULL("1508", "null office id"),
+    VIDEO_NAME_DUPLICATE("1509", "Duplicate name"),
+    VIDEO_URL_DUPLICATE("1510", "Duplicate URL"),
 
 
     //Modulo mantenimiento (1600 - 1799)
@@ -207,6 +212,7 @@ public enum ErroresEnum {
     ALARM_ALREADY_EXISTS("1605", "Alarma ya existente"),
     ALARM_THREAD_NOT_FOUND("1606", "Hilo de alarma no encontrado"),
     INVALID_ALARM_DATE("1607", "La fecha de la alarma no puede ser inferior a la fecha actual"),
+    ALARM_INSERT_UPDATE_ERROR("1608", "Tipo de consulta no permitida"),
 
     //Calendario (1610 - 1619)
     INVALID_OFFICE("1610", "Invalid office"),
@@ -219,8 +225,10 @@ public enum ErroresEnum {
     UPDATING_VACATION_DAYS_OUT_OF_PERIOD("1617", "Period for updating vacation days has past"),
     UPDATING_EXPIRATION_DATE_OUT_OF_PERIOD("1618", "Period for updating expiration date has past"),
     UPDATING_WORKDAY_HOURS_OUT_OF_PERIOD("1619", "Period for updating workday hours has past"),
+    INVALID_SELECTED_DAYS("1629", "The days marked do not correspond to the type selected"),
 
     //Clientes (1620 - 1629)
+    // EL 1629 ESTA EN CALENDARIO PORQUE NECESITABA 1 NUMERO MAS
     CLIENT_NOT_FOUND("1620", "Client not found"),
     CLIENT_ALREADY_EXISTS("1621", "Client already exists"),
     INVALID_ID_CLIENT("1623", "Invalid client id"),
@@ -269,8 +277,10 @@ public enum ErroresEnum {
     PROBABILIDAD_VENTAS_PROBABILITY_EXCEEDED("1696", "Sell Probability above 100%"),
 
     //Selector de empleados (1700-1709)
-    PL_DOES_NOT_EXIST_EMPLOYEES("1700", "No se han encontrado empleados en su equipo de trabajo o puede que no" +
-            "esté asignado a un proyecto como responsable técnico"),
+    PL_DOES_NOT_EXIST_EMPLOYEES("1700", """
+            No se han encontrado empleados en su equipo de trabajo o puede que no\
+            esté asignado a un proyecto como responsable técnico\
+            """),
 
     MANAGER_DOES_NOT_EXIST_EMPLOYEES("1701", "No eres mánager de ningún empleado"),
     THERE_ARE_NOT_EMPLOYEES("1702", "No hay empleados para esta consulta"),
@@ -291,8 +301,6 @@ public enum ErroresEnum {
     EM_ROLES_EMPLEADO_NOT_FOUND("1724", "Rol-Empleado relation not found"),
     INVALID_ID_EMPLOYEE("1725", "invalid idCia employee"),
     EMPLOYEE_IS_RESPONSIBLE("1726", "Employee asigned as a Responsabile"),
-
-
 
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),
@@ -390,13 +398,15 @@ public enum ErroresEnum {
     RENTABILITY_TOO_LOW("1913", "The current-final rentability is too low"),
     INICIAL_RENTABILITY_CANNOT_BE_NULL("1914", "Inicial Rentability value cannot be null"),
 
-    //Compañia (1915 - 1919)
+    //Compañia (1915 - 1925)
 
     COMPANY_NOT_FOUND("1915", "Company not found"),
     COMPANY_ALREADY_EXISTS("1916", "Company already exists"),
     INVALID_ID_COMPANY("1917", "Invalid company id"),
     COMPANY_COUNTRY_NULL("1918", "Company country is null"),
     COMPANY_REGION_NULL("1919", "Company region is null"),
+    COMPANY_NAME_ALREADY_EXISTS("1920", "Company name already exists"),
+    COMPANY_CIF_ALREADY_EXISTS("1921", "Company CIF already exists"),
 
     //Rentabilidad 2 (1926 - 1999)
     RENTABILITY_CALCULATION_TYPE_NOT_FOUND("1926", "Rentability calculation type not found"),
@@ -406,7 +416,7 @@ public enum ErroresEnum {
 
     OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el documento de pedido y/o oferta está vacío."),
 
-    //Módulo Permisos(2000-)
+    //Módulo Permisos(2000-2099)
     PERMISSION_ALREADY_EXIST("2000","Permission already exists"),
     PERMISSION_NOT_FOUND("2001","Permission not found"),
     PERMISSION_NAME_SAME("2002","Permission duplicated"),
@@ -414,10 +424,16 @@ public enum ErroresEnum {
     PERMISSION_REQUEST_NOT_FOUND("2004","Permission request not found"),
     PERMISSION_REQUEST_ALREADY_EXIST("2005","Permission request already exists"),
     PERMISSION_ALREADY_USED("2006", "Permission type already in use"),
-    FILE_NOT_FOUND("8000", "Fichero no encontrado"),
+    PERMISSION_TYPE_NOT_FOUND("2007", "El tipo de permiso asociado no existe en la base de datos"),
+    PERMISSION_TYPE_INACTIVE("2008", "El tipo de permiso asociado está inactivo"),
 
+    FILE_NOT_FOUND("8000", "Fichero no encontrado"),
     FILE_SIZE_PROBLEM("8001", "Ha habido un problema con el tamaño del fichero."),
-    UNKNOWN_INTERNAL_ERROR("9999", "Ha ocurrido un error no controlado. Revisar log de la aplicación.");
+    UNKNOWN_INTERNAL_ERROR("9999", "Ha ocurrido un error no controlado. Revisar log de la aplicación."),
+
+    // Lineas de negocio (2100 - 2199)
+    LN_ALREADY_EXISTS("2100", "La línea de negocio ya existe"),
+    LN_DOESNT_EXIST("2101", "La línea de negocio no existe");
 
     private final String code;
     private final String value;
@@ -425,13 +441,5 @@ public enum ErroresEnum {
     ErroresEnum(String code, String value) {
         this.code = code;
         this.value = value;
-    }
-
-    public String getValue() {
-        return value;
-    }
-
-    public String getCode() {
-        return code;
     }
 }

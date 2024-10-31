@@ -8,12 +8,10 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,13 +21,11 @@ import java.util.Optional;
 @Service
 @Log4j2
 public class PuestosServiceImpl implements PuestosService {
-    // encapsulado de las propiedades del usuario autenticado en la aplicación
     private final AuthenticationFacade principal;
     private final PuestosRepository puestosRepository;
 
     private final EmpleadosService empleadosService;
 
-    @Autowired
     public PuestosServiceImpl(PuestosRepository puestosRepository, EmpleadosService empleadosService,
                               AuthenticationFacade principal) {
         this.puestosRepository = puestosRepository;
@@ -57,28 +53,7 @@ public class PuestosServiceImpl implements PuestosService {
         return puestosRepository.findAllActive();
     }
 
-    /**
-     * Servicio para devolver el coste/hora de un puesto
-     * @param idPuesto
-     * @param proyectoFechaInicio
-     * @return
-     */
-    public double obtenerCosteHora(Integer idPuesto, Date proyectoFechaInicio) {
-        Integer periodo = DateUtil.getYear(proyectoFechaInicio);
-        Pageable primerElemento = PageRequest.of(0,1);
-        List <Double> costesHora = puestosRepository.findHistoricalPuestoByDate(idPuesto, periodo, primerElemento);
-        Double costeHora = costesHora.get(0);
 
-        if(costeHora == null) {
-            Optional<CtPuestos> puesto = puestosRepository.findById(idPuesto);
-
-            if(puesto.isPresent()) {
-                costeHora = puesto.get().getCosteHora();
-            }
-        }
-
-        return costeHora;
-    }
 
     /**
      * Método para dar de alta un nuevo puesto
@@ -90,13 +65,26 @@ public class PuestosServiceImpl implements PuestosService {
      */
     @Override
     public CtPuestos createPuesto(CtPuestos puesto) throws IntranetException {
-        // comprobar si ya existe el puesto
-        if (puestosRepository.existsByNombre(puesto.getNombre())) {
+        // Comprobar si ya existe el puesto con el mismo nombre y que esté activo
+        if (puestosRepository.existsByNombreAndFechaBajaNull(puesto.getNombre())) {
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
         }
-        // guardamos el nuevo puesto asignando como autor el usuario autenticado
-        puesto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
-        return puestosRepository.save(puesto);
+        // Si el puesto existía pero estaba dado de baja, se reactiva
+        if (puestosRepository.existsByNombreAndFechaBajaNotNull(puesto.getNombre())) {
+            CtPuestos puestoExistente = puestosRepository.findByNombre(puesto.getNombre());
+            puestoExistente.setFechaBaja(null);
+            puestoExistente.setIdCiaUsuarioBaja(null);
+            puestoExistente.setFechaInicioAplicacion(puesto.getFechaInicioAplicacion());
+            if(puesto.getCosteHora() != null) {
+                puestoExistente.setCosteHora(puesto.getCosteHora());
+            }
+            puesto = puestosRepository.save(puestoExistente);
+        } else {
+            // Guardar el nuevo puesto
+            puesto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+            puesto = puestosRepository.save(puesto);
+        }
+        return puesto;
     }
 
     /**
@@ -112,13 +100,13 @@ public class PuestosServiceImpl implements PuestosService {
         CtPuestos oldPuesto = puestosRepository.findById(puesto.getIdPuesto())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
 
-        // comprobar que el nuevo nombre no existiese anteriormente
-        if (!puesto.getNombre().equals(oldPuesto.getNombre()) && puestosRepository.existsByNombre(puesto.getNombre())) {
+        // Comprobar que el nuevo nombre no exista ya activo en otro puesto
+        if (!oldPuesto.getNombre().equals(puesto.getNombre()) && puestosRepository.existsByNombreAndFechaBajaNull(puesto.getNombre())) {
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
         }
-        // insertamos el usuario que está realizando la modificación
+
+        // Actualizar el puesto
         puesto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
-        // actualizamos el objeto en base de datos
         return puestosRepository.save(puesto);
     }
 

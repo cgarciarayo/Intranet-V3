@@ -8,14 +8,11 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -30,7 +27,6 @@ public class PermisosCron {
     private final SolicitudPermisosService solicitudPermisosService;
     private final EmailService emailService;
 
-    @Autowired
     public PermisosCron(SolicitudPermisosService solicitudPermisosService, EmailService emailService) {
         this.solicitudPermisosService = solicitudPermisosService;
         this.emailService = emailService;
@@ -71,7 +67,4 @@ public class PermisosCron {
         return formatoFecha.format(fecha);
 
     }
-
 }
-
-

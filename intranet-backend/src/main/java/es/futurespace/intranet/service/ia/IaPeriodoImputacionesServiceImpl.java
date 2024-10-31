@@ -10,7 +10,7 @@ import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.IaPeriodoImputacionesRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -23,14 +23,12 @@ import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -54,7 +52,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
 
-    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
 
     private final ProyectoRepository proyectosRepository;
 
@@ -64,10 +62,9 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
 
 
-    @Autowired
     public IaPeriodoImputacionesServiceImpl(IaPeriodoImputacionesRepository iaPeriodoImputacionesRepository,
                                             PeriodoImputacionesRepository periodoImputacionesRepository, EmpleadosRepository empleadosRepository,
-                                            IaImputacionesHorasRepository imputacionesHorasRepository, ImputacionesProyectosRepository imputacionesProyectosRepository,
+                                            IaImputacionesHorasRepository imputacionesHorasRepository, IaImputacionesProyectosRepository imputacionesProyectosRepository,
                                             ProyectoRepository proyectosRepository, PeriodosVacacionesRepository periodosVacacionesRepository, CalendarioServiceImpl calendarioService) {
         this.iaPeriodoImputacionesRepository = iaPeriodoImputacionesRepository;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
@@ -149,7 +146,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 //Cada vez que se reproduzca el bucle crearé objetos discretos para ir añadiendo datos a las listas
                 imputacionesProyectoDTO = new ImputacionesProyectoDTO();
                 Optional<EmEmpleados> empleadoOp=empleadosRepository.getActiveEmployee(ia.getIdCiaEmpleado());
-                if(!empleadoOp.isPresent()) {
+                if(empleadoOp.isEmpty()) {
                     continue;
                 }
                 EmEmpleados empleado = empleadoOp.get();
@@ -776,16 +773,20 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
         // Este método se utiliza para comprobar que todas las imputaciones de un periodo han sido validadas o no
         // En caso de que hayan sido validadas, hace un post y pasa el estado de la imputacion del periodo a VALIDADA
         try {
             Integer numeroRegistros;
+
             if (idImputacionProyecto != null) {
                 if (estado) {
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.VALIDADA, null);
+
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.VALIDADA, null, userUidCia);
                     checkPeriodValidations(imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0));
                 } else {
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.RECHAZADA, comentario);
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.RECHAZADA, comentario, userUidCia);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0);
                     iaPeriodoImputacionesRepository.actualizarEstadoImputacion(IasConstants.RECHAZADA, idPeriodoImputacion);
                   // Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);

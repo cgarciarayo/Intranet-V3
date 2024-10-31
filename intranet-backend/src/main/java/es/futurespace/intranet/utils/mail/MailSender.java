@@ -1,7 +1,7 @@
 package es.futurespace.intranet.utils.mail;
 
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.util.List;
 
 public interface MailSender {

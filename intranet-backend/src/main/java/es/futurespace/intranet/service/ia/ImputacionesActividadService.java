@@ -4,7 +4,7 @@ import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,6 +16,7 @@ public interface ImputacionesActividadService {
                                                                     List<Integer> idsCiaEmpleados,
                                                                     List<Integer> idsProyectos,
                                                                     List<Integer> idsUnidadesEjecucion,
+                                                                    List<Integer> lineasNegocio,
                                                                     boolean conActividad,
                                                                     List<Integer> idsTiposActividad);
 
@@ -35,7 +36,7 @@ public interface ImputacionesActividadService {
                                                                                  List<Integer> idRTList,
                                                                                  List<Integer> idProyectoList,
                                                                                  List<Integer> idUnidadEjecucionList) throws IntranetException;
-    List<EstadoValidacionManagerDTO> getValidationsManagers(Date fechaInicio, Date fechaFin, List<Integer> idManager) throws IntranetException;
+    List<EstadoValidacionManagerDTO> getValidationsManagers(Date fechaInicio, Date fechaFin, List<Integer> idsManagers) throws IntranetException;
 
     LinkedHashSet<String> getPeriodosValidaciones(Date fechaInicio, Date fechaFin);
 
@@ -74,5 +75,7 @@ public interface ImputacionesActividadService {
                                            List<Integer> idRT,
                                            HttpServletResponse response,
                                            String userLogged) throws IntranetException;
+    List<IAPorSemanaDTO> getIAVacacionesPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado);
+    List<IAPorSemanaDTO> getIAPermisosPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado);
 
 }

@@ -10,9 +10,9 @@ import org.springframework.data.util.Pair;
 import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.mail.MessagingException;
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotNull;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
 import java.sql.Date;
 import java.util.List;
 
@@ -70,6 +70,8 @@ public interface VacacionesService {
 
     void checkResponseValidationSolicitudByManager(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException;
     ModelAndView getConsultaExcel(String originView, List<Integer> idEmpleadosList, List<Integer> idProyectos, List<Integer> idManagersList, Date fechaInicio, Date fechaFin, String estado, List<String> proyectos, HttpServletResponse response, String userLogged) throws IntranetException;
+
+    ModelAndView getConsultaExcelVacacionesRestantes(List<VacacionesRestantesDTO> listaVacacionesRestantes, HttpServletResponse response, String userLogged) throws IntranetException;
 
     ModelAndView getConsultaDiasVacacionesPasadasExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, HttpServletResponse response, String userLogged) throws IntranetException;
 }

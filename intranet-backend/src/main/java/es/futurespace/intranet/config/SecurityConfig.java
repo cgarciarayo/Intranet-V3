@@ -1,41 +1,45 @@
 package es.futurespace.intranet.config;
 
-import es.futurespace.intranet.security.NoAuthenticationProvider;
 import es.futurespace.intranet.security.UserDetailsMapper;
 import es.futurespace.intranet.security.XAuthTokenFilter;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.ldap.NamingException;
+import org.springframework.ldap.core.LdapTemplate;
+import org.springframework.ldap.core.support.BaseLdapPathContextSource;
+import org.springframework.ldap.core.support.LdapContextSource;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.ProviderManager;
-import org.springframework.security.config.annotation.ObjectPostProcessor;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.config.ldap.LdapBindAuthenticationManagerFactory;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.access.channel.ChannelProcessingFilter;
+import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
-import java.util.Collections;
 
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)
+@EnableMethodSecurity(securedEnabled = true)
 @Profile("!" + Constants.SPRING_PROFILE_NO_AUTH)
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
-
+public class SecurityConfig {
+    private static final String LOGIN_URL = "/authentication";
+    private static final String API_PATH = "/api";
+    private static final String INTRANET_PATH = "/intranet";
     private static final Logger log = LogManager.getLogger(SecurityConfig.class);
 
     /**
@@ -44,7 +48,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private final UserDetailsMapper userDetailsMapper;
 
     @Value("${spring.profiles.active:}")
-    private String activeProfiles;
+    private String activeProfile;
     @Value("${spring.ldap.urls}")
     private String ldapUrl;
     @Value("${spring.ldap.base}")
@@ -86,112 +90,141 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Value("${guest-users.in-memory.rrhh-admin.password}")
     private String rrhhAdminPassword;
 
-    @Autowired
     public SecurityConfig(UserDetailsMapper userDetailsMapper) {
         this.userDetailsMapper = userDetailsMapper;
     }
 
     /**
-     * Configurar el {@link HttpSecurity} para activar la seguridad
-     *
-     * @param http el configurador de seguridad http
-     * @throws Exception si se produce un error
+     * Maneja errores que ocurren durante la configuración de la cadena de filtros de seguridad.
+     * Los constructores permiten especificar un mensaje de error y la causa.
      */
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
-        http
-                .sessionManagement()
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                .and()
-                .csrf().disable()
-                .authorizeRequests()
-                // estas solicitudes tienen libre acceso
-                .antMatchers(AuthenticationConfig.getInstance().getIgnoredPaths()).permitAll()
-                // cualquier otra solicitud requiere autenticación
-                .anyRequest().authenticated();
-
-        http
-                .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
-                .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, AuthenticationConfig.getInstance().getIgnoredPaths()),
-                        UsernamePasswordAuthenticationFilter.class);
-    }
-
-    @Override
-    public void configure(AuthenticationManagerBuilder auth) throws Exception {
-        // inicializamos la autenticación en memoria para usuarios de prueba en entornos que no sean de producción
-        if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_PRODUCTION)) {
-            auth.inMemoryAuthentication()
-                    .withUser(firstStandardUsername)
-                    .password(passwordEncoder().encode(firstStandardPassword))
-                    .roles(AuthoritiesConstants.USER)
-                    .and()
-                    .withUser(secondStandardUsername)
-                    .password(passwordEncoder().encode(secondStandardPassword))
-                    .roles(AuthoritiesConstants.USER)
-                    .and()
-                    .withUser(plUsername)
-                    .password(passwordEncoder().encode(plPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.PROJECT_LEADER)
-                    .and()
-                    .withUser(validatorUsername)
-                    .password(passwordEncoder().encode(validatorPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.VALIDADOR)
-                    .and()
-                    .withUser(rcUsername)
-                    .password(passwordEncoder().encode(rcPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.RESPONSABLE_COMERCIAL)
-                    .and()
-                    .withUser(directorUsername)
-                    .password(passwordEncoder().encode(directorPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.DIRECTOR, AuthoritiesConstants.MANAGER)
-                    .and()
-                    .withUser(rrhhAdminUsername)
-                    .password(passwordEncoder().encode(rrhhAdminPassword))
-                    .roles(AuthoritiesConstants.USER, AuthoritiesConstants.RRHH_ADMIN);
+    public static class SecurityException extends Exception {
+        public SecurityException(final String message) {
+            super(message);
         }
-
-        // si estamos en desarrollo, no utilizamos el LDAP, utilizamos un provider que autentique siempre
-        if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_NO_LDAP)) {
-            log.info("Configuring LDAP authentication");
-            auth
-                    .ldapAuthentication()
-                    .contextSource()
-                    .url(ldapUrl + "/" + ldapBaseDN)
-                    .managerDn(ldapManagerDN)
-                    .managerPassword(ldapManagerPass)
-                    .and()
-                    .userSearchFilter(userSearchFilter)
-                    .userDetailsContextMapper(userDetailsMapper);
-        } else {
-            auth.authenticationProvider(fakeAuthenticationProvider());
+        public SecurityException(final String message, final Throwable cause) {
+            super(message, cause);
         }
-
-        auth.objectPostProcessor(new ObjectPostProcessor<Object>() {
-            @Override
-            public <O> O postProcess(O object) {
-                ProviderManager providerManager = (ProviderManager) object;
-                if (providerManager.getProviders().size()>1){
-                    Collections.swap(providerManager.getProviders(), 0, 1);
-                }
-
-                return object;
-            }
-        });
     }
 
     @Bean
-    public AuthenticationProvider fakeAuthenticationProvider() {
-        return new NoAuthenticationProvider();
+    public SecurityFilterChain filterChain(final HttpSecurity http) throws SecurityException {
+        AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
+
+        try {
+            /*if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile) || Constants.SPRING_PROFILE_LOCAL.equals(activeProfile)) {
+                http.csrf(AbstractHttpConfigurer::disable);
+            } else {
+                http.csrf(withDefaults());
+            }*/
+            http
+                .csrf(AbstractHttpConfigurer::disable)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(config.getIgnoredPaths()).permitAll()
+                        .requestMatchers(API_PATH+LOGIN_URL).permitAll()
+                        .requestMatchers("/error/**").permitAll()
+                        .requestMatchers(API_PATH+"/empleados/loggedIn").permitAll()
+                        .requestMatchers(API_PATH+"/communication/**").hasAuthority("ROLE_USER")
+                        .requestMatchers(API_PATH+"/domicilios/empleado/*").hasAuthority("ROLE_USER")
+                        .requestMatchers(API_PATH+"/ia/IAsPasadas/*").hasAuthority("ROLE_USER")
+                        .requestMatchers(API_PATH+"/fichajesOnline/**").hasAuthority("ROLE_USER")
+                        .requestMatchers(API_PATH+"/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado").hasAuthority("ROLE_USER")
+                        .requestMatchers(API_PATH+"/feedreader/**").hasAuthority("ROLE_USER")
+                        .requestMatchers(API_PATH+"/empleados/getSelectorEmpleados/**").hasAuthority("ROLE_USER")
+                        .requestMatchers(API_PATH+"/ofertas/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_JEFE_PROYECTO", "ROLE_RESP_COMERCIAL", "ROLE_DIRECTOR")
+                        .requestMatchers(API_PATH+"/proyecto/**").hasAuthority("ROLE_USER")
+                        .requestMatchers(INTRANET_PATH+"/fichaje/**").hasAuthority("ROLE_USER")
+                        .requestMatchers(INTRANET_PATH+"/comunicacion/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_COMUNICACION")
+                        .requestMatchers(INTRANET_PATH+"/fichajes/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(INTRANET_PATH+"/ia/semanal").hasAnyAuthority("ROLE_USER")
+                        .requestMatchers(INTRANET_PATH+"/ia/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                        .requestMatchers(INTRANET_PATH+"/mantenimiento/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(INTRANET_PATH+"/oficinas/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(INTRANET_PATH+"/permisos/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(INTRANET_PATH+"/permisos/validacionPermisos/manager").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER")
+                        .requestMatchers(INTRANET_PATH+"/proyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                        .requestMatchers(INTRANET_PATH+"/rentabilidad/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_JEFE_PROYECTO")
+                        .requestMatchers(INTRANET_PATH+"/solicitudes/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(INTRANET_PATH+"/solicitudes/sobreesfuerzo/**").hasAuthority("ROLE_MANAGER")
+                        .requestMatchers(INTRANET_PATH+"/solicitudes/sobreesfuerzo/validacionDiasSobreesfuerzo").hasAuthority("ROLE_MANAGER")
+                        .requestMatchers(INTRANET_PATH+"/vacaciones/SolicitudVacacionesAdmin").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(INTRANET_PATH+"/solicitudes/validacionVacacionesManager").hasAuthority("ROLE_MANAGER")
+                        .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionCuentaBancaria").hasAuthority("ROLE_USER")
+                        .requestMatchers(INTRANET_PATH+"/solicitudes/modificacionDomicilio").hasAuthority("ROLE_USER")
+                        .requestMatchers(INTRANET_PATH+"/vacaciones/SolicitudVacacionesEmpleado").hasAuthority("ROLE_USER")
+                        .requestMatchers(INTRANET_PATH+"/intranet/vacaciones/validacionVacaciones").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_JEFE_PROYECTO", "ROLE_VALIDADOR")
+                        .requestMatchers(INTRANET_PATH+"/permisos/SolicitudPermisos").hasAuthority("ROLE_USER")
+                        .requestMatchers(INTRANET_PATH+"/ia/consulta/empleado").hasAuthority("ROLE_USER")
+                        .requestMatchers(INTRANET_PATH+"/vacaciones/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_MANAGER", "ROLE_DIRECTOR", "ROLE_RESP_COMERCIAL", "ROLE_VALIDADOR", "ROLE_JEFE_PROYECTO")
+                        .requestMatchers(INTRANET_PATH+"/gestionProyectos/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_JEFE_PROYECTO", "ROLE_RESP_COMERCIAL", "ROLE_DIRECTOR")
+                        .anyRequest().authenticated())
+                .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, config.getIgnoredPaths()),
+                        UsernamePasswordAuthenticationFilter.class)
+                .formLogin(form -> form
+                    .loginPage(LOGIN_URL)
+                    .defaultSuccessUrl(INTRANET_PATH+"/inicio", true)
+                    .permitAll());
+            return http.build();
+
+        } catch (Exception e) {
+            throw new SecurityException("Error al configurar la cadena de filtros de seguridad.", e);
+        }
     }
 
     @Bean
-    @Override
-    public AuthenticationManager authenticationManagerBean() throws Exception {
-        return super.authenticationManagerBean();
+    public AuthenticationManager authManager(final BaseLdapPathContextSource source, final AuthenticationManagerBuilder authBuilder) throws SecurityException {
+        log.info("Configuring LDAP authentication");
+
+        try {
+            LdapBindAuthenticationManagerFactory factory = new LdapBindAuthenticationManagerFactory(source);
+            factory.setUserSearchFilter(userSearchFilter);
+            factory.setUserDetailsContextMapper(userDetailsMapper);
+
+            return factory.createAuthenticationManager();
+        } catch (IllegalArgumentException | NamingException e) {
+            throw new SecurityException("Error al configurar el gestor de autenticación LDAP.", e);
+        }
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public LdapTemplate ldapTemplate() {
+        return new LdapTemplate(contextSource());
+    }
+
+    @Bean
+    public LdapContextSource contextSource() {
+        LdapContextSource ldapContextSource = new LdapContextSource();
+        ldapContextSource.setUrl(ldapUrl);
+        ldapContextSource.setBase(ldapBaseDN);
+        ldapContextSource.setUserDn(ldapManagerDN);
+        ldapContextSource.setPassword(ldapManagerPass);
+        ldapContextSource.afterPropertiesSet();
+        return ldapContextSource;
+    }
+
+    @Bean
+    public SecurityEvaluationContextExtension securityEvaluationContextExtension() {
+        return new SecurityEvaluationContextExtension();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowCredentials(true);
+        config.setAllowedOrigins(Arrays.asList("http://localhost:8081/", "https://intranetv3-dev.futurespace.es/", "https://intranetv3-pre.futurespace.es/", "https://intranetv3-pro.futurespace.es/", "https://intranetv3.futurespace.es/"));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+        config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type", "x-auth-token", "x-requested-with", "x-auth-token-renewed"));
+        config.setMaxAge(3600L); // 1 hora
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 }

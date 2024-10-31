@@ -24,6 +24,7 @@
                 :flagInitialMonth="true"
                 :flagFinalMonth="true"
                 :flagSelectorEmployee="true"
+                :flagExport="flagExport"
                 :searchFunction="searchFichajes"
                 :exportFunction="confirmExport"
                 />
@@ -71,6 +72,13 @@
                 :flagSearch2="true"
                 :search="search">
               </componente-tabla>
+              <componente-tabla 
+                v-else 
+                :elements="elements" 
+                :headers="headers" 
+                :flagSearch2="true"
+                :search="search">
+              </componente-tabla>
             </v-card>
           </v-tab-item>
         </v-tabs-items>
@@ -93,7 +101,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import { consultasFichajes} from '@/services/fichaje/consultasFichajes.service'
+import { consultasFichajes } from '@/services/fichaje/consultasFichajes.service'
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
@@ -111,6 +119,7 @@ export default {
   },
   data(){
     return {
+      flagExport: false,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -121,7 +130,7 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
-
+      elements: [],
       empleados : [],
       list: [],
       // Validation variable
@@ -189,8 +198,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
     searchFichajes(){
       this.dialogLoadSpinner = true
@@ -217,8 +227,11 @@ export default {
             })
         .finally(()=>{
           this.searchWrongs()
+          if (this.empleadosFichajesList[0].second.length > 0 || this.wrongSignings.length > 0)
+            this.flagExport = true;
+          else
+            this.flagExport = false;
         })
-
     },
     searchWrongs(){
       consultasFichajes.getAllFichajesErroneos(this.fechaInicio + '-01',this.fechaFin + '-31')
@@ -234,7 +247,6 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
-
     confirmExport(){
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
@@ -249,9 +261,7 @@ export default {
       }else{
         this.exportFichajes()
       }
-
     },
-
     exportFichajes(){
       this.dialogLoadSpinner = true
       this.message = this.$t('lProcessingExcel')
@@ -272,7 +282,6 @@ export default {
         this.gestionAvisos( 'error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
-
     },
     removeEmpleado(empleado){
       let indexEmpleadoRemove = this.empleadosFichajesList.indexOf(empleado)

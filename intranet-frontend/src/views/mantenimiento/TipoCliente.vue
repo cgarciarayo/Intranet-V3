@@ -33,6 +33,7 @@
       :itemPorDefecto="defaultTypeClient"
       @guardarDatos="saveItemConfirm"
       :titulo="itemDialogTitle"
+      :key="componentKey"
       :flagNombre="true"
     >
     </componente-dialogo>
@@ -52,7 +53,7 @@ import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera";
 import LoadSpinner from "../../components/LoadSpinner.vue";
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from "../../components/ComponenteDialogo.vue";
+import ComponenteDialogo from "@/components/ComponenteDialogo.vue";
 
 export default {
   components: {
@@ -64,6 +65,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: "",
@@ -133,6 +135,9 @@ export default {
     };
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true;
     },
@@ -146,7 +151,9 @@ export default {
       this.isPersistent = persistent;
       this.buttonYesOrNo = buttons;
       this.flagTextArea = false;
-      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
     filterSearchFunction(search) {
       this.search = search;
@@ -154,12 +161,13 @@ export default {
     addItem() {
       this.nuevo = true;
       this.editItem(this.editedItem);
+      this.forceRerender();
     },
     editItem(item) {
       this.nuevo = false
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item);
-        this.editedItem = Object.assign({}, item);
+        this.editedItem = { ...item };
       }
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem;
@@ -168,7 +176,7 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item);
-      this.editedItem = Object.assign({}, item);
+      this.editedItem = { ...item };
       this.gestionAvisos(
         "question",
         this.$t("tDeactivateItem"),
@@ -206,7 +214,7 @@ export default {
       } else {
         if (!this.nuevo) {
           this.editedIndex = -1;
-          this.editedItem = Object.assign({}, {});
+          this.editedItem = {};
         }
         this.nuevo = false;
         this.dialogSave = false;
@@ -239,7 +247,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -262,7 +270,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -290,7 +298,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + error.response.data.errorKey),
             false,
             false
           );
@@ -302,68 +310,24 @@ export default {
     addTipoCliente(editedItem) {
       this.editedItem = editedItem;
       this.activaSpinner();
-      this.message = this.$t("lOnlySaving");
-      if (this.editedIndex === -1) {
-        tipoclientesService
-          .createTipoCliente(this.editedItem)
-          .then(() => {
-            this.getAllTipoCliente();
-            this.resetearEditedItem();
-            this.gestionAvisos(
-              "success",
-              this.$t("tOkAlert"),
-              this.$t("lRegisterAlert"),
-              false,
-              false
-            );
-          })
-          .catch((error) => {
-            this.gestionAvisos(
-              "error",
-              this.$t("tErrorAlert"),
-              this.$t("e" + error.response.headers["errorKey"]),
-              false,
-              false
-            );
-          })
-          .finally(() => {
-            this.desactivarSpinner();
-          });
-      } else {
-        this.activaSpinner();
-        this.message = this.$t("lOnlySaving");
-        tipoclientesService
-          .updateTipoCliente(this.editedItem)
-          .then(() => {
-            this.getAllTipoCliente();
-            this.resetearEditedItem();
-            this.gestionAvisos(
-              "success",
-              this.$t("tOkAlert"),
-              this.$t("lEditAlert"),
-              false,
-              false
-            );
-          })
-          .catch((error) => {
-            this.gestionAvisos(
-              "error",
-              this.$t("tErrorAlert"),
-              this.$t("e" + error.response.headers["errorKey"]),
-              false,
-              false
-            );
-          })
-          .finally(() => {
-            this.desactivarSpinner();
-          });
-      }
+      this.message = this.$t('lSaving');
+      const serviceMethod = this.editedIndex === -1 ? tipoclientesService.createTipoCliente : tipoclientesService.updateTipoCliente;
+
+      serviceMethod(this.editedItem)
+        .then(() => {
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedIndex === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+          this.getAllTipoCliente();
+          this.resetearEditedItem();
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+        })
+        .finally(() => {
+          this.desactivarSpinner();
+        });
     },
     resetearEditedItem() {
-      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign(
-        {},
-        this.defaultPosition
-      );
+      this.$refs.componenteDialogo.editedItem = this.editedItem = { ...this.defaultPosition };
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1;
     },
   },
@@ -377,19 +341,20 @@ export default {
       return this.$route.meta.title;
     },
     filteredElements() {
+      if (!this.search) {
+        return this.elements;
+      }
+
+      let searchTerm = this.search.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
       return this.elements.filter((element) => {
-        let toSearch = element.nombre;
-        return this.search
-          ? !this.search
-              .toLowerCase()
-              .split(" ")
-              .some((p) => !toSearch.toLowerCase().includes(p))
-          : " ";
+        let toSearch = element.nombre ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase() : '';
+        return searchTerm.split(' ').every(p => toSearch.includes(p));
       });
     },
     isDark() {
       return this.$vuetify.theme.dark;
-    },
+    }
   },
   mounted() {
     this.getAllTipoCliente();

@@ -17,11 +17,12 @@ export const empleadosService = {
   getRcs,
   getRts,
   getSelectorEmpleados,
+  getEmployeesPlsMngsDirs,
   bajaEmpleado,
   calculaDiasAPagar,
+  activateEmployee,
 }
 
-// executes the request to get the logged in employee
 function getUserLoggedIn () {
   return AXIOS({
     method: 'get',
@@ -33,7 +34,6 @@ function getUserLoggedIn () {
   })
 }
 
-// executes the request to get the logged in employee
 function getInfoEmpleadoPorManager () {
   return AXIOS({
     method: 'get',
@@ -45,10 +45,6 @@ function getInfoEmpleadoPorManager () {
   })
 }
 
-/* executes the request to get all employees. The "active" variable indicates:
-active = true  -> only active employees
-active = false -> all employees
- */
 function  getAllEmployees (activos, userTextFilter, pageOptions) {
   return AXIOS({
     method: 'get',
@@ -66,14 +62,6 @@ function  getAllEmployees (activos, userTextFilter, pageOptions) {
     }
   })
 }
-
-/**
- * Selector de empleados con paginación
- * @param active
- * @param originView
- * @param pagination
- * @returns {AxiosPromise}
- */
 
 function  getSelectorEmpleados (params) {
   return AXIOS({
@@ -95,8 +83,25 @@ function  getSelectorEmpleados (params) {
   })
 }
 
-// executes the request to get all managers, if activeManagers is true, then only the non terminated managers are getted
-// if withRole is true, then only managers with manager role are getted
+function getEmployeesPlsMngsDirs(activos, userTextFilter, pageOptions){
+  return AXIOS({
+    method: 'get',
+    url: 'api/empleados/findEmployeesPlMngDir',
+    params: {
+      activos: activos,
+      userTextFilter: userTextFilter,
+      page:pageOptions.page,
+      size:pageOptions.itemsPerPage,
+      sort:pageOptions.sorting,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+
+}
+
 function getAllManagers (activeManagers) {
   return AXIOS({
     method: 'get',
@@ -111,8 +116,6 @@ function getAllManagers (activeManagers) {
   })
 }
 
-
-// executes the request to get all employees with indicated idPuesto
 function getEmployeesByIdPuesto (idPuesto) {
   return AXIOS({
     method: 'get',
@@ -124,7 +127,6 @@ function getEmployeesByIdPuesto (idPuesto) {
   })
 }
 
-// executes the request to get employee with indicated idCia
 function getEmployeesByIdCia (idCia) {
   return AXIOS({
     method: 'get',
@@ -146,7 +148,6 @@ function getEmployeesByIdPuestoTamSdm () {
   })
 }
 
-// executes the request to get all employees with indicated idRol
 function getEmployeesByIdRol (idRol) {
   return AXIOS({
     method: 'get',
@@ -159,7 +160,6 @@ function getEmployeesByIdRol (idRol) {
   })
 }
 
-// executes the request to create a new employee
 function newEmployee (empleado) {
   return AXIOS({
     method: 'post',
@@ -182,8 +182,10 @@ function newEmployee (empleado) {
       excluidoNotificaciones: empleado.excluidoNotificaciones,
       diasVacacionesPasado: empleado.diasVacacionesPasado,
       vacacionesPasadoNoCaducan: empleado.vacacionesPasadoNoCaducan,
+      diasSobreesfuerzo: empleado.diasSobreesfuerzo,
       diasVacacionesPresente: empleado.diasVacacionesPresente,
       diasVacacionesFuturo: empleado.diasVacacionesFuturo,
+      esManager: empleado.esManager,
       idCiaManager: empleado.idCiaManager}),
     headers: {
       'Content-Type': 'application/json',
@@ -192,7 +194,6 @@ function newEmployee (empleado) {
   })
 }
 
-// executes the request to update an employee *** ¡¡¡ REVISAR SI LOS DIAS DE VACACIONES A FUTURO SON EDITABLES EN EMPLEADO DESDE MANTENIMIENTO !!! ***
 function assignManagerToEmployee (idCiaEmpleado, idCiaManager) {
   return AXIOS({
     method: 'post',
@@ -208,7 +209,6 @@ function assignManagerToEmployee (idCiaEmpleado, idCiaManager) {
   })
 }
 
-// executes the request to update an employee *** ¡¡¡ REVISAR SI LOS DIAS DE VACACIONES A FUTURO SON EDITABLES EN EMPLEADO DESDE MANTENIMIENTO !!! ***
 function updateEmployee (empleado) {
   return AXIOS({
     method: 'post',
@@ -231,8 +231,10 @@ function updateEmployee (empleado) {
       excluidoNotificaciones: empleado.excluidoNotificaciones,
       diasVacacionesPasado: empleado.diasVacacionesPasado,
       vacacionesPasadoNoCaducan: empleado.vacacionesPasadoNoCaducan,
+      diasSobreesfuerzo: empleado.diasSobreesfuerzo,
       diasVacacionesPresente: empleado.diasVacacionesPresente,
       diasVacacionesFuturo: empleado.diasVacacionesFuturo,
+      esManager: empleado.esManager,
       idCiaManager: empleado.idCiaManager}),
     headers: {
       'Content-Type': 'application/json',
@@ -252,11 +254,10 @@ function bajaEmpleado (idCiaEmpleado){
   })
 }
 
-//Servicio que retorna los dias a pagar para un empleado que se ha dado de baja
 function calculaDiasAPagar (idEmpleado,fechaBajaCia){
   return AXIOS({
     method: 'get',
-    url: '/api/empleados/getDiasAPagar/',
+    url: '/api/empleados/getDiasAPagar',
     params:{
       idEmpleado: idEmpleado,
       fechaBajaCia:fechaBajaCia
@@ -268,12 +269,10 @@ function calculaDiasAPagar (idEmpleado,fechaBajaCia){
   })
 }
 
-// executes the request to add a new position
 function exportEmpleadosManager (idManager) {
   return AXIOS({
     method: 'post',
     url: '/api/empleadosDeManager/exportarInforme',
-    //params: {idManager : idManager},
     data: JSON.stringify(idManager),
     responseType: 'blob',
     headers: {
@@ -282,7 +281,7 @@ function exportEmpleadosManager (idManager) {
     }
   })
 }
-// executes the request to get all the active employees assigned to all managers listed
+
 function getAllEmpleadosByManager (idManager) {
   return AXIOS({
     method: 'post',
@@ -295,7 +294,6 @@ function getAllEmpleadosByManager (idManager) {
   })
 }
 
-// executes the request to get the number of employees assigned to a manager
 function getCountEmpleadoAssigned2Manager(idCiaList) {
   return AXIOS({
     method: 'post',
@@ -308,8 +306,6 @@ function getCountEmpleadoAssigned2Manager(idCiaList) {
   })
 }
 
-
-//Get rts from project where user participates
 function getRts() {
   return AXIOS({
     method: 'get',
@@ -320,7 +316,6 @@ function getRts() {
   })
 }
 
-//Get rcs from project where user participates
 function getRcs() {
   return AXIOS({
     method: 'get',
@@ -331,9 +326,16 @@ function getRcs() {
   })
 }
 
-
-
-
-
-
-
+function activateEmployee (empleado) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleado/activar',
+    data: JSON.stringify({
+      idCiaEmpleado: empleado.idCiaEmpleado
+     }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}

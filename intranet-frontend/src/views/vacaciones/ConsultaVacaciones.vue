@@ -22,6 +22,7 @@
                         :flagInitialMonth="true"
                         :flagFinalMonth="true"
                         :flagSelectorEmployee="true"
+                        :flagAlign="true"
                         :flagEstadosVacaciones="true"
                         :flagManagers="this.$route.params.originView === 'administraciónRRHH'"
                         :flagSelectorProject="this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'validador'"
@@ -29,6 +30,9 @@
                         :itemsEstadoVacaciones="estadosArray"
                         :searchFunction="searchVacations"
                         :exportFunction="confirmExport"
+                        :exportFunctionHolidays="confirmExportVacacionesRestantes"
+                        :flagExport="getFlagExport"
+                        :flagNotRequiredEmployee="true"
                         />
     <componente-tabla v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
                       :elements="listaFinal"
@@ -39,25 +43,26 @@
                               scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
                               status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
                       :flag-abstract="true" :abstract="getAbstract"
-                      class="class_tables_consultaIAs"
+                      class="mt-10"
     />
-    <componente-tabla-responsiva-consulta v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
-                                          :headers-final="headersFinal" :data-table="listaFinal"
-                                          :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
-                                          class="class_tables_responsive" :flag-search="true">
-    </componente-tabla-responsiva-consulta>
+    <componente-tabla-consulta-vacaciones v-if="empleadosVacaciones && empleadosVacaciones.length > 0"
+                                          :headersFinal="headerFinalTabla" :data-table="listaFinal"
+                                          :injected-items="listaVacaciones"
+                                          class="mt-10">                                                                          
+    </componente-tabla-consulta-vacaciones> 
+   
   </div>
 </template>
-
 <script>
 
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTabla from "@/components/ComponenteTabla";
-import componenteTablaResponsivaConsulta from "@/components/ComponenteTablaResponsivaConsulta";
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteTablaConsultaVacaciones from "@/components/Vacaciones/ComponenteTablaConsultaVacaciones";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -75,8 +80,8 @@ export default {
   components: {
     ComponenteCabecera,
     ComponenteTabla,
+    ComponenteTablaConsultaVacaciones,
     LoadSpinner,
-    componenteTablaResponsivaConsulta,
     dialogAvisos
   },
   data() {
@@ -103,7 +108,7 @@ export default {
       selectedProyectoId: [],
       selectedProjects: [],
       // Array que guarda la información con los empleados y sus vacaciones
-      empleadosVacaciones: null,
+      empleadosVacaciones: [],
       // String para filtro de búsqueda
       search: '',
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
@@ -164,6 +169,95 @@ export default {
         this.exportConsulta()
       }
     },
+
+    /******************************************************************************************************************************
+     * Modificación: La función "listaVacacionesExport" realiza una consulta que consigue los empleados con vacaciones. Se forma  *
+     * una lista que se devuelve para posteriormente enviarla al back.                                                            *
+     ******************************************************************************************************************************/
+
+    listaVacacionesExport(){   
+      
+      let lista = [];
+      
+      for(let i=0; i < this.empleadosVacaciones.length; i++){
+
+        let emp = this.empleadosVacaciones[i];
+        
+        if (emp !== "undefined" && emp.first !== "undefined" && emp.first.idCiaEmpleado !== "undefined"){          
+
+            empleadosService.getEmployeesByIdCia(emp.first.idCiaEmpleado).then((response) => {        
+
+              let ob = {
+                "idCiaEmpleado": response.data.idCiaEmpleado,
+                "nombreEmpleado": response.data.nombre + ' ' + response.data.primerApellido + ' ' + response.data.segundoApellido,
+                "nombreManager": response.data.manager.nombre + ' ' + response.data.manager.primerApellido + ' ' + response.data.manager.segundoApellido,
+                "diasVacacionesPasado": response.data.diasVacacionesPasado,
+                "diasVacacionesPresente": response.data.diasVacacionesPresente,
+                "diasVacacionesFuturo": response.data.diasVacacionesFuturo          
+              }  
+
+              lista.push(ob); 
+
+          })                  
+        }  
+      }
+      return lista;
+    },
+
+    confirmExportVacacionesRestantes(){
+
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      if(this.selectedIds.length===0){
+        this.gestionAvisos('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'), true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.exportConsultaVacacionesRestantes()
+              }
+            })
+          } else {
+            this.exportConsultaVacacionesRestantes()
+      }
+    },
+
+    /*************************************************************************************************************************************
+     * Modificación: La función "exportConsultaVacacionesRestantes" recibe la lista de empleados con vacaciones que retorna              *
+     * la función "listaVacacionesExport", y mediante un timer de 500 ms, se logra que la lista se complete sin que se                   *
+     * acuda al back antes de tiempo (se probó a realizar la función "listaVacacionesExport" con "async-await", pero no dio resultado).  *
+     * Una vez la lista se completa, el timer acaba y se realiza el envío al back de dicha lista.                                        *
+     *************************************************************************************************************************************/
+     
+    exportConsultaVacacionesRestantes(){
+
+      // Activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lProcessingExcel')
+      this.getDatosFromCabecera()
+      if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+   
+        let vacacionesLista;
+        vacacionesLista = this.listaVacacionesExport();
+
+        this.timer = setTimeout(() => {
+
+            vacacionesService.exportVacacionesRestantes(vacacionesLista, this.$route.params.originView)
+            .then((response) => {
+
+            this.dialogLoadSpinner = false
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `ConsultaVacacionesRestantes.${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
+            document.body.appendChild(link);
+            link.click();
+
+          }).catch((error) => {
+            this.dialogLoadSpinner = false
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+        }, 500)
+    },
+
     exportConsulta(){
       // Activamos el LoadSpinner
       this.dialogLoadSpinner = true
@@ -197,9 +291,12 @@ export default {
     },
     getId(){
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
-    }
+    },
   },
   computed: {
+    getFlagExport(){
+      return this.empleadosVacaciones.length > 0;
+    },
     pageTitle() {
     switch(this.$route.params.originView){
       case "administraciónRRHH":
@@ -218,6 +315,67 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark
     },
+
+    headerFinalTabla(){
+      let header = []
+      let p = {
+        text: this.$t('lCode'),
+        value: 'codigo',
+        width: '100',
+        class: ['headerTableColor'],
+        align: 'left',
+        sortable: false,
+      }
+      header.push(p)
+      let q = {
+        text: this.$t('lEmployee'),
+        value: 'nombreCompleto',
+        width: '240',
+        class: ['headerTableColor'],
+        align: 'left',
+        sortable: false,
+      }
+      header.push(q)
+      let r = {
+        text: this.$t('lManager'),
+        value: 'manager',
+        width: '240',
+        class: ['headerTableColor'],
+        align: 'left',
+        sortable: false,
+      }
+      header.push(r)
+      let s = {
+        text: this.$t('lPastDays'),
+        value: 'diasPasados',
+        width: '100',
+        class: ['headerTableColor'],
+        align: 'left',
+        sortable: false,
+      }
+      header.push(s)
+      let t = {
+        text: this.$t('lPresentDays'),
+        value: 'diasPresentes',
+        width: '100',
+        class: ['headerTableColor'],
+        align: 'left',
+        sortable: false,
+      }
+      header.push(t)
+      let u = {
+        text: this.$t('lFutureDays'),
+        value: 'diasFuturos',
+        width: '100',
+        class: ['headerTableColor'],
+        align: 'left',
+        sortable: false,
+      }
+      header.push(u)
+
+      return header;
+    },
+
     headersFinal() {
       let header = []
       let p = {
@@ -282,6 +440,33 @@ export default {
       }
       return header;
     },
+
+    listaVacaciones(){
+
+      let list = []         
+
+      this.empleadosVacaciones.forEach(function (emp){
+        if (typeof emp.first.idCiaEmpleado !== "undefined") {
+        
+          empleadosService.getEmployeesByIdCia(emp.first.idCiaEmpleado)          
+            .then((response) => {   
+
+                let ob = {
+                  "codigo": response.data.idCiaEmpleado,
+                  "nombreCompleto": response.data.nombre + ' ' + response.data.primerApellido + ' ' + response.data.segundoApellido,
+                  "manager": emp.first.manager.nombre + ' ' + emp.first.manager.primerApellido + ' ' + emp.first.manager.segundoApellido,
+                  "diasPasados": response.data.diasVacacionesPasado,
+                  "diasPresentes": response.data.diasVacacionesPresente,
+                  "diasFuturos": response.data.diasVacacionesFuturo          
+                }           
+                list.push(ob)      
+          })          
+        }        
+      })
+
+      return list;
+  },
+
     listaFinal(){
       let lista = []
       let fInicio = new Date(this.fechaInicio + '-01')

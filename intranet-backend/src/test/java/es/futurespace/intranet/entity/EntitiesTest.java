@@ -27,16 +27,14 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.security.UsernamePasswordDTO;
 import es.futurespace.intranet.utils.JavaBeanTester;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.junit.jupiter.api.Test;
 
 import java.beans.IntrospectionException;
 
 /**
  * Clase de test de entidades
  */
-@RunWith(PowerMockRunner.class)
+
 public class EntitiesTest {
 
     /**

@@ -1,23 +1,20 @@
 package es.futurespace.intranet.controller.ia;
 
-
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.List;
 
@@ -28,7 +25,6 @@ public class IaImputacionesHorasController {
 
     private final IaImputacionesHorasService imputacionesHorasService;
 
-    @Autowired
     public IaImputacionesHorasController(IaImputacionesHorasService imputacionesHorasService) {
         this.imputacionesHorasService = imputacionesHorasService;
     }
@@ -53,12 +49,6 @@ public class IaImputacionesHorasController {
      * @param response          El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "','"
-            + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "','"
-            + AuthoritiesConstants.PROJECT_LEADER + "','"
-            + AuthoritiesConstants.MANAGER + "','"
-            + AuthoritiesConstants.DIRECTOR + "','"
-            + AuthoritiesConstants.VALIDADOR + "')")
     @PostMapping(value = ApiConstants.IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEmpleadoExcel(@RequestParam Integer idCiaEmpleado,
                                                     @RequestParam Date fechaInicio,
@@ -79,4 +69,14 @@ public class IaImputacionesHorasController {
         }
     }
 
+    @GetMapping(value = "/totalHorasImputadas/{idProyectoPadre}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Double> getTotalHorasImputadasByProyectoPadre(@PathVariable Integer idProyectoPadre) throws IntranetException {
+        try {
+            double totalHoras = imputacionesHorasService.getTotalHorasImputadasByProyectoPadre(idProyectoPadre);
+            return ResponseEntity.ok(totalHoras);
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(ErroresEnum.valueOf("Error al obtener el total de horas imputadas por proyecto padre"), e);
+        }
+    }
 }

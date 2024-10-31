@@ -30,6 +30,7 @@
                         :itemPorDefecto="defaultSector"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
+                        :key="componentKey"
                         :flagNombre="true">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
@@ -55,6 +56,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -110,6 +112,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -133,6 +138,7 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender();
     },
     editItem(item) {
       this.nuevo = false
@@ -149,13 +155,14 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
       this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.deleteItemConfirm()
+              this.editedItem = Object.assign({}, item) //Modificación: para que no aparezca el formulario pre-rellenado, solo se...
+              this.deleteItemConfirm()                 //...cogen los datos cuando se confirma el borrado.
+              
             } else if (result.isDismissed) {
               this.closeDelete()
             }
@@ -245,38 +252,23 @@ export default {
           })
     },
     sendSector(editedItem) {
-      this.editedItem = editedItem
-      this.activaSpinner()
-      this.message = this.$t('lSaving')
-       if(this.editedIndex===-1){
-        sectoresService.addSector(this.editedItem)
-            .then(() => {
-              this.getSector()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      } else {
-        sectoresService.updateSector(this.editedItem)
-            .then(() => {
-              this.getSector()
-              this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            .finally(() => {
-              this.desactivaSpinner()
-            })
-      }
+      this.editedItem = editedItem;
+      this.activaSpinner();
+      this.message = this.$t('lSaving');
+      const serviceMethod = this.editedIndex === -1 ? sectoresService.addSector : sectoresService.updateSector;
+
+      serviceMethod(this.editedItem)
+        .then(() => {
+          this.getSector();
+          this.resetearEditedItem();
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(this.editedIndex === -1 ? 'lRegisterAlert' : 'lEditAlert'), false, false);
+        })
+        .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+        })
+        .finally(() => {
+          this.desactivaSpinner();
+        });
     },
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)

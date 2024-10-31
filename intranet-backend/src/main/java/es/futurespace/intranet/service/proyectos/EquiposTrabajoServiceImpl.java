@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.excel.EquipoTrabajoExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -15,17 +16,19 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.ModelAndView;
 
-import javax.mail.MessagingException;
-import javax.validation.constraints.NotNull;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.NotNull;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROJECT;
@@ -48,7 +51,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
     private final EmailService emailService;
 
-    @Autowired
     public EquiposTrabajoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
                                      ProyectoRepository proyectoRepository,
                                      EmpleadosRepository empleadosRepository,
@@ -129,6 +131,60 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
     }
 
+    /**
+     * Método que añade al equipo de trabajo las nuevas tuplas de los empleados que ya estaban en el equipo, pero que
+     * ahora se les asigna un nuevo periodo de trabajo.
+     * @param empleadosNuevos
+     * @param empleadosRepetidos
+     * @param idProyecto
+     * @throws IntranetException
+     * @throws MessagingException
+     */
+    public void nuevoPeriodoEmpleadoEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosNuevos, List<EmpleadoEquipoDTO> empleadosRepetidos, Integer idProyecto) throws IntranetException, MessagingException {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        try {
+
+            PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+
+            for(int i=0; i<empleadosRepetidos.size(); i++)
+            {
+                this.createWorkTeam(empleadosRepetidos.get(i), proyecto);
+            }
+
+        }catch (MessagingException e) {
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método que crea la vista para exportar el archivo Excel para el equipo de empleados de un proyecto.
+     * @param equipoTrabajo
+     * @param response
+     * @return
+     * @throws IntranetException
+     */
+    public ModelAndView getEquipoTrabajoExcel(List<EmpleadoEquipoDTO> equipoTrabajo, HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_EXPORTPROJECTEXCEL, userLoggedIn);
+
+        try
+        {
+            Map<String, Object> mapaAuxiliar = new HashMap<>();
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, equipoTrabajo);
+
+            response.setHeader("Content-Disposition", "attachment; filename=\"EquipoTrabajo.xlsx\"");
+            EquipoTrabajoExcelView equipoTrabajoExcelView = new EquipoTrabajoExcelView();
+
+            return new ModelAndView(equipoTrabajoExcelView, mapaAuxiliar);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
 
     @Override
     public List<PrEquiposTrabajo> findByIds(List<Integer> idsProyectos, String userLogged) throws IntranetException {
@@ -157,6 +213,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     }
 
     private void createWorkTeam(EmpleadoEquipoDTO empleadoDTO, PrProyectos proyecto) throws MessagingException, IntranetException {
+
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(empleadoDTO.getIdCiaEmpleado())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         try {
@@ -171,6 +228,15 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             equipoTrabajo.setFechaInicio(this.formatString(empleadoDTO.getFechaInicio()));
             equipoTrabajo.setFechaFin(this.formatString(empleadoDTO.getFechaFin()));
             equipoTrabajo.setDedicacion(empleadoDTO.getDedicacion());
+
+            //Mantener este código comentado hasta comprobar que no es necesario en Equipo de Trabajo
+            /*if(Objects.equals(empleadoDTO.getIdCiaEmpleado(), proyecto.getIdCiaRT())){
+                empleadoDTO.setEstado(1);
+            }else{
+                empleadoDTO.setEstado(0);
+            }*/
+            equipoTrabajo.setEstado(empleadoDTO.getEstado());
+
 
             equiposTrabajoRepository.save(equipoTrabajo);
 
@@ -278,7 +344,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
         }
-        if (!empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado).isPresent()) {
+        if (empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado).isEmpty()) {
             log.error(LogConstants.LOG_ERROR_VALIDATEIDCIAEMPLEADO2,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_EMPLOYEE);

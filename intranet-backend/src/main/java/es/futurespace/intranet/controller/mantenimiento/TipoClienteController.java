@@ -4,15 +4,11 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,7 +23,6 @@ public class TipoClienteController {
 
     private final TipoClienteService tipoClienteService;
 
-    @Autowired
     public TipoClienteController(TipoClienteService tipoClienteService) {
         this.tipoClienteService = tipoClienteService;
     }
@@ -40,11 +35,10 @@ public class TipoClienteController {
      * new tipoCliente, or with status 400 (Bad Request) if the
      * tipoCliente has already an ID
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_CREATE_TIPOCLIENTE,userLoggedIn,RequestMethod.POST,tipoCliente.getNombre());
             return ResponseEntity.ok(tipoClienteService.createTipoCliente(tipoCliente));
@@ -64,12 +58,11 @@ public class TipoClienteController {
      * is not valid, or with status 500 (Internal Server Error) if the
      * tipoCliente couldn´t be updated
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> updateTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_UPDATE_TIPOCLIENTE,userLoggedIn,RequestMethod.PUT,tipoCliente.getIdTipoCliente());
             return ResponseEntity.ok(tipoClienteService.updateTipoCliente(tipoCliente));
@@ -109,11 +102,10 @@ public class TipoClienteController {
         return ResponseEntity.ok(tipoClienteService.getTipoClienteById(idTipoCliente));
     }
 
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.TIPOSCLIENTECONTROLLER_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> activarTiposCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_ACTIVATE_TIPOCLIENTE,userLoggedIn,RequestMethod.PUT,tipoCliente.getIdTipoCliente());
             return ResponseEntity.ok(tipoClienteService.activarTipoCliente(tipoCliente));
@@ -129,12 +121,11 @@ public class TipoClienteController {
      * @param idTipoCliente the id of the tipoCliente to delete
      * @return the ResponseEntity with status 200 (OK)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_BORRARTIPOCLIENTEID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_BAJA_TIPOCLIENTE,userLoggedIn,RequestMethod.PUT,idTipoCliente);
             return ResponseEntity.ok(tipoClienteService.bajaTipoCliente(idTipoCliente));

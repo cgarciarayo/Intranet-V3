@@ -25,6 +25,7 @@
                         :flagFinalMonth="true"
                         :flagSelectorProject="true"
                         :flagCliente="true"
+                        :flagExport="getFlagExport"
                         :searchFunction="getRentabilidadProyectos"
                         :exportFunction="confirmExport"
                           />
@@ -122,6 +123,7 @@ export default {
         { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '8%' ,class: "headerTableColor" },
         { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true ,class: "headerTableColor"},
         { text: this.$t('lEU'), value: 'unidadEjecucion', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true,class: "headerTableColor"},
+        { text: this.$t('lBL'), value: 'LineaNegocio', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true, class: "headerTableColor" },
         { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
         { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
         { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
@@ -138,6 +140,7 @@ export default {
         { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '2%'  },
         { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '8%' },
         { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: false, filterable: true, width: '10%'},
+        { text: this.$t('lBL'), value: 'LineaNegocio', align: 'left', width: '10%', sortable: false, filterable: true },
         { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '7%' },
         { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '5%' },
         { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: false, filterable: true, width: '7%' },
@@ -242,6 +245,9 @@ export default {
     }
   },
   computed: {
+    getFlagExport(){
+      return this.showProyectosRentabilidad || this.showProyectosSinRentabilidad
+    },
     filteredProjectsRentabilidad(){
       return this.itemsProyectoRentabilidad.filter((i) => {
         return !this.projectsFilterValueRentabilidad || (i.activo == this.projectsFilterValueRentabilidad);

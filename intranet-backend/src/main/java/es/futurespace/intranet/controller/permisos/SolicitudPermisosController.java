@@ -1,30 +1,30 @@
 package es.futurespace.intranet.controller.permisos;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import es.futurespace.intranet.dto.permisos.RespuestaPermisosDTO;
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+import es.futurespace.intranet.dto.permisos.ValidacionPermisosDTO;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.permisos.SolicitudPermisosService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
+import org.springframework.web.servlet.ModelAndView;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPEMSWORD_OFERTAS;
@@ -40,7 +40,6 @@ public class SolicitudPermisosController {
 
     private final SolicitudPermisosService solicitudPermisosService;
 
-    @Autowired
     public SolicitudPermisosController(SolicitudPermisosService solicitudPermisosService) {
         this.solicitudPermisosService = solicitudPermisosService;
     }
@@ -54,9 +53,8 @@ public class SolicitudPermisosController {
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesPermisosEmpleado(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesPermisosEmpleado(@RequestParam Integer idCiaEmpleado) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
             log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_EMPLEADO, userLogged, RequestMethod.PUT, idCiaEmpleado);
             List<SolicitudPermisosDTO> solicitudes = solicitudPermisosService.getSolicitudesPermisos(idCiaEmpleado);
@@ -74,11 +72,9 @@ public class SolicitudPermisosController {
      * @return Lista de permisos
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDESCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesRRHH() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS, userLoggedIn, RequestMethod.GET);
             return ResponseEntity.ok(solicitudPermisosService.getSolicitudesConsulta());
@@ -97,12 +93,11 @@ public class SolicitudPermisosController {
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_OBTENERVALIDACIONPERMISOS_PATH)
-    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesByEstado(@RequestParam("idEstado") Integer idEstado) throws IntranetException {
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesByEstado(@RequestParam Integer idEstado,@RequestParam Integer idEstado2) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_ESTADO, userLoggedIn, RequestMethod.GET, idEstado);
-            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudesByEstado(idEstado));
+            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudesByEstado(idEstado,idEstado2));
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -110,23 +105,21 @@ public class SolicitudPermisosController {
     }
 
     /**
-     * GET /permiso/solicitudesConsultaFiltro
-     * Método para obtener solicitudes de permisos según su nombre y año
-     *
+     *  GET /permiso/solicitudesConsultaFiltro
+     *   Método para obtener solicitudes de permisos según su nombre, año y tipo de permiso
      * @param idEmpleado Identificador del empleado buscado
-     * @param year       Año del que se quieren las solicitudes
+     * @param year Año del que se quieren las solicitudes
+     * @param idTipoPermiso id tipo de permiso
      * @return Lista de solicitudes
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDFILTRO, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudByNombreAndByYear(@RequestParam("idEmpleado") Integer idEmpleado, @RequestParam("year") Integer year) throws IntranetException {
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudByNombreAndByYearAndTypePermission(@RequestParam Integer idEmpleado, @RequestParam Integer year, @RequestParam Integer idTipoPermiso) throws IntranetException {
 
         try {
             String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO, userLoggedIn, RequestMethod.GET, idEmpleado, year);
-            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudByNombreAndByYear(idEmpleado, year));
+            log.info(LogConstants.LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO_TIPO, userLoggedIn, RequestMethod.GET, idEmpleado, year, idTipoPermiso);
+            return ResponseEntity.ok().body(solicitudPermisosService.getSolicitudByNombreAndByYearAndTypePermission(idEmpleado, year, idTipoPermiso));
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(CtTipoPermiso.class, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -134,9 +127,7 @@ public class SolicitudPermisosController {
     }
 
     @GetMapping(value = ApiConstants.PERMISOSCONTROALLER_SOLICITUDES_CALENDARIO, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesCalendario(@RequestParam("idEmpleado") Integer idEmpleado) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+    public ResponseEntity<List<SolicitudPermisosDTO>> getSolicitudesCalendario(@RequestParam Integer idEmpleado) throws IntranetException {
         return ResponseEntity.ok(solicitudPermisosService.getSolicitudesCalendarioInfo(idEmpleado));
     }
 
@@ -152,7 +143,6 @@ public class SolicitudPermisosController {
     public ResponseEntity<PmSolicitudPermiso> createSolicitud(@RequestBody SolicitudPermisosDTO solicitud) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         Integer userIdCia = SecurityUtils.getCurrentUserUidCia();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
         try {
             //Llamada el servicio
             log.info(LogConstants.LOG_CREATE_SOLICITUD_PERMISO, userLogged, RequestMethod.POST, userIdCia);
@@ -173,9 +163,8 @@ public class SolicitudPermisosController {
      * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_SOLICITUDCANCELADA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> cancelSolicitud(@RequestParam("idSolicitud") Integer idSolicitud) throws IntranetException {
+    public ResponseEntity<String> cancelSolicitud(@RequestParam Integer idSolicitud) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_CANCEL_SOLICITUD_PERMISO, userLoggedIn, RequestMethod.PUT, idSolicitud);
             //Llamada el servicio
@@ -198,11 +187,10 @@ public class SolicitudPermisosController {
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISORRHH_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> putRespuestaSolicitudPermisoRRHH(@RequestBody RespuestaPermisosDTO respuesta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_VALIDATION_SOLICITUD_PERMISO, userLoggedIn, RequestMethod.PUT, respuesta.getIdSolicitud());
             //Llamada el servicio
-            solicitudPermisosService.checkResponseValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario());
+            solicitudPermisosService.checkResponseValidationPermisoRRHH(respuesta.getIdSolicitud(), respuesta.getIsValidada(), respuesta.getComentario(),respuesta.getRechazoPermiso());
             return ResponseEntity.ok().body(Constants.OK_STRING);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
@@ -221,7 +209,6 @@ public class SolicitudPermisosController {
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_UPDATEESTADOPERMISOMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> putRespuestaSolicitudPermisoManager(@RequestBody RespuestaPermisosDTO respuesta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_VALIDATION_SOLICITUD_PERMISO, userLoggedIn, RequestMethod.PUT, respuesta.getIdSolicitud());
             //Llamada el servicio
@@ -245,9 +232,8 @@ public class SolicitudPermisosController {
      */
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_SUBIDAJUSTIFICANTE,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> altaJustificante(@RequestParam("file") MultipartFile multipartFile, @RequestParam("idSolicitud") Integer idSolicitud) throws IntranetException {
+    public ResponseEntity<String> altaJustificante(@RequestParam("file") MultipartFile multipartFile, @RequestParam Integer idSolicitud) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             String extension = null;
             log.info(LogConstants.LOG_SUBIDA_JUSTIFICANTE, userLoggedIn, RequestMethod.POST,
@@ -255,12 +241,14 @@ public class SolicitudPermisosController {
             if (!multipartFile.isEmpty() && multipartFile.getOriginalFilename() != null) {
                 // Se obtiene la extensión del archivo adjunto del justificante
                 extension = multipartFile.getOriginalFilename().split("\\.")[1];
-                if (!extension.equals("pdf") && !extension.equals("png") && !extension.equals("docx"))
-                    return ResponseEntity.status(500).body(null);
+                if (extension == null || (!extension.equals("pdf") && !extension.equals("png") && !extension.equals("docx")))
+                    throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
             }
             solicitudPermisosService.subidaJustificante(multipartFile, extension, userLoggedIn, idSolicitud);
-            return new ResponseEntity<>(String.format(Constants.GET,
+            return new ResponseEntity<>(Constants.GET.formatted(
                     multipartFile.getOriginalFilename()), HttpStatus.OK);
+        } catch (IntranetException e){
+            throw e;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
@@ -279,7 +267,6 @@ public class SolicitudPermisosController {
     public ResponseEntity<InputStreamSource> descargaJustificante(@RequestParam Integer idSolicitud) throws IntranetException {
         Resource resource = solicitudPermisosService.descargaJustificante(idSolicitud, SecurityUtils.getCurrentUserLogin());
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         String filename = resource.getFilename();
         if (filename == null) {
             throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
@@ -311,6 +298,40 @@ public class SolicitudPermisosController {
 
         } catch (Exception e) {
             throw new IntranetException(ErroresEnum.FILE_SIZE_PROBLEM);
+        }
+    }
+
+    /**
+     * POST api/permiso/exportarPermisos
+     * Metodo que recibe una lista de permisos (cada permiso es un objeto con siete campos) para
+     * poder luego exportarlos a un archivo Excel.
+     *
+     * @return modelAndView
+     */
+    @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_EXPORTAR_PERMISOS, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getExportarPermisosExcel (@RequestBody List<Object> permisos,
+                                                             HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin(); //Se comprueba el usuario...
+
+        List<ValidacionPermisosDTO> listaPermisos = new ArrayList<>();
+        ObjectMapper mapper = new ObjectMapper();//...se conforma la lista de permisos y mediante mapper se transforma cada...
+                                                //..."Object" que contiene la lista en tipo "ValidacionPermisosDTO"...
+
+
+        //...y mediante este bucle "for" se conforma la lista de permisos del tipo DTO correspondiente.
+        for (Object permiso : permisos) {
+            listaPermisos.add(mapper.convertValue(permiso, ValidacionPermisosDTO.class));
+        }
+        try {
+            ModelAndView modelAndView = solicitudPermisosService.getPermisosExcel(listaPermisos, response);
+            modelAndView.setStatus(HttpStatus.OK);
+
+            return modelAndView;
+
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 }

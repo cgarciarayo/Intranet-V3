@@ -5,30 +5,28 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.oficinas.OficinasService;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class OficinasControllerTest{
 
     @InjectMocks
     OficinasController oficinasController;
     @Mock
     OficinasService oficinasService;
-
-    @Before
-    public void setUp(){
-        MockitoAnnotations.initMocks(this);
-    }
 
     @Test
     public void testGetAllOffices() {
@@ -42,10 +40,10 @@ public class OficinasControllerTest{
         try {
             response = oficinasController.getAllOffices(StringUtils.EMPTY);
         } catch (IntranetException e) {
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
 }

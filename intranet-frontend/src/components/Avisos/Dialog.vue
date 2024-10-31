@@ -1,6 +1,6 @@
 <template>
   <div>
-  <v-dialog  :persistent="persistent" v-model="active" width="500px" >
+  <v-dialog  :persistent="persistent" v-model="active" @click:outside="handleClickOutside" width="500px" >
     <v-card color="background3">
       <div class="py-10 px-5">
         <v-row class="d-flex flex-row justify-center mb-3">
@@ -33,7 +33,37 @@
           <p v-if="!textAreaIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío o tener más de 50 caracteres.'}}</p>
 
         </v-row>
-        <v-row v-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
+        <v-row v-else-if="flagTextAreaWithLength" class="d-flex flex-row justify-center">
+          <v-col cols="12">
+            <v-textarea
+                class="mx-5 textAreaDialog"
+                solo
+                flat
+                :rules="[rules.validations.notEmptyAndMaxLength200]"
+                :label="textAreaLabel"
+                :placeholder="$t('lRequiredPlaceholder')"
+                v-model="textAreaText"
+                background-color="headerTableColor"
+                hide-details
+            >
+            </v-textarea>
+          </v-col>
+          <p v-if="!textAreaWithLengthIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío o tener más de 200 caracteres.'}}</p>
+
+        </v-row>
+        
+
+        <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center  mt-5">
+            <v-btn class="mr-4" color="primary" @click="reject">{{ this.$t('bRejectJustificante') }}</v-btn>
+        </v-row>
+        <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center  mt-5">
+            <v-btn class="mr-4" color="primary" @click="rejectPermiso">{{ this.$t('bRejectPermiso') }}</v-btn>
+        </v-row>
+        <v-row v-if="flagButtonYesOrNoPermiso" class="d-flex flex-row justify-center mt-5">
+          <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">{{ $t('bCancel') }}</v-btn>
+        </v-row>
+	
+        <v-row v-else-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
           <v-btn class="mr-3" color="primary" @click="confirm">{{ this.$t('bYes') }}</v-btn>
           <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="denied">{{ this.$t('bNo') }}</v-btn>
         </v-row>
@@ -54,11 +84,14 @@ export default {
   props:{
     persistent: {Type: Boolean, default: false},//Prop de persistencia
     title: {Type: String, required: false},//Prop de titulo
+    outside: {Type: Boolean, required: false},//Prop de mandar una ubicación atrás al pulsar fuera
     string:{Type: String, required: false},//Prop de texto que acompaña al título
     icon:{Type: String, required: false},//Prop de icono
     flagButtonYesOrNo:{Type: Boolean, required:false, default: false},//Flag para activar botonera de si o no
     flagButtonCancelOrReject:{Type: Boolean, required:false, default: false},//flag para activar botonera de cancelar o rechazar
+    flagButtonYesOrNoPermiso:{Type: Boolean, required:false, default: false},//flag para activar botonera de cancelar o rechazar permiso cuando esta pendiente de justificar
     flagTextArea:{Type:Boolean, required:false, default:false},//Flag para activar text area
+    flagTextAreaWithLength:{Type:Boolean, required:false},
     textAreaLabel:{Type: String, required: false, default: ''},// Prop para string por defecto del area de texto
     textAreaValidation:{Type:String, required: false, default: 'Este campo no puede estar vacío'},//Prop para texto del mensaje de validación
 
@@ -80,7 +113,7 @@ export default {
       },
       active: false, //activdor del v-dialog
       resolve: null,//función que se usará para enviar la respuesta del pop up
-
+      textAreaWithLengthIsValid: true,
       textAreaText: '', //Texto que aparece por defecto en el area de texto
       textAreaIsValid: true, //Variable para saber si el texto introducido es válido
       rules: {
@@ -124,12 +157,33 @@ export default {
     cancel(){//Metodo que se ejecuta cuando se aprieta el boton cancelar
       this.active = false
       this.textAreaIsValid = true
+      this.textAreaWithLengthIsValid = true;
       this.textAreaText = ''
     },
     reject(){//Método que se ejecuta cuando se aprieta el botón rechazar
       this.resultYesOrNo.isConfirmed = true
       this.resultYesOrNo.isDenied = false
       this.resultYesOrNo.isDimissed = false
+
+      if(this.flagTextArea && (this.textAreaText == '' || this.textAreaText.trim().length === 0 ||this.textAreaText.trim().length > 200)){
+        this.textAreaIsValid = false
+      }
+      else if (this.flagTextAreaWithLength && (this.textAreaText == '' || this.textAreaText.trim().length === 0 || this.textAreaText.length > 200))
+        this.textAreaWithLengthIsValid = false
+      else{
+        this.active=false
+        this.resultYesOrNo.value = this.textAreaText
+        this.textAreaText = ''
+        this.textAreaIsValid = true
+        this.textAreaWithLengthIsValid = true
+        this.resolve(this.resultYesOrNo)
+      }
+    },
+    rejectPermiso(){//Método que se ejecuta cuando se aprieta el botón rechazar permiso
+      this.resultYesOrNo.isConfirmed = true
+      this.resultYesOrNo.isDenied = false
+      this.resultYesOrNo.isDimissed = false
+      this.resultYesOrNo.rechazoPermiso = true
 
       if(this.textAreaText == '' || this.textAreaText.trim().length === 0 ||this.textAreaText.trim().length > 200){
         this.textAreaIsValid = false
@@ -139,6 +193,11 @@ export default {
         this.textAreaText = ''
         this.textAreaIsValid = true
         this.resolve(this.resultYesOrNo)
+      }
+    },
+    handleClickOutside(){
+      if (this.outside){
+        this.$router.go(-1)
       }
     }
   },

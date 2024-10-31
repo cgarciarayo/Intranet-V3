@@ -49,8 +49,10 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
      * @param idTipoRentabilidad el id del tipo de rentabilidad
      * @return la lista de ejecuciones encontradas
      */
-    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto AND " +
-            "re.idTipoCalculoRentabilidad = :idTipoRentabilidad ORDER BY re.mes")
+    @Query(value = """
+            SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto AND \
+            re.idTipoCalculoRentabilidad = :idTipoRentabilidad ORDER BY re.mes\
+            """)
     List<RtEjecuciones> getEjecucionesByIdProyectoAndIdTipoRentabilidad(@Param("idProyecto") Integer idProyecto,
                                                                         @Param("idTipoRentabilidad") Integer idTipoRentabilidad);
 
@@ -79,17 +81,35 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
      * @param idsCostumers una lista con los ids de los clientes
      * @return la lista de los proyectos scon su distribución mensual de ingresos
      **/
-    @Query(value = "SELECT re FROM RtEjecuciones re JOIN re.proyecto p WHERE re.mes  >= :fechaInicio AND re.mes <= :fechaFin " +
-            "AND ( :#{#idsProjects.isEmpty()} = true OR re.idProyecto IN (:idsProjects)) " +
-            "AND ( :#{#idsUnit.isEmpty()} = true OR p.idUnidadEjecucion IN (:idsUnit)) " +
-            "AND ( :#{#idsCostumers.isEmpty()} = true OR p.idCliente IN (:idsCostumers)) " +
-            "AND (:filterActive = false OR p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6)")
+    @Query(value = """
+            SELECT re FROM RtEjecuciones re JOIN re.proyecto p WHERE re.mes  >= :fechaInicio AND re.mes <= :fechaFin \
+            AND ( :#{#idsProjects.isEmpty()} = true OR re.idProyecto IN (:idsProjects)) \
+            AND ( :#{#idsUnit.isEmpty()} = true OR p.idUnidadEjecucion IN (:idsUnit)) \
+            AND ( :#{#idsCostumers.isEmpty()} = true OR p.idCliente IN (:idsCostumers)) \
+            AND (:filterActive = false OR p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6)\
+            """)
     List<RtEjecuciones> getAllEjecuciones(@Param("fechaInicio") Date fechaInicio,
                                           @Param("fechaFin") Date fechaFin,
                                           @Param("idsProjects") List<Integer> idsProjects,
                                           @Param("idsUnit") List<Integer> idsUnit,
                                           @Param("idsCostumers") List<Integer> idsCostumers,
                                           @Param("filterActive") Boolean filterActive);
+    @Query(value = """
+        SELECT re FROM RtEjecuciones re JOIN re.proyecto p 
+        WHERE re.mes >= :fechaInicio 
+        AND re.mes <= :fechaFin 
+        AND ( :#{#idsProjects.isEmpty()} = true OR re.idProyecto IN (:idsProjects)) 
+        AND ( :#{#idsUnit.isEmpty()} = true OR p.idUnidadEjecucion IN (:idsUnit)) 
+        AND ( :#{#idsCostumers.isEmpty()} = true OR p.idCliente IN (:idsCostumers)) 
+        AND (:filterActive = false OR p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6)
+        """)
+    List<RtEjecuciones> getAllExecutionProjects(@Param("fechaInicio") Date fechaInicio,
+                                                @Param("fechaFin") Date fechaFin,
+                                                @Param("idsProjects") List<Integer> idsProjects,
+                                                @Param("idsUnit") List<Integer> idsUnit,
+                                                @Param("idsCostumers") List<Integer> idsCostumers,
+                                                @Param("filterActive") Boolean filterActive);
+
 
 }
 

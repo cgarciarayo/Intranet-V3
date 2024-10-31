@@ -1,9 +1,8 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
 import lombok.Data;
-import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -12,12 +11,10 @@ import java.util.Date;
 public class CtSectores {
 
     @Id
-    @Type(type = "integer")
     @Column(name = "idSector", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idSector;
 
-    @Type(type = "string")
     @Column(name = "nombre", length = 50)
     private String nombre;
 

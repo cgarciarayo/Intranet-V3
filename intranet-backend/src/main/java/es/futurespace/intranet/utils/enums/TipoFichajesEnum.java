@@ -1,6 +1,5 @@
 package es.futurespace.intranet.utils.enums;
 
-import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.FichajesConstants;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,5 +14,4 @@ public enum TipoFichajesEnum {
 
     private int idTipoFichaje;
     private String nombreTipoFichajes;
-
 }

@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.vacaciones;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -34,14 +34,14 @@ public class VcPeriodosVacaciones implements Serializable {
     @Column(name = "fechaAlta", insertable = false)
     private Date fechaAlta;
 
-    @Type(type = "integer")
+    
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi",insertable = false)
     private Date fechaModi;
 
-    @Type(type = "integer")
+    
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 }

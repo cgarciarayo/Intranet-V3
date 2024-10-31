@@ -1,10 +1,6 @@
 package es.futurespace.intranet.utils;
 
-import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.commons.lang3.time.DateUtils;
-import org.codehaus.plexus.util.StringUtils;
-
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -37,29 +33,4 @@ public class ValidationUtils {
         }
         return false;
     }
-
-    /**
-     * Comprueba que el usuario esta logado.
-     *
-     * @param userLoggedIn the user logged in
-     * @throws IntranetException the intranet exception
-     */
-    public static void comprobarLoginUsuario(String userLoggedIn) throws IntranetException {
-        if (StringUtils.isBlank(userLoggedIn)) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-
-    /**
-     * Comprueba que el usuario esta logado.
-     *
-     * @param idCiaUsuarioAlta the id cia usuario alta
-     * @throws IntranetException the intranet exception
-     */
-    public static void comprobarLoginUsuario(Integer idCiaUsuarioAlta) throws IntranetException {
-        if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-
 }

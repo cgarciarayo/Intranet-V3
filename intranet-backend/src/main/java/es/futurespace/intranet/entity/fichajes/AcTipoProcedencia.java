@@ -2,7 +2,7 @@ package es.futurespace.intranet.entity.fichajes;
 
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Entidad de la tabla AC_TIPO_PROCEDENCIA con sus campos correspondientes idProcedencia y nombre

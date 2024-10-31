@@ -9,15 +9,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
  * Esta clase es una interfaz para el servicio de Gestion de Proyectos GestionProyectosServiceImpl
  */
 public interface GestionProyectosService {
-    Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
-            throws IntranetException;
+    Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException;
 
     List<SelectorProyectosDTO> getAllActiveProjects();
 

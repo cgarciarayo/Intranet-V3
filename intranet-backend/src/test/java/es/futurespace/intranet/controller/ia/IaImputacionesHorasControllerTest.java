@@ -4,21 +4,23 @@ import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpServletResponse;
+
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class IaImputacionesHorasControllerTest{
 
     @InjectMocks
@@ -27,12 +29,8 @@ public class IaImputacionesHorasControllerTest{
     @Mock
     IaImputacionesHorasService imputacionesHorasService;
 
-    @Before
-    public void init(){ MockitoAnnotations.initMocks(this); }
-
     @Test
     public void testGetAll() {
-        MockSecurityTest.mockSecurity();
         List<ImputacionesEmpleadoDTO> imputacionesEmpleadoDTOS = new ArrayList<>();
         imputacionesEmpleadoDTOS.add(new ImputacionesEmpleadoDTO());
 
@@ -42,19 +40,20 @@ public class IaImputacionesHorasControllerTest{
         java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
         java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
 
+        Integer idCiaEmpleado = 0;
         List<Integer> idProyecto = new ArrayList<>();
         List<Integer> idunidad = new ArrayList<>();
         ResponseEntity<List<ImputacionesEmpleadoDTO>> result = null;
 
         try {
             Mockito.when(imputacionesHorasService.searchIasEmployee(Mockito.anyInt(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(imputacionesEmpleadoDTOS);
-            result=iaImputacionesHorasController.getAll(0,fecha1,fecha2,idProyecto,idunidad);
+            result=iaImputacionesHorasController.getAll(idCiaEmpleado, fecha1,fecha2,idProyecto,idunidad);
         } catch (Exception e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -70,9 +69,9 @@ public class IaImputacionesHorasControllerTest{
             Mockito.when(imputacionesHorasService.getIAConsultaEmpleadoExcel(Mockito.anyInt(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(HttpServletResponse.class),Mockito.any())).thenReturn(result);
             result = iaImputacionesHorasController.getConsultaIAsEmpleadoExcel(0,fecha1,fecha2,new ArrayList<>(),new ArrayList<>(),response);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatus());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatus());
     }
 }

@@ -3,14 +3,12 @@ package es.futurespace.intranet.repository.fichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.utils.constants.FichajesConstants;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
 
@@ -25,10 +23,31 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @param idProcedencia el id de la oficina
      * @return el AccessFichaje que contiene el último fichaje del empleado
      */
-    /*@Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
-    AcFichajes obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);*/
-    @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia.idProcedencia = :idProcedencia ORDER BY a.idFichaje DESC")
+    @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia.idProcedencia = :idProcedencia AND a.horaFichaje >= CURRENT_DATE ORDER BY a.idFichaje DESC")
     List <AcFichajes> obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, Pageable primerElemento);
+
+    /**
+     * Query para obtener el primer fichaje del día de un empleado
+     *
+     * @param idCiaEmpleado el idCia del empleado
+     * @param tipoFichaje el tipo de fichaje (entrada, salida, etc.)
+     * @return una lista con el primer fichaje del día del tipo indicado
+     */
+    @Query(value = "SELECT * FROM INTRANET_V3.AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND tipoFichaje = :tipoFichaje AND horaFichaje >= CURDATE() ORDER BY horaFichaje ASC LIMIT 1", nativeQuery = true)
+    List<AcFichajes> obtenerPrimerFichajeDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("tipoFichaje") Integer tipoFichaje);
+
+    /**
+     * Query para obtener la última pausa o el último fichaje del día
+     *
+     * @param idCiaEmpleado el idCia del empleado
+     * @return una lista con la última hora del día del tipo indicado
+     */
+    @Query(value = "SELECT * FROM INTRANET_V3.AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND (tipoFichaje = 1 OR tipoFichaje = 2) AND horaFichaje >= CURDATE() ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
+    List<AcFichajes> obtenerUltimaHoraDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.horaFichaje >= CURRENT_DATE() ORDER BY a.horaFichaje ASC")
+    List<AcFichajes> findFichajesDelDia(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
     /**
      * Query para obtener el último fichaje de una determinada procedencia y tipo
      *
@@ -37,12 +56,11 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @param idTipoFichaje el id del tipo de fichaje
      * @return el AccessFichaje que contiene el último fichaje del empleado
      */
-    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia " +
-            "AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
+    @Query(value = """
+            SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia \
+            AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1\
+            """, nativeQuery = true)
     AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);
-    /*
-    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoFichaje.tipoFichaje IN (1, 3) ORDER BY at.idFichaje DESC")
-    List <AcFichajes> obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje, Pageable primerElemento);*/
     /**
      * Método para obtener el primer fichaje de conexión después de un fichaje de desconexión o desconexión forzosa.
      * La idea del método es obtener el primer fichaje de conexión sin tener en cuenta las pausas y reconexiones
@@ -92,7 +110,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
     Date obtenerFechaActualServidor();
 
-    @Query("SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado ORDER BY ac.horaFichaje ASC")
+    @Query("SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado ORDER BY ac.horaFichaje DESC")
     List<AcFichajes> obtenerFichajesPorFechasIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
 
     /**
@@ -102,7 +120,6 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     /*@Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia != 0 ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajes obtenerUltimoFichaje();*/
-    @Query("SELECT a FROM AcFichajes a WHERE a.acTipoProcedencia != " + FichajesConstants.FICHAJE_ONLINE + " ORDER BY a.horaFichaje DESC")
-    List <AcFichajes> obtenerUltimoFichaje(Pageable primerElemento);
-
+    @Query("SELECT a FROM AcFichajes a WHERE a.acTipoProcedencia.idProcedencia != " + FichajesConstants.FICHAJE_ONLINE + " ORDER BY a.horaFichaje DESC")
+    List<AcFichajes> obtenerUltimoFichaje(Pageable primerElemento);
 }

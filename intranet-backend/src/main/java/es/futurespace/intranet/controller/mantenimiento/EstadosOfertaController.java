@@ -5,17 +5,12 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -26,7 +21,6 @@ public class EstadosOfertaController {
 
     private final EstadosOfertaService estadosOfertaService;
 
-    @Autowired
     public EstadosOfertaController(EstadosOfertaService estadosOfertaService) {
         this.estadosOfertaService = estadosOfertaService;
     }
@@ -40,12 +34,10 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo crearse
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> createEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_ESTADOOFERTA,userLoggedIn,RequestMethod.POST);
@@ -77,27 +69,33 @@ public class EstadosOfertaController {
         return ResponseEntity.ok(estadosOfertaList);
     }
 
-    /**
-     * PUT  /estadoOferta : Actuliza un estado de oferta.
-     *
-     * @param estadoOferta Objeto estado de oferta a actualizar
-     * @return - ResponseEntity con status 200 (OK) y body con el estado de oferta actualizado,
-     * - ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
-     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo actualizarse
-     */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
-    @PutMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH,
+    @GetMapping(value = ApiConstants.ESTADOSOFERTAALTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+    public ResponseEntity<List<CtEstadosOferta>> getAllEstadosOfertaAlta() throws IntranetException {
+        List<CtEstadosOferta> estadosOfertaList = estadosOfertaService.getAllEstadosOfertaAlta();
 
+        return ResponseEntity.ok(estadosOfertaList);
+    }
+
+    /**
+     * PUT  /estadoOferta/{id} : Actualiza un estado de oferta.
+     *
+     * @param id Id del estado de oferta a actualizar
+     * @param estadoOferta Objeto estado de oferta con los datos actualizados
+     * @return - ResponseEntity con status 200 (OK) y body con el estado de oferta actualizado,
+     * - ResponseEntity con status 400 (Bad Request) si los datos no son válidos,
+     * - ResponseEntity con status 404 (Not Found) si no se encuentra el estado de oferta,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si ocurre un error durante la actualización
+     */
+    @PutMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH + "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@PathVariable Integer id, @RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            log.debug(LogConstants.LOG_DEBUG_RESTREQUESTOFERTACONTROLLER, userLoggedIn, RequestMethod.PUT,estadoOferta.getIdEstadoOferta());
-            CtEstadosOferta retrievedES = estadosOfertaService.updateEstadoOferta(estadoOferta);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(),
-                    estadoOferta.getIdEstadoOferta().toString())).body(retrievedES);
+            CtEstadosOferta updatedEstadoOferta = estadosOfertaService.updateEstadoOferta(estadoOferta);
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(), updatedEstadoOferta.getIdEstadoOferta().toString()))
+                    .body(updatedEstadoOferta);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -143,12 +141,10 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el estado de oferta
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaEstadoOferta(@PathVariable Integer idEstadoOferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_BAJA_ESTADOOFERTA,userLoggedIn,RequestMethod.PUT,idEstadoOferta);
@@ -161,12 +157,10 @@ public class EstadosOfertaController {
         }
     }
 
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ACTIVAR_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> activarEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);

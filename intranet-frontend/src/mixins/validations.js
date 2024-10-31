@@ -47,7 +47,7 @@ const probabilityRegex = /^[0-9]+%$/
  * Spanish CIF regex (Codigo de Identificacion Fiscal)
  * @type {RegExp}
  */
-const cifRegex = /^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])$/
+const cifRegex = /^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-Z])$/
 
 /**
  * Phone number and fax regex. Accepts '+', ' ', '-'
@@ -59,7 +59,7 @@ const phoneNumberRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\.0-9]*$/
  * Url regex
  * @type {RegExp}
  */
-const webRegex = /[(http(s)?):\/\/(www\.)?a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)/
+const webRegex = /(http(s)?:\/\/|www\.)[a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)/
 
 /**
  * Returns the strength of the given password
@@ -136,15 +136,17 @@ function checkTime(time, date){
 
 const validations = {
     required: value => !!value || i18n.t('lRequired'),
+    requiredAndLessThan101: value => ((value && !!value.trim()) && (value < 101 && value > 0)) || i18n.t('lRequiredAndLessThan101'),
     minLength1: value =>  value.length>0 || i18n.t('lRequired'),
     maxLength2: value => ((value && !!value.trim()) && (value.length <= 2)) || i18n.t('lMaxLength2'),
     notEmptyText: value => (value && !!value.trim()) || i18n.t('lNotEmpty'),
     passwordStrength: value => (!value || checkStrength(value) > 40) || i18n.t('validations.passwordStrength'),
+    notEmptyAndMaxLength200: value => ((value && !!value.trim()) && (value.length <= 200)) || i18n.t('lNotEmptyAndMaxLength200'),
     numeric: value => !value || numericRegex.test(value) || i18n.t('lNumeric'),
     alphabetic: value => alphabeticRegex.test(value) || i18n.t('lAlphabetic'),
     alphanumeric: value => alphanumericRegex.test(value) || i18n.t('lAlphaNumeric'),
     alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('lAlphaNumeric'),
-    emailFuture: value => emailFuture.test(value) || i18n.t('lEmailRequired'),
+    emailFuture: value => emailFuture.test(value) || i18n.t('lEmailFutureRequired'),
     email: value => emailRegex.test(value) || i18n.t('lEmailRequired'),
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
     probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability'),
@@ -160,7 +162,7 @@ const validations = {
     web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 100)) || i18n.t('lInvalidUrl'),
     noOnlySpecialCharacters: value =>  ((value) && noOnlySpecialCharactersRegex.test(value)) || i18n.t('lnoOnlySpecialCharacters'),
     noOnlynumber: value => !numericRegex.test(value) || i18n.t('lnoOnlynumber'),
-       
+    requiredWithZero: value => value !== null && value !== undefined && value !== '' || i18n.t('lRequired')   
 
 }
 

@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.proyectos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import lombok.Data;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "CT_TRANSICION_ESTADOS_PROYECTO")

@@ -5,19 +5,15 @@ import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ClientesService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,7 +27,6 @@ public class ClientesController {
 
     private final ClientesService clientesService;
 
-    @Autowired
     public ClientesController(ClientesService clientesService) {
         this.clientesService = clientesService;
     }
@@ -50,15 +45,28 @@ public class ClientesController {
      */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<ClClientes>> getClientsPageable(Pageable pageable,
-                                                               @RequestParam(value = "userTextFilter", required = false,
+                                                               @RequestParam(required = false,
                                                                        defaultValue = "") String userTextFilter) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS,userLogin,RequestMethod.GET);
-            Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
+
+            /*************************************************************************************************************
+             * Modificación: se han diferenciado los dos casos posibles, para ello se comprueba si "userTextFilter" es   *
+             * una cadena vacía (recordar que "userTextFilter" recoge lo introducido en la barra de búsqueda), es decir, *
+             * si se ha utilizado o no el buscador. En el caso de se una cadena vacía, se está en el caso de mostrar     *
+             * todos los clientes.                                                                                       *
+             *************************************************************************************************************/
+
+            Page<ClClientes> clientes;
+
+            if(!userTextFilter.isEmpty()){
+                clientes = clientesService.getClientsPageable(pageable, userTextFilter);
+            } else {
+                clientes = clientesService.getAllClientsPageable(pageable);
+            }
             return ResponseEntity.ok().body(clientes);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
@@ -76,7 +84,7 @@ public class ClientesController {
     public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin,RequestMethod.GET);
             return ResponseEntity.ok().body(clientesService.getAllClientesInClientesLimitedDTO());
@@ -97,7 +105,6 @@ public class ClientesController {
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin,RequestMethod.GET);
@@ -129,14 +136,12 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear el cliente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente)
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_CREATE_CLIENT, userLogin, RequestMethod.POST);
@@ -157,17 +162,16 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
-    @PutMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ClClientes> updateCliente(@RequestBody ClClientes cliente)
-            throws IntranetException {
-
+    @PutMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH + "/{idCliente}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ClClientes> updateCliente(@PathVariable Integer idCliente, @RequestBody ClClientes cliente) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_CLIENT, userLogin, RequestMethod.PUT);
+
+            if (!cliente.getIdCliente().equals(idCliente)) {
+                return ResponseEntity.badRequest().build();
+            }
 
             cliente.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             ClClientes clienteUpdated = clientesService.updateCliente(cliente);

@@ -74,8 +74,10 @@ public class LogConstants {
 
     //EmDatosServiceImpl
     public static final String LOG_ERROR_INICIO_FALLIDO = "*****  [{}]Numero de inicios de sesion fallidos: {}  *****";
-    public static final String LOG_ERROR_BLOQUEO_CUENTA = "***** [{}] Se le ha bloqueado la cuenta al usuario {} hasta el {} " +
-            "por superar el numero de inicios de sesión permitidos *****";
+    public static final String LOG_ERROR_BLOQUEO_CUENTA = """
+            ***** [{}] Se le ha bloqueado la cuenta al usuario {} hasta el {} \
+            por superar el numero de inicios de sesión permitidos *****\
+            """;
     public static final String LOG_ERROR_CONTADOR_FALLOS = "***** [{}] El usuario {} tiene la cuenta bloqueada, numero de inicios de sesion fallidos: {}";
     public static final String LOG_ERROR_USER_NOT_EXIST = "[{}] El usuario {} no existe en la base de datos: {}";
     public static final String LOG_ERROR_CRED_FALLO = "[{}] Credenciales incorrectas {} ****";
@@ -225,8 +227,10 @@ public class LogConstants {
     public static final String LOG_VACATION_DAYS = "[{}] Number of vacation days must be an integer between [0-99] current is {}. Throwing {}";
     public static final String LOG_NOT_UPDATE_VACATION = "[{}] Cannot update vacation days for the year {} once the date {} has past. Throwing {}";
     public static final String LOG_NOT_SET_EXPIRATION = "[{}] Cannot set expiration date to a past date. New expiration date: {}, Current Date {}. Throwing {}";
-    public static final String LOG_NOT_UPDATE_EXPIRATION = "[{}] Cannot update expiration date when current expiration date has past. " +
-            "Current expiration date: {}, Current Date {}. Throwing {}";
+    public static final String LOG_NOT_UPDATE_EXPIRATION = """
+            [{}] Cannot update expiration date when current expiration date has past. \
+            Current expiration date: {}, Current Date {}. Throwing {}\
+            """;
     public static final String LOG_WORKDAY_NULL = "[{}] Workday type is null. Throwing {}";
     public static final String LOG_WORKDAY_HOURS = "[{}] Workday hours must be between 0 and 24, given is {}. Throwing {}";
     public static final String LOG_WORKDAY_INVALID = "[{}] Invalid workday name \"{}\". Throwing {}";
@@ -260,6 +264,7 @@ public class LogConstants {
     public static final String LOG_MANID_NOT_VALID = "[{}] manager id is not valid. Throwing {}";
     public static final String LOG_NOT_ROLE = "[{}] - User has not PL role or validator role or admin role";
     public static final String LOG_EXT_CORREO_FUTURE = "[{}] Correo debe ser extension @futurespace.com/es. Lanzando{}";
+    public static final String LOG_MAIL_EXIST = "[{}] Correo already exixsts";
     public static final String LOG_ERROR_GET_LIST = "[{}] Error getting list of employees {}";
     public static final String LOG_ERROR_GET_LIST2 = "[{}] Error getting list of employees";
     public static final String LOG_ERROR_GET_LIST3 = "[{}] Error getting list of employees with role id: [{}]";
@@ -440,10 +445,14 @@ public class LogConstants {
     public static final String LOG_CRON = "[{}] CRON - State changed to FINALIZADO";
     public static final String LOG_CRON_GUARANTEE = "[{}] CRON - State changed to GARANTIA";
     public static final String LOG_CRON2 = "[{}] CRON - setProjectFinalState";
-    public static final String PROJECT_NOT_EXIST = "[{}] - Project with id: {} does not exist. Can not get " +
-            "its validators";
-    public static final String VALIDATION_NOT_PASSED_CORRECTLY = "[{}] - Validation of validators for project with id:{} " +
-            "has not been passed correctly";
+    public static final String PROJECT_NOT_EXIST = """
+            [{}] - Project with id: {} does not exist. Can not get \
+            its validators\
+            """;
+    public static final String VALIDATION_NOT_PASSED_CORRECTLY = """
+            [{}] - Validation of validators for project with id:{} \
+            has not been passed correctly\
+            """;
     public static final String VALIDATIONPROJECT = "[{}] - Getting validators for project with id: {}";
     public static final String VALIDATIONPROJECT2 = "[{}] - Validators gotten correctly for project {}";
     public static final String VALIDATIONPROJECT3 = "[{}] - List of validators to save for project with id: {} is empty, any validator will be register";
@@ -638,6 +647,7 @@ public class LogConstants {
     public static final String LOG_ENVIANDO_MAILS_VACACIONES = "[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}";
     public static final String LOG_OPERACION_NO_EXISTE = "[{}] The operation [{}] does not exists";
     public static final String LOG_ERROR_ENVIO_MAIL_VACACIONES = "[{}] Unexpected error occurred during vacation mail sending";
+    public static final String LOG_ERROR_UNAUTHORIZED_PERIOD_CANCELLATION = "El usuario {} intentó cancelar un período de vacaciones iniciado hace más de 30 días: {} días. Throwing {}";
     //////////////////////Permisos service//////////////////////
     public static final String LOG_EXIST_PERMISO = "[{}] - Comprobando que existe el tipo de permiso con nombre: {}";
     public static final String LOG_BAJA_PERMISO_NOMBRE = "[{}] - Dando de baja permiso con nombre: {} a fecha: {}";
@@ -652,6 +662,11 @@ public class LogConstants {
     public static final String LOG_GET_BY_YEAR_EMPLOYEE = "[{}] - Obteniendo solicitudes del empleado con id: {} en el año: {}";
     public static final String LOG_GET_PLS_EMPLOYEE = "[{}] - Obteniendo Pls del empleado con id: {}";
     public static final String LOG_GET_SOLICITUD_PERMISO = "[{}] - Obteniendo Solicitud con id: {}";
+    public static final String LOG_GET_BY_TYPE = "[{}] - Obteniendo Solicitudes con idTipoPermiso: {}";
+    public static final String LOG_GET_BY_EMPLOYEE_TYPE = "[{}] - Obteniendo solicitudes del empleado con id: {} con idTipoPermiso: {}";
+    public static final String LOG_GET_BY_YEAR_TYPE = "[{}] - Obteniendo solicitudes con idTipoPermiso: {} en el año: {}";
+    public static final String LOG_GET_BY_YEAR_EMPLOYEE_TYPE= "[{}] - Obteniendo solicitudes del empleado con id: {} en el año: {} con idTipoPermiso: {}";
+
     public static final String LOG_UPDATE_STATE_SOLICITUD = "[{}] - Modificando el estado de la solicitud al id: {}";
 
     public static final String LOG_UPLOAD_JUSTIFICANTE = "[{}] - Subiendo justificante con nombre: {}";
@@ -780,7 +795,7 @@ public class LogConstants {
     public static final String LOG_GET_SOLICITUDES_PERMISOS_EMPLEADO = "[{}] {} - Obtener solicitudes del empleado con id: {}";
     public static final String LOG_GET_SOLICITUDES_PERMISOS = "[{}] {} - Obtener solicitudes ";
     public static final String LOG_GET_SOLICITUDES_PERMISOS_ESTADO = "[{}] {} - Obtener solicitudes con estado con id: {}";
-    public static final String LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO = "[{}] {} - Obtener solicitudes de empleado con id: {} y año: {}";
+    public static final String LOG_GET_SOLICITUDES_PERMISOS_NOMBRE_ANIO_TIPO = "[{}] {} - Obtener solicitudes de empleado con id: {} , año: {} , idTipoPermiso: {}";
     public static final String LOG_CREATE_SOLICITUD_PERMISO = "[{}] {} - Crear solicitud del empleado con id: {}";
     public static final String LOG_CANCEL_SOLICITUD_PERMISO = "[{}] {} - Cancelar solicitud con id: {}";
     public static final String LOG_VALIDATION_SOLICITUD_PERMISO = "[{}] {} - Validación/rechazo de solicitud con id: {}";
@@ -882,6 +897,11 @@ public class LogConstants {
     public static final String LOG_CREATE_TIPOPROYECTO = "[{}] {} - crear CtTiposProyecto con nombre:{}";
     public static final String LOG_UPDATE_TIPOPROYECTO = "[{}] {} - actualizar CtTiposProyecto con id:{}";
     public static final String LOG_BAJA_TIPOPROYECTO = "[{}] {} - baja CtTiposProyecto con id:{}";
+    /**
+     * Activar categoría de proyecto (tipo proyecto)
+     */
+    public static final String LOG_ACTIVATE_TIPOPROYECTO = "[{}] {} - activar CtTiposProyecto con id:{}";
+
     //////////////////////UbicacionesController controller//////////////////////
     public static final String LOG_GET_ALLUBICACIONES = "[{}] {} -  obtener todos CtProvincias";
 
@@ -892,6 +912,19 @@ public class LogConstants {
     public static final String LOG_UPDATE_UNIDADEJECUCIONID = "[{}] {} -  actualizar CtUnidadesEjecucion con id:{}";
     public static final String LOG_DELETE_UNIDADEJECUCIONID = "[{}] {} -  eliminación CtUnidadesEjecucion con id:{}";
     public static final String LOG_ACTIVATE_UNIDADEJECUCION = "[{}] {} - activar unidad ejecución con id:{}";
+
+    ////////////////////// Lineas negocio controller//////////////////////
+
+    public static final String LOG_GET_LINEASNEGOCIO = "[{}] {} - Obtener CtLineasNegocio con nombre:{}";
+    public static final String LOG_CREATE_LINEASNEGOCIO = "[{}] {} - Crear CtLineasNegocio con nombre:{}";
+
+    public static final String LOG_UPDATE_LINEASNEGOCIO = "[{}] {} - Actualizar CtLineasNegocio con nombre:{}";
+
+    public static final String LOG_ERROR_GET_LINEASNEGOCIO = "[{}] - Error al obtener CtLineasNegocio";
+
+    public static final String LOG_DELETE_LINEASNEGOCIO = "[{}] {} - Eliminar CtLineasNegocio con id:{}";
+
+    public static final String LOG_ACTIVATE_LINEASNEGOCIO = "[{}] {} - Activar línea de negocio con id:{}";
 
     //////////////////////ValoresController controller//////////////////////
     public static final String LOG_CREATE_VALORES = "[{}] {} -  crear CtValores con clave:{}";
@@ -961,6 +994,7 @@ public class LogConstants {
     //////////////////////Solicitudes controller//////////////////////
     public static final String LOG_GET_OVEREXERTIONREQUESTFORVALIDATION = "[{}] {} -  Obtener solicitudes de sobreesfuerzo";
     public static final String LOG_CREATE_OVEREXERTIONREQUESTVALIDATION = "[{}] {} -  Actualizar el estado de la solicitud con id:{}";
+    public static final String LOG_GET_OVEREXERTIONREQUESTSTATEVALIDATION = "[{}] {} -  Obtener solicitudes de sobreesfuerzo en estado validación";
 
     //////////////////////Vacaciones controller//////////////////////
     public static final String LOG_GET_CALENDARIOVACACIONES = "[{}] {} -  Obtener calendario de vacaciones del año: {} y del empleado con id:{}";
@@ -980,6 +1014,7 @@ public class LogConstants {
     public static final String LOG_GET_VACATIONREQUESTQUERY = "[{}] {} - Obtener todas las solicitudes de los empleado consultado desde: {}";
     public static final String LOG_GET_VACATIONVALIDADAS = "[{}] {} - Obtener todas las solicitudes validadas del empleado con id: {}";
     public static final String LOG_GET_PASTVACATIONSDAYSQUERYADMIN = "[{}] {} - Get past vacations days query admin";
+    public static final String LOG_ERROR_UNAUTHORIZED_VACATION_REQUEST = "[{}] - Solo puede solicitar vacaciones el mismo empleado o un ADMIN";
 
     ////////////////////Mail/////////////////////////
     public static final String LOG_SENDEMAIL = "Send e-mail[multipart '{}' and html '{}'] to '{}' with subject '{}' and content={}";

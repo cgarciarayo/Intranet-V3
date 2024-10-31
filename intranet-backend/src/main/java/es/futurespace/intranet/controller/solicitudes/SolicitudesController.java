@@ -1,28 +1,23 @@
 package es.futurespace.intranet.controller.solicitudes;
 
-
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.solicitudes.SolicitudesService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.util.List;
 
 
@@ -33,16 +28,33 @@ public class SolicitudesController {
 
     private final SolicitudesService solicitudesService;
 
-    @Autowired
     public SolicitudesController(SolicitudesService solicitudesService) {
         this.solicitudesService = solicitudesService;
+    }
+
+    /**
+     * Método envía una respuesta a una solicitud get envíando un listado de solicitudes de sobreesfuerzo en estado validadas
+     * @return Devuelve una lista de objetos
+     * @throws IntranetException
+     */
+    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERVALIDADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudSobreesfuerzoEstadoValidadas() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTSTATEVALIDATION, userLoggedIn, RequestMethod.GET);
+            List<EmDiasSobreesfuerzo> solicitudSobreesfuerzoValidadas = solicitudesService.getSolicitudesSobreesfuerzoValidadas();
+            return new ResponseEntity<>(solicitudSobreesfuerzoValidadas, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
     }
 
     @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoValidacion() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION, userLoggedIn, RequestMethod.GET);
@@ -60,7 +72,6 @@ public class SolicitudesController {
                                                                                          String textFilter) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             if (textFilter == null) {
@@ -89,13 +100,10 @@ public class SolicitudesController {
     /**
      * Actualiza el estado de la solicitud tras validacion de admin o rechazo del manager
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @PutMapping(value = ApiConstants.SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<EmDomiciliosEmpleado> setSolicitudSobreesfuerzoValidacion(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo, @RequestParam(required = false) String motivoRechazo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             if (motivoRechazo == null) {
@@ -120,14 +128,11 @@ public class SolicitudesController {
      * @return Object
      * @throws IntranetException IntranetException
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @PostMapping(value = ApiConstants.SOLICITUDESCONTROLLER_CREAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION, userLoggedIn, RequestMethod.POST);

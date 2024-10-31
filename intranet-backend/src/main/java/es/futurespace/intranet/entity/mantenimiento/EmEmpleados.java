@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.sql.Date;
@@ -91,6 +91,9 @@ public class EmEmpleados implements Serializable {
     @Column(name = "excluidoNotificaciones")
     private boolean excluidoNotificaciones;
 
+    @Column(name = "esManager")
+    private boolean esManager;
+
     @Column(name = "fechaAlta", insertable = false)
     private java.util.Date fechaAlta;
 
@@ -102,6 +105,9 @@ public class EmEmpleados implements Serializable {
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
+
+    @Column(name = "fechaBaja")
+    private java.util.Date fechaBaja;
 
     @ManyToOne
     @JoinColumn(name = "idCiaManager",
@@ -193,5 +199,35 @@ public class EmEmpleados implements Serializable {
         this.accesoCPD = accesoCPD;
         this.accesoAlmacen = accesoAlmacen;
         this.excluidoNotificaciones = excluidoNotificaciones;
+        this.fechaAlta = fechaAlta != null ? new Date(fechaAlta.getTime()) : null;
+        this.fechaBaja = fechaBaja != null ? new Date(fechaBaja.getTime()) : null;
+    }
+    public EmEmpleados(Integer idEmpleado, Integer idCiaEmpleado, Integer idCiaManager, String nombre, String primerApellido, String segundoApellido, String email,
+                       Integer idPuesto, BigDecimal horasSemanales, java.util.Date fechaAltaCia, java.util.Date fechaBajaCia, Integer diasVacacionesPasado,
+                       boolean vacacionesPasadoNoCaducan, Integer diasVacacionesPresente, Integer diasVacacionesFuturo, Integer idOficina, String tarjeta,
+                       boolean accesoCPD, boolean accesoAlmacen, boolean excluidoNotificaciones, boolean esManager) {
+        this.idEmpleado = idEmpleado;
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.idCiaManager = idCiaManager;
+        this.nombre = nombre;
+        this.primerApellido = primerApellido;
+        this.segundoApellido = segundoApellido;
+        this.email = email;
+        this.idPuesto = idPuesto;
+        this.horasSemanales = horasSemanales;
+        this.fechaAltaCia = fechaAltaCia != null ? new Date(fechaAltaCia.getTime()) : null;
+        this.fechaBajaCia = fechaBajaCia != null ? new Date(fechaBajaCia.getTime()) : null;
+        this.diasVacacionesPasado = diasVacacionesPasado;
+        this.vacacionesPasadoNoCaducan = vacacionesPasadoNoCaducan;
+        this.diasVacacionesPresente = diasVacacionesPresente;
+        this.diasVacacionesFuturo = diasVacacionesFuturo;
+        this.idOficina = idOficina;
+        this.tarjeta = tarjeta;
+        this.accesoCPD = accesoCPD;
+        this.accesoAlmacen = accesoAlmacen;
+        this.excluidoNotificaciones = excluidoNotificaciones;
+        this.esManager = esManager;
+        this.fechaAlta = fechaAlta != null ? new Date(fechaAlta.getTime()) : null;
+        this.fechaBaja = fechaBaja != null ? new Date(fechaBaja.getTime()) : null;
     }
 }

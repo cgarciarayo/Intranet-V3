@@ -10,4 +10,6 @@ public class RespuestaPermisosDTO {
     private Boolean isValidada;
 
     private String comentario;
+
+    private Boolean rechazoPermiso;
 }

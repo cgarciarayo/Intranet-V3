@@ -17,24 +17,18 @@ import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.*;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -50,22 +44,14 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND
 public class ImputacionesActividadController {
 
     private final ImputacionesActividadService imputacionesActividadService;
-
     private final EmpleadosService empleadosService;
-
     private final EmpleadosRepository empleadosRepository;
-
     private final ProyectoRepository proyectoRepository;
-
     private final CtEstadosImputacionesService ctEstadosImputacionesService;
-
     private final IaPeriodoImputacionesService iaPeriodoImputacionesService;
-
     private final IaImputacionesHorasService iaImputacionesHorasService;
-
     private final EmailService emailService;
 
-    @Autowired
     public ImputacionesActividadController(ImputacionesActividadService imputacionesActividadService, EmpleadosService empleadosService,
                                            EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
                                            CtEstadosImputacionesService ctEstadosImputacionesService, IaPeriodoImputacionesService iaPeriodoImputacionesService,
@@ -99,9 +85,8 @@ public class ImputacionesActividadController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
+        List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
 
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LOG_ERROR_CONSULTAIA, userLoggedIn,RequestMethod.GET,ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
@@ -124,6 +109,63 @@ public class ImputacionesActividadController {
     }
 
     /**
+     * Método que devuelve una lista de objetos del tipo "IAPorSemanaDTO" para conocer las vacaciones por semana.
+     * @param fechaInicio
+     * @param fechaFin
+     * @param idCiaEmpleado
+     * @return
+     * @throws IntranetException
+     */
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVACACIONESIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public List <IAPorSemanaDTO> getIAVacacionesPorSemana(@RequestParam Date fechaInicio,
+                                                         @RequestParam Date fechaFin,
+                                                         @RequestParam Integer idCiaEmpleado) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+
+        if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
+            log.error(LOG_ERROR_CONSULTAIA, userLoggedIn,RequestMethod.GET,ImputacionesActividadController.class.getSimpleName());
+            throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
+        }
+        log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE,
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
+
+        log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
+        return imputacionesActividadService.getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado);
+    }
+
+    /**
+     * Método que devuelve una lista de objetos del tipo "IAPorSemanaDTO" para conocer los permisos por semana.
+     * @param fechaInicio
+     * @param fechaFin
+     * @param idCiaEmpleado
+     * @return
+     * @throws IntranetException
+     */
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERMISOSIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public List <IAPorSemanaDTO> getIAPermisosPorSemana(@RequestParam Date fechaInicio,
+                                                          @RequestParam Date fechaFin,
+                                                          @RequestParam Integer idCiaEmpleado) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+
+        if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
+            log.error(LOG_ERROR_CONSULTAIA, userLoggedIn,RequestMethod.GET,ImputacionesActividadController.class.getSimpleName());
+            throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
+        }
+        log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE,
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
+
+        log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
+        return imputacionesActividadService.getIAPermisosPorSemana(fechaInicio, fechaFin, idCiaEmpleado);
+    }
+
+
+    /**
      * GET /api/ia/ia-rechazada.
      * Devuelve las ias rechazadas de un empleado
      *
@@ -135,10 +177,6 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASRECHAZADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IAPorSemanaDTO> getIARechazada(@RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer idCiaEmpleado)
             throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
         IAPorSemanaDTO iaRechazada = imputacionesActividadService.getIARechazada(idCiaEmpleado, fechaInicio, fechaFin);
         return new ResponseEntity<>(iaRechazada, HttpStatus.OK);
     }
@@ -155,7 +193,7 @@ public class ImputacionesActividadController {
     public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, @RequestParam Integer controlVista) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
 
         try {
             log.info(LOG_SAVE_IA, userLoggedIn, RequestMethod.POST);
@@ -180,7 +218,7 @@ public class ImputacionesActividadController {
     public ResponseEntity<Boolean> saveIALargoPlazo(@RequestBody ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
 
         try {
             log.info(LOG_SAVE_IALARGOPLAZO, userLoggedIn, RequestMethod.POST);
@@ -211,7 +249,7 @@ public class ImputacionesActividadController {
                                                                                    @RequestBody List<Integer> data) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
 
         log.info(LOG_INFO + GET_WEEKLY_IA_ON_DATE_RANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
@@ -239,7 +277,7 @@ public class ImputacionesActividadController {
                                                                                  @RequestBody List<Integer> data) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
 
         try {
             log.info(LOG_GET_WEEKLYIAONRANGE_STATUS, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
@@ -280,7 +318,6 @@ public class ImputacionesActividadController {
                                                                             @RequestBody List<Integer> data) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_GET_WEEKLYIAONRANGE_STATUS, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
@@ -306,15 +343,18 @@ public class ImputacionesActividadController {
                                                                                   @RequestParam(required = false) List<Integer> idsCiaEmpleados,
                                                                                   @RequestParam(required = false) List<Integer> idsProyectos,
                                                                                   @RequestParam(required = false) List<Integer> idsUnidadesEjecucion,
+                                                                                  @RequestParam(required = false) List<Integer> lineasNegocio,
                                                                                   @RequestParam boolean conActividad,
                                                                                   @RequestParam(required = false) List<Integer> idsTiposActividad) throws IntranetException {
 
+        /*************************************************************
+         * Modificación: se ha añadido el campo de Línea de Negocio. *
+         *************************************************************/
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LOG_GET_PRODUCTIVITYONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
         List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
-                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, conActividad,
+                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, lineasNegocio, conActividad,
                         idsTiposActividad);
         return new ResponseEntity<>(informes, HttpStatus.OK);
     }
@@ -325,17 +365,20 @@ public class ImputacionesActividadController {
                                                     @RequestParam(required = false) List<Integer> idsCiaEmpleados,
                                                     @RequestParam(required = false) List<Integer> idsProyectos,
                                                     @RequestParam(required = false) List<Integer> idsUnidadesEjecucion,
+                                                    @RequestParam(required = false) List<Integer> lineasNegocio,
                                                     @RequestParam boolean conActividad,
                                                     @RequestParam(required = false) List<Integer> idsTiposActividad,
                                                     HttpServletResponse response) throws IntranetException {
 
+        /*************************************************************
+         * Modificación: se ha añadido el campo de Línea de Negocio. *
+         *************************************************************/
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LOG_GET_PRODUCTIVITYONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
 
         List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
-                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, conActividad,
+                (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, lineasNegocio, conActividad,
                         idsTiposActividad);
         return imputacionesActividadService.exportInformesProductividad(informes, fechaInicio, fechaFin, conActividad, response);
     }
@@ -350,7 +393,6 @@ public class ImputacionesActividadController {
                                              HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_EXPORT_CONSULTAESTADO, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
@@ -392,7 +434,6 @@ public class ImputacionesActividadController {
                                                                                                         @RequestParam(required = false) List<Integer> idUnidadEjecucionList) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_ACTIVITYALLOCATION_REQ, userLoggedIn, RequestMethod.GET);
@@ -420,9 +461,6 @@ public class ImputacionesActividadController {
      * @param response              El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')" +
-            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
-            "OR hasRole('" + AuthoritiesConstants.VALIDADOR + "') OR hasRole('" + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "')")
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARIMPUTACIONESEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsExcel(@PathVariable String originView,
@@ -437,7 +475,6 @@ public class ImputacionesActividadController {
                                             HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LOG_ACTIVITYALLOCATION_EXCEL_REQ, userLoggedIn, RequestMethod.POST);
@@ -459,7 +496,6 @@ public class ImputacionesActividadController {
      * @param response      El response entity
      * @return The modelAndView of the Excel
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARESTADOVALIDACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEstadoValidacionesExcel(@RequestParam java.sql.Date fechaInicio,
@@ -469,7 +505,6 @@ public class ImputacionesActividadController {
                                                               HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         try {
             log.info(LOG_ACTIVITYALLOCATION_EXCEL_REQ_ADMIN, userLogged, RequestMethod.POST);
@@ -487,8 +522,6 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOIAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosImputaciones>> getEstados() throws IntranetException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         return new ResponseEntity<>(ctEstadosImputacionesService.getAll(), HttpStatus.OK);
     }
@@ -607,9 +640,6 @@ public class ImputacionesActividadController {
      * @return lista de pares fechaInicio fechaFin
      * @throws IntranetException
      */
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.PROJECT_LEADER + "','"
-            + AuthoritiesConstants.MANAGER + "','"
-            + AuthoritiesConstants.VALIDADOR + "')")
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSCONIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<List<Date>>> getPeriodsWithIas(@RequestParam java.sql.Date fechaInicio,
                                                                               @RequestParam java.sql.Date fechaFin,

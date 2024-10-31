@@ -5,19 +5,18 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.List;
+import lombok.extern.log4j.Log4j2;
 
+@Log4j2
 @Service
 public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
     private final AuthenticationFacade principal;
     private final EstadoOfertaRepository estadoOfertaRepository;
 
-    @Autowired
     public EstadosOfertaServiceImpl(EstadoOfertaRepository estadoOfertaRepository, AuthenticationFacade principal) {
         this.estadoOfertaRepository = estadoOfertaRepository;
         this.principal = principal;
@@ -43,6 +42,10 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         return estadoOfertaRepository.findAllActive();
     }
 
+    public List<CtEstadosOferta> getAllEstadosOfertaAlta() {
+        return estadoOfertaRepository.findAllActiveAlta();
+    }
+
     @Override
     public CtEstadosOferta getEstadoOfertaById(Integer idEstadoOferta) throws IntranetException {
         return estadoOfertaRepository.findById(idEstadoOferta)
@@ -58,7 +61,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      */
     @Override
     public CtEstadosOferta getEstadoOfertaByName(String nombre) throws IntranetException {
-        return estadoOfertaRepository.findCtEstadosOfertaByNombre(nombre)
+        return estadoOfertaRepository.findByNombre(nombre)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
     }
 
@@ -71,6 +74,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      */
     @Override
     public CtEstadosOferta createEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
+        log.info("Estado: {}", estadoOferta);
         // comprobar si ya existe una oferta con el nombre dado
         if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
             throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
@@ -80,26 +84,18 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         return estadoOfertaRepository.save(estadoOferta);
     }
 
-    /**
-     * Actualiza un estado de oferta con el estadoOferta de entrada
-     *
-     * @param estadoOferta Objeto asociado a un estado de oferta
-     * @return CtEstadosOferta Objeto estado de oferta actualizado
-     * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ESTADO_OFERTA_ALREADY_EXIST
-     */
     @Override
     public CtEstadosOferta updateEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
-        CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta())
+        CtEstadosOferta existingEstadoOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
-        // comprobar que el nuevo nombre no existiese anteriormente
-        if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
+
+        if (estadoOfertaRepository.existsByNombreAndDifferentId(estadoOferta.getNombre(), estadoOferta.getIdEstadoOferta())) {
             throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
         }
-        oldEstadosOferta.setNombre(estadoOferta.getNombre());
-        // insertamos el usuario que le está realizando la modificación
-        oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        // actualizamos el objeto en base de datos
-        return estadoOfertaRepository.save(oldEstadosOferta);
+
+        existingEstadoOferta.setNombre(estadoOferta.getNombre());
+        existingEstadoOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        return estadoOfertaRepository.save(existingEstadoOferta);
     }
 
     /**
@@ -134,10 +130,8 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     public CtEstadosOferta bajaEstadosOferta(Integer idEstadoOferta) throws IntranetException {
         CtEstadosOferta estadosOferta = estadoOfertaRepository.findById(idEstadoOferta)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
-        // actualizamos el usuario que lo ha dado de baja
         estadosOferta.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
         estadosOferta.setFechaBaja(new Date(System.currentTimeMillis()));
-        // actualizamos el objeto en base de datos
         return estadoOfertaRepository.save(estadosOferta);
     }
 }

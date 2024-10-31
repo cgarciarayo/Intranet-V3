@@ -41,30 +41,29 @@
           ></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-          <v-subheader class="pr-5 d-md-flex"
-            >{{ requests.length }} {{ $t("lElementsFounded") }}</v-subheader
-          >
-          <p class="mb-0 mt-3 pr-0 hide_element1000px">{{ $t("lGoToPage") }}</p>
+          <v-subheader class="pr-5 d-md-flex">{{ requests.length }} {{ $t("lElementsFounded") }}</v-subheader>
+          <p class="mb-0 mt-3 pr-0">{{ $t("lGoToPage") }}</p>
           <v-select
             v-model="pageOptions.page"
-            :items="getArrayNumPages(pageOptions.totalPages)"
+            :items="getArrayNumPages(pageOptions.pageCount)"
             class="px-3 mr-1 mt-2 py-0"
             style="max-width: 90px"
           ></v-select>
         </v-row>
       </v-row>
       <v-data-table
-        :headers="headers"
         :items="requests"
-        fixed-header
-        class="elevation-0 table mt-3 mb-3"
-        :loading-text="$t('lLoading')"
+        :headers="headers"
+        :header-props="{ sortIcon: null }"
         :no-data-text="this.$t('tNoDataAvailable')"
+        :options.sync="pageOptions"
         :items-per-page="pageOptions.itemsPerPage"
         @page-count="pageOptions.pageCount = $event"
-        :header-props="{ sortIcon: null }"
         :disable-sort="true"
-        :options.sync="pageOptions"
+        :loading-text="$t('lLoading')"
+        hide-default-footer
+        fixed-header
+        class="elevation-0 table mt-3 mb-3"
         :class="{
           headerTablaDark: isDark,
           headerTablaLight: !isDark,
@@ -264,26 +263,25 @@ export default {
       this.buttonYesOrNo = buttons;
       this.flagTextArea = false;
       this.buttonAccpetOrReject = false;
-      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
     confirmaOperacionConTextArea(
-      icon,
-      title,
-      message,
-      label,
-      textAreaValidation,
-      textArea,
-      persistent,
-      buttonAcceptOrReject
-    ) {
+      icon, 
+      title, 
+      message, 
+      textAreaConfig, 
+      persistent
+    ){
       this.icon = icon;
       this.titleAviso = title;
       this.stringAviso = message;
-      this.labelTextArea = label;
-      this.flagTextArea = textArea;
-      this.textAreaValidation = textAreaValidation;
+      this.labelTextArea = textAreaConfig.label;
+      this.flagTextArea = textAreaConfig.textArea;
+      this.textAreaValidation = textAreaConfig.validation;
+      this.buttonAccpetOrReject = textAreaConfig.buttonAcceptOrReject;
       this.isPersistent = persistent;
-      this.buttonAccpetOrReject = buttonAcceptOrReject;
       this.buttonYesOrNo = false;
     },
     getRequestsPendienteManager() {
@@ -292,18 +290,9 @@ export default {
       this.requests = [];
 
       solicitudesPermisosService
-        .getRequestsValidaciones(1)
+        .getRequestsValidaciones(1, 0)
         .then((response) => {
           this.requests = response.data;
-          if (this.requests.length === 0) {
-            this.gestionAvisos(
-              "warning",
-              this.$t("tInfoAlert"),
-              this.$t("lNoPermissionValidation"),
-              false,
-              false
-            );
-          }
         })
         .catch((error) => {
           this.gestionAvisos(
@@ -379,36 +368,44 @@ export default {
         "question",
         this.$t("tPermissionReject"),
         this.$t("lPermissionValidationReject"),
-        this.$t("lVacationRefuseTextAreaMessage"),
-        this.$t("lVacationRefuseTextAreaMessageCanNotBeEmpty"),
-        true,
-        true,
+        {
+          label: this.$t("lVacationRefuseTextAreaMessage"),
+          textArea: true,
+          validation: this.$t("lVacationRefuseTextAreaMessageCanNotBeEmpty"),
+          buttonAcceptOrReject: true,
+        },
         true
       );
+
       this.$refs.modalDialog
         .popUpPromise()
         .then((result) => {
           if (result.isConfirmed) {
             this.message = this.$t("lPerformingSearch");
             this.activeSpinner();
-            item.isValidada = false;
-            solicitudesPermisosService
-              .updateEstadoSolicitudValidacionManager(item, result.value)
-              .then(() => {
-                this.getRequestsPendienteManager();
-                this.gestionAvisos(
-                  "success",
-                  this.$t("tOkAlert"),
-                  this.$t("lPermissionValidationRejectAlert"),
-                  false,
-                  false
-                );
-              });
+
+            this.$nextTick(() => {
+              item.isValidada = false;
+              solicitudesPermisosService
+                .updateEstadoSolicitudValidacionManager(item, result.value)
+                .then(() => {
+                  this.gestionAvisos(
+                    "success",
+                    this.$t("tOkAlert"),
+                    this.$t("lPermissionValidationRejectAlert"),
+                    false,
+                    false
+                  );
+                  this.getRequestsPendienteManager();
+                })
+                .finally(() => {
+                  this.desactiveSpinner();
+                });
+            });
           }
         })
         .catch((error) => {
           this.gestionAvisos(
-            error,
             "error",
             this.$t("tErrorAlert"),
             this.$t("e" + error.response.headers["errorKey"]),
@@ -416,9 +413,6 @@ export default {
             false
           );
         })
-        .finally(() => {
-          this.desactiveSpinner();
-        });
     },
     confirmarValidate(item) {
       this.gestionAvisos(
@@ -435,36 +429,40 @@ export default {
             this.message = this.$t("lPerformingSearch");
             this.activeSpinner();
             item.isValidada = true;
+              
             solicitudesPermisosService
               .updateEstadoSolicitudValidacionManager(item, "")
               .then(() => {
-                this.gestionAvisos(
-                  "success",
-                  this.$t("tOkAlert"),
-                  this.$t("tOKPermissionValidated"),
-                  false,
-                  false
-                );
-                this.getRequestsPendienteManager();
-              });
+                  this.gestionAvisos(
+                    "success",
+                    this.$t("tOkAlert"),
+                    this.$t("tOKPermissionValidated"),
+                    false,
+                    false
+                  );
+                  this.getRequestsPendienteManager();
+            })
+            .finally(() => {
+                this.desactiveSpinner();
+            });
           }
         })
         .catch((error) => {
           this.gestionAvisos(
-            error,
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
-            false,
-            false
+              error,
+              "error",
+              this.$t("tErrorAlert"),
+              this.$t("e" + error.response.headers["errorKey"]),
+              false,
+              false
           );
-        })
-        .finally(() => {
-          this.desactiveSpinner();
         });
-    },
+    }
   },
   computed: {
+    isDialogPersistent() {
+      return !this.dialogLoadSpinner;
+    },
     pageTitle() {
       return this.$route.meta.title;
     },
@@ -477,3 +475,12 @@ export default {
   },
 };
 </script>
+<style scoped>
+  .load-spinner {
+    z-index: 9999;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+</style>

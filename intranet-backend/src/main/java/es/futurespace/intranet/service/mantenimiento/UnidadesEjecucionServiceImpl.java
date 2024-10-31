@@ -7,22 +7,18 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
-import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-
 import lombok.extern.log4j.Log4j2;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
 
 /**
  * Clase que implementa interfaz UnidadesEjecucionService para la gestion de operaciones relativas a Unidades de Ejecucion
@@ -30,15 +26,10 @@ import java.util.List;
 @Service
 @Log4j2
 public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
-
     private final AuthenticationFacade principal;
-
-
     private final UnidadEjecucionRepository unidadEjecucionRepository;
-
     private final EmpleadosRepository empleadosRepository;
 
-    @Autowired
     UnidadesEjecucionServiceImpl(UnidadEjecucionRepository unidadEjecucionRepository, EmpleadosRepository empleadosRepository, AuthenticationFacade principal) {
         this.unidadEjecucionRepository = unidadEjecucionRepository;
         this.empleadosRepository = empleadosRepository;
@@ -46,43 +37,44 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     }
 
     /**
-     * Metodo para dar de alta una nueva unidad de ejecucion
+     * Crea una nueva unidad de ejecución.
      *
-     * @param unidadEjecucion Unidad de ejecucion a insertar en Base de Datos
-     * @return la unidad de ejecucion dada de alta
-     * @throws IntranetException en el caso de que no se pueda dar de alta
+     * @param unidadEjecucion Objeto con los datos de la nueva unidad de ejecución.
+     * @return La unidad de ejecución creada.
+     * @throws IntranetException Si ya existe una unidad con el mismo nombre o si ocurre algún error en la operación.
      */
     @Override
     public CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
-        // comprobar si ya existe una UE con el id dado
-        if (unidadEjecucionRepository.existsByNombre(unidadEjecucion.getNombre())) {
+        try {
+            unidadEjecucion.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+            return unidadEjecucionRepository.save(unidadEjecucion);
+        } catch (DataIntegrityViolationException e) {
             throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
         }
-        //guardamos la nueva unidad de ejecución asignando como autor el usuario autenticado
-        unidadEjecucion.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
-        return unidadEjecucionRepository.save(unidadEjecucion);
     }
 
     /**
-     * Metodo para actualizar una unidad de ejecucion
+     * Actualiza los datos de una unidad de ejecución existente.
      *
-     * @param unidadEjecucion CtUnidadesEjecucion para actualizar en Base de datos
-     * @return la unidad de ejecucion actualizada
-     * @throws IntranetException en el caso de que no se pueda modificar
+     * @param unidadEjecucion CtUnidadesEjecucion para actualizar en Base de datos.
+     * @return La unidad de ejecución actualizada.
+     * @throws IntranetException Si ocurre un error o si ya existe una unidad con el mismo nombre.
      */
     @Override
     public CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
-        CtUnidadesEjecucion oldUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.EU_NOT_FOUND));
-        // comprobar que el nuevo nombre no existiese anteriormente
-        if (!unidadEjecucion.getNombre().equals(oldUnidadEjecucion.getNombre()) && unidadEjecucionRepository.existsByNombre(unidadEjecucion.getNombre())) {
+        try {
+            CtUnidadesEjecucion existingUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion())
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.EU_NOT_FOUND));
+
+            existingUnidadEjecucion.setNombre(unidadEjecucion.getNombre());
+            existingUnidadEjecucion.setIdCiaDirector(unidadEjecucion.getIdCiaDirector());
+            existingUnidadEjecucion.setIdCiaPM(unidadEjecucion.getIdCiaPM());
+            existingUnidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+            existingUnidadEjecucion.setFechaModi(new Date());
+            return unidadEjecucionRepository.save(existingUnidadEjecucion);
+        } catch (DataIntegrityViolationException e) {
             throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
         }
-        PropertyUtils.copyNonNullProperties(unidadEjecucion, oldUnidadEjecucion);
-        // insertamos última fecha de modificación y el usuario que la está realizando
-        oldUnidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        // actualizamos el objeto en base de datos
-        return unidadEjecucionRepository.save(oldUnidadEjecucion);
     }
 
     @Override
@@ -158,12 +150,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     public CtUnidadesEjecucion activarUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
         CtUnidadesEjecucion oldUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EU_NOT_FOUND));
-        // aseguramos que se elimina la fecha de baja y el usuario que lo dio de baja
         oldUnidadEjecucion.setFechaBaja(null);
         oldUnidadEjecucion.setIdCiaUsuarioBaja(null);
-        // insertamos el usuario que ha realizado la modificación
         oldUnidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-        // actualizamos el objeto en base de datos
         return unidadEjecucionRepository.save(oldUnidadEjecucion);
     }
 
@@ -199,7 +188,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      */
     @Override
     public List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion) {
-
         List<UnidadesEjecucionDTO> unidadesEjecucionDTOList = new ArrayList<>();
 
         for (CtUnidadesEjecucion uE : unidadesEjecucion) {
@@ -225,7 +213,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      */
     @Override
     public Page<UnidadesEjecucionDTO> setEmpleadosPaginados(Page<CtUnidadesEjecucion> unidadesEjecucion) {
-
         List<UnidadesEjecucionDTO> unidadesEjecucionDTOList = new ArrayList<>();
 
         for (CtUnidadesEjecucion uE : unidadesEjecucion.getContent()) {
@@ -241,5 +228,3 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         return new PageImpl<>(unidadesEjecucionDTOList, unidadesEjecucion.getPageable(), unidadesEjecucion.getTotalElements());
     }
 }
-
-

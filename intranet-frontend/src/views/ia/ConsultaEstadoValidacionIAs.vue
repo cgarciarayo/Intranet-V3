@@ -26,6 +26,7 @@
         :flagManagers="true"
         :flagRT="true"
         :searchFunction="searchStatusValidations"
+        :flagExport="flagExport"
         :exportFunction="confirmExport"
     />
 
@@ -42,8 +43,11 @@
             :flagValidacionIA="true"
             :flag-title="true"
             :card-title="manager.idCiaEmpleado +' - '+ manager.nombre"
-            :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
-                              status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
+            :class="{
+              status_validation_table_dark: isDark, 
+              status_validation_table_light: !isDark,
+              status_validation_header_light: !isDark, 
+              status_validation_header_dark: isDark }"
         />
       </v-col>
     </div>
@@ -61,8 +65,11 @@
             :flagValidacionIA="true"
             :flag-title="true"
             :card-title=" rt.idCiaEmpleado + ' - ' + rt.nombre"
-            :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
-                            status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
+            :class="{
+              status_validation_table_dark: isDark,
+              status_validation_table_light: !isDark,
+              status_validation_header_light: !isDark,
+              status_validation_header_dark: isDark }"
         />
       </v-container>
     </div>
@@ -80,7 +87,6 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 export default {
   name: "consultaEstadoValidacion",
   mixins: [dateFormatting],
-
   components: {
     ComponenteCabecera,
     componenteTabla,
@@ -89,6 +95,7 @@ export default {
   },
   data() {
     return {
+      flagExport: false,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -149,10 +156,12 @@ export default {
       header.push(q)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function (periodo) {
+        let width = Math.max(100, periodo.length * 10);
+
         let ob = {
           text: periodo.split('/').join('.'),
           value: periodo,
-          width: "130",
+          width: width + "px",
           align: "center",
           sortable: false,
           class: "headerTableColor"
@@ -183,23 +192,24 @@ export default {
       header.push(r)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function (periodo) {
+        let width = Math.max(100, periodo.length * 10);
         let ob = {
           text: periodo.split('/').join('.'),
           value: periodo,
-          width: "100",
+          width: width + "px",
           align: "center",
           sortable: false,
           class: "headerTableColor"
-        }
-        header.push(ob)
-      })
+        };
+        
+        header.push(ob);
+      });
       return header;
     },
     isDark() {
       return this.$vuetify.theme.dark
     }
   },
-
   methods: {
     activarSpinner() {
       this.dialogLoadSpinner = true
@@ -215,10 +225,10 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
-
     getPeriodoByDate(date) {
       let fecha = date !== "" ? new Date(date) : new Date()
       let fechas = []
@@ -231,7 +241,6 @@ export default {
       fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10);
       return fechas;
     },
-
     listaEmpleadosManager() {
       let lista = [];
       //creamos la lista a mostrar en la tabla de managers
@@ -258,7 +267,6 @@ export default {
       })
       this.listaFinalManagers = lista
     },
-
     listaProyectosRTs() {
       let listaRT = [];
       //creamos la lista a mostrar en la tabla de RT
@@ -285,34 +293,30 @@ export default {
       })
       this.listaFinalRTs = listaRT
     },
-
     getPeriodos() {
       imputacionesActividadService.getPeriodosValidations((this.getPeriodoByDate(this.fechaInicio)[0]), (this.getPeriodoByDate(this.fechaFin)[6]))
-          .then((response) => {
-            this.periodosManagers = response.data
-          })
-          .catch((error) => {
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
-          })
+        .then((response) => {
+          this.periodosManagers = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
+        })
     },
-
-
     confirmExport() {
       this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
       this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
       if (this.managerSelectedIds.length === 0 && this.rTSelectedIds.length === 0) {
         this.gestionAvisos('question', this.$t('tExportIAValidationStatus'), this.$t('lExportIAValidationStatus'), true, true)
         this.$refs.modalDialog.popUpPromise()
-            .then((result) => {
-              if (result.isConfirmed) {
-                this.exportFichajes()
-              }
-            })
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.exportFichajes()
+            }
+          })
       } else {
         this.exportFichajes()
       }
     },
-
     exportFichajes() {
       this.message = this.$t('lProcessingExcel')
       this.activarSpinner()
@@ -332,14 +336,12 @@ export default {
           })
           .catch((error) => {
             this.desactivaSpinner()
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
           })
     },
-
     searchStatusValidations() {
       this.message = this.$t('lPerformingSearch')
       this.activarSpinner()
-
       this.finalManagers = false
       this.finalRTs = false
       //establecemos el valor de las variables accediendo al valor del componente hijo
@@ -352,8 +354,8 @@ export default {
         // consultamos RT
         this.getRTStatusValidations().then((response) => {
           if (response === 0) {
-            +
-                this.desactivaSpinner()
+            this.desactivaSpinner()
+            this.flagExport = false;
             this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
           }
         })
@@ -364,12 +366,14 @@ export default {
             .then((response) => {
               if (response === 0) {
                 this.desactivaSpinner()
+                this.flagExport = false;
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
               }
             })
             .catch((error) => {
               this.desactivaSpinner()
-              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+              this.flagExport = false;
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
             })
 
       } else {
@@ -383,56 +387,55 @@ export default {
             result12 = res
           }).then(() => {
             if (result1 === 0 && result12 === 0) {
+              this.flagExport = false;
               this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
+            }
+            else{
+              this.flagExport = true;
             }
             this.desactivaSpinner()
           })
         })
-
       }
     },
     //Método para obtener validaciones del Manager
     getManagerStatusValidations() {
       return new Promise((resolve) => {
         imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
-            .then((response) => {
-              this.desactivaSpinner()
-              this.statusValidationsManagers = response.data
-              if (this.statusValidationsManagers.length !== 0) {
-                this.finalManagers = true
-                this.getPeriodos()
-                this.listaEmpleadosManager()
-              }
-              resolve(this.statusValidationsManagers.length)
-            })
-            .catch((error) => {
-              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
-            })
-
+          .then((response) => {
+            this.desactivaSpinner()
+            this.statusValidationsManagers = response.data
+            if (this.statusValidationsManagers.length !== 0) {
+              this.finalManagers = true
+              this.getPeriodos()
+              this.listaEmpleadosManager()
+            }
+            resolve(this.statusValidationsManagers.length)
+          })
+          .catch((error) => {
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
+          })
       })
     },
     //Método para obtener validaciones del Responsable Técnico
     getRTStatusValidations() {
       return new Promise((resolve) => {
         imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
-            .then((response) => {
-              this.desactivaSpinner()
-              this.statusValidationsRTs = response.data
-              if (this.statusValidationsRTs.length !== 0) {
-                this.listaProyectosRTs()
-                this.finalRTs = this.statusValidationsRTs.length !== 0
-                this.getPeriodos()
-              }
-              resolve(this.statusValidationsRTs.length)
-            })
-            .catch((error) => {
-              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
-            })
-
+          .then((response) => {
+            this.desactivaSpinner()
+            this.statusValidationsRTs = response.data
+            if (this.statusValidationsRTs.length !== 0) {
+              this.listaProyectosRTs()
+              this.finalRTs = this.statusValidationsRTs.length !== 0
+              this.getPeriodos()
+            }
+            resolve(this.statusValidationsRTs.length)
+          })
+          .catch((error) => {
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data.errorKey), false, false);
+          })
       })
     },
-
   },
-
 };
 </script>

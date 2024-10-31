@@ -3,7 +3,6 @@ package es.futurespace.intranet.utils;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;

@@ -15,13 +15,12 @@ import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.DateUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Comparator;
+import java.text.ParseException;
+import java.util.*;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
 
 
 @Service
@@ -47,7 +46,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     private final TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository;
 
 
-    @Autowired
     public EjecucionesServiceImpl(EjecucionesRepository ejecucionesRepository,
                                   ProyectoRepository proyectoRepository,
                                   RtEstadosRentabilidadRepository estadosRentabilidadRepository,
@@ -97,11 +95,50 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                                                                      List<Integer> idsUnit, List<Integer> idsCostumers, Boolean filterActive) {
 
         List<DistribucionRentabilidadDTO> result = new ArrayList<>();
-        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), idsProjects, idsUnit, idsCostumers, filterActive);
-        DistribucionRentabilidadDTO project;
-        for (RtEjecuciones element : projects) {
-            project = new DistribucionRentabilidadDTO();
 
+        // Obtener todos los proyectos de una sola vez
+        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()),
+                new java.sql.Date(fechaFin.getTime()),
+                idsProjects, idsUnit, idsCostumers, filterActive);
+
+        // Obtener todas las ejecuciones de proyectos en una consulta
+        List<RtEjecuciones> allExecutions = ejecucionesRepository.getAllExecutionProjects(new java.sql.Date(fechaInicio.getTime()),
+                new java.sql.Date(fechaFin.getTime()),
+                idsProjects, idsUnit, idsCostumers, filterActive);
+
+        // Agrupar ejecuciones por proyecto y mes
+        Map<Integer, Map<String, MesEjecucionDTO>> executionsByProjectAndMonth = new HashMap<>();
+
+        for (RtEjecuciones ejecucion : allExecutions) {
+            int projectId = ejecucion.getIdProyecto();
+            String month = DateUtil.formatMonthDate(ejecucion.getMes());
+
+            // Si no existe un registro de ese proyecto y mes, lo inicializamos sin argumentos
+            executionsByProjectAndMonth
+                    .computeIfAbsent(projectId, k -> new HashMap<>())
+                    .computeIfAbsent(month, k -> {
+                        MesEjecucionDTO mes = new MesEjecucionDTO();
+                        mes.setMonth(month);  // Asignamos el mes después de crear el objeto
+                        mes.setProgress(0.0F);  // Inicializamos a 0 para evitar valores nulos
+                        mes.setEarnings(0.0F);  // Inicializamos a 0 para evitar valores nulos
+                        return mes;
+                    });
+
+            MesEjecucionDTO mes = executionsByProjectAndMonth.get(projectId).get(month);
+
+            // Asignar valores de progress o earnings dependiendo del tipo de cálculo
+            if (ejecucion.getIdTipoCalculoRentabilidad() == 1) {
+                mes.setProgress(ejecucion.getValor().floatValue());
+            } else if (ejecucion.getIdTipoCalculoRentabilidad() == 2) {
+                mes.setEarnings(ejecucion.getValor().floatValue());
+            }
+        }
+
+        Set<Integer> projectCodes = new HashSet<>();
+
+        // Procesamos los proyectos
+        for (RtEjecuciones element : projects) {
+            DistribucionRentabilidadDTO project = new DistribucionRentabilidadDTO();
             project.setCode(element.getIdProyecto());
             project.setName(element.getProyecto().getNombre());
             project.setUnitExecution(element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : "");
@@ -110,37 +147,36 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             project.setFechaInicio(DateUtil.formatDate(element.getProyecto().getFechaInicio()));
             project.setFechaFin(DateUtil.formatDate(element.getProyecto().getFechaFin()));
             project.setFechaGarantia(element.getProyecto().getFechaGarantia() != null ? DateUtil.formatDate(element.getProyecto().getFechaGarantia()) : "");
-            //consultamos uno a uno los proyectos para tener sus ejecuciones
-            List<RtEjecuciones> list = ejecucionesRepository.getExecutionProject(new java.sql.Date(fechaInicio.getTime()), new java.sql.Date(fechaFin.getTime()), element.getIdProyecto());
-            List<MesEjecucionDTO> listMesDTO = new ArrayList<>();
-            //rellenamos la lista de meses con su estado de avance e ingreso mensual
-            for (RtEjecuciones meses : list) {
 
-                MesEjecucionDTO mes = new MesEjecucionDTO();
-                mes.setMonth(DateUtil.formatMonthDate(meses.getMes()));
-                    if (meses.getIdTipoCalculoRentabilidad() == 1) {
-                        mes.setProgress(meses.getValor().floatValue());
-                    }
-                    if (meses.getIdTipoCalculoRentabilidad() == 2) {
-                        mes.setEarnings(meses.getValor().floatValue());
-                    }
+            // Obtener ejecuciones de ese proyecto por mes
+            Map<String, MesEjecucionDTO> projectExecutions = executionsByProjectAndMonth.getOrDefault(element.getIdProyecto(), new HashMap<>());
 
-                    if (mes.getProgress() != null || mes.getEarnings() != null) {
-                        if(mes.getEarnings() == null){
-                            mes.setEarnings(0.0F);
-                        }
-                        if(mes.getProgress() == null){
-                            mes.setEarnings(0.0F);
-                        }
-                        listMesDTO.add(mes);
-                    }
+            // Añadir solo meses con datos válidos
+            List<MesEjecucionDTO> listMesDTO = new ArrayList<>(projectExecutions.values());
+
+            // Ordenar los meses usando el método getFecha() que devuelve un objeto Date
+            listMesDTO.sort(Comparator.comparing(mes -> {
+                try {
+                    return mes.getFecha();
+                } catch (ParseException e) {
+                    throw new RuntimeException("Error parsing date: " + mes.getMonth(), e);
                 }
+            }));
 
-            project.setMonths(listMesDTO);
-            if (!result.contains(project) && !listMesDTO.isEmpty()) result.add(project);
-
+            // Agregar el proyecto a la lista de resultados si tiene ejecuciones
+            if (projectCodes.add(project.getCode()) && !listMesDTO.isEmpty()) {
+                project.setMonths(listMesDTO);
+                result.add(project);
+            }
         }
+
         return result;
     }
+
+
+
+
+
+
 
 }

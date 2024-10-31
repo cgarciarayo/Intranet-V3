@@ -78,7 +78,7 @@
                   <v-col cols="12" md="4">
                     <v-menu class="px-4 ma-4" v-model="modalDate"
                             ref="fechaInicio" :close-on-content-click="false"
-                            transition="scale-transition" offset-y min-width="auto">
+                            transition="scale-transition" offset-y min-width="350px">
                       <template v-slot:activator="{ on, attrs }">
                         <v-text-field outlined
                                       class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
@@ -89,7 +89,7 @@
                         </v-text-field>
                       </template>
                       <v-date-picker v-model="fechaInicio"
-                                    width="300" locale="es-ES" :first-day-of-week="1"
+                                    width="350px" locale="es-ES" :first-day-of-week="1"
                                     show-current @input="modalDate = false">
                       </v-date-picker>
                     </v-menu>
@@ -479,4 +479,14 @@ export default {
 }
 
 </script>
+<style>
+.v-date-picker-table .v-btn {
+  padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+}
 
+.v-date-picker-table .v-btn:hover {
+  background-color: transparent !important; /* Elimina el fondo en hover */
+  box-shadow: none !important; /* Evita que haya sombra en hover */
+  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+}
+</style>

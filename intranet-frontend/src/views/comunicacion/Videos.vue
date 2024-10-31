@@ -30,10 +30,12 @@
                       :flagNombre="true"
                       @guardarDatos="actionSelection"
                       :tiposVideo="tiposVideo"
-                      :titulo="itemDialogTitle">
+                      :titulo="itemDialogTitle"
+                      :key="componentKey">
   </componente-dialogo>
   <componente-tabla v-if="videos && videos.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                    :call-delete="deleteItem"></componente-tabla>
+                    :call-delete="deleteItem">
+  </componente-tabla>
 </div>
 </template>
 
@@ -58,6 +60,7 @@ export default {
   },
   data () {
     return {
+      componentKey : 0,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -104,20 +107,23 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-    filteredElements(){
+    filteredElements() {
       return this.videos.filter((element) => {
-          let toSearch = element.nombre
+        let toSearch = element.nombre ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "") : '';
+        let searchTerm = this.search ? this.search.normalize('NFD').replace(/[\u0300-\u036f]/g, "") : '';
 
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
-
-        })
+        return (this.search ? !searchTerm.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : true);
+      });
     },
     isDark(){
       return this.$vuetify.theme.dark;
     },
   },
   methods: {
+    forceRerender(){
+      this.componentKey += 1;
+    },
     activarSpinner(){
       this.dialogLoadSpinner = true
     },
@@ -165,6 +171,7 @@ export default {
     addItem () {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender();
     },
     editItem (item) {
       this.nuevo = false
@@ -204,7 +211,7 @@ export default {
         .catch((error) => {
           this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.$t('e' + error.response.data["errorKey"]), false, false)
         })
     },
     updateVideo (editedItem) {
@@ -220,7 +227,7 @@ export default {
         .catch((error) => {
           this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.$t('e' + error.response.data["errorKey"]), false, false)
         })
     },
     deleteVideo (item) {

@@ -9,8 +9,8 @@ import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -43,6 +43,11 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
 
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
+
+        // Crear estilo para las horas en formato 24 horas
+        CellStyle hourCellStyle = workbook.createCellStyle();
+        CreationHelper creationHelper = workbook.getCreationHelper();
+        hourCellStyle.setDataFormat(creationHelper.createDataFormat().getFormat("dd/MM/yyyy HH:mm"));
 
         List<Pair<Pair<Integer, String>, List<AcFichajes>>> map = (List<Pair<Pair<Integer, String>, List<AcFichajes>>>) mapAuxiliar
                 .get("contenido");
@@ -103,7 +108,10 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
                 Row row = sheet.createRow(iRow);
                 iRow++;
                 row.createCell(0).setCellValue(fichaje.getAcTipoFichaje().getNombre());
-                row.createCell(1).setCellValue(formatter.format(fichaje.getHoraFichaje()));
+                // Crear celda para la hora y aplicar el estilo de hora
+                Cell cellHora = row.createCell(1);
+                cellHora.setCellValue(fichaje.getHoraFichaje());
+                cellHora.setCellStyle(hourCellStyle);
                 row.createCell(2).setCellValue(fichaje.getAcTipoProcedencia().getNombre());
                 row.createCell(3).setCellValue(fichaje.getTarjeta());
             }

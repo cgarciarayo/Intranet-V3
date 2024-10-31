@@ -1,6 +1,7 @@
 package es.futurespace.intranet.utils;
 
 import es.futurespace.intranet.config.AuthenticationConfig;
+import es.futurespace.intranet.config.SpringContext;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.AuthenticatedUser;
 import es.futurespace.intranet.security.Token;
@@ -19,10 +20,9 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.codec.Hex;
 import org.springframework.util.StringUtils;
-
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -57,7 +57,6 @@ public final class SecurityUtils {
      */
     static final Map<String, Object> clientCredentials = new HashMap<String, Object>();
 
-
     private SecurityUtils() {
     }
 
@@ -69,8 +68,10 @@ public final class SecurityUtils {
      * @return el token creado
      */
     public static Token createToken(UserDetails userDetails, String seed) {
+        //Devuelve la instancia del bean del tipo AuthenticationConfig
+        AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
         // get the expiration date (in milliseconds)
-        long expires = System.currentTimeMillis() + 1000L * AuthenticationConfig.getInstance().getTokenValidity();
+        long expires = System.currentTimeMillis() + 1000L * config.getTokenValidity();
         // modify username to avoid domain
         String username = userDetails.getUsername();
         // generate the token string
@@ -134,9 +135,9 @@ public final class SecurityUtils {
         // if the signature matches
         if (Objects.equals(signature, signatureToMatch)) {
             // if the user details is an instance of the custom implementation
-            if (userDetails instanceof AuthenticatedUser) {
+            if (userDetails instanceof AuthenticatedUser user) {
                 // validate the fingerprint
-                return Objects.equals(signature, ((AuthenticatedUser) userDetails).getFingerprint());
+                return Objects.equals(signature, user.getFingerprint());
             }
             // otherwise return true, the token is valid anyway
             return true;
@@ -187,8 +188,11 @@ public final class SecurityUtils {
         String decrypted = decrypt(authToken);
         // split the token in parts
         String[] parts = decrypted.split(":");
+
+        //Devuelve la instancia del bean del tipo AuthenticationConfig
+        AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
         // get the expiration date (in milliseconds)
-        long expires = System.currentTimeMillis() + 1000L * AuthenticationConfig.getInstance().getTokenValidity();
+        long expires = System.currentTimeMillis() + 1000L * config.getTokenValidity();
         // regenerate the token string with the new expired time
         String extendedToken = parts[0] + ":" + expires + ":" + parts[2] + ":" + parts[3];
         // and encrypt it before return it
@@ -203,17 +207,12 @@ public final class SecurityUtils {
      * @return <code>true</code> si el token es válido, <code>false</code> si no lo es, <code>null</code> si no se da el token
      */
     public static boolean tokenExpired(String authToken) {
-        // if the token is null, return true
         if (null == authToken) {
             return true;
         }
-        // decrypt the auth token
         String decrypted = decrypt(authToken);
-        // split the token in parts
         String[] parts = decrypted.split(":");
-        // get the timestamp
         long expires = Long.parseLong(parts[1]);
-        // check if it's expired or not
         return expires < System.currentTimeMillis();
     }
 
@@ -379,10 +378,13 @@ public final class SecurityUtils {
             log.error(LogConstants.LOG_INFO_EXCEPCION, userDetails.getUsername(), e);
             throw new IllegalStateException("No MD5 algorithm available!");
         }
+        //Devuelve la instancia del bean del tipo AuthenticationConfig
+        AuthenticationConfig config = SpringContext.getBean(AuthenticationConfig.class);
+
         // create the signature string
         String signature = userDetails.getUsername() + ":" +
                 userDetails.getPassword() + ":" +
-                AuthenticationConfig.getInstance().getSecretKey() +
+                config.getSecretKey() +
                 seed;
         // encode it and return its bytes
         return new String(Hex.encode(digest.digest(signature.getBytes())));

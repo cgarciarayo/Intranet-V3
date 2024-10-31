@@ -5,14 +5,12 @@ export const fichajesOnlineService = {
     newFichajeDesconexion,
     newFichajePausa,
     statusEmpleado,
+    firstConnection,
     lastConnection,
     lastPausa,
-    tiemposPausa,
-    getDatabaseCurrentTimestamp,
     getConnectionTimestamp
 }
 
-// executes the request to save signing
 function newFichajeConexion () {
     return AXIOS({
         method: 'put',
@@ -24,7 +22,6 @@ function newFichajeConexion () {
     })
 }
 
-// executes the request to save signing
 function newFichajeDesconexion () {
     return AXIOS({
         method: 'put',
@@ -36,89 +33,53 @@ function newFichajeDesconexion () {
     })
 }
 
-// executes the request to save signing
 function newFichajePausa () {
     return AXIOS({
         method: 'put',
-        url: '/api/fichajesOnline/fichajePausa',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
+        url: '/api/fichajesOnline/fichajePausa'
     })
 }
 
-// executes the request to get employee status
 function statusEmpleado () {
     return AXIOS({
         method: 'get',
-        url: '/api/fichajesOnline/estadoConexion',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
+        url: '/api/fichajesOnline/estadoConexion'
     })
 }
 
-// executes the request to get last connection register
-function lastConnection () {
+function firstConnection () {
     return AXIOS({
         method: 'get',
         url: '/api/fichajesOnline/ultimoFichajePorTipo',
         params: {
             connectionType: 0
-        },
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
         }
     })
 }
 
-// executes the request to get last pause register
+function lastConnection () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/fichajesOnline/ultimoFichajePorTipo',
+        params: {
+            connectionType: 1
+        }
+    })
+}
+
 function lastPausa () {
     return AXIOS({
         method: 'get',
         url: '/api/fichajesOnline/ultimoFichajePorTipo',
         params: {
             connectionType: 2
-        },
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
         }
     })
 }
 
-function tiemposPausa () {
+function getConnectionTimestamp (){
     return AXIOS({
         method: 'get',
-        url: '/api/fichajesOnline/tiemposPausa',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
-function getDatabaseCurrentTimestamp(){
-    return AXIOS({
-        method: 'get',
-        url: '/api/fichajesOnline/horaActualBBDD',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
-function getConnectionTimestamp () {
-    return AXIOS({
-        method: 'get',
-        url: '/api/fichajesOnline/tiempoConexion',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
+        url: '/api/fichajesOnline/connectionTimestamp'
     })
 }

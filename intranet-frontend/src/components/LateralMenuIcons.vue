@@ -51,12 +51,6 @@
           $t("menu.personalSpace.holidays")
         }}</v-list-item-title>
       </v-list-item>
-    <!-- Solicitud de permisos-->
-    <v-list-item link :to="{ name: 'solicitudPermisosEmpleado' }">
-      <v-list-item-title style="color:white">{{
-          $t("menu.personalSpace.permissions")
-        }}</v-list-item-title>
-    </v-list-item>
 
 
 
@@ -111,25 +105,12 @@
           $t("menu.tools.sonarQube")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocumentNoOfi('Wekan')" target="_blank">
+      <v-list-item @click="linkToDocumentNoOfi('Azure Boards')" target="_blank">
         <v-list-item-title style="color: white">{{
-          $t("menu.tools.wekan")
+          $t("menu.tools.azureBoards")
         }}</v-list-item-title>
       </v-list-item>
     </v-list-group>
-
-    <!-- Mantenme informado
-    <v-list-group style="color:white" no-action>
-      <template v-slot:activator>
-        <v-list-item-icon class="mx-0"
-          ><v-icon dense color="iconColor"
-            >mdi-text-box</v-icon
-          ></v-list-item-icon
-        >
-        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
-          $t("menu.news.title")
-        }}</v-list-item-title>
-      </template> -->
 
     <!-- Recursos humanos -->
     <v-list-group style="color: white" no-action>
@@ -143,7 +124,7 @@
           $t("menu.rrhh.title")
         }}</v-list-item-title>
       </template>
-      <!-- Asesoria Madrid -->
+      <!-- Asesoria -->
       <v-list-item @click="linkToDocumentNoOfi('Asesoria')" target="_blank">
         <v-list-item-title style="color: white">{{
           $t("menu.rrhh.advisory")
@@ -176,7 +157,6 @@
       </v-list-item>
 
       <!-- Trae a un amigo -->
-      <!-- <v-list-item :href="traeteAUnAmigo" target="_blank">  -->
       <v-list-item @click="linkToDocumentNoOfi('Traete')" target="_blank">
         <v-list-item-title style="color: white">{{
           $t("menu.rrhh.comeWithFriend")
@@ -243,21 +223,6 @@
       </div>
     </v-list-item>
     <v-list-item-group>
-      <!-- Teambuilding
-      <v-list-item style="color:white" link>
-          <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-puzzle-outline</v-icon></v-list-item-icon>
-          <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.teamBuilding") }}</v-list-item-title>
-      </v-list-item> -->
-      <!-- RSC
-      <v-list-item style="color:white"  link>
-          <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-earth</v-icon></v-list-item-icon>
-          <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.rsc") }}</v-list-item-title>
-      </v-list-item> -->
-      <!-- Innovación
-      <v-list-item style="color:white" group link>
-          <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-flask-outline</v-icon></v-list-item-icon>
-          <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.innovation") }}</v-list-item-title>
-      </v-list-item> -->
       <!-- Comunicación -->
       <v-list-group style="color: white" no-action>
         <template v-slot:activator>
@@ -270,9 +235,6 @@
             >{{ $t("menu.dividers.communication.title") }}</v-list-item-title
           >
         </template>
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{  $t("menu.dividers.communication.liveOnAir") }}</v-list-item-title>
-        </v-list-item> -->
 
         <!--Logotipos-->
         <v-list-item @click="linkToDocumentNoOfi('Logotipos')" target="_blank">
@@ -298,12 +260,6 @@
             $t("menu.dividers.communication.templates")
           }}</v-list-item-title>
         </v-list-item>
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.communication.icons") }}</v-list-item-title>
-        </v-list-item> -->
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.communication.journalist") }}</v-list-item-title>
-        </v-list-item> -->
       </v-list-group>
       <!-- Eventos -->
       <v-list-item @click="linkToDocumentNoOfi('FutureB')" target="_blank">
@@ -331,9 +287,6 @@
             >{{ $t("menu.dividers.training.title") }}</v-list-item-title
           >
         </template>
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.training.check") }}</v-list-item-title>
-        </v-list-item> -->
         <v-list-item @click="linkToDocumentNoOfi('CursosO')" target="_blank">
           <v-list-item-title style="color: white">{{
             $t("menu.dividers.training.courses")
@@ -345,17 +298,11 @@
             $t("menu.dividers.training.request")
           }}</v-list-item-title>
         </v-list-item>
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.training.courses") }}</v-list-item-title>
-        </v-list-item> -->
-        <!-- <v-list-item link>
-          <v-list-item-title style="color:white">{{$t("menu.dividers.training.ourKnolege") }}</v-list-item-title>
-        </v-list-item> -->
       </v-list-group>
     </v-list-item-group>
 
     <!-- OTROS -->
-    <v-list-item style="color: white" no-action>
+    <v-list-item style="color: white" no-action v-if="isAdmin || isPL || isValidator || isRC || isManager || isDirector || isComunicacion">
       <div>
         <v-list-item-icon class="mx-0"
           ><v-icon dense class="pt-5 ml-0 mb-0" v-if="mini" color="white"
@@ -370,11 +317,6 @@
         >
       </div>
     </v-list-item>
-    <!-- Preguntas -NO TIENE FUNCIONALIDAD POR AHORA
-    <v-list-item link>
-      <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-help-circle-outline</v-icon></v-list-item-icon>
-      <v-list-item-title class="pl-3" style="color:white">{{  $t("menu.others.questions") }}</v-list-item-title>
-    </v-list-item> -->
     <!-- Project Leader -->
     <v-list-group style="color: white" no-action v-if="isPL">
       <template v-slot:activator>
@@ -388,8 +330,7 @@
         }}</v-list-item-title>
       </template>
       <v-list-item
-        link
-        to="/intranet/gestionProyectos/responsableTécnico/proyectos"
+        @click = saveAndRedirectPL()
       >
         <v-list-item-title style="color: white">{{
           $t("menu.others.projectLeader.projects")
@@ -486,8 +427,7 @@
         }}</v-list-item-title>
       </template>
       <v-list-item
-        link
-        to="/intranet/gestionProyectos/responsableComercial/proyectos"
+        @click = saveAndRedirectRC()
       >
         <v-list-item-title style="color: white">{{
           $t("menu.others.comercialResponsable.projects")
@@ -531,7 +471,7 @@
           $t("menu.others.managers.title")
         }}</v-list-item-title>
       </template>         
-        <v-list-item link :to="{ name: 'solicitudSobreesfuerzo' }">
+        <v-list-item link :to="{ name: 'solicitudSobreesfuerzo', params: { originView: 'manager' } }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.overexertion")
             }}</v-list-item-title>
@@ -547,11 +487,6 @@
         }}</v-list-item-title>
       </v-list-item>
       
-      <v-list-item link to="/intranet/permisos/validacionPermisos/manager">
-        <v-list-item-title style="color:white">
-          {{ $t("menu.others.projectLeader.PermissionValidation")}}
-        </v-list-item-title>
-      </v-list-item>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -587,7 +522,7 @@
           $t("menu.others.directors.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item link to="/intranet/gestionProyectos/director/proyectos">
+      <v-list-item @click = saveAndRedirectDirector()>
         <v-list-item-title style="color: white">{{
           $t("menu.others.directors.projects")
         }}</v-list-item-title>
@@ -650,6 +585,23 @@
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.EmployeesAndWorkteams.title")
+          }}</v-list-item-title>
+        </template>
+        <v-list-item link :to="{ name: 'EmpleadosEquipo' }">
+        <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.EmployeesAndWorkteams.employeeWorkteam")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'PLEmpleadosEquipo' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.EmployeesAndWorkteams.PLEmployeeWorkteam")
+          }}</v-list-item-title>
+      </v-list-item>
+      </v-list-group>
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
+          <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.signing.title")
           }}</v-list-item-title>
         </template>
@@ -691,7 +643,7 @@
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
-      <v-list-item link to="/intranet/gestionProyectos/rrhh/proyectos">
+      <v-list-item @click = saveAndRedirectAdmin()>
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.projects")
         }}</v-list-item-title>
@@ -711,14 +663,7 @@
               $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
           }}</v-list-item-title>
              
-      </v-list-item>    
-      <!--Validacion Permisos-->
-           <v-list-item link to="/intranet/permisos/validacionPermisos/administraciónRRHH">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.administrationRrhh.validationPermissions")
-        }}</v-list-item-title>
-
-      </v-list-item>  
+      </v-list-item>     
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -740,11 +685,6 @@
          <v-list-item link to="/intranet/gestionProyectos/administraciónRRHH">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.projects")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.qualityProject")
           }}</v-list-item-title>
         </v-list-item>
         
@@ -782,7 +722,7 @@
       </v-list-group>
     </v-list-group>
     <!-- Mantenimiento -->
-    <v-list-group style="color: white" no-action v-if="isAdmin || isComunicacion">
+    <v-list-group style="color: white" no-action v-if="isAdmin || isComunicacion || isRC">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor"
@@ -798,12 +738,7 @@
           $t("menu.others.maintenance.alerts")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link  v-if="isAdmin" :to="{ name: 'rentabilidad' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.profitability")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link  v-if="isAdmin" :to="{ name: 'clientes' }">
+      <v-list-item link  v-if="isAdmin || isRC" :to="{ name: 'clientes' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.clients")
         }}</v-list-item-title>
@@ -813,10 +748,7 @@
           $t("menu.others.maintenance.company")
         }}</v-list-item-title>
       </v-list-item>
-      <!--COMENTADO PARA OCULTARLO-->
-      <!--<v-list-item link :to="{ name: 'compromisos' }">
-        <v-list-item-title style="color:white">{{$t("menu.others.maintenance.commitments") }}</v-list-item-title>
-      </v-list-item>-->
+      
       <v-list-item-group v-if="isAdmin || isComunicacion">
         <v-list-group style="color: white" sub-group no-action>
           <template v-slot:activator>
@@ -836,10 +768,7 @@
           </v-list-item>
         </v-list-group>
       </v-list-item-group>
-      <!--COMENTADO PARA OCULTAR-->
-      <!--<v-list-item link :to="{ name: 'contactos' }">
-        <v-list-item-title style="color:white">{{$t("menu.others.maintenance.contact") }}</v-list-item-title>
-      </v-list-item>-->
+      
       <v-list-item v-if="isAdmin" link :to="{ name: 'estadosOferta' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.offertStatus")
@@ -850,18 +779,15 @@
           $t("menu.others.maintenance.projectsStatus")
         }}</v-list-item-title>
       </v-list-item>
-      <!--COMENTADO PARA OCULTAR-->
-      <!--<v-list-item link:to="{ name: 'probabilidadesVenta' }">
-        <v-list-item-title style="color:white">{{$t("menu.others.maintenance.probability") }}</v-list-item-title>
-      </v-list-item>-->
+      <v-list-item link v-if="isAdmin" :to="{ name: 'lineasNegocio' }">
+        <v-list-item-title style="color: white">{{
+            $t("menu.others.maintenance.businessLines")
+          }}</v-list-item-title>
+      </v-list-item>
+      
       <v-list-item link v-if="isAdmin" :to="{ name: 'puestos' }">
         <v-list-item-title style="color: white">{{
           $t("menu.others.maintenance.stalls")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'permisos' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.permissions")
         }}</v-list-item-title>
       </v-list-item>
 
@@ -885,9 +811,14 @@
           $t("menu.others.maintenance.clientsType")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoProyecto' }">
+        <v-list-item-title style="color: white">{{
+          $t("menu.others.maintenance.categoryProject")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link v-if="isAdmin" :to="{ name: 'tipoDesarrollo' }">
         <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.developmentType")
+          $t("menu.others.maintenance.projectType")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link v-if="isAdmin" :to="{ name: 'unidadesEjecucion' }">
@@ -946,6 +877,46 @@ export default {
     };
   },
   methods: {
+    
+    /*********************************************************************
+     * Modificación: se han implementado los métodos para identificar    *
+     * de que URL se proviene para diferenciar los roles de RC y PL      *
+     *********************************************************************/
+
+    saveAndRedirectRC() {
+        this.limpiarVariablesSesion(); //Limpia variable de sesión
+        sessionStorage.setItem('responsableComercial', true) //Selecciona opción del menú lateral y guarda la opción.
+        this.$router.push('/intranet/gestionProyectos/responsableComercial/proyectos');        
+    },
+    saveAndRedirectPL() {
+        this.limpiarVariablesSesion();
+        sessionStorage.setItem('responsableTecnico', true)
+        this.$router.push('/intranet/gestionProyectos/responsableTécnico/proyectos');        
+    },
+    saveAndRedirectAdmin() {
+        this.limpiarVariablesSesion();
+        sessionStorage.setItem('admin', true)
+        this.$router.push('/intranet/gestionProyectos/rrhh/proyectos');        
+    },
+
+    saveAndRedirectDirector() {
+        this.limpiarVariablesSesion();
+        sessionStorage.setItem('admin', true)
+        sessionStorage.setItem('director', true)
+        this.$router.push('/intranet/gestionProyectos/director/proyectos');        
+    },
+
+    saveAndRedirectMantenimientoClientesRC() {
+        this.$router.push('/intranet/mantenimiento/clientes');        
+    },
+
+    limpiarVariablesSesion(){
+        sessionStorage.removeItem('responsableTecnico')
+        sessionStorage.removeItem('responsableComercial')
+        sessionStorage.removeItem('admin')
+        sessionStorage.removeItem('director')
+    },
+
     getUserLoggedIn() {
       this.madrid = this.user.oficina.idOficina === 1;
       this.cuenca = this.user.oficina.idOficina === 2;
@@ -960,9 +931,7 @@ export default {
       this.$router.push("/intranet/inicio");
     },
     logout() {
-      this.$vuetify.theme.dark = false;
-      this.$router.push("/");
-      this.$store.dispatch(AUTH_LOGOUT, true);
+      this.$store.dispatch('AUTH_LOGOUT');
     },
     getDocumentation() {
       for (let a of this.communications) {
@@ -979,30 +948,14 @@ export default {
     },
     getRoles() {
       for (let i of this.user.roles) {
-        if (i.nombre === "ROLE_ADMIN") {
-          this.isAdmin = true;
-        }
-        if (i.nombre === "ROLE_RESP_COMERCIAL") {
-          this.isRC = true;
-        }
-        if (i.nombre === "ROLE_VALIDADOR") {
-          this.isValidator = true;
-        }
-        if (i.nombre === "ROLE_COMUNICACION") {
-          this.isComunicacion = true;
-        }
-        if (i.nombre === "ROLE_ADMINIQA") {
-          this.isAdminQA = true;
-        }
-        if (i.nombre === "ROLE_DIRECTOR") {
-          this.isDirector = true;
-        }
-        if (i.nombre === "ROLE_JEFE_PROYECTO") {
-          this.isPL = true;
-        }
-        if (i.nombre === "ROLE_MANAGER") {
-          this.isManager = true;
-        }
+        if (i.nombre === "ROLE_ADMIN") this.isAdmin = true;
+        if (i.nombre === "ROLE_RESP_COMERCIAL") this.isRC = true;
+        if (i.nombre === "ROLE_VALIDADOR") this.isValidator = true;
+        if (i.nombre === "ROLE_COMUNICACION") this.isComunicacion = true;
+        if (i.nombre === "ROLE_ADMINIQA") this.isAdminQA = true;
+        if (i.nombre === "ROLE_DIRECTOR") this.isDirector = true;
+        if (i.nombre === "ROLE_JEFE_PROYECTO") this.isPL = true;
+        if (i.nombre === "ROLE_MANAGER") this.isManager = true;
       }
     },
     linkToDocument(tipoDocumento) {
@@ -1029,6 +982,7 @@ export default {
   },
   computed: {
     isDark() {
+      document.documentElement.style.setProperty('--list-item-title-color', this.$vuetify.theme.dark? 'white' : 'black');
       return this.$vuetify.theme.dark;
     },
   },
@@ -1045,6 +999,7 @@ export default {
 <style lang="scss">
 .v-list-item__title {
   font-size: 14px !important;
+  color: var(--list-item-title-color)!important;
 }
 .v-list-group__header__append-icon {
   min-width: 0 !important;

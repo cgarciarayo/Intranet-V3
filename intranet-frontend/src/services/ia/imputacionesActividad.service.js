@@ -33,7 +33,9 @@ export const imputacionesActividadService = {
   sendRejectedWarningEmailManagerRT,
   findWorkingDaysBetweenDates,
   getIasPendientesValidacion,
-  getImputationOtherProjects
+  getImputationOtherProjects,
+  getIAVacacionesPorSemana,
+  getIAPermisosPorSemana,
 }
 
 function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen) {
@@ -115,6 +117,38 @@ function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
   })
 }
 
+function getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/ia-vacaciones-por-semana',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idCiaEmpleado: idCiaEmpleado,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getIAPermisosPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/ia-permisos-por-semana',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idCiaEmpleado: idCiaEmpleado,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado) {
   return AXIOS({
     method: 'get',
@@ -168,6 +202,7 @@ function getProductivityReports(consult) {
       idsCiaEmpleados: consult.idsCiaEmpleados,
       idsProyectos: consult.idsProyectos,
       idsUnidadesEjecucion: consult.idsUnidadesEjecucion,
+      lineasNegocio:consult.lineasNegocio,
       conActividad: consult.conActividad,
       idsTiposActividad: consult.idsTiposActividad
     },
@@ -286,6 +321,7 @@ function exportIAsInformeProductividad(consult) {
       idsCiaEmpleados: consult.idsCiaEmpleados,
       idsProyectos: consult.idsProyectos,
       idsUnidadesEjecucion: consult.idsUnidadesEjecucion,
+      lineasNegocio:consult.lineasNegocio, //Se añade el campo de Línea de Negocio.
       conActividad: consult.conActividad,
       idsTiposActividad: consult.idsTiposActividad
     },

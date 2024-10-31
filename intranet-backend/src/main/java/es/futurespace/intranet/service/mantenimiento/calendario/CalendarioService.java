@@ -6,7 +6,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.lang.NonNull;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
 
@@ -50,5 +50,11 @@ public interface CalendarioService {
 
     // Obtiene los calendarios de un empleado en un rango de fechas
     List<CaCalendarios> getCalendarsByEmployeeAndDates(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException;
+
+
+    //Elimina una fecha de caducidad con un año en numero
+
+    void  deleteCalendariosVacacionesPorAnio(Integer periodoAplicacion) throws IntranetException;
+
 
 }

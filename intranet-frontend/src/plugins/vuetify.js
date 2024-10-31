@@ -16,7 +16,57 @@ export default new Vuetify({
         }
     },
     icons: {
-        iconfont: 'md'
+        iconfont: 'md',
+        values: {
+            customX: {
+              component: {
+                functional: true,
+                render(createElement, context) {
+                  return createElement('img', {
+                    attrs: {
+                      src: require('@/assets/social_networks_icons/Logo-x.svg'),
+                      alt: 'x-icon',
+                      height: '24',
+                      width: '24'
+                    },
+                    on: context.listeners
+                  });
+                }
+              }
+            },
+            customXInteligencia: {
+              component: {
+                functional: true,
+                render(createElement, context) {
+                  return createElement('img', {
+                    attrs: {
+                      src: require('@/assets/social_networks_icons/Logo-x-inteligencia.svg'),
+                      alt: 'x-icon-inteligencia',
+                      height: '24',
+                      width: '24'
+                    },
+                    on: context.listeners
+                  });
+                }
+              }
+            },
+            customC1b3rt4cks: {
+              component: {
+                functional: true,
+                render(createElement, context) {
+                  return createElement('img', {
+                    attrs: {
+                      src: require('@/assets/social_networks_icons/Cubo.svg'),
+                      alt: 'custom-icon',
+                      height: '24',
+                      width: '24'
+                    },
+                    on: context.listeners
+                  });
+                }
+              }
+            }
+          }
     },
     theme: {
         // TODO:
@@ -35,7 +85,7 @@ export default new Vuetify({
                 iconColor: '#026FC1',
                 socialMediaIconColor:'#1B1B1B',
                 barTool: '#FFFFFF',
-                barColor: '#001021',
+                barColor: '#FFFFFF',
                 background1:'#F3F7FB',
                 background2:'#F6F6F6',
                 background3: '#FFFFFF',

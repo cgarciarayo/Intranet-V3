@@ -7,19 +7,15 @@ import es.futurespace.intranet.service.mantenimiento.CompaniaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,7 +27,6 @@ public class CompaniaController {
 
     private final CompaniaService companiaService;
 
-    @Autowired
     public CompaniaController(CompaniaService companiaService) {
         this.companiaService = companiaService;
     }
@@ -51,19 +46,35 @@ public class CompaniaController {
     @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CoCompania>> getCompaniaPageable(Pageable pageable,
-                                                                @RequestParam(value = "userTextFilter", required = false,
+                                                                @RequestParam(required = false,
                                                                         defaultValue = "") String userTextFilter, boolean filtroActivo) throws IntranetException {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
-            Page<CoCompania> compania;
-            if (filtroActivo) {
-                compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
-            } else {
-                compania = companiaService.getAllCompanias(pageable, userTextFilter);
+            Page<CoCompania> compania = null;
+
+            /******************************************************************************
+             * Modificación: se comprueba si el usuario ha escrito en el buscador o no,   *
+             * y dentro de cada uno de esos casos, se comprueba si está activo el check   *
+             * de "Ver Activas" para realizar una consulta u otra.                        *
+             ******************************************************************************/
+
+            if(userTextFilter.isEmpty()){ //Buscador Vacío.
+                if(filtroActivo){ //Ver Activas ON
+                    compania = companiaService.getAllCompaniasActive(pageable);
+                }
+                else { //Ver Activas OFF
+                    compania = companiaService.getAllCompanias(pageable, userTextFilter);
+                }
+            }
+            else { //Buscador con Contenido.
+                if(filtroActivo){ //Ver Activas ON
+                    compania = companiaService.getCompaniaPageableActive(pageable, userTextFilter);
+                }
+                else { //Ver Activas OFF
+                    compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
+                }
             }
 
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(compania, Constants.ENTITY_NAME_COMPANIA);
@@ -93,11 +104,10 @@ public class CompaniaController {
     @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERLISTACOMPANIASPAGINACION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CompaniaDTO>> getCompaniaDTOPageable(Pageable pageable,
-                                                                    @RequestParam(value = "userTextFilter", required = false,
+                                                                    @RequestParam(required = false,
                                                                             defaultValue = "") String userTextFilter) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
@@ -123,7 +133,6 @@ public class CompaniaController {
     public ResponseEntity<CompaniaDTO> getCompaniaDTOPageable() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
@@ -142,13 +151,11 @@ public class CompaniaController {
      * @return the response entity
      * @throws IntranetException the intranet exception
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.COMPANIACONTROLLER_ACTUALIZARCOMPANIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CoCompania> updateCompania(@RequestBody CoCompania compania) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_COMPANIA, userLogin, RequestMethod.POST,compania.getIdCompania());
@@ -172,13 +179,11 @@ public class CompaniaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la compañia
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.COMPANIACONTROLLER_CREARCOMPANIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CoCompania> createCompania(@RequestBody CoCompania compania) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_CREATE_COMPANIA, userLogin, RequestMethod.POST,compania.getNombre());
@@ -196,12 +201,10 @@ public class CompaniaController {
         }
     }
 
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaCompania(@PathVariable Integer id) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_DELETE_COMPANIAID, userLogin, RequestMethod.DELETE, id);
@@ -218,7 +221,6 @@ public class CompaniaController {
     public ResponseEntity<CoCompania> activarCompania(@RequestBody CoCompania compania) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_ACTIVAR_COMPANIA, userLogin, RequestMethod.PUT,compania.getIdCompania());

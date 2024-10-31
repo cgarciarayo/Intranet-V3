@@ -19,23 +19,24 @@
     />
     <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row class="mx-3 my-6"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
-      <v-row id="rentabilidad-estados" class="px-12">
-        <v-col xs="12" sm="6" md="2" class="px-6">
+      <v-row id="rentabilidad-estados">
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field
-              type="number"
               class="boldCell"
               v-model="estadosRentabilidadInit.valorOferta"
               outlined
               :disabled="proyecto.proyecto.idEstadoProyecto == 6 && !userRoles.includes('ROLE_ADMIN')"
               :label="$t('lOfferValue')"
-              :readonly="!userRoles.includes('ROLE_ADMIN')"
+              :readonly="!['ROLE_ADMIN', 'ROLE_JEFE_PROYECTO', 'ROLE_RESP_COMERCIAL', 'ROLE_DIRECTOR'].some(role => userRoles.includes(role))"
               @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
-              @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta), updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
+              @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta)"
+              @input="updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field
               type="number"
               class="boldCell"
@@ -48,7 +49,8 @@
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6" v-if="userRoles.includes('ROLE_ADMIN')">
+
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width" v-if="userRoles.includes('ROLE_ADMIN')">
           <v-text-field
               type="number"
               class="boldCell"
@@ -61,7 +63,8 @@
               flat
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field v-if="showRentFechaFin"
               type="number"
               :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
@@ -74,7 +77,8 @@
               flat
           />
         </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
+
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field
               type="number"
               :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize': true}"
@@ -88,19 +92,19 @@
           />
         </v-col>
       </v-row>
-      <v-row v-if="showMoreBudget && proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
+
+      <v-row v-if="proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
         <v-col cols="12" md="2" class="px-6" >
         <v-btn
               left
               class="mr-3"
               color="primary"
-              @click="showMoreBudgetOptions=!showMoreBudgetOptions"
+              @click="moreBudgetBtn()"
           >
             {{ $t('bMoreBudget') }}
           </v-btn>
         </v-col>
       <v-col v-if="showMoreBudgetOptions" cols="12" md="2" class="px-6"></v-col>
-     
         <v-col  v-if="showMoreBudgetOptions" cols ="12"  md="2" class="px-6" >
           <v-text-field
              class="text-field-class"
@@ -119,7 +123,7 @@
             :nude-right="40"
             transition="scale-transition"
             offset-y
-            min-width="auto"
+            min-width="350px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
@@ -140,7 +144,7 @@
                 locale="es-ES"
                 @input="moreBudget.fechaFinDialog = false"
                 :min="proyecto.proyecto.fechaInicio === null? now:proyecto.proyecto.fechaInicio"
-                width="300"
+                width="350px"
                 first-day-of-week="1"
               ></v-date-picker>
           </v-menu>
@@ -172,12 +176,12 @@
           <template v-slot:body="{ items, headers }">
             <tbody>
               <tr v-for="(item, idx) in items" :key="idx">
-                <td v-for="(header, key) in headers" :key="key">
+                <td v-for="(header, key) in headers" :key="key" >
                   <div class="d-flex align-center" >
                     <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=9) || idx==12) && key===0">
                       <template v-slot:activator="{ on }">
                         <v-btn tile fab small elevation="0" v-on="on" style="display: flex; background-color: transparent; align-items: center;">
-                          <v-icon small style="vertical-align: margin-right:4px;">mdi-help-circle</v-icon>
+                          <v-icon small style="margin-right:4px">mdi-help-circle</v-icon>
                         </v-btn>
                       </template>
                       <span v-if="idx !== 12">{{ costeHora(idx+2) }}</span>
@@ -186,18 +190,20 @@
                   </div>
                   <v-text-field
                       :rules="[ruleCell(item[header.value].cellValue)]"
-                      :readonly="itemFijo(item[header.value].cellValue)"
+                      :key="idx == 1 ? key + textFieldKey : ''"
+                      :readonly="header.value == 'total' || item.idRow == 14 || item.idRow == 12 || itemFijo(item[header.value].cellValue)"
                       v-model="item[header.value].cellValue"
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled= "isMonthPast(header.value)"
+                      :disabled= "/*isMonthPast(header.value) ||*/ item.idRow /*== 16 || item.idRow == 15*/"
                       @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       flat
                       dense
                       :suffix="getSuffix(item, header)"
                       @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
-                      @blur="item[header.value].isEditable ? (item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)) : item[header.value].cellValue = numberToString(item[header.value].cellValue)"
+                      @blur="item[header.value].isEditable ? (item[header.value].cellValue = numberToString(item[header.value].cellValue)) : item[header.value].cellValue = numberToString(item[header.value].cellValue)"
+                      @input="updateTable(item, header)"
                   >
                   </v-text-field>
                 </td>
@@ -234,6 +240,7 @@ export default {
   data() {
     return {
       //Avisos
+      textFieldKey : 0,
       stringAviso: '',
       titleAviso: '',
       icon: '',
@@ -347,7 +354,22 @@ export default {
     },
   },
   methods: {
-    ruleCell(cellValue){ 
+    labelWidth(label) {
+      const text = this.$t(label);
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      context.font = '16px Roboto';
+      const textWidth = context.measureText(text).width;
+      return textWidth;
+    },
+	  moreBudgetBtn(){
+		  this.showMoreBudgetOptions = !this.showMoreBudgetOptions
+		  if(this.showMoreBudgetOptions===true){
+			  this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("Si añade presupuesto al proyecto, tendrá que añadir los nuevos documentos de Oferta y Pedido"), false, false)
+		  }
+		  this.$emit('showMoreBudget', this.showMoreBudgetOptions)
+	  },
+    ruleCell(cellValue){
       if(this.itemsRentabilidad.includes(cellValue) ){
           return true
       }
@@ -542,7 +564,7 @@ export default {
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
           if (cell.idEjecucion === item[header.value].id && cell.editable)
-            cell.valor = this.numberToString(item[header.value].cellValue);
+            cell.valor = this.numberToString(this.stringToNumber(item[header.value].cellValue));
         }
       }
 
@@ -581,15 +603,16 @@ export default {
             this.itemsEjecucion[1][
               date.getFullYear() + "-" + date.getMonth()
             ].cellValue = this.numberToString(
-              (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
-                this.itemsEjecucion[0][
+              ((this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
+                this.stringToNumber(this.itemsEjecucion[0][
                   date.getFullYear() + "-" + date.getMonth()
-                ].cellValue) /
-                100
+                ].cellValue)) /
+                100).toFixed(2)
             );
           }
         }
       }
+      this.textFieldKey++;
     },
     updateGradoAvance() {
       for (let month in this.ejecuciones) {
@@ -750,37 +773,42 @@ export default {
     },
 
     updateTotals() {
-      if (this.itemsEjecucion.length > 0) {
-        for (let item of this.itemsEjecucion) {
-          let totalSum = 0;
-          let nMonths = 0;
-          //Porcentajes de rentabilidad
-          if (item.idRow == 16) {
-            for (let prop in item) {
-              if (prop !== "name" && prop !== "idRow" && prop !== "total") {
-                if (item[prop].cellValue !== "") {
-                  nMonths++;
-                  let value = this.stringToNumber(item[prop].cellValue);
-                  totalSum += +value;
-                }
-              }
-            }
-            totalSum = totalSum / nMonths;
-            this.estadosRentabilidadInit.rentabilidadActualFinal =
-              this.roundDecimals(totalSum);
-          } else {
-            for (let prop in item) {
-              if (prop !== "name" && prop !== "idRow" && prop !== "total") {
-                let value = this.stringToNumber(item[prop].cellValue);
-                totalSum += +value;
-              }
+  if (this.itemsEjecucion.length > 0) {
+    for (let item of this.itemsEjecucion) {
+      let totalSum = 0;
+      let nMonths = 0;
+      // Porcentajes de rentabilidad
+      if (item.idRow == 16) {
+        for (let prop in item) {
+          if (prop !== "name" && prop !== "idRow" && prop !== "total") {
+            if (item[prop].cellValue !== "") {
+              nMonths++;
+              let value = this.stringToNumber(item[prop].cellValue);
+              totalSum += +value;
             }
           }
-          this.itemsEjecucion[
-            this.itemsEjecucion.indexOf(item)
-          ].total.cellValue = this.numberToString(this.roundDecimals(totalSum));
+        }
+        totalSum = totalSum / nMonths;
+        this.estadosRentabilidadInit.rentabilidadActualFinal = this.roundDecimals(totalSum);
+      } else {
+        for (let prop in item) {
+          if (prop !== "name" && prop !== "idRow" && prop !== "total") {
+            let value = this.stringToNumber(item[prop].cellValue);
+            totalSum += +value;
+          }
         }
       }
+
+      // Cambio NaN a 0 en la columna de totales
+      if (isNaN(totalSum)) {
+        totalSum = 0;
+      }
+
+      this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum));
+    }
+  }
+
+  
     },
     actualizarRentabilidadMinimaObjetivo(val) {
       this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75;
@@ -834,7 +862,22 @@ export default {
         });
     },
     rentabilidadFechaFin(idEstadoProyecto) {
-      if (idEstadoProyecto == 351) {
+
+      /**********************************************************************************************
+       * Modificación: el campo "Rent. Fecha Final" se mostrará cuando el estado del proyecto sea   *
+       * Garantía y además su fecha fin sea menor que la fecha actual.                              *
+       **********************************************************************************************/
+
+      let today = new Date();
+      let currentDate;
+
+      if (today.getMonth() > 8) {
+        currentDate = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + (today.getDate());
+      } else {
+        currentDate = today.getFullYear() + "-0" + (today.getMonth() + 1) + "-" + (today.getDate());
+      }
+
+      if ((idEstadoProyecto == /*351*/352)&&(currentDate > this.proyecto.proyecto.fechaFin)) {
         this.showRentFechaFin = true;
         //Proyectos con rentabilidad Tipo proyecto = cliente
       } else {
@@ -842,6 +885,7 @@ export default {
       }
     },
     saveMoreBudget() {
+      this.showMoreBudgetOptions=false
       this.masPresupuesto=true
       this.$emit('actualizarMasPresupuesto', this.masPresupuesto);
       if (typeof this.estadoRentabilidad.valorOferta != "undefined") {
@@ -865,18 +909,52 @@ export default {
               this.proyecto.proyecto.fechaGarantia
             );
 
-            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial;
+            /****************************************************************************************
+             * Modificación: al intentar modificar la fecha de fin cuando se añade presupuesto en   *
+             * la pestaña de Seguimiento, se debe tener en cuenta si la fecha fin del presupuesto   *
+             * es menor que alguna de las fechas de los empleados de Equipos de Trabajo, de ser     *
+             * así, se cogerá como fecha fin para el proyecto la fecha del empleado más tardía.     *
+             * Para la fecha de garantía del proyecto, se tiene en cuenta la diferencia de días     *
+             * que hubiera en las fechas previas (fin y garantia del proyecto) antes de añadir      *
+             * el presupuesto para conservar dicha diferencia.                                      *
+             ****************************************************************************************/
 
-            this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial;
+            let fechaProyectoActualizada = '';
+
+            for(let i=0; i<this.proyecto.empleadosEquipo.length; i++)
+            {
+              let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
+              let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
+
+              if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
+              {
+                fechaProyectoActualizada = fechaEquipo;
+              }     
+              else if(this.moreBudget.fechaFin > fechaEquipo) //...en caso contrario se cogerá la propia fecha del presupuesto.
+              {
+                fechaProyectoActualizada = this.moreBudget.fechaFin
+              }     
+            }
+
+            if(fechaProyectoActualizada != '') //Si la fecha del presupuesto no es anterior a la fecha fin que tuviera algun empleado,
+            {                                 //se coge la del presupuesto.
+              this.proyecto.proyecto.fechaFin = fechaProyectoActualizada
+            }
+            else
+            {
+              this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+            }
 
             const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin);
-            const fechaGarantiaFinal = new Date(
-              fechaFinFinal.getTime() + diferenciaDiasMs
+            const fechaGarantiaActualizada = new Date(
+              fechaFinFinal.getTime() + diferenciaDiasMs //Se suma la diferencia de días para la fecha de garantía.
             );
 
-            this.proyecto.proyecto.fechaGarantia = fechaGarantiaFinal
-              .toISOString()
-              .toString(0, 10);
+            let fechaGarantiaActualizadaProyecto = fechaGarantiaActualizada.toISOString();
+            let fGAP = fechaGarantiaActualizadaProyecto.split('T'); //Se coge solo la parte de la cadena correspondiente a la fecha
+                                                                   //para mostrarla en el combo.
+             this.proyecto.proyecto.fechaGarantia = fGAP[0]
           }
 
           this.gestionAvisos(
@@ -949,23 +1027,43 @@ export default {
         this.userRoles.push(element.nombre);
       });
     },
+
+    /************************************************************************************************
+     * Modificación: en rentabilidad, solo se pueden editar las columnas del mes actual en adelante.*
+     ************************************************************************************************/
+
     isMonthPast(month){
       const today = new Date();
+      const currentDay = today.getDate();
       const currentMonth = today.getMonth();
       const currentYear = today.getFullYear();
-      const currentDate = currentYear+'-'+currentMonth;
+      const currentDate = currentYear+'-'+currentMonth+'-'+currentDay;
+
       let partes = month.split('-');
-      let mes = partes[1];
-      let num = parseInt(mes);
-      if (num<10){
-        num = '0' + mes
+      let dia = currentDay;
+      let mes = parseInt(partes[1])+1;
+      let numD = parseInt(dia);
+      let numM = parseInt(mes);
+
+      //Nota ---> se suma uno al dia para que permita editar la columna del mes actual,
+      //ya que se estaria comparando el "dia actual" con el "dia actual mas uno",
+      //por lo que se estaria por encima del umbral (dicho umbral es "today").
+      if (numD<10){
+        numD = numD + 1
       }
       else{
-        num = mes
+        numD = dia + 1 
       }
-      const dateCheck = currentYear+'-'+num
+
+      if (numM<10){
+        numM = '0' + mes
+      }
+      else{
+        numM = mes
+      }
+      const dateCheck = parseInt(partes[0])+'-'+numM+'-'+numD
       const comparar = new Date(dateCheck);
-      comparar.setMonth(comparar.getMonth()+2);
+
       return comparar < today;
     },
   },
@@ -1070,7 +1168,41 @@ export default {
       .getAllTiposRentabilidadProyecto(this.proyecto.proyecto.idProyecto)
       .then((response) => {
         this.puestos = response.data;
-      });
+      }).catch((error) => {
+            this.desactivarSpinner();
+            if (typeof error.response == "undefined") {
+              this.gestionAvisos(
+                "warning",
+                this.$t("tWarning"),
+                error.toString().substring(7),
+                false,
+                false
+              );
+            } else {
+              this.gestionAvisos(
+                "error",
+                this.$t("tErrorAlert"),
+                this.$t("e" + error.response.headers["errorKey"]) +
+                  this.$t("tErrorRentabiliad"),
+                false,
+                false
+              );
+            }});
   },
 };
 </script>
+<style>
+  .custom-width {
+    width: 20% !important;
+  }
+
+  .v-date-picker-table .v-btn {
+    padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+  }
+
+  .v-date-picker-table .v-btn:hover {
+    background-color: transparent !important; /* Elimina el fondo en hover */
+    box-shadow: none !important; /* Evita que haya sombra en hover */
+    padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+  }
+</style>

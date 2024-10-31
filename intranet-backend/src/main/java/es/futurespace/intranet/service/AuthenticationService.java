@@ -8,7 +8,6 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -20,6 +19,7 @@ import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -44,7 +44,6 @@ public class AuthenticationService {
      * @param authenticationManager la instancia del gestor de autenticación
      * @param sessionRegistry       la instancia del registro de sesiones
      */
-    @Autowired
     public AuthenticationService(AuthenticationManager authenticationManager,
                                  SessionRegistry sessionRegistry,
                                  UserDetailsMapper userDetailsMapper) {
@@ -58,12 +57,12 @@ public class AuthenticationService {
      *
      * @param username nombre de usuario
      * @param password contraseña
-     * @param seed     semilla aleatoria para generar un token único para las credenciales dadas
      * @return el token generado si la autentificación fue exitosa. En caso contrario, lanza una excepción en tiempo de ejecución
      */
     @Transactional
-    public Token authenticate(String username, String password, String seed) throws IntranetException {
+    public Token authenticate(String username, String password) throws IntranetException {
         AuthenticatedUser details = userDetailsMapper.loadByUsername(username);
+        String seed = String.valueOf(new Date().getTime());
 
         try {
             // execute the authentication
@@ -124,17 +123,37 @@ public class AuthenticationService {
     /**
      * Comprueba los usuarios cuyo token ha caducado y los desconecta de la aplicación
      */
-    @Scheduled(fixedDelay = 5000)
+    @Scheduled(fixedDelay = 120000)
     void timeout() {
         // find the online users and, for those whose token has expired, logout from the app
         this.sessionRegistry.getAllPrincipals().stream().map(AuthenticatedUser.class::cast)
-                .filter(user -> SecurityUtils.tokenExpired(user.getToken()))
-                .forEach(user -> {
-                    log.info("Session timeout for user: {}", user.getUsername());
-                    // so, remove the user from the session registry
-                    SecurityUtils.removePrincipal(user.getUsername(), sessionRegistry);
-                    user.setFingerprint(null);
-                    user.setToken(null);
-                });
+            .filter(user -> SecurityUtils.tokenExpired(user.getToken()))
+            .forEach(user -> {
+                log.info("Session timeout for user: {}", user.getUsername());
+                // so, remove the user from the session registry
+                SecurityUtils.removePrincipal(user.getUsername(), sessionRegistry);
+                user.setFingerprint(null);
+                user.setToken(null);
+            });
     }
+
+    public Token renewToken(String token) throws IntranetException {
+        if (SecurityUtils.tokenExpired(token)) {
+            log.info("Intentó renovar el token caducado para el usuario: {}", SecurityUtils.getUsernameFromToken(token));
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        AuthenticatedUser user = SecurityUtils.getCurrentUser();
+        String seed = String.valueOf(new Date().getTime());
+        Token newToken = SecurityUtils.createToken(user, seed);
+
+        user.setToken(newToken.getTokenString());
+        user.setFingerprint(SecurityUtils.getFingerprintFromToken(newToken.getTokenString()));
+        sessionRegistry.registerNewSession(seed, user);
+
+        log.info("Token renovado para el usuario: {}", user.getUsername());
+        return newToken;
+    }
+
+
 }

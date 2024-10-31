@@ -17,7 +17,8 @@
     </dialog-avisos>
     <componente-cabecera :page-title="pageTitle"
                          @datosParaBuscar="buscarInformacion"
-                         :flag-search-with-pagination="true">
+                         :flag-search-with-pagination-name="true"
+                         :flag-with-cia-code="true">
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogoAlta"
                         :ancho="ajusteDialog"
@@ -47,9 +48,10 @@
         :elements="elements"
         :headers="headers"
         :call-edit="editItem"
+        :page.sync="optionsTable.page"
         :total-pages="optionsTable.totalPages"
         :total-items="optionsTable.totalItems"
-        @updateData="getRoles"
+        @updateData="actualizarTablaRoles"
     ></componente-tabla-paginacion-back>
 
   </div>
@@ -73,6 +75,7 @@ export default {
   },
   data() {
     return {
+      itemsPage: 10,
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -175,7 +178,7 @@ export default {
     }
   },
   mounted() {
-    this.getRoles()
+    this.getRoles();
   },
   methods: {
     activaSpinner() {
@@ -189,7 +192,7 @@ export default {
         userTextFilter = '';
       }
       this.userTextFilter = userTextFilter
-      this.getRoles()
+      this.actualizarTablaRoles({itemsPerPage : this.optionsTable.itemsPerPage, page : 1})
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
@@ -284,7 +287,6 @@ export default {
                * En el caso de que se cumpla que los roles que se han borrado sean los mimos a los que está asignado
                * como responsable
                */
-
               if (this.proveRoles(response.data.idRoles) !== 0 && this.isResponsible !== 0) {
                 this.gestionAvisos('warning', this.$t('tInfoAlert'), this.setMessageToDialog, false, true)
                 this.$refs.modalDialog.popUpPromise()
@@ -347,19 +349,48 @@ export default {
             this.getRoles()
           })
     },
+
+    /*************************************************************************************************
+     * Modificación: para que se quede guardado el número de items por página seleccionado,          *
+     * se ha optado por separar en dos métodos el antiguo "getRoles", que ahora solo                 *
+     * estará operativo cuando se entre de primeras (mounted), mientras que para actualizar la tabla *
+     * con los nuevos items por página seleccionados, se utilizará "atualizarTablaRoles",            *
+     * que opera con un evento emitido desde "ComponenteTablaPaginacionBack".                        *
+     *************************************************************************************************/
+
+    actualizarTablaRoles(pageOptions,showSpinner = false) {
+      if (showSpinner)
+        this.activaSpinner()
+      this.message = this.$t('lPerformingSearch')
+      this.elements = []
+
+      this.optionsTable.itemsPerPage = pageOptions.itemsPerPage //Mediante el evento definido en el hijo, se actualiza la tabla.
+      this.optionsTable.page = pageOptions.page
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+      rolesService.retrieveRoles(this.userTextFilter, 8, optionsAux)
+          .then((response) => {
+            this.elements = this.transformData(response.data.content)
+            this.optionsTable.totalItems = response.data.totalElements
+            this.optionsTable.totalPages = response.data.totalPages
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            if (showSpinner)
+              this.desactivaSpinner()
+          })
+    },
+
     getRoles(pageOptions) {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
-
-      if (pageOptions === undefined) {
-        this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 10
-      } else {
-        this.optionsTable.page = pageOptions.page
-        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
-      }
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1

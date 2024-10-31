@@ -74,45 +74,26 @@ function getClientesLimitedFromProjectsByUser(fromActiveProjects) {
     })
 }
 
-function createCliente (cliente) {
+function createCliente(cliente) {
     return AXIOS({
-        method: 'post',
-        url: '/api/clientes',
-        data: JSON.stringify({
-            idCliente: cliente.idCliente,
-            nombre: cliente.nombre,
-            email: cliente.email,
-            cif: cliente.cif,
-            direccion: cliente.direccion,
-            codigoPostal: cliente.codigoPostal,
-            localidad: cliente.localidad,
-            provincia: cliente.provincia,
-            pais: cliente.pais,
-            telefono1: cliente.telefono1,
-            telefono2: cliente.telefono2,            
-            web: cliente.web,
-            exCliente: cliente.exCliente,
-            idCiaEmpleadoTamSdm: cliente.empleadoTAM !== null ?
-            cliente.empleadoTAM.idCiaEmpleado : null,
-            tipoCliente: cliente.tipoCliente,
-            sector: cliente.sector
-        }),
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
+      method: 'post',
+      url: '/api/clientes',
+      data: JSON.stringify(cliente),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+      }
+    });
 }
 
-function updateCliente (cliente) {
+function updateCliente(cliente) {
     return AXIOS({
-        method: 'put',
-        url: '/api/clientes',
-        data: JSON.stringify(cliente),
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
+      method: 'put',
+      url: `/api/clientes/${cliente.idCliente}`,
+      data: JSON.stringify(cliente),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+      }
+    });
+}   

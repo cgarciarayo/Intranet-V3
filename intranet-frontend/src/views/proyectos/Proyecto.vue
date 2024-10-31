@@ -1,22 +1,10 @@
 <template>
   <div>
-    <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
-    />
-    <dialog-avisos
-        ref="modalDialog"
-        :string="stringAviso"
-        :title="titleAviso"
-        :flag-button-yes-or-no="buttonYesOrNo"
-        :icon="icon"
-        :flag-button-cancel-or-reject="buttonAccpetOrReject"
-        :flag-text-area="flagTextArea"
-        :text-area-validation="textAreaValidation"
-        :text-area-label="labelTextArea"
-        :persistent="isPersistent"
-    >
+    <LoadSpinner :dialogLoadSpinner.sync="dialogLoadSpinner" :message.sync="message"
+      :progressColor.sync="progressColor" />
+    <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon" :flag-button-cancel-or-reject="buttonAccpetOrReject" :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation" :text-area-label="labelTextArea" :persistent="isPersistent" :outside="outside">
     </dialog-avisos>
 
     <template>
@@ -24,42 +12,30 @@
         <div class="pa-3 pb-8">
           <h2>
             {{
-              this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto"
+              this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " +
+            this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto"
             }}</h2>
         </div>
         <template>
-          <v-tabs
-              class="px-16 rounded-lg"
-              v-model="tabs"
-              centered
-              hide-slider
-              background-color="background1"
-              active-class="active-tab"
-          >
-            <template v-for="(n,i) in tabItems">
+          <v-tabs class="px-16 rounded-lg" v-model="tabs" centered hide-slider background-color="background1" active-class="active-tab">
+            <template v-for="(n, i) in tabItems">
+              <!-- todo: refactorizar, las pestañas se habilitan de forma dinámica y no es necesario un span -->
               <div :key="n" style="height: 100%">
-                <v-tooltip content-class="custom-tooltip" top>
+                <v-tooltip :disabled="(i === 0) || (i === 2) || ((i === 3 || i === 5) && disablePlanningAndRenting) || ((i === 1 || i === 4 ||i === 3 || i === 5) && !disablePlanningAndRenting && !isNewProject)"  content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
-                    <div v-if="!disabledTabs[i]" style="height: 100%">
-                      <v-tab
-                          class="mr-8"
-                          style="height: 100%"
-                          :disabled="disabledTabs[i]"
-                      >
+                    <div v-if="!disabledTabs[i]" v-on="on" style="height: 100%">
+                      <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 4)) ? disablePlanningAndRenting : disabledTabs[i]">
                         {{ n }}
                       </v-tab>
                     </div>
                     <div v-else v-on="on" style="height: 100%">
-                      <v-tab
-                          class="mr-8"
-                          style="height: 100%"
-                          :disabled="disabledTabs[i]"
-                      >
+                      <v-tab class="mr-8" style="height: 100%" :disabled="disabledTabs[i]">
                         {{ n }}
                       </v-tab>
                     </div>
                   </template>
-                  <span> {{ $t('lDisabledTabNewProyect') }} </span>
+                  <span v-if="((i == 1) || (i == 4)) && disablePlanningAndRenting">{{ $t('lDisabledProposedProjectState') }}</span>
+                  <span v-else> {{ $t('lDisabledTabNewProyect') }} </span>
                 </v-tooltip>
               </div>
             </template>
@@ -73,337 +49,206 @@
               <v-card flat class="rounded-xl" color="background3">
                 <div class="mx-7 mt-5 mb-3">
                   <v-row>
-                     <!--Cod.Proyecto-->
-                    <v-col
-                        cols="12"
-                        md="1"
-                        v-if="this.$route.params.id !== undefined"
-                    >
-                      <v-text-field
-                          class="text-field-class" outlined
-                          v-model="proyectoDTO.proyecto.idProyecto"
-                          :label="$t('hPCode')"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          append-icon="mdi-numeric"
-                          :disabled="this.$route.params.id !== undefined"
-                      ></v-text-field>
+                    <!--Cod.Proyecto-->
+                    <v-col cols="12" md="1" v-if="this.$route.params.id !== undefined">
+                      <v-text-field class="text-field-class" outlined v-model="proyectoDTO.proyecto.idProyecto"
+                        :label="$t('hPCode')" :placeholder="$t('lRequiredPlaceholder')" append-icon="mdi-numeric"
+                        :disabled="this.$route.params.id !== undefined"></v-text-field>
                     </v-col>
                     <!--nombre-->
-                    <v-col
-                        cols="12"
-                        md="5"
-                        v-if="this.$route.params.id === undefined"
-                    >
-                      <v-text-field
-                          class="text-field-class" outlined
-                          v-model="proyectoDTO.proyecto.nombre"
-                          :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
-                          append-icon="mdi-account-outline"
-                          :disabled="this.$route.params.id !== undefined"
-                      >
-                      <template v-slot:label>
-                              <div>
-                                {{ $t('lName') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                    <v-col cols="12" md="5" v-if="this.$route.params.id === undefined">
+                      <v-text-field class="text-field-class" outlined v-model="proyectoDTO.proyecto.nombre" 
+                      :rules="[rules.val.required, rules.val.notEmptyText, rules.notEndPoint, rules.noStartAndEndSpaces,
+                               rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
+                        append-icon="mdi-account-outline" :disabled="this.$route.params.id !== undefined">
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lName') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
 
                       </v-text-field>
                     </v-col>
                     <v-col cols="12" md="3" v-else>
-                      <v-text-field
-                          outlined
-                          class="text-field-class"
-                          v-model="proyectoDTO.proyecto.nombre"
-                          :rules="[rules.val.required,rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
-                          :label="$t('lName')"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          append-icon="mdi-account-outline"
-                          :disabled="this.$route.params.id !== undefined"
-                      >
+                      <v-text-field outlined class="text-field-class" v-model="proyectoDTO.proyecto.nombre"
+                        :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
+                        :label="$t('lName')" :placeholder="$t('lRequiredPlaceholder')" append-icon="mdi-account-outline"
+                        :disabled="this.$route.params.id !== undefined">
                       </v-text-field>
                     </v-col>
-                    
+
                     <!--cliente-->
-                    <v-col
-                        cols="12"
-                        md="5"
-                        v-if="this.$route.params.id === undefined"
-                    >
-                      <v-text-field
-                          outlined
-                          class="text-field-class"
-                          :value="clienteSelected"
-                          :rules="[rules.val.required]"
-                          append-icon="mdi-magnify"
-                          @click="dialogListaClientes=true"
-                          readonly
-                      >
-                      <template v-slot:label>
-                              <div>
-                                {{ $t('lClient') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                    <v-col cols="12" md="5" v-if="this.$route.params.id === undefined">
+                      <v-text-field outlined class="text-field-class" :value="clienteSelected"
+                        :rules="[rules.val.required]" append-icon="mdi-magnify" @click="dialogListaClientes = true"
+                        readonly>
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lClient') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
                       </v-text-field>
-                      <ClientesSelectorWithFrontPagination
-                          :dialogListaClientes.sync="dialogListaClientes"
-                          :clientSelected.sync="cliente"
-                          :singleSelect="true"
-                          @cancel="dialogListaClientes = false"
-                          @save="saveClienteSelector"
-                          class="elevation-2"
-                      />
+                      <ClientesSelectorWithFrontPagination :dialogListaClientes.sync="dialogListaClientes"
+                        :clientSelected.sync="cliente" :singleSelect="true" @cancel="dialogListaClientes = false"
+                        @save="saveClienteSelector" class="elevation-2" />
                     </v-col>
                     <v-col cols="12" md="3" v-else>
-                      <v-text-field
-                          outlined
-                          class="text-field-class"
-                          :value="clienteSelected"
-                          :rules="[rules.val.required]"
-                          :label="$t('lClient')"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          append-icon="mdi-magnify"
-                          @click="dialogListaClientes=true"
-                          readonly
-                      >
+                      <v-text-field outlined class="text-field-class" :value="clienteSelected"
+                        :rules="[rules.val.required]" :label="$t('lClient')" :placeholder="$t('lRequiredPlaceholder')"
+                        append-icon="mdi-magnify" @click="dialogListaClientes = true" readonly>
                       </v-text-field>
-                      <ClientesSelectorWithFrontPagination
-                          :dialogListaClientes.sync="dialogListaClientes"
-                          :clientSelected.sync="cliente"
-                          :singleSelect="true"
-                          @cancel="dialogListaClientes = false"
-                          @save="saveClienteSelector"
-                          class="elevation-2"
-                      />
+                      <ClientesSelectorWithFrontPagination :dialogListaClientes.sync="dialogListaClientes"
+                        :clientSelected.sync="cliente" :singleSelect="true" @cancel="dialogListaClientes = false"
+                        @save="saveClienteSelector" class="elevation-2" />
                     </v-col>
                     <!--estado proyecto-->
-                    <v-col
-                        cols="12"
-                        md="3"
-                        v-show="disableEstadoProyecto"
-                    >
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                          v-model="proyectoDTO.proyecto.idEstadoProyecto"
-                          :items="estadosProyectoSinRentabilidadRC(proyectoDTO.proyecto)"
-                          :item-text="item => item.nombre"
-                          item-value="idEstadoProyecto"
-                          append-icon="mdi-history"
-                          :label="$t('lState')"
-                          :disabled="employeeIsOnlyRT"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.val.required]"
-                      >
+                    <v-col cols="12" md="3" v-show="disableEstadoProyecto">
+                      <v-autocomplete outlined class="text-field-class" 
+                        v-model="proyectoDTO.proyecto.idEstadoProyecto"
+                        :items="estadosFiltrados" 
+                        :item-text="item => item.nombre"
+                        item-value="idEstadoProyecto" 
+                        append-icon="mdi-history" 
+                        :label="$t('lState')"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        :rules="[rules.val.required]">
                       </v-autocomplete>
                     </v-col>
                     <!--Lugar-->
-                    <v-col
-                        cols="12"
-                        md="2"
-                    >
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                          v-model="proyectoDTO.proyecto.lugar"
-                          :items="lugar"
-                          append-icon="mdi-map"
-                          :rules="[rules.val.required]"
-                      >
-                      <template v-slot:label>
-                              <div>
-                                {{ $t('lPlace') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                    <v-col cols="12" md="2">
+                      <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.lugar"
+                        :items="lugar" append-icon="mdi-map" :rules="[rules.val.required]">
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lPlace') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
                       </v-autocomplete>
                     </v-col>
                   </v-row>
                   <v-row>
                     <!--Compañia-->
-                    <v-col cols="12" md="3"
-                    >
-                      <v-text-field
-                          outlined
-                          class="text-field-class"
-                          :value="changeCompany"
-                          :rules="[rules.val.required]"
-                          append-icon="mdi-city"
-                          @click="dialogListaCompanias=true"
-                          readonly
-                      >
-                       <template v-slot:label>
-                              <div>
-                                {{ $t('lCompany') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                    <v-col cols="12" md="3">
+                      <v-text-field outlined class="text-field-class" :value="changeCompany" :rules="[rules.val.required]"
+                        append-icon="mdi-city" @click="dialogListaCompanias = true" readonly>
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lCompany') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
                       </v-text-field>
-                      <company-selector
-                          :dialog-lista-companies.sync="dialogListaCompanias"
-                          :company-selected.sync="compania"
-                          :singleSelect="true"
-                          @cancel="dialogListaCompanias = false"
-                          @save="saveCompaniaSelector"
-                          class="elevation-2">
+                      <company-selector :dialog-lista-companies.sync="dialogListaCompanias"
+                        :company-selected.sync="compania" :singleSelect="true" @cancel="dialogListaCompanias = false"
+                        @save="saveCompaniaSelector" class="elevation-2">
                       </company-selector>
+                    </v-col>
+                    <!--Categoría de proyecto-->
+                    <v-col cols="12" md="3">
+                      <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idTipoProyecto"
+                        :items="tiposProyecto" :item-text="(item) => item.nombre" item-value="idTipoProyecto"
+                        :rules="[rules.val.required]">
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lCategoryProject') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
+                      </v-autocomplete>
                     </v-col>
                     <!--tipo proyecto-->
                     <v-col cols="12" md="3">
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                          v-model="proyectoDTO.proyecto.idTipoProyecto"
-                          :items="tiposProyecto"
-                          :item-text="(item) => item.nombre"
-                          item-value="idTipoProyecto"
-                          :rules="[rules.val.required]"
-                      >
-                      <template v-slot:label>
-                              <div>
-                                {{ $t('lProyectType') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
-                      </v-autocomplete>
-                    </v-col>
-                    <!--tipo desarrollo-->
-                    <v-col cols="12" md="3">
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                          v-model="proyectoDTO.proyecto.idTipoDesarrollo"
-                          :items="tiposDesarrollo"
-                          :item-text="(item) => item.nombre"
-                          item-value="idTipoDesarrollo"
-                          :rules="[rules.val.required]"
-                      >
-                      <template v-slot:label>
-                              <div>
-                                {{ $t('lDevelopmentType') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                      <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idTipoDesarrollo"
+                        :items="tiposDesarrollo" :item-text="(item) => item.nombre" item-value="idTipoDesarrollo"
+                        :rules="[rules.val.required]">
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lProyectType') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
                       </v-autocomplete>
                     </v-col>
                     <!--unidad de ejecucion-->
                     <v-col cols="12" md="3">
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                          v-model="proyectoDTO.proyecto.idUnidadEjecucion"
-                          :items="unidadesEjecucion"
-                          :item-text="(item) => item.nombre"
-                          item-value="idUnidadEjecucion"
-                          :rules="[rules.val.required]"
-                      >
-                      <template v-slot:label>
-                              <div>
-                                {{ $t('lEU') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                      <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idUnidadEjecucion"
+                        :items="unidadesEjecucion" :item-text="(item) => item.nombre" item-value="idUnidadEjecucion"
+                        :rules="[rules.val.required]" @change="(value) => getLineasNegocio(value)">
+
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lEU') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
+                      </v-autocomplete>
+                    </v-col>
+                    <!-- Línea de negocio -->
+                    <v-col cols="12" md="3">
+                      <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idLineaNegocio"
+                        :items="lineasNegocio" :item-text="(item) => item.lineaNegocio" item-value="idLineaNegocio"
+                        :disabled="proyectoDTO.proyecto.idUnidadEjecucion == null">
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lBL') }}
+                          </div>
+                        </template>
                       </v-autocomplete>
                     </v-col>
                   </v-row>
                   <v-row>
                     <!--id padre-->
                     <v-col cols="12" md="3">
-                      <v-text-field
-                          outlined
-                          class="text-field-class"
-                          :value="nombreProyectoPadreCompuesto"
-                          append-icon="mdi-account-outline"
-                          @click="dialogProyectoSelector = true"
-                          readonly
-                          :rules="[rules.val.required]"
-                          :disabled="this.$route.params.id !== undefined"
-                      >
-                      <template v-slot:label>
-                              <div>
-                                {{ $t('lDadProyect') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                      <v-text-field outlined class="text-field-class" :value="nombreProyectoPadreCompuesto"
+                        append-icon="mdi-account-outline" @click="dialogProyectoSelector = true" readonly
+                        :disabled="this.$route.params.id !== undefined">
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lDadProyect') }}
+                          </div>
+                        </template>
                       </v-text-field>
-                      <proyecto-selector
-                          :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                          :proyecto-selected.sync="selectedProyecto"
-                          @cancel="dialogProyectoSelector=false"
-                          @save="saveProyectoSelector"
-                          class="elevation-2"
-                          :singleSelection="true"
-                      />
+                      <proyecto-selector :dialog-proyecto-selector.sync="dialogProyectoSelector"
+                        :proyecto-selected.sync="selectedProyecto" @cancel="dialogProyectoSelector = false"
+                        @save="saveProyectoSelector" class="elevation-2" :singleSelection="true" />
                     </v-col>
                     <!--fecha inicio-->
                     <v-col cols="12" md="3">
-                      <v-menu
-                          class="px-4 ma-4"
-                          ref="fechaInicio"
-                          v-model="fechaInicioDialog"
-                          :close-on-content-click="false"
-                          transition="scale-transition"
-                          offset-y
-                          min-width="auto"
-                      >
+                      <v-menu class="px-4 ma-4" ref="fechaInicio" v-model="fechaInicioDialog"
+                        :close-on-content-click="false" transition="scale-transition" offset-y 
+                        min-width="350px">
                         <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                              outlined
-                              class="text-field-class"
-                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)"
-                              persistent-hint
-                              append-icon="mdi-calendar-month-outline"
-                              @click:append="on.click"
-                              :rules="[rules.val.required]"
-                              readonly
-                              v-bind="attrs"
-                              v-on="on"
-                              :disabled = "proyectoDTO.fechaAlta>proyectoDTO.proyecto.fechaInicio && empleadoAdmin != true"
-                          >
-                          <template v-slot:label>
+                          <v-text-field outlined class="text-field-class"
+                            :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)" persistent-hint
+                            append-icon="mdi-calendar-month-outline" @click:append="on.click"
+                            :rules="[rules.val.required]" readonly v-bind="attrs" v-on="on"
+                            :disabled="proyectoDTO.fechaAlta > proyectoDTO.proyecto.fechaInicio && empleadoAdmin != true">
+                            <template v-slot:label>
                               <div>
-                                {{ $t('lStartDate') }}
+                                {{ $t('lStartDateShort') }}
                                 <span class="red-text">*</span>
                               </div>
                             </template>
                           </v-text-field>
                         </template>
-                        <v-date-picker
-                            v-model="proyectoDTO.proyecto.fechaInicio"
-                            :min="empleadoAdmin === null? now:''"
-                            :max="proyectoDTO.proyecto.fechaFin"
-                            locale="es-ES" first-day-of-week="1"
-                            @input="fechaInicioDialog = false"
-                            width="300"
-                        ></v-date-picker>
+                        <v-date-picker v-model="proyectoDTO.proyecto.fechaInicio" :min="empleadoAdmin === null ? now : ''"
+                          :max="proyectoDTO.proyecto.fechaFin" locale="es-ES" first-day-of-week="1"
+                          @input="fechaInicioDialog = false" width="350px"></v-date-picker>
                       </v-menu>
                     </v-col>
                     <!--fecha fin-->
                     <v-col cols="12" md="3">
-                      <v-menu
-                          class="px-4 ma-4"
-                          ref="fechaFin"
-                          v-model="fechaFinDialog"
-                          :close-on-content-click="false"
-                          transition="scale-transition"
-                          min-width="auto"
-                          offset-y
-                      >
+                      <v-menu class="px-4 ma-4" ref="fechaFin" v-model="fechaFinDialog" :close-on-content-click="false"
+                        transition="scale-transition" min-width="350px" offset-y>
                         <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                              outlined
-                              class="text-field-class"
-                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaFin)"
-                              persistent-hint
-                              append-icon="mdi-calendar-month-outline"
-                              @click:append="on.click"
-                              readonly
-                              :rules="[rules.val.required]"
-                              v-bind="attrs"
-                              v-on="on"
-                          >
-                          <template v-slot:label>
+                          <v-text-field outlined class="text-field-class"
+                            :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaFin)" persistent-hint
+                            append-icon="mdi-calendar-month-outline" @click:append="on.click" readonly 
+                            :rules="[rules.val.required]" v-bind="attrs" v-on="on">
+                            <template v-slot:label>
                               <div>
                                 {{ $t('lEndDate') }}
                                 <span class="red-text">*</span>
@@ -411,51 +256,27 @@
                             </template>
                           </v-text-field>
                         </template>
-                        <v-date-picker
-                            v-model="proyectoDTO.proyecto.fechaFin"
-                            locale="es-ES"
-                            :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
-                            @input="fechaFinDialog = false"
-                            width="300"
-                            first-day-of-week="1"
-                        ></v-date-picker>
+                        <v-date-picker v-model="proyectoDTO.proyecto.fechaFin" locale="es-ES"
+                          :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
+                          @input="fechaFinDialog = false" width="350px" first-day-of-week="1"></v-date-picker>
                       </v-menu>
                     </v-col>
                     <!--fecha garantia-->
                     <v-col cols="12" md="3">
-                      <v-menu
-                          class="px-4 ma-4"
-                          ref="fechaGarantia"
-                          v-model="fechaGarantiaDialog"
-                          :close-on-content-click="false"
-                          :nude-right="40"
-                          transition="scale-transition"
-                          offset-y
-                          min-width="auto"
-                      >
+                      <v-menu class="px-4 ma-4" ref="fechaGarantia" v-model="fechaGarantiaDialog"
+                        :close-on-content-click="false" :nude-right="40" transition="scale-transition" offset-y
+                        min-width="350px">
                         <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                              outlined
-                              class="text-field-class"
-                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaGarantia)"
-                              :label="$t('lWarrantyDate')"
-                              persistent-hint
-                              append-icon="mdi-calendar-month-outline"
-                              @click:append="on.click"
-                              readonly
-                              v-bind="attrs"
-                              v-on="on"
-                              :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ?  [rules.val.required]:[]"
-                          ></v-text-field>
+                          <v-text-field outlined class="text-field-class"
+                            :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaGarantia)"
+                            :label="$t('lWarrantyDate')" persistent-hint append-icon="mdi-calendar-month-outline"
+                            @click:append="on.click" readonly clearable v-bind="attrs" v-on="on"
+                            :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ? [rules.val.required] : []"
+                            @click:clear="clearFechaGarantia"></v-text-field>
                         </template>
-                        <v-date-picker
-                            v-model="proyectoDTO.proyecto.fechaGarantia"
-                            locale="es-ES"
-                            :min="proyectoDTO.proyecto.fechaFin"
-                            @input="fechaGarantiaDialog = false"
-                            width="300"
-                            first-day-of-week="1"
-                        ></v-date-picker>
+                        <v-date-picker v-model="proyectoDTO.proyecto.fechaGarantia" locale="es-ES"
+                          :min="proyectoDTO.proyecto.fechaFin" @input="fechaGarantiaDialog = false" width="350px"
+                          first-day-of-week="1"></v-date-picker>
                       </v-menu>
                     </v-col>
                   </v-row>
@@ -463,92 +284,58 @@
                     <!--fecha kick off -->
                     <v-col cols="12" md="3">
                       <v-row>
-                      <v-col cols="12" md="10" >
-                      <v-menu
-                          class="px-4 ma-4"
-                          ref="fechaArranqueProyecto"
-                          v-model="fechaArranqueProyectoDialog"
-                          :close-on-content-click="false"
-                          :nude-right="40"
-                          transition="scale-transition"
-                          offset-y
-                          min-width="auto"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                              outlined
-                              class="text-field-class"
-                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaArranqueProyecto)"
-                              :label="$t('lKickOffDate')"
-                              persistent-hint
-                              append-icon="mdi-calendar-month-outline"
-                              @click:append="on.click"
-                              readonly
-                              v-bind="attrs"
-                              v-on="on"
-                              :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required]:[]"
-                          ></v-text-field>
-                        </template>
-                        <v-date-picker
-                            v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
-                            :min="nextDay(proyectoDTO.proyecto.fechaInicio)"
-                            :max="proyectoDTO.proyecto.fechaFin"
-                            locale="es-ES" first-day-of-week="1"
-                            @input="fechaArranqueProyectoDialog = false"
-                            width="300"
-                        ></v-date-picker>
-                      </v-menu>
-                    </v-col>
-                    <v-col  cols="12" md="1">
-                          <v-tooltip bottom >
-                          <template #activator="{ on, attrs }">
-                          <v-btn
-                            icon
-                            x-small
-                            @click="confirmarValidate(item)"
-                            v-bind="attrs"
-                            v-on="on"
-                          >
-                            <v-icon>mdi-help</v-icon>
-                          </v-btn>
-                        </template>
-                         <span>{{ $t("lKickOffDateInfo") }}</span>
-                      </v-tooltip>
+                        <v-col cols="12" md="10">
+                          <v-menu class="px-4 ma-4" ref="fechaArranqueProyecto" v-model="fechaArranqueProyectoDialog"
+                            :close-on-content-click="false" :nude-right="40" transition="scale-transition" offset-y
+                            min-width="350px">
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field outlined class="text-field-class"
+                                :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaArranqueProyecto)"
+                                :label="$t('lKickOffDate')" persistent-hint append-icon="mdi-calendar-month-outline"
+                                @click:append="on.click" readonly clearable v-bind="attrs" v-on="on"
+                                :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ? [rules.val.required] : []" 
+                                @click:clear="clearFechaArranqueProyecto"></v-text-field>
+                            </template>
+                            <v-date-picker v-model="proyectoDTO.proyecto.fechaArranqueProyecto"
+                              :min="nextDay(proyectoDTO.proyecto.fechaInicio)" :max="proyectoDTO.proyecto.fechaFin"
+                              locale="es-ES" first-day-of-week="1" @input="fechaArranqueProyectoDialog = false"
+                              width="350px"></v-date-picker>
+                          </v-menu>
+                        </v-col>
+                        <v-col cols="12" md="1">
+                          <v-tooltip bottom>
+                            <template #activator="{ on, attrs }">
+                              <v-btn icon x-small @click="confirmarValidate(item)" v-bind="attrs" v-on="on">
+                                <v-icon>mdi-help</v-icon>
+                              </v-btn>
+                            </template>
+                            <span>{{ $t("lKickOffDateInfo") }}</span>
+                          </v-tooltip>
 
                         </v-col>
-                        </v-row>
-                      </v-col>
+                      </v-row>
+                    </v-col>
 
                     <!--documentación-->
                     <v-col cols="12" md="3">
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                          v-model="proyectoDTO.proyecto.idTipoGestorDocumental"
-                          :items="tiposGestionDocumental"
-                          :item-text="(item) => item.descripcion"
-                          item-value="idTipoGestorDocumental"
-                          :rules="[rules.val.required]"
-                      >
-                      <template v-slot:label>
-                              <div>
-                                {{ $t('lProyectDocumentation') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                      <v-autocomplete outlined class="text-field-class"
+                        v-model="proyectoDTO.proyecto.idTipoGestorDocumental" :items="tiposGestionDocumental"
+                        :item-text="(item) => item.descripcion" item-value="idTipoGestorDocumental"
+                        :rules="[rules.val.required]">
+                        <template v-slot:label>
+                          <div>
+                            {{ $t('lProyectDocumentation') }}
+                            <span class="red-text">*</span>
+                          </div>
+                        </template>
                       </v-autocomplete>
                     </v-col>
                     <!--observaciones-->
                     <v-col cols="12" md="6">
-                      <v-textarea
-                          outlined
-                          class="text-field-class"
-                          v-model="proyectoDTO.proyecto.observaciones"
-                          :label="$t('lDescription')"
-                          :counter="300"
-                          :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ?  [rules.val.required]:[]"
-                          rows="1"
-                      ></v-textarea>
+                      <v-textarea outlined class="text-field-class" v-model="proyectoDTO.proyecto.observaciones"
+                        :label="$t('lDescription')" :counter="300"
+                        :rules="proyectoDTO.proyecto.idEstadoProyecto === 6 ? [rules.val.required] : []"
+                        rows="1"></v-textarea>
                     </v-col>
                   </v-row>
                 </div>
@@ -559,157 +346,108 @@
                   </v-row>
 
                   <v-row class="my-3 mx-3">
-                    <componente-tabla :headers="headersSons"
-                                      :elements="sonProject"
-                                      style="width: 100% !important;"
-                    >
+                    <componente-tabla :headers="headersSons" :elements="sonProject" style="width: 100% !important;">
                     </componente-tabla>
                   </v-row>
                 </div>
               </v-card>
             </v-tab-item>
+            <!-- Pestaña de Planning-->
             <!-- Pestaña de Responsables-->
             <v-tab-item>
-            <v-card flat class="rounded-xl" color="background3">
-              <v-row class="d-flex mx-3 my-3">
+              <v-card flat class="rounded-xl" color="background3">
+                <v-row class="d-flex mx-3 my-3">
                   <!--Responsable Comercial-->
                   <v-col cols="12" md="4">
-                    <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.idCiaRC"
-                        :items="responsablesComerciales"
-                        :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
-                        item-value="idCiaEmpleado"
-                        clearable
-                        :rules="[rules.val.required]"
-                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'"
-                    >
-                    <template v-slot:label>
-                              <div>
-                                {{ $t('lRoleFilter2') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                    <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idCiaRC"
+                      :items="responsablesComerciales"
+                      :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+                      item-value="idCiaEmpleado" clearable :rules="[rules.val.required]"
+                      :disabled="roleEmpleado === 'R' || (roleEmpleado === 'RP' && menuRC) || (roleEmpleado === 'AR' && menuRC)
+                      || (roleEmpleado === 'ARP' && menuRC) || 
+                      (roleEmpleado === 'P' && !creatingProject)|| (roleEmpleado === 'RP' && menuPL && !creatingProject) || (roleEmpleado === 'AP' && menuPL && !creatingProject)
+                      || (roleEmpleado === 'ARP' && menuPL && !creatingProject)">                      
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lRoleFilter2') }}
+                          <span class="red-text">*</span>
+                        </div>
+                      </template>
                     </v-autocomplete>
                   </v-col>
                   <!--Jefe de proyecto-->
                   <v-col cols="12" md="4">
-                    <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.idCiaRT"
-                        :items="responsablesTecnicos"
-                        :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
-                        item-value="idCiaEmpleado"
-                        clearable
-                        :rules="[rules.val.required]"
-                        @change="selectRT"
-                        :disabled="empleadoAdmin != true && creatingProject == false || this.$route.params.originView === 'responsableTécnico'"
-                    >
-                    <template v-slot:label>
-                              <div>
-                                {{ $t('lRoleJefeProyecto') }}
-                                <span class="red-text">*</span>
-                              </div>
-                            </template>
+                    <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idCiaRT"
+                      :items="responsablesTecnicos"
+                      :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+                      item-value="idCiaEmpleado" clearable :rules="[rules.val.required]" @change="selectRT"
+                      :disabled="roleEmpleado === 'P' || (roleEmpleado === 'RP' && menuPL) || (roleEmpleado === 'AP' && menuPL)
+                      || (roleEmpleado === 'ARP' && menuPL)">
+                      <template v-slot:label>
+                        <div>
+                          {{ $t('lRoleJefeProyecto') }}
+                          <span class="red-text">*</span>
+                        </div>
+                      </template>
                     </v-autocomplete>
                   </v-col>
+                 
                   <!--Responsable técnico-->
-                  
                   <v-col cols="12" md="3">
-                    <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                        v-model="proyectoDTO.proyecto.idCiaSegundoRT"
-                        :items="proyectoDTO.empleadosEquipo"
-                        :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
-                        item-value="idCiaEmpleado"
-                        clearable
-                        :label="$t('lRoleFilter1')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        @change="selectRT2"
-                        >
+                    <v-autocomplete outlined class="text-field-class" v-model="proyectoDTO.proyecto.idCiaSegundoRT"
+                      :items="proyectoDTO.empleadosEquipo"
+                      :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+                      item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
+                      :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
+                      :disabled="creatingProject">
                     </v-autocomplete>
-                   
-                  </v-col>
-                  <v-col  cols="12" md="1">
-                          <v-tooltip bottom >
-                          <template #activator="{ on, attrs }">
- 
-                          <v-btn
-                            icon
-                            x-small
-                            @click="confirmarValidate(item)"
-                            v-bind="attrs"
-                            v-on="on"
-                          >
-                          <v-icon>mdi-information</v-icon>
-                          </v-btn>
 
-                        </template>
-                         <span>{{ $t("lInfoRT") }}</span>
-                      </v-tooltip>
-                    </v-col>
+                  </v-col>
+                  <v-col cols="12" md="1">
+                    <v-tooltip bottom>
+                      <template #activator="{ on, attrs }">
+
+                        <v-btn icon x-small @click="confirmarValidate(item)" v-bind="attrs" v-on="on">
+                          <v-icon>mdi-information</v-icon>
+                        </v-btn>
+
+                      </template>
+                      <span>{{ $t("lInfoRT") }}</span>
+                    </v-tooltip>
+                  </v-col>
                 </v-row>
 
                 <!--Validadores-->
 
                 <v-row class="mx-3 my-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tValidators") }}</h3>
-                  <v-btn
-                      right
-                      color="primary"
-                      @click="validatorDialog = true"
-                      class="mr-3"
-                  >
+                  <v-btn right color="primary" @click="validatorDialog = true" class="mr-3">
                     {{ $t("bAddValidators") }}
                   </v-btn>
                 </v-row>
 
                 <!--Tabla Validadores-->
-                <v-dialog
-                    v-model="validatorDialog"
-                    persistent
-                    max-width="70%"
-                    hide-overlay
-                    transition="dialog-bottom-transition"
-                    @click:outside="cancelValidators"
-                >
+                <v-dialog v-model="validatorDialog" persistent max-width="70%" hide-overlay
+                  transition="dialog-bottom-transition" @click:outside="cancelValidators">
                   <v-card class="pa-10" color="background3">
                     <v-row class="pb-4">
                       <h2 class="ml-3">{{ $t("tValidators") }}</h2>
                     </v-row>
                     <v-row>
                       <v-col cols="12">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
-                            v-model="validatorSearch"
-                            append-icon="mdi-magnify"
-                            :label="$t('lFilterCiaCode')"
-                            single-line
-                            hide-details
-                        ></v-text-field>
+                        <v-text-field outlined class="text-field-class" v-model="validatorSearch"
+                          append-icon="mdi-magnify" :label="$t('lFilterCiaCode')" single-line hide-details></v-text-field>
                       </v-col>
                     </v-row>
-                    <componente-tabla-selecable
-                        :headers="headers"
-                        :elements="filteredValidators"
-                        :selection="false"
-                        :item-key="itemKey"
-                        :selected-elements="validatorsSelected"
-                        @saveObjects="saveVal"
-                    >
+                    <componente-tabla-selecable ref="componenteTablaSelecable" :headers="headers" :elements="filteredValidators" :selection="false"
+                      :item-key="itemKey" :selected-elements="validatorsSelected" @saveObjects="saveVal">
                     </componente-tabla-selecable>
                     <v-row class="mt-4 mr-1 justificacion-botonera">
                       <v-btn color="primary" class="mr-2" @click="saveValidators">
-                        {{ $t("bSave") }}
+                        {{ $t("ttAdd") }}
                       </v-btn>
-                      <v-btn
-                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                          @click="cancelValidators"
-                      >
+                      <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }"
+                        @click="cancelValidators">
                         {{ $t("bCancel") }}
                       </v-btn>
                     </v-row>
@@ -717,34 +455,26 @@
                 </v-dialog>
                 <v-row class="my-3">
                   <v-col cols="12">
-                    <componente-tabla
-                        v-if="proyectoDTO.validadores.length !== 0"
-                        :headers="validatorsHeaders"
-                        :elements="proyectoDTO.validadores"
-                        :no-data-text="$t('tNoValidatorsAssigned')"
-                        :call-delete="deleteValidator"
-                        :flag-validadores-y-equipo="true">
+                    <componente-tabla v-if="proyectoDTO.validadores.length !== 0" :headers="validatorsHeaders"
+                      :elements="proyectoDTO.validadores" :no-data-text="$t('tNoValidatorsAssigned')"
+                      :call-delete="deleteValidator" :flag-validadores-y-equipo="true">
                     </componente-tabla>
                   </v-col>
                 </v-row>
               </v-card>
             </v-tab-item>
-            <!--          Pestaña de Equipo de Trabajo-->
+            <!--Pestaña de Equipo de Trabajo-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 mt-5 mb-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tWorkTeam") }}</h3>
-                  <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true"
-                  >{{ $t("bAddWorkTeam") }}
+                  <v-btn class="mr-3" right color="primary" @click="exportarEquipoTrabajo">{{ $t("bExportTeam") }}
+                  </v-btn>
+                  <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true">{{ $t("bAddWorkTeam") }}
                   </v-btn>
                 </v-row>
-                <v-dialog
-                    v-model="workTeamDialog"
-                    persistent
-                    hide-overlay
-                    max-width="70%"
-                    @click:outside="cancelWorkTeam"
-                >
+                <v-dialog v-model="workTeamDialog" persistent hide-overlay max-width="70%"
+                  @click:outside="cancelWorkTeam">
                   <v-card class="pa-10" color="background3">
                     <v-row class="pb-6">
                       <h2 class="ml-3">{{ $t("tWorkTeam") }}</h2>
@@ -752,137 +482,80 @@
                     <v-form ref="formWorkTeam">
                       <v-row>
                         <v-col>
-                          <v-text-field
-                              outlined
-                              class="text-field-class"
-                              v-model="workTeamSearch"
-                              append-icon="mdi-magnify"
-                              :label="$t('lFilterCiaCode')"
-                              single-line
-                              hide-details
-                          ></v-text-field>
+                          <v-text-field outlined class="text-field-class" v-model="workTeamSearch"
+                            append-icon="mdi-magnify" :label="$t('lFilterCiaCode')" single-line
+                            hide-details></v-text-field>
                         </v-col>
                         <!-- Porcentaje de dedicación del empleado al proyecto  -->
                         <v-col>
-                          <v-text-field
-                              outlined
-                              class="text-field-class"
-                              v-model="dedicationPorcentage"
-                              append-icon="mdi-percent"
-                              @keypress="onlyForCurrency($event, dedicationPorcentage)"
-                              :rules="[rules.val.required, rules.dedicationPorcentage,rules.valorEntero]"
-                          >
-                          <template v-slot:label>
-                                <div>
-                                  {{ $t('lDedicationPercentage') }}
-                                  <span class="red-text">*</span>
-                                </div>
-                          </template>
+                          <v-text-field outlined class="text-field-class" v-model="dedicationPorcentage"
+                            append-icon="mdi-percent" @keypress="onlyForCurrency($event, dedicationPorcentage)"
+                            :rules="[rules.val.requiredAndLessThan101]">
+                            <template v-slot:label>
+                              <div>
+                                {{ $t('lDedicationPercentage') }}
+                                <span class="red-text">*</span>
+                              </div>
+                            </template>
                           </v-text-field>
                         </v-col>
                         <!-- fecha inicio empleado -->
                         <v-col cols="12" sm="3" md="3">
-                          <v-menu
-                              class="px-4 ma-4"
-                              ref="fechaInicio"
-                              v-model="fechaInicioEmDialog"
-                              :close-on-content-click="false"
-                              :nude-right="40"
-                              transition="scale-transition"
-                              offset-y
-                              min-width="auto"
-                          >
+                          <v-menu class="px-4 ma-4" ref="fechaInicio" v-model="fechaInicioEmDialog"
+                            :close-on-content-click="false" :nude-right="40" transition="scale-transition" offset-y
+                            min-width="350px">
                             <template v-slot:activator="{ on, attrs }">
-                              <v-text-field
-                                  outlined
-                                  class="text-field-class"
-                                  :value="setSeparatorToDatePickerDays(fechaInicioEm)"
-                                  append-icon="mdi-calendar"
-                                  @click:append="on.click"
-                                  readonly
-                                  :rules="[rules.val.required]"
-                                  v-bind="attrs"
-                                  v-on="on"
-                              >
-                              <template v-slot:label>
-                                <div>
-                                  {{ $t('lStartDate') }}
-                                  <span class="red-text">*</span>
-                                </div>
-                              </template>
+                              <v-text-field outlined class="text-field-class"
+                                :value="setSeparatorToDatePickerDays(fechaInicioEm)" append-icon="mdi-calendar"
+                                @click:append="on.click" readonly clearable :rules="[rules.val.required]" v-bind="attrs" v-on="on">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lStartDateShort') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
                               </v-text-field>
                             </template>
-                            <v-date-picker
-                                v-model="fechaInicioEm"
-                                :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
-                                :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia: proyectoDTO.proyecto.fechaFin"
-                                width="350"
-                                locale="es-ES"
-                                @input="fechaInicioEmDialog = false"
-                            ></v-date-picker>
+                            <v-date-picker v-model="fechaInicioEm"
+                              :min="proyectoDTO.proyecto.fechaArranqueProyecto !== null ? proyectoDTO.proyecto.fechaArranqueProyecto : proyectoDTO.proyecto.fechaInicio"
+                              :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
+                              width="350px" locale="es-ES" first-day-of-week="1" @input="fechaInicioEmDialog = false"></v-date-picker>
                           </v-menu>
                         </v-col>
                         <!-- fecha fin empleado -->
                         <v-col cols="12" sm="3" md="3">
-                          <v-menu
-                              ref="fechaFin"
-                              v-model="fechaFinEmDialog"
-                              :close-on-content-click="false"
-                              :nude-right="40"
-                              transition="scale-transition"
-                              offset-y
-                              min-width="auto"
-                          >
+                          <v-menu ref="fechaFin" v-model="fechaFinEmDialog" :close-on-content-click="false"
+                            :nude-right="40" transition="scale-transition" offset-y 
+                            min-width="350px">
                             <template v-slot:activator="{ on, attrs }">
-                              <v-text-field
-                                  outlined
-                                  class="text-field-class"
-                                  :value="setSeparatorToDatePickerDays(fechaFinEm)"
-                                  append-icon="mdi-calendar"
-                                  @click:append="on.click"
-                                  readonly
-                                  :rules="[rules.val.required]"
-                                  v-bind="attrs"
-                                  v-on="on"
-                              >
-                              <template v-slot:label>
-                                <div>
-                                  {{ $t('lEndDate') }}
-                                  <span class="red-text">*</span>
-                                </div>
-                              </template>
+                              <v-text-field outlined class="text-field-class"
+                                :value="setSeparatorToDatePickerDays(fechaFinEm)" append-icon="mdi-calendar"
+                                @click:append="on.click" readonly :rules="[rules.val.required]" v-bind="attrs" v-on="on">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lEndDate') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
                               </v-text-field>
                             </template>
-                            <v-date-picker
-                                v-model="fechaFinEm"
-                                locale="es-ES"
-                                :min="fechaInicioEm !== null ? fechaInicioEm : now"
-                                :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia: proyectoDTO.proyecto.fechaFin"
-                                width="350"
-                                @input="fechaFinEmDialog = false"
-                            ></v-date-picker>
+                            <v-date-picker v-model="fechaFinEm" locale="es-ES"
+                              :min="fechaInicioEm !== null ? fechaInicioEm : now"
+                              :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
+                              width="350px" first-day-of-week="1" @input="fechaFinEmDialog = false"></v-date-picker>
                           </v-menu>
                         </v-col>
                       </v-row>
                     </v-form>
-                    <componente-tabla-selecable
-                        ref="componenteTablaSelecableWorkTeam"
-                        :headers="headers"
-                        :elements="filteredWorkTeam"
-                        :item-key="itemKey"
-                        :selection="false"
-                        :selected-elements="workTeamSelected"
-                        @saveObjects="saveEquipo"
-                    >
+                    <componente-tabla-selecable ref="componenteTablaSelecableWorkTeam" :headers="headers"
+                      :elements="filteredWorkTeam" :item-key="itemKey" :selection="false"
+                      :selected-elements="listaEquipoSeleccionado" @saveObjects="saveEquipo">
                     </componente-tabla-selecable>
                     <v-row class="mt-4 mr-1 justificacion-botonera">
-                      <v-btn color="primary" class="mr-2" @click="saveWorkTeam">
-                        {{ $t("bSave") }}
+                      <v-btn color="primary" class="mr-2" @click="saveWorkTeam" :disabled="!this.dedicationPorcentage || !this.fechaInicioEm || !this.fechaFinEm">
+                        {{ $t("ttAdd") }}
                       </v-btn>
-                      <v-btn
-                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                          @click="cancelWorkTeam"
-                      >
+                      <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancelWorkTeam">
                         {{ $t("bCancel") }}
                       </v-btn>
                     </v-row>
@@ -890,111 +563,64 @@
                 </v-dialog>
                 <v-row class="my-3">
                   <v-col cols="12">
-                    <componente-tabla
-                        v-if="proyectoDTO.empleadosEquipo.length !== 0"
-                        :headers="workTeamHeaders"
-                        :elements="proyectoDTO.empleadosEquipo"
-                        :call-edit="!this.empleadoAdmin ? null : editEmployeeWorkTeam"
-                        :call-delete="deleteWorkTeam"
-                        :flag-validadores-y-equipo="true"
-                    >
+                    <componente-tabla v-if="proyectoDTO.empleadosEquipo.length !== 0" :headers="workTeamHeaders"
+                      :elements="proyectoDTO.empleadosEquipo"
+                      :call-edit="!this.empleadoPL && !this.empleadoAdmin && !this.empleadoRC ? null : editEmployeeWorkTeam" :call-delete="deleteWorkTeam"
+                      :key="componentKey" :flag-validadores-y-equipo="true">
                     </componente-tabla>
                   </v-col>
                 </v-row>
-                <v-dialog
-                    content-class="rounded-xl"
-                    v-model="dialogEditEmployeeWorkTeam"
-                    persistent
-                    max-width="1000px"
-                    @click:outside="cancelEditEmpleadoEquipo"
-                >
+                <v-dialog content-class="rounded-xl" v-model="dialogEditEmployeeWorkTeam" persistent max-width="1000px"
+                  @click:outside="cancelEditEmpleadoEquipo">
                   <v-card class=" rounded-xl" color="background3">
                     <v-container>
                       <h2 class="ml-5 pt-5 pb-5">{{ $t("tEditParticipation") }}</h2>
                       <v-row class="ml-5 pt-5 pb-5">
                         <h3 class="text_light">{{ editedItem.idCiaEmpleado + ' ' }}</h3>
                         <h3 class="ml-3">{{
-                            editedItem.nombre + ' ' + editedItem.primerApellido + ' ' + editedItem.segundoApellido
-                          }}</h3>
+                          editedItem.nombre + ' ' + editedItem.primerApellido + ' ' + editedItem.segundoApellido
+                        }}</h3>
                       </v-row>
                       <v-card-text>
                         <v-form ref="formEmpleadoEquipo">
                           <v-row>
                             <v-col cols="12" sm="4" md="4">
-                              <v-text-field
-                                  outlined
-                                  class="text-field-class"
-                                  v-model="dedicationPorcentageEdit"
-                                  :label="$t('lDedicationPercentage')"
-                                  :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numerico]"
-                              ></v-text-field>
+                              <v-text-field outlined class="text-field-class" v-model="dedicationPorcentageEdit"
+                                :label="$t('lDedicationPercentage')"
+                                :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numerico]"></v-text-field>
                             </v-col>
                             <!-- fecha inicio empleado -->
                             <v-col cols="12" sm="4" md="4">
-                              <v-menu
-                                  class="px-4 ma-4"
-                                  v-model="fechaInicioEmDialogEdit"
-                                  :close-on-content-click="false"
-                                  :nude-right="40"
-                                  transition="scale-transition"
-                                  offset-y
-                                  min-width="auto"
-                              >
+                              <v-menu class="px-4 ma-4" v-model="fechaInicioEmDialogEdit" :close-on-content-click="false"
+                                :nude-right="40" transition="scale-transition" offset-y 
+                                min-width="350px">
                                 <template v-slot:activator="{ on, attrs }">
-                                  <v-text-field
-                                      outlined
-                                      class="text-field-class"
-                                      :value="setSeparatorToDatePickerDays(fechaInicioEmEdit)"
-                                      :label="$t('lStartDate')"
-                                      append-icon="mdi-calendar"
-                                      @click:append="on.click"
-                                      readonly
-                                      :rules="[rules.val.required]"
-                                      v-bind="attrs"
-                                      v-on="on"
-                                  ></v-text-field>
+                                  <v-text-field outlined class="text-field-class"
+                                    :value="setSeparatorToDatePickerDays(fechaInicioEmEdit)" :label="$t('lStartDateShort')"
+                                    append-icon="mdi-calendar" @click:append="on.click" readonly
+                                    :rules="[rules.val.required]" v-bind="attrs" v-on="on"></v-text-field>
                                 </template>
-                                <v-date-picker
-                                    v-model="fechaInicioEmEdit"
-                                    :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
-                                    :max="proyectoDTO.proyecto.fechaFin"
-                                    width="350"
-                                    locale="es-ES"
-                                    @input="fechaInicioEmDialogEdit = false"
-                                ></v-date-picker>
+                                <v-date-picker v-model="fechaInicioEmEdit"
+                                  :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
+                                  :max="proyectoDTO.proyecto.fechaFin" width="350px" locale="es-ES"
+                                  @input="fechaInicioEmDialogEdit = false"></v-date-picker>
                               </v-menu>
                             </v-col>
                             <!-- fecha fin empleado -->
                             <v-col cols="12" sm="4" md="4">
-                              <v-menu
-                                  v-model="fechaFinEmDialogEdit"
-                                  :close-on-content-click="false"
-                                  :nude-right="40"
-                                  transition="scale-transition"
-                                  offset-y
-                                  min-width="auto"
-                              >
+                              <v-menu v-model="fechaFinEmDialogEdit" :close-on-content-click="false" :nude-right="40"
+                                transition="scale-transition" offset-y 
+                                min-width="350px">
                                 <template v-slot:activator="{ on, attrs }">
-                                  <v-text-field
-                                      outlined
-                                      class="text-field-class"
-                                      :value="setSeparatorToDatePickerDays(fechaFinEmEdit)"
-                                      :label="$t('lEndDate')"
-                                      append-icon="mdi-calendar"
-                                      @click:append="on.click"
-                                      readonly
-                                      v-bind="attrs"
-                                      v-on="on"
-                                  ></v-text-field>
+                                  <v-text-field outlined class="text-field-class"
+                                    :value="setSeparatorToDatePickerDays(fechaFinEmEdit)" :label="$t('lEndDate')"
+                                    append-icon="mdi-calendar" @click:append="on.click" readonly v-bind="attrs"
+                                    v-on="on"></v-text-field>
                                 </template>
-                                <v-date-picker
-                                    v-model="fechaFinEmEdit"
-                                    locale="es-ES"
-                                    :min="fechaInicioEmEdit !== null ? fechaInicioEmEdit : proyectoDTO.proyecto.fechaInicio"
-                                    :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia: proyectoDTO.proyecto.fechaFin"
-                                    width="350"
-                                    @input="fechaFinEmDialogEdit = false"
-                                ></v-date-picker>
+                                <v-date-picker v-model="fechaFinEmEdit" locale="es-ES"
+                                  :min="fechaInicioEmEdit !== null ? fechaInicioEmEdit : proyectoDTO.proyecto.fechaInicio"
+                                  :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
+                                  width="350px" @input="fechaFinEmDialogEdit = false"></v-date-picker>
                               </v-menu>
                             </v-col>
                           </v-row>
@@ -1005,10 +631,8 @@
                           <v-btn color="primary" class="mr-2" @click="saveEditEmpleadoEquipo">
                             {{ $t("bSave") }}
                           </v-btn>
-                          <v-btn
-                              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                              @click="cancelEditEmpleadoEquipo"
-                          >
+                          <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }"
+                            @click="cancelEditEmpleadoEquipo">
                             {{ $t("bCancel") }}
                           </v-btn>
                         </v-row>
@@ -1018,42 +642,33 @@
                 </v-dialog>
               </v-card>
             </v-tab-item>
-            <!--          Pestaña de Rentabilidad-->
+            <!-- Pestaña de Rentabilidad-->
             <v-tab-item v-if="showRent">
-              <rentabilidad
-                  :key="rentabilidadKey"
-                  :masPresupuesto="masPresupuesto" @actualizarMasPresupuesto="actualizarMasPresupuesto"
-                  ref="rentabilidad"
-                  class="rounded-xl"
-                  :tab-item-rentabilidad="true"
-                  :proyecto="proyectoDTO"
-                  @addPresupuesto="addPresupuesto"
-              />
+              <rentabilidad :key="rentabilidadKey" :masPresupuesto="masPresupuesto"
+                @actualizarMasPresupuesto="actualizarMasPresupuesto" @showMoreBudget="showMoreBudget" ref="rentabilidad"
+                class="rounded-xl" :tab-item-rentabilidad="true" :proyecto="proyectoDTO"
+                @addPresupuesto="addPresupuesto" />
               <p>
-              <v-row>
-        <v-col cols="auto" class="ml-4"><span
-            class="font-weight-bold">{{ $t('tNote') }}: </span>{{ $t('lMessageRentabilidad') }}
-        </v-col>
-      </v-row>
-    </p>
+                <v-row>
+                  <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{ $t('tNote') }}: </span>{{
+                    $t('lMessageRentabilidad') }}
+                  </v-col>
+                </v-row>
+              </p>
             </v-tab-item>
-            <!--          Pestaña de Documentación-->
+            <!-- Pestaña de Documentación-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
                 <v-row class="mx-3 my-3 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tOffers") }}</h3>
-                  <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && !masPresupuesto" class="mr-3" right color="primary"
-                         @click="altaOferta"
-                  >{{ $t("bAddOffert") }}
+                  <v-btn
+                    :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && getOffers().length > 0 && !masPresupuesto && !showMoreBudgetOptions"
+                    class="mr-3" right color="primary" @click="altaOferta">{{ $t("bAddOffert") }}
                   </v-btn>
                 </v-row>
-                <v-dialog
-                    v-model="offerDialog"
-                    ref="offerDialog"
-                    persistent
-                    max-width="1000px"
-                    @click:outside="closeOffer()"
-                >
+                 <!--Dialogo Oferta-->
+                <v-dialog v-model="offerDialog" ref="offerDialog" persistent max-width="1000px"
+                  @click:outside="closeOffer()">
                   <v-form ref="formOffer">
                     <v-card tile color="background3" class="pa-3">
                       <h2 class="ml-6 pt-3">{{ $t("tOffers") }}</h2>
@@ -1061,113 +676,91 @@
                         <v-container>
                           <v-row>
                             <v-col cols="12" md="4">
-                              <v-text-field
-                                  outlined
-                                  class="text-field-class mr-4"
-                                  v-model="
-                                          numeroVersion
-                                        "
-                                  :label="$t('lVersion')"
-                                  @keypress="onlyForCurrencyMenos($event, numeroVersion)"
-
-                                  :rules="[
-                                          rules.val.required,
-                                          rules.val.noNegativeValue,
-                                        ]"
-                                  type="number"
-                                  min="0"
-                              ></v-text-field>
+                              <v-text-field outlined class="text-field-class mr-4" v-model="numeroVersion
+                                " :label="$t('lVersion')" @keypress="onlyForCurrencyMenos($event, numeroVersion)"
+                                :placeholder="$t('lRequiredPlaceholder')"
+                                :rules="[
+                                  rules.val.required,
+                                  rules.val.noNegativeValue,
+                                ]" type="number" min="0">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lVersion') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
+                              </v-text-field>
                             </v-col>
                             <v-col cols="12" md="4">
-                              <v-text-field
-                                  outlined
-                                  class="text-field-class mr-4"
-                                  v-model="
-                                          numeroRevision
-                                        "
-                                  :label="$t('lRevision')"
-                                  @keypress="onlyForCurrencyMenos($event, numeroRevision)"
-                                  :rules="[
-                                          rules.val.required,
-                                          rules.val.noNegativeValue,
-                                        ]"
-                                  type="number"
-                                  min="0"
+                              <v-text-field outlined class="text-field-class mr-4" v-model="numeroRevision
+                                " :label="$t('lRevision')" @keypress="onlyForCurrencyMenos($event, numeroRevision)"
+                                :placeholder="$t('lRequiredPlaceholder')"
+                                :rules="[
+                                  rules.val.required,
+                                  rules.val.noNegativeValue,
+                                ]" type="number" min="0">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lRevision') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
 
-                              ></v-text-field>
+                              </v-text-field>
                             </v-col>
                             <v-col cols="12" md="4">
-                              <v-autocomplete
-                                  outlined
-                                  class="text-field-class"
-                                  v-model="estadoOferta"
-                                  return-object
-                                  :items="offersStatus"
-                                  :item-text="(item) => item.nombre.toString()"
-                                  :label="$t('lState')"
-                                  :placeholder="$t('lRequiredPlaceholder')"
-                                  :rules="[rules.val.required]"
-                              >
+                              <v-autocomplete outlined class="text-field-class" v-model="estadoOferta" return-object
+                                :items="offersStatus" :item-text="(item) => item.nombre.toString()" :label="$t('lState')"
+                                :placeholder="$t('lRequiredPlaceholder')" :rules="[rules.val.required]">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lState') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
                               </v-autocomplete>
                             </v-col>
                           </v-row>
                           <v-row>
                             <v-col cols="12" md="6">
-                              <v-file-input
-                                  @change="getOfferFileName"
-                                  outlined
-                                  class="text-field-class adjuntar"
-                                  :value="currentOfferFile"
-                                  :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
-                                  :label="$t('lFile')"
-                              ></v-file-input>
+                              <v-file-input @change="getOfferFileName" outlined class="text-field-class adjuntar"
+                                :value="currentOfferFile"
+                                :placeholder="$t('lRequiredPlaceholder')"
+                                :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
+                                :label="$t('lFile')">
+                                <template v-slot:label>
+                                  <div>
+                                    {{ $t('lFile') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
+                              </v-file-input>
                             </v-col>
                             <v-col cols="12" md="6">
-                              <v-text-field
-                                  :value="autorOferta"
-                                  class="text-field-class"
-                                  outlined
-                                  readonly
-                                  :label="$t('lAuthor')"
-                                  clearable
-                                  append-icon="mdi-magnify"
-                                  @click="dialogEmpleadoSelector = true"
-                                  @click:clear="
-                                          selectedEmpleado = null;
-                                        "
-                              >
+                              <v-text-field :value="autorOferta" class="text-field-class" outlined readonly
+                                :label="$t('lAuthor')" clearable append-icon="mdi-magnify"
+                                @click="dialogEmpleadoSelector = true" @click:clear="
+                                  selectedEmpleado = null ,autorOferta=null;
+                                ">
                               </v-text-field>
                             </v-col>
                           </v-row>
-                          <empleado-selector
-                              ref="employeesSelector"
-                              :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                              :empleadoSelected.sync="selectedEmpleado"
-                              :singleSelection="true"
-                              @cancel="dialogEmpleadoSelector = false"
-                              @save="saveEmpleadoSelector"
-                              class="elevation-2"
-                          >
+                          <empleado-selector ref="employeesSelector" :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                            :empleadoSelected.sync="selectedEmpleado" :singleSelection="true" :flag-all-employees="true"
+                            @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector" class="elevation-2">
                           </empleado-selector>
                         </v-container>
                       </v-card-text>
                       <v-card-actions class="mb-5">
                         <v-row class="d-flex justificacion-botonera mr-5">
-                          <v-btn
-                              class="mr-2"
-                              color="primary"
-                              @click="selectedEmpleado = null; !setChanges ? saveOffer()
-                                          : createOffer()"
-                              :disabled="!this.numeroRevision || !this.numeroVersion || !this.estadoOferta ||
-                                                  !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 ||
-                                                   this.numeroRevision > 100 || this.numeroVersion > 100"
-                          >
+                          <v-btn class="mr-2" color="primary" @click="selectedEmpleado = null; !setChanges ? saveOffer()
+                            : createOffer()" :disabled="!this.numeroRevision || !this.numeroVersion || !this.estadoOferta ||
+                            !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 ||
+                            this.numeroRevision > 100 || this.numeroVersion > 100">
                             {{ $t("bSave") }}
                           </v-btn>
-                          <v-btn
-                              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                              @click="closeOffer()"
-                          >
+                          <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }"
+                            @click="closeOffer()">
                             {{ $t("bCancel") }}
                           </v-btn>
                         </v-row>
@@ -1177,76 +770,59 @@
                 </v-dialog>
                 <v-row class="my-3">
                   <v-col cols="12">
-                    <componente-tabla
-                        :headers="offersHeader"
-                        :elements="offers"
-                        :page.sync="page"
-                        @page-count="pageCount = $event"
-                        @downloadOfferEvent="getOfferFromLocal"
-                        :items-per-page="itemsPerPage"
-                        :call-edit="editOffer"
-                        :call-delete="confirmDeleteOffer"
-                        :call-active-item="activateOffers"
-                        :flag-ofertas="true"
-                    >
+                    <componente-tabla :headers="offersHeader" :elements="offers" :page.sync="page"
+                      @page-count="pageCount = $event" @downloadOfferEvent="getOfferFromLocal"
+                      :items-per-page="itemsPerPage" :call-edit="editOffer" :call-delete="confirmDeleteOffer"
+                      :call-active-item="activateOffers" :flag-ofertas="true">
                     </componente-tabla>
                   </v-col>
                 </v-row>
 
                 <v-row class="mx-3 my-3 mt-5 d-flex justify-space-between">
                   <h3 class="ml-3">{{ $t("tOrders") }}</h3>
-                  <v-btn
-                      class="mr-3"
-                      right
-                      color="primary"
-                      @click="altaPedido"
-                      :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 || getOffers() <= 0 || employeeIsOnlyRT "
-                  >{{ $t("bAddOrder") }}
+                  <v-btn class="mr-3" right color="primary" @click="altaPedido"
+                    :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 && (this.orders != null && this.orders.length > 0) || getOffers() <= 0">
+                    {{ $t("bAddOrder") }}
                   </v-btn>
                 </v-row>
-                <v-dialog
-                    v-model="ordersDialog"
-                    persistent
-                    max-width="1130px"
-                    @click:outside="ordersDialog = false; $refs.formOrder.reset();"
-                >
+                <!--Dialogo Pedido-->
+                <v-dialog v-model="ordersDialog" persistent max-width="1130px"
+                  @click:outside="ordersDialog = false; $refs.formOrder.reset();">
                   <v-form ref="formOrder">
                     <v-card tile color="background3" class="pa-4">
                       <v-row class="mx-3 my-3">
                         <h3 class="ml-2 mb-3">{{
-                            $t("tOrders")
-                          }}</h3>
+                          $t("tOrders")
+                        }}</h3>
                       </v-row>
                       <v-container>
-                        <v-file-input
-                            @change="getOrderFileName"
-                            outlined
-                            class="text-field-class"
-                            :value="currentOrderFile"
-                            :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
-                            :label="$t('lFile')"
-                        ></v-file-input>
+                        <v-file-input @change="getOrderFileName" outlined class="text-field-class"
+                          :value="currentOrderFile"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
+                          :label="$t('lFile')">
+                          <template v-slot:label>
+                                  <div>
+                                    {{ $t('lFile') }}
+                                    <span class="red-text">*</span>
+                                  </div>
+                                </template>
+                        
+                        </v-file-input>
                       </v-container>
                       <v-row class="mr-3 mb-3 justificacion-botonera">
-                        <v-btn
-                            class="mr-2"
-                            color="primary"
-                            @click="
-                                            !setChanges
-                                              ? saveOrder()
-                                              : createOrder()
-                                          "
-                            :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100"
-                        >
+                        <v-btn class="mr-2" color="primary" @click="
+                          !setChanges
+                            ? saveOrder()
+                            : createOrder()
+                          "
+                          :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100">
                           {{ $t("bSave") }}
                         </v-btn>
-                        <v-btn
-                            :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                            @click="
-                                            ordersDialog = false;
-                                            $refs.formOrder.reset();
-                                          "
-                        >
+                        <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="
+                          ordersDialog = false;
+                        $refs.formOrder.reset();
+                        ">
                           {{ $t("bCancel") }}
                         </v-btn>
                       </v-row>
@@ -1255,18 +831,10 @@
                 </v-dialog>
                 <v-row class="full-width">
                   <v-col cols="12">
-                    <componente-tabla
-                        :headers="ordersHeaders"
-                        :elements="orders"
-                        :page.sync="page"
-                        @downloadOrderEvent="getOrderFromLocal"
-                        @page-count="pageCount = $event"
-                        :items-per-page="itemsPerPage"
-                        :call-edit="editOrder"
-                        :call-delete="confirmDeleteOrder"
-                        :call-active-item="activateItem"
-                        :flag-pedidos="true"
-                    >
+                    <componente-tabla :headers="ordersHeaders" :elements="orders" :page.sync="page"
+                      @downloadOrderEvent="getOrderFromLocal" @page-count="pageCount = $event"
+                      :items-per-page="itemsPerPage" :call-edit="editOrder" :call-delete="confirmDeleteOrder"
+                      :call-active-item="activateItem" :flag-pedidos="true">
                     </componente-tabla>
                   </v-col>
                 </v-row>
@@ -1274,19 +842,41 @@
             </v-tab-item>
           </v-form>
         </v-tabs-items>
-        <v-row class="justificacion-botonera mr-6 my-3">
-          <v-btn
-              left
-              class="mr-3"
-              color="primary"
-              @click="saveCreateProyect"
-              :disabled="proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null"
-          >
-            {{ $t("bSave") }}
-          </v-btn>
-          <v-btn right :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancel">
-            {{ $t("bCancel") }}
-          </v-btn>
+        <v-row>
+          <v-col class="my-3">
+            <v-btn  :class="['ml-6', { btn_selector_light: !isDark, btn_selector_dark: isDark }]" @click="volver">
+              {{ $t("bReturn") }}
+            </v-btn>
+          </v-col>
+          <v-col class="justificacion-botonera mr-6 my-3">
+              <v-btn 
+                left 
+                class="mr-3" 
+                color="primary" 
+                @click="saveCreateProyect"
+                :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
+                  !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
+                  proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
+                  proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
+                  proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
+                  (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
+              >
+                {{ $t("bSave") }}
+              </v-btn>
+            <v-btn right :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="cancel">
+              {{ $t("bCancel") }}
+            </v-btn>
+          </v-col>
+        </v-row>
+        <v-row v-if="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
+                !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
+                proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
+                proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
+                proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null">
+          <v-col cols="5"></v-col>
+          <v-col>            
+            <span style="color: red">Se deben de cumplimentar los campos de los apartados "Responsables" y "Datos del Proyecto" *</span>
+          </v-col>
         </v-row>
       </v-card>
     </template>
@@ -1294,32 +884,33 @@
 </template>
 
 <script>
+import { proyectoService } from '@/services/proyectos/proyecto.service'
 import dialogAvisos from "@/components/Avisos/Dialog";
-
-
-import {proyectoService} from '@/services/proyectos/proyecto.service'
+import { lineasNegocioService } from '@/services/mantenimiento/lineasNegocio.service'
+import { imputacionesHorasService } from '@/services/ia/imputacionesHoras.service'
 import validations from '@/mixins/validations'
 import companySelector from "@/components/Selectores/CompaniaSelector";
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
-import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import {tiposProyectosService} from "@/services/mantenimiento/tipoProyectos.service";
-import {tipoDesarrolloService} from "@/services/mantenimiento/tiposDesarrollo.service";
-import {rolesService} from "@/services/mantenimiento/roles.service";
-import {estadosOfertaService} from "@/services/mantenimiento/estadosOferta.service";
-import {ofertasService} from "@/services/mantenimiento/ofertas.service";
-import {pedidosService} from "@/services/mantenimiento/pedidos.service";
-import {tipoGestorDocumentacionService} from "@/services/mantenimiento/tiposGestorDocumentacion.service";
+import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service";
+import { estadosProyectoService } from "@/services/mantenimiento/estadosProyecto.service";
+import { empleadosService } from "@/services/mantenimiento/empleados.service";
+import { tiposProyectosService } from "@/services/mantenimiento/tipoProyectos.service";
+import { tipoDesarrolloService } from "@/services/mantenimiento/tiposDesarrollo.service";
+import { rolesService } from "@/services/mantenimiento/roles.service";
+import { estadosOfertaService } from "@/services/mantenimiento/estadosOferta.service";
+import { ofertasService } from "@/services/mantenimiento/ofertas.service";
+import { pedidosService } from "@/services/mantenimiento/pedidos.service";
+import { tipoGestorDocumentacionService } from "@/services/mantenimiento/tiposGestorDocumentacion.service";
 import rentabilidad from "@/components/Proyectos/RentabilidadTab";
+//import planning from "@/components/Proyectos/PlanningTab";
 import EmpleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import ClientesSelectorWithFrontPagination from "@/components/Selectores/ClientesSelectorWithFrontPagination"
 import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
-import {companiaService} from '@/services/mantenimiento/compania.service.js';
+import { companiaService } from '@/services/mantenimiento/compania.service.js';
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteTablaSelecable from '@/components/ComponenteTablaSelecable.vue';
 import ComponenteTabla from '@/components/ComponenteTabla.vue';
-import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import { consultasRentabilidadService } from "@/services/proyectos/consultasRentabilidad.service";
 import * as path from "path";
 
 const PROPUESTA = 3;
@@ -1333,6 +924,7 @@ export default {
   components: {
     EmpleadoSelector,
     rentabilidad,
+    //planning,
     ClientesSelectorWithFrontPagination,
     proyectoSelector,
     LoadSpinner,
@@ -1340,22 +932,30 @@ export default {
     dialogAvisos,
     ComponenteTabla,
     companySelector
-    },
+  },
   data() {
     return {
+      estadoAnterior: '',
+      accedePrimeraVez: true,
+      seHaGuardado: false,
+      margin_left: "ml-3",
       masPresupuesto: false,
+      showMoreBudgetOptions: false,
+      disabledSaveOffer: true,
+      disabledSaveOrder: true,
       rentabilidadKey: 0,
       //Avisos
       stringAviso: '',
       titleAviso: '',
       icon: '',
+      outside: false,
       buttonYesOrNo: false,
       labelTextArea: '',
       flagTextArea: false,
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-      numDaysTeamWork:null,
+      numDaysTeamWork: null,
       //footer
       page: 1,
       pageCount: 0,
@@ -1365,86 +965,138 @@ export default {
       message: null,
       progressColor: "blue",
 
-      
+
       itemKey: 'idCiaEmpleado',
       tabs: null,
       disabledTabs: [false, false, false, false, false],
       creatingProject: false,
       now: null,
       empleadoAdmin: null,
-      tabItems: [  
+      empleadoPL: null,
+      empleadoRC: null,
+      menuRC: null,
+      menuPL: null,
+      menuAD: null,
+      roleEmpleado: null,
+      nombreEmpleadoLoggin: null,
+      userLogging: null,
+      editandoProyecto: false,
+      tabItems: [
         this.$t("tProyectData"),
+        //this.$t("tPlanning"),
         this.$t("tResponsible"),
         this.$t("tProyectWorkTeam"),
-        this.$t("tProyectCostEffectiveness"),
+        this.$t("tfollowUp"),
         this.$t("tProyectDocumentation"),
       ],
       rules: {
         val: validations,
         maxLength125: (value) => {
           return (
-              !value ||
-              (value && value.trim().length <= 125) ||
-              this.$t("lMaxLength125")
+            !value ||
+            (value && value.trim().length <= 125) ||
+            this.$t("lMaxLength125")
           );
         },
 
         maxLength300: (value) => {
           return (
-              !value ||
-              (value && value.trim().length <= 300) ||
-              this.$t("lMaxLength300")
+            !value ||
+            (value && value.trim().length <= 300) ||
+            this.$t("lMaxLength300")
           );
         },
 
+        /********************************************************************
+         * Modificación: se comprueba que el número no empiece por cero y   *
+         * que esté entre 0 y 100.                                          *
+         ********************************************************************/
+
         dedicationPorcentage: (value) => {
-          return (
-             value >= 1 && value <= 100 || this.$t('lBiggerThan0LessThan100')
-          )
+          if(/^(0\d+\d)$/.test(value))
+          {
+            return (this.$t('lNumeroSinCeroIzquierda'));
+          }  
+          else
+          {
+            return (
+              value >= 1 && value <= 100 || this.$t('lBiggerThan0LessThan100')
+            )
+          }
         },
         valorEntero: (value) => {
           if (/[.,]/.test(value)) {
             return this.$t('lNumeroEntero');
-            } 
-    
-},
+          }
 
-        noSpecialCharacters: (value) => {
-          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*|"<>\x00-\x1f\x7f]*[^\s\/\\?%*|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
+        },
+
+        //Valida que el texto no acabe en punto
+        notEndPoint: (value) => {
+          if (value == null || value.trim() === "") {
+            this.validName = false;
+          } else {
+            // Comprobar que no termine con un punto
+            this.validName = (!/\.$/.test(value));
+          }
           return (
-              this.validName || this.$t("lNoSpecialCharacters")
-          )
+            this.validName || this.$t("lNotEndPoint")
+          );
+        },
+
+        //Valida que no se inicie ni se finalice con un espacio
+        noStartAndEndSpaces: (value) => {
+          this.validName = value != null && (/^(?!\s).*(?<!\s)$/).test(value);
+          return (
+            this.validName || this.$t("lNoStartAndEndSpaces")
+          );
+        },
+
+        //Valida que no se introduuzcan caracteres especiales
+        noSpecialCharacters: (value) => {
+          this.validName = value != null && (/^[a-zA-Z0-9\s.ñ]+$/i).test(value);
+          return (
+            this.validName || this.$t("lNoSpecialCharactersSimple")
+          );
         },
 
         noSpecialCharactersFilename: (value) => {
           value == null ? this.validFilename = false : this.validFilename = (/^[\w\s-]+\.{1}[\w\s-]+$/).test(value.name);
           return (
-              this.validFilename || this.$t("lNotEmptyNeitherSpecialCharacters")
+            this.validFilename || this.$t("lNotEmptyNeitherSpecialCharacters")
           )
         },
 
         reservedNames: (value) => {
           value == null ? this.reservedName = false : this.reservedName = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(value);
           return (
-              this.reservedName || this.$t("lNoReservedNames")
+            this.reservedName || this.$t("lNoReservedNames")
           )
         },
 
         reservedFilenames: (value) => {
           value == null ? this.reservedFilename = false : this.reservedFilename = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(value.name);
           return (
-              this.reservedFilename || this.$t("lNoReservedNames")
+            this.reservedFilename || this.$t("lNoReservedNames")
           )
         },
 
         maxLength100: (value) => {
-          value == null ? this.maxLength100 = false : this.maxLength100 = (value.name.length <= 100);
-          return (
-              this.maxLength100 || this.$t("lMaxLength100")
-          )
+         
+          // Comprobamos si 'value' es null o undefined
+          if (value == null) {
+            this.maxLength100 = false;
+          } else {
+            if (value.name == null) {
+              this.maxLength100 = false;
+            } else {
+            // Finalmente, si 'value.name' existe, verificamos la longitud
+              this.maxLength100 = (value.name.length <= 100);
+            }
+          }
+        // Devolvemos el resultado de la validación o el mensaje de error
+        return this.maxLength100 || this.$t("lMaxLength100");
         }
-
-
       },
 
       companiaDefault: {
@@ -1467,6 +1119,7 @@ export default {
           lugar: null,
           idProyectoPadre: 0,
           idTipoGestorDocumental: null,
+          idLineaNegocio: null,
           fechaGarantia: null,
           fechaArranqueProyecto: null,
           observaciones: null,
@@ -1483,6 +1136,7 @@ export default {
       },
 
       //Variables de DATOS DEL PROYECTO
+      numDedicacion: null,
       dialogListaClientes: false,
       dialogListaCompanias: false,
       disableEstadoProyecto: true,
@@ -1498,6 +1152,7 @@ export default {
       tiposProyecto: [],
       tiposGestionDocumental: [],
       unidadesEjecucion: [],
+      lineasNegocio: [],
       fechaFinDialog: false,
       fechaInicioDialog: false,
       fechaGarantiaDialog: false,
@@ -1507,7 +1162,7 @@ export default {
       //Variables de DATOS DE PROYECTOS HIJOS
       sonProject: [],
 
-      //Variables del ususairo loggeado
+      //Variables del usuario loggeado
       userLoggedInRoles: null,
       userLoggedInIdCia: null,
       roles: [],
@@ -1524,9 +1179,18 @@ export default {
       RTDisabled: true,
 
       //Variables de EQUIPO DE TRABAJO
+      proyectoEditado: false,
       workTeamDialog: false,
       allWorkTeam: [],
       workTeamSelected: [],
+      listaEquipoSeleccionado: [],
+      listaVacia: [],
+      tamañoEquipo: [],
+      workTeamSelectedBackup: [], 
+      valDelete: [],
+      idPr: null,
+      aux : null,
+      componentKey: 0,
       workTeam: [],
       workTeamSearch: "",
       fechaInicioEmDialog: false,
@@ -1548,7 +1212,8 @@ export default {
         puesto: null,
         fechaInicio: null,
         fechaFin: null,
-        dedicacion: 0
+        dedicacion: 0,
+        estado: 0
       },
       defaultEditItem: {
         idCiaEmpleado: null,
@@ -1592,7 +1257,7 @@ export default {
       showRent: true,
       //Headers de las tablas
       offersHeader: [
-        {text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%', class: "headerTableColor"},
+        { text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%', class: "headerTableColor" },
         {
           text: this.$t('lAuthor'),
           value: 'autor',
@@ -1626,15 +1291,15 @@ export default {
           width: '15%',
           class: "headerTableColor"
         },
-        {value: 'actions', align: 'right', sortable: false, width: '10%', class: "headerTableColor"}
+        { value: 'actions', align: 'right', sortable: false, width: '10%', class: "headerTableColor" }
       ],
       headers: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '20%'},
-        {text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true, width: '80%'},
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '20%' },
+        { text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true, width: '80%' },
       ],
       headersSons: [
-        {text: 'Código', value: 'idProyecto', sortable: false, align: 'left', width: '10%', class: "headerTableColor"},
-        {text: 'Nombre', value: 'nombre', sortable: false, align: 'left', width: '12%', class: "headerTableColor"},
+        { text: 'Código', value: 'idProyecto', sortable: false, align: 'left', width: '10%', class: "headerTableColor" },
+        { text: 'Nombre', value: 'nombre', sortable: false, align: 'left', width: '12%', class: "headerTableColor" },
         {
           text: 'Estado',
           value: 'estadoProyecto.nombre',
@@ -1675,7 +1340,7 @@ export default {
           width: '15%',
           class: "headerTableColor"
         },
-        {text: 'Fecha fin', value: 'fechaFin', sortable: true, align: 'left', width: '15%', class: "headerTableColor"},
+        { text: 'Fecha fin', value: 'fechaFin', sortable: true, align: 'left', width: '15%', class: "headerTableColor" },
         {
           text: 'Fecha Garantía',
           value: 'fechaGarantia',
@@ -1704,10 +1369,10 @@ export default {
           width: '78%',
           class: "headerTableColor"
         },
-        {value: 'actions', align: 'right', sortable: false, width: '10%', class: "headerTableColor"}
+        { value: 'actions', align: 'right', sortable: false, width: '10%', class: "headerTableColor" }
       ],
       workTeamHeaders: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', class: "headerTableColor"},
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', class: "headerTableColor" },
         {
           text: this.$t('lName'),
           value: 'fullName',
@@ -1716,7 +1381,7 @@ export default {
           filterable: true,
           class: "headerTableColor"
         },
-        {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, class: "headerTableColor"},
+        { text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, class: "headerTableColor" },
         {
           text: this.$t('lDedicationPercentage'),
           value: 'dedicacion',
@@ -1724,14 +1389,14 @@ export default {
           sortable: false,
           class: "headerTableColor"
         },
-        {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, class: "headerTableColor"},
-        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, class: "headerTableColor"},
-        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, class: "headerTableColor"},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, class: "headerTableColor"},
+        { text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, class: "headerTableColor" },
+        { text: this.$t('lStartDateShort'), value: 'fechaInicio', align: 'left', sortable: false, class: "headerTableColor" },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, class: "headerTableColor" },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, class: "headerTableColor" },
 
       ],
       ordersHeaders: [
-        {text: this.$t('lOrder'), value: 'uri', sortable: true, align: 'left', width: '45%', class: "headerTableColor"},
+        { text: this.$t('lOrder'), value: 'uri', sortable: true, align: 'left', width: '45%', class: "headerTableColor" },
         {
           text: this.$t('lAuthor'),
           value: 'autor',
@@ -1741,24 +1406,29 @@ export default {
           width: '45%',
           class: "headerTableColor"
         },
-        {value: 'actions', align: 'right', sortable: false, width: '10%', class: "headerTableColor"}
+        { value: 'actions', align: 'right', sortable: false, width: '10%', class: "headerTableColor" }
       ],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
-      employeeIsOnlyRT: false,
-      employeeIsAdmin : false, 
+      // employeeIsOnlyRT: false,
+      employeeIsAdmin: false,
     }
   },
-  watch: {
-    ordersDialog(newValue) {
-      if (!newValue) {
-        this.$refs.formOrder.currentOrderFile = ""
-      }
-    }
-  },
+
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
+    showMoreBudget(valor) {
+      this.showMoreBudgetOptions = valor;
+    },
+    getLineasNegocio(unidadEjecucion) {
+      lineasNegocioService.getAllLineasNegocio(unidadEjecucion).then(response => {
+        this.lineasNegocio = response.data
+      })
+    },
     actualizarMasPresupuesto(valor) {
       this.masPresupuesto = valor;
     },
@@ -1768,41 +1438,59 @@ export default {
     desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
+
+    /************************************************
+     * Modificación: si se introduce un número que  *
+     * empiece por cero, no se permitirá escribir   *
+     * hasta borrar dicho número. Se mostrará un    *
+     * mensaje informativo en rojo.                 *
+     ************************************************/
+
     onlyForCurrency($event, item) {
-        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
-            $event.preventDefault();
-            }
+    
+      if(/^(0\d+)$/.test(item + $event.key))
+      {
+        $event.preventDefault();
+      }
+      else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+        $event.preventDefault();
+      }
+      else{
+        if(item + $event.key > 100 || /^(100.)$/.test(item + $event.key)){
+          $event.preventDefault();
+        }
+      }
     },
     onlyForCurrencyMenos($event, item) {
-        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 3)) {
-            $event.preventDefault();
-            }
+      if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 3)) {
+        $event.preventDefault();
+      }
     },
 
     nextDay(date) {
-    const nextDate = new Date(date);
-    nextDate.setDate(nextDate.getDate() + 1);
-    return nextDate.toISOString().split('T')[0];
-  },
+      const nextDate = new Date(date);
+      nextDate.setDate(nextDate.getDate() + 1);
+      return nextDate.toISOString().split('T')[0];
+    },
     addPresupuesto(plusBudget, newFinalDate) {
       if (newFinalDate !== undefined && plusBudget !== undefined) {
         if (newFinalDate < this.proyectoDTO.proyecto.fechaFin) {
           this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWarningNewProjectEndDate'), true, true)
           this.$refs.modalDialog.popUpPromise()
-              .then((result) => {
-                if (result.isConfirmed) {
-                  this.message = this.$t('lUpdatingProfitability')
-                  this.activarSpinner()
-                  //Obtengo la lista de fechas de los meses que se van a eliminar la rentabilidad
-                  let monthsDeleted = this.getMonthsDeleted(newFinalDate, this.proyectoDTO.proyecto.fechaFin)
-                  consultasRentabilidadService.deleteRentabilidadEjecucionMonth(monthsDeleted, this.proyectoDTO.proyecto.idProyecto)
-                } else {
-                  return
-                }
+            .then((result) => {
+              if (result.isConfirmed) {
                 this.message = this.$t('lUpdatingProfitability')
-                this.packedData(plusBudget, newFinalDate)
-                this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
-              })
+                this.activarSpinner()
+                //Obtengo la lista de fechas de los meses que se van a eliminar la rentabilidad
+                let monthsDeleted = this.getMonthsDeleted(newFinalDate, this.proyectoDTO.proyecto.fechaFin)
+                consultasRentabilidadService.deleteRentabilidadEjecucionMonth(monthsDeleted, this.proyectoDTO.proyecto.idProyecto)
+              } else {
+                return
+              }
+              this.message = this.$t('lUpdatingProfitability')
+              this.packedData(plusBudget, newFinalDate)
+              this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
+            })
         } else {
           this.activarSpinner()
           this.packedData(plusBudget, newFinalDate)
@@ -1810,10 +1498,11 @@ export default {
         }
       }
     },
+
     packedData(plusBudget, newFinalDate) {
       //Actualización del valor de la oferta
       this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta =
-          parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
+        parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
       //Guardado de la oferta
       this.$refs.rentabilidad.saveEstadosOferta()
 
@@ -1823,25 +1512,24 @@ export default {
       //Guardado de los datos de rentabilidad
       //this.$refs.rentabilidad.saveEjecuciones()
 
-
       //Actualización del proyecto
       proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
-          .then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            this.$refs.rentabilidad.showEditPresupuesto = false
-            this.$refs.rentabilidad.plusBudget = ''
-            this.$refs.rentabilidad.newFinalDate = ''
-            this.$refs.rentabilidad.resetData()
-    
+        .then(() => {
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+          this.$refs.rentabilidad.showEditPresupuesto = false
+          this.$refs.rentabilidad.plusBudget = ''
+          this.$refs.rentabilidad.newFinalDate = ''
+          this.$refs.rentabilidad.resetData()
 
-          }).catch((error) => {
 
-        this.gestionAvisos('error', this.$t('tErrorAlert'),
+        }).catch((error) => {
+
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
-      })
-          .finally(() => {
-            this.desactivarSpinner()
-          })
+        })
+        .finally(() => {
+          this.desactivarSpinner()
+        })
 
     },
     getMonthsDeleted(newFinalDate, finalDate) {
@@ -1889,18 +1577,19 @@ export default {
 
       return dateList
     },
-    gestionAvisos(icon, title, message, persistent, buttons) {
+    gestionAvisos(icon, title, message, persistent, buttons, outside = false) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
+      this.outside = outside
       this.flagTextArea = false
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+        this.$refs.modalDialog.popUp() : ''
     },
     proveProgressDegree(ejecuciones) {
-     
+
       let sumGradoAvance = 0
       for (let month in ejecuciones) {
         for (let cell of ejecuciones[month]) {
@@ -1917,30 +1606,60 @@ export default {
     },
     getDefaultCompany() {
       companiaService.getCompaniaDefault()
-          .then((response) => {
-            this.companiaDefault.idCompania = response.data.idCompania
-            this.companiaDefault.nombre = response.data.nombre
-            this.proyectoDTO.proyecto.idCompania = response.data.idCompania     // Si no se selecciona ninguna compañia por defecto, es FUTURE SPACE.
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.companiaDefault.idCompania = response.data.idCompania
+          this.companiaDefault.nombre = response.data.nombre
+          this.proyectoDTO.proyecto.idCompania = response.data.idCompania     // Si no se selecciona ninguna compañia por defecto, es FUTURE SPACE.
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     getUserLoggedInRolesAndIdCia() {
+
+      /*********************************************************************************
+       * Modificación: en "userLogging" se guarda el usuario que se ha conectado y se  *
+       * añade a las comprobaciones el método "checkRC" para comprobar si es RC.       *
+       *********************************************************************************/
+
       let user = JSON.parse(this.$store.getters.user)
+      this.userLogging = user 
       this.userLoggedInRoles = user.roles
       this.userLoggedInIdCia = user.idCiaEmpleado
       this.getUserRoles()
       this.checkUserRoles()
       this.checkAdmin()
+      this.checkRC();
+      this.checkPL();
     },
-    checkAdmin(){
-      if( this.roles.includes('ROLE_ADMIN') ){
+    checkAdmin() {
+      if (this.roles.includes('ROLE_ADMIN')) {
         this.empleadoAdmin = true
       }
-      else{
+      else {
         this.empleadoAdmin = false
+      }
+    },
+    checkPL() {
+      if (this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.empleadoPL = true
+      }
+      else {
+        this.empleadoPL = false
+      }
+    },
+
+    /*****************************************************************************
+     * Modificación: método que comprueba si el usuario se ha conectado como RC  *
+     *****************************************************************************/
+
+    checkRC() {
+      if (this.roles.includes('ROLE_RESP_COMERCIAL')) {
+        this.empleadoRC = true
+      }
+      else {
+        this.empleadoRC = false
       }
     },
     getUserRoles() {
@@ -1948,47 +1667,88 @@ export default {
         this.roles[index] = this.userLoggedInRoles[index].nombre;
       });
     },
-    isOnlyRT() {
-      if (this.roles !== undefined) {
-        //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
-        this.employeeIsOnlyRT = this.roles.includes("ROLE_JEFE_PROYECTO") &&
-            !this.roles.includes("ROLE_ADMIN") &&
-            !this.roles.includes("ROLE_RESP_COMERCIAL") &&
-            !this.roles.includes("ROLE_DIRECTOR");
-      } else {
-        this.employeeIsOnlyRT = false
-      }
-    },
+    // isOnlyRT() {
+    //   if (this.roles !== undefined) {
+    //     //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
+    //     this.employeeIsOnlyRT = this.roles.includes("ROLE_JEFE_PROYECTO") &&
+    //       !this.roles.includes("ROLE_ADMIN") &&
+    //       !this.roles.includes("ROLE_RESP_COMERCIAL") &&
+    //       !this.roles.includes("ROLE_DIRECTOR");
+    //   } else {
+    //     this.employeeIsOnlyRT = false
+    //   }
+    // },
     checkUserRoles() {
       if (this.roles.includes("ROLE_ADMIN") || this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRT ||
-          this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRC) {
+        this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRC) {
         this.showRentabilidad = true
       }
     },
-    estadosProyectoSinRentabilidadRC(proyecto){
-      const valueToRemove = this.estadosProyecto[3]; 
-      const estadosProyectoRcSinRentabilidad = this.estadosProyecto.filter(element => element !== valueToRemove);
-      if( this.$route.params.originView === 'responsableComercial' && this.proyectoDTO.proyecto.idEstadoProyecto === 4 && proyecto.estadoRentabilidad === undefined){
-          return estadosProyectoRcSinRentabilidad
+
+    //Método que muestra los estados de los proyectos según el rol de empleado y el estado actual del proyecto
+    estadosProyectoRoles(estadoActual) {
+      //Estados siguientes al actual que se pueden ver en el combo de estados
+      const estadosSiguientes = {
+        3: [4, 6, 7],     // PROPUESTA -> ACUERDO, PEDIDO, CIERRE
+        4: [6, 5],        // ACUERDO -> PEDIDO, PERDIDA
+        6: [352, 351],    // PEDIDO -> GARANTIA, FINALIZADO
+        352: [351]        // GARANTIA -> FINALIZADO
+      };
+
+      //Verificar si el usuario es Administración y/o RRHH solo
+      if(sessionStorage.getItem('admin') && !sessionStorage.getItem('director')){
+        const estadoAnterior = this.getEstadoAnterior(estadoActual)
+        if(estadoAnterior && estadosSiguientes[estadoActual]){
+          //Devuelve el estado actual, los siguientes y anteriores
+          return this.estadosProyecto.filter(estado => 
+                [estadoActual, ...estadoAnterior, ...estadosSiguientes[estadoActual]].includes(estado.idEstadoProyecto));
+        } else if(estadoAnterior == undefined && estadosSiguientes[estadoActual]){
+          //Si no hay anteriores, devuelve el estado actual y siguientes
+          return this.estadosProyecto.filter(estado => 
+                                    [estadoActual, ...estadosSiguientes[estadoActual]].includes(estado.idEstadoProyecto));
+        } else {
+          //Si no hay siguientes, devuelve el estado actual y anteriores
+          return this.estadosProyecto.filter(estado => [estadoActual, ...estadoAnterior].includes(estado.idEstadoProyecto));
+        }
+      } else if(sessionStorage.getItem('responsableTecnico') || sessionStorage.getItem('responsableComercial') 
+              || sessionStorage.getItem('director')){
+        //Si no es rol admin devuelve el estado actual y los siguientes
+        if(estadosSiguientes[estadoActual]){
+          return this.estadosProyecto.filter(estado => 
+                [estadoActual, ...estadosSiguientes[estadoActual]].includes(estado.idEstadoProyecto));
+        } else {
+          //Si no hay estado siguientes devolvemos solo el estado actual
+          return this.estadosProyecto.filter(estado => estado.idEstadoProyecto === estadoActual);
+        }
       }
-      else{
-      return this.estadosProyecto
-      }
+    },
+
+    //Método que devuelve los estados anteriores dependiendo del estado actual en el cual se encuentra el proyecto
+    getEstadoAnterior(estadoActual){
+      const estadosInversos = {
+        4: [3],         //ACUERDO -> PROPUESTA
+        6: [4, 7],      //PEDIDO -> PROPUESTA, ACUERDO
+        351: [352],     //FINALIZADO -> GARANTIA
+        7: [3],         //CIERRE -> PROPUESTA
+        5: [4],         //PERDIDA -> ACUERDO
+        352: [6]        //GARANTIA -> PEDIDO
+      };
+      return estadosInversos[estadoActual];
     },
 
     saveClienteSelector(cliente) {
       this.dialogListaClientes = false
       cliente != null ?
-          this.proyectoDTO.proyecto.cliente = cliente :
-          this.proyectoDTO.proyecto.cliente = null
+        this.proyectoDTO.proyecto.cliente = cliente :
+        this.proyectoDTO.proyecto.cliente = null
       this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
       this.clienteSelected = cliente.nombre
     },
     saveCompaniaSelector(compania) {
       this.dialogListaCompanias = false
       compania != null ?
-          this.proyectoDTO.proyecto.compania = compania :
-          this.proyectoDTO.proyecto.compania = this.companiaDefault
+        this.proyectoDTO.proyecto.compania = compania :
+        this.proyectoDTO.proyecto.compania = this.companiaDefault
       if (compania == null) {
         this.proyectoDTO.proyecto.compania = this.companiaDefault
       }
@@ -1999,11 +1759,12 @@ export default {
     },
     saveEmpleadoSelector(empleado) {
       if (empleado[0] !== null && empleado[0] !== undefined) {
+        
         this.selectedEmpleado = empleado[0]
         this.autorOferta = empleado[0].idCiaEmpleado + ' - ' +
-            empleado[0].nombre + ' ' +
-            empleado[0].primerApellido + ' ' +
-            empleado[0].segundoApellido
+          empleado[0].nombre + ' ' +
+          empleado[0].primerApellido + ' ' +
+          empleado[0].segundoApellido
       } else {
         this.selectedEmpleado = null
         this.autorOferta = null
@@ -2025,138 +1786,295 @@ export default {
         this.nombreProyectoPadreCompuesto = ''
       }
     },
+
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
-          .then((response) => {
-            this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto,response.data.proyecto.idEstadoProyecto)
-            this.proyectoDTO = response.data
-            this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-            this.offers = this.proyectoDTO.ofertas
-            this.orders = this.proyectoDTO.pedidos
-            this.validatorsSelected = this.proyectoDTO.validadores
-            this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
-            this.nombreProyectoPadreCompuesto = ('{} - {}', this.proyectoDTO.proyecto.idProyectoPadre.toString(), this.proyectoDTO.proyecto.nombreProyectoPadre)
-            this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
-            this.companiaSelected = this.proyectoDTO.proyecto.nombreCompania
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
-    },
-    getEstadosProyecto() {
+        .then((response) => {
+
+          this.editandoProyecto = true //Se activa el flag que identifica si se está editando el proyecto.
+          this.creatingProject = false
+
+          /************************************************************************************************************
+           * Modificación: se ha optado por dejar de utilizar la función "verificarSiTieneRentabilidad" debido a que  *
+           * se estaban mezclando indevidamente los contenidos de las pestañas.                                       *
+           ************************************************************************************************************/
+
+          //this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto, response.data.proyecto.idEstadoProyecto)
+          this.getLineasNegocio(response.data.proyecto.idUnidadEjecucion)
+          this.proyectoDTO = response.data
+
+          let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+
+          if(this.proyectoDTO.proyecto.fechaGarantia == null)
+          {
+              f = this.proyectoDTO.proyecto.fechaFin
+          }
+          else
+          {
+              f = this.proyectoDTO.proyecto.fechaGarantia
+          }
+
+          this.proyectoDTO.empleadosEquipo[0].fechaFin = f
+          this.proyectoDTO.empleadosEquipo[0].fechaInicio = this.proyectoDTO.proyecto.fechaInicio
+
+          this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+
+          // ---> Nota: para el equipo de trabajo se crea una copia de seguridad para el caso de cancelar edición, así 
+          //se vuelve a guardar el equipo de trabajo original del proyecto.
+          this.workTeamSelectedBackup = JSON.parse(JSON.stringify(this.proyectoDTO.empleadosEquipo))
+          
+          this.tamañoEquipo = this.workTeamSelected.length
+          this.idPr = response.data.proyecto.idProyecto
+          this.offers = this.proyectoDTO.ofertas
+          this.orders = this.proyectoDTO.pedidos
+          this.validatorsSelected = this.proyectoDTO.validadores
+          this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
+          this.nombreProyectoPadreCompuesto = ('{} - {}', this.proyectoDTO.proyecto.idProyectoPadre.toString(), this.proyectoDTO.proyecto.nombreProyectoPadre)
+          this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
+          this.companiaSelected = this.proyectoDTO.proyecto.nombreCompania
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+          this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+      },
+
+      getEstadosProyecto() {
       let filteredActive = true;
       estadosProyectoService.retrieveEstadosProyectoList(filteredActive)
+        .then((response) => {
+          this.estadosProyecto = response.data
+          // for (let i = 0; i < response.data.length; i++) {
+          //   let estado = response.data[i].idEstadoProyecto
+          //   if (estado == 3 || estado == 4 || estado == 6 || estado == 351 || estado == 5 || estado == 7 || estado == 352) {
+          //     this.estadosProyecto.push(response.data[i])
+          //   }
+          // }
+
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
+
+    updateOfferList(){
+      return new Promise((resolve, reject) => {
+        proyectoService.retrieveProjectInfo(this.proyectoDTO.proyecto.idProyecto)
           .then((response) => {
-
-            for(let i=0; i<response.data.length; i++){
-                let estado = response.data[i].idEstadoProyecto
-                if( estado == 3 || estado == 4 || estado == 6 || estado == 351 || estado == 5 || estado == 7 || estado == 352){
-                  this.estadosProyecto.push( response.data[i] )
-                }
-              }
-
+          this.proyectoDTO.ofertas = response.data.ofertas
+          this.proyectoDTO.pedidos = response.data.pedidos
+          this.offers = this.proyectoDTO.ofertas
+          this.orders = this.proyectoDTO.pedidos
+          resolve(); // Resuelve la promesa cuando se haya completado la actualización
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          reject(error); // Rechaza la promesa en caso de error
           })
-    },
+        })
+		},
+
     getEU() {
       this.unidadesEjecucion = [];
       let filteredActive = true;
       unidadesEjecucionService.getEU(filteredActive)
-          .then((response) => {
-            this.unidadesEjecucion = response.data
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.unidadesEjecucion = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     getAllResponsablesComerciales() {
       this.responsablesComerciales = []
       empleadosService.getRcs()
-          .then((response) => {
-            this.responsablesComerciales = response.data
+        .then((response) => {
+          //this.responsablesComerciales = response.data
 
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+          /************************************************************************
+           * Modificación: para conseguir precargar el empleado en el combo de RC *
+           * se comprueba si es RC, en caso contrario, el combo tendrá el         *
+           * funcionamiento habitual de pulsar y desplegar la lista.              *
+           ************************************************************************/
+
+          if((this.menuRC))
+          {
+            for(let i=0; i<response.data.length; i++)
+            {
+              if(response.data[i].nombre == this.userLogging.nombre
+                 && response.data[i].primerApellido == this.userLogging.primerApellido
+                 && response.data[i].segundoApellido == this.userLogging.segundoApellido)
+              {
+                this.responsablesComerciales = response.data[i]
+                this.proyectoDTO.proyecto.idCiaRC = response.data[i].idCiaEmpleado //Se coge aquí el "idCiaRC" para que permita crear el proyecto,...
+                                                                                  //...porque sino, avisa de que no hay RC.
+              }
+            }
+          }
+          else
+          {
+            this.responsablesComerciales = response.data
+          }
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     getAllResponsablesTecnicos() {
       this.responsablesTecnicos = []
       empleadosService.getRts()
-          .then((response) => {
-            this.responsablesTecnicos = response.data
+        .then((response) => {
+          //this.responsablesTecnicos = response.data
 
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+          /*******************************************************************
+           * Modificación: se comprueba si el usuario es RT y se registra su *
+           * fecha fin junto al objeto para guardarlo en la lista de equipos *
+           * de trabajo. En caso contrario, al no ser RC, el combo tendrá su *
+           * funcionamiento habitual de pulsar y desplegar la lista.         *
+           *******************************************************************/
+
+          if((this.menuPL)) 
+          {
+            for(let i=0; i<response.data.length; i++)
+            {
+              if(response.data[i].nombre == this.userLogging.nombre
+                 && response.data[i].primerApellido == this.userLogging.primerApellido
+                 && response.data[i].segundoApellido == this.userLogging.segundoApellido)
+              {
+
+                if(this.creatingProject)
+                {
+                  this.responsablesTecnicos = response.data[i]
+                  this.proyectoDTO.proyecto.idCiaRT = response.data[i].idCiaEmpleado
+                  this.proyectoDTO.proyecto.idCiaSegundoRT = response.data[i].idCiaEmpleado
+                }
+                else
+                {
+                  this.responsablesTecnicos = response.data
+                }
+
+                let date = new Date()
+                let day = date.getDate()
+                let month = date.getMonth() + 1
+                let year = date.getFullYear()
+
+                let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+
+                if(this.proyectoDTO.proyecto.fechaGarantia == null)
+                {
+                    f = this.proyectoDTO.proyecto.fechaFin
+                }
+                else
+                {
+                    f = this.proyectoDTO.proyecto.fechaGarantia
+                }
+
+                let empleadoEncontrado = {
+                idCiaEmpleado: response.data[i].idCiaEmpleado,
+                nombre: response.data[i].nombre,
+                primerApellido: response.data[i].primerApellido,
+                segundoApellido: response.data[i].segundoApellido,
+                oficina: null,
+                puesto: response.data[i].puesto,
+                dedicacion: 10,
+                fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
+                fechaFin:  this.parseDate(f),
+                estado: 3
+              }
+
+              this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
+              }
+            }
+          }
+          else
+          {
+            this.responsablesTecnicos = response.data
+          }
+          if(this.editandoProyecto) // Para evitar que salga doble el RT en la tabla del Equipo de Trabajo.
+          {
+            this.cancelWorkTeam()
+          }
+          this.forceRerender()
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
- 
+
     getProjectTypes() {
       this.tiposProyecto = []
       let filterActive = true;
       tiposProyectosService.retrieveTiposProyectos(filterActive)
-          .then((response) => {
-            this.tiposProyecto = response.data
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.tiposProyecto = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     getAllTiposDesarrollo() {
       let filterActive = true
       tipoDesarrolloService.getAllTiposDesarrollo(filterActive)
-          .then((response) => {
-            this.tiposDesarrollo = response.data
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.tiposDesarrollo = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     getAllTiposGestorDocumentacion() {
       tipoGestorDocumentacionService.getAllTiposGestorDocumentacion()
-          .then((response) => {
-            this.tiposGestionDocumental = response.data
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.tiposGestionDocumental = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     getAllValidators() {
       this.allValidators = []
       proyectoService.getEmpleadosCanBeValidators().then((response) => {
         this.allValidators = response.data
         let indexRT = this.allValidators.findIndex(empleado => empleado.idCiaEmpleado ===
-            this.proyectoDTO.proyecto.idCiaRT)
+          this.proyectoDTO.proyecto.idCiaRT)
         if (indexRT !== -1) {
           this.allValidators.splice(indexRT, 1)
         }
 
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
     getOffersStatus() {
       this.offersStatus = []
       estadosOfertaService.getAllEstadosOferta(true)
-          .then((response) => {
-            this.offersStatus = response.data
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.offersStatus = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
+    getOffersStatusAlta() {
+      this.offersStatus = []
+      estadosOfertaService.getAllEstadosOfertaAlta()
+        .then((response) => {
+          this.offersStatus = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     getSonsProjects() {
       if (this.$route.params.id === undefined) {
@@ -2164,71 +2082,93 @@ export default {
         return
       }
       proyectoService.getSonProjects(this.$route.params.id)
-          .then((response) => {
-            this.sonProject = response.data
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.sonProject = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     selectRT() {
-        let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
-            empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
-            
+      let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
+        empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+      if (indexRT !== -1) {
+        this.proyectoDTO.validadores.splice(indexRT, 1)
+      }
+      
+      if (this.lastRTidCiaBeforeChange !== null && this.proyectoDTO.empleadosEquipo !== null) {
+
+        indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
+          empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
+
         if (indexRT !== -1) {
-          this.proyectoDTO.validadores.splice(indexRT, 1)
+          this.proyectoDTO.empleadosEquipo.splice(indexRT, 1)
         }
-        if (this.lastRTidCiaBeforeChange !== null && this.proyectoDTO.empleadosEquipo !== null) {
-          
-          indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
-              empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
-              
-          if (indexRT !== -1) {
-            this.proyectoDTO.empleadosEquipo.splice(indexRT, 1)
+
+      }
+      this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
+      if (this.proyectoDTO.empleadosEquipo === null) {
+        this.proyectoDTO.empleadosEquipo = []
+      }
+      if (this.proyectoDTO.proyecto.idCiaRT !== undefined && this.proyectoDTO.proyecto.idCiaRT !== null) {
+        let date = new Date()
+        let day = date.getDate()
+        let month = date.getMonth() + 1
+        let year = date.getFullYear()
+        let indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
+          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+        if (indexRT === -1) {
+
+          /********************************************************************************************
+           * Modificación: se ha puesto por defecto que el Jefe de Proyecto y el Responsable Técnico  *
+           * tengan un 10% de dedicación y su fecha fin sea la de fin de proyecto.                    *
+           ********************************************************************************************/
+          /********************************************************************************************
+           * Modificación: se actualiza que la fecha fin sea la de garantia, en caso de que no haya   *
+           * fecha de garantía, se asignará la de fin de proyecto.                                    *
+           ********************************************************************************************/
+
+          let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+
+          if(this.proyectoDTO.proyecto.fechaGarantia == null)
+          {
+              f = this.proyectoDTO.proyecto.fechaFin
+          }
+          else
+          {
+              f = this.proyectoDTO.proyecto.fechaGarantia
           }
 
-        }
-        this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
-        if (this.proyectoDTO.empleadosEquipo === null) {
-          this.proyectoDTO.empleadosEquipo = []
-        }
-        if (this.proyectoDTO.proyecto.idCiaRT !== undefined && this.proyectoDTO.proyecto.idCiaRT !== null) {
-          let date = new Date()
-          let day = date.getDate()
-          let month = date.getMonth() + 1
-          let year = date.getFullYear()
-          let indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
-              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
-          if (indexRT === -1) {
-            
-            for (const empleado of this.responsablesTecnicos) {
-              if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
-                let empleadoEncontrado = {
-                  idCiaEmpleado: empleado.idCiaEmpleado,
-                  nombre: empleado.nombre,
-                  primerApellido: empleado.primerApellido,
-                  segundoApellido: empleado.segundoApellido,
-                  oficina: null,
-                  puesto: empleado.puesto,
-                  dedicacion: 0,
-                  fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
-                  fechaFin: null
-                }
-                
-                this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
-                
-                this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+          for (const empleado of this.responsablesTecnicos) {
+            if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
+              let empleadoEncontrado = {
+                idCiaEmpleado: empleado.idCiaEmpleado,
+                nombre: empleado.nombre,
+                primerApellido: empleado.primerApellido,
+                segundoApellido: empleado.segundoApellido,
+                oficina: null,
+                puesto: empleado.puesto,
+                dedicacion: 10,
+                fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
+                fechaFin:  this.parseDate(f),
+                estado: 3
               }
+
+              this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
+
+              this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+              this.tamañoEquipo = this.workTeamSelected.length
             }
           }
         }
-        this.getAllValidators()
-        if(this.creatingProject == true){
-          this.proyectoDTO.proyecto.idCiaSegundoRT = this.proyectoDTO.proyecto.idCiaRT
-        }
+      }
+      this.getAllValidators()
+      if (this.creatingProject == true) {
+        this.proyectoDTO.proyecto.idCiaSegundoRT = this.proyectoDTO.proyecto.idCiaRT
+      }
     },
-    selectRT2(){
+    selectRT2() {
 
     },
     /*RESPONSABLES*/
@@ -2246,60 +2186,127 @@ export default {
       this.validatorsSelected = this.proyectoDTO.validadores
     },
     deleteValidator(item) {
+
+      /*************************************************************************************************************
+       * Modificación: se guardan los validadores en una copia de seguridad para que cuando se de el caso de que   *
+       * el usuario cancele los cambios, se vuelvan a guardar los originales que tenía el proyecto.                *
+       *************************************************************************************************************/
+
+      let validatorDelete = item
+      this.valDelete.push(item.idCiaEmpleado) // ---> Nota: se crea una copia de seguridad con los validadores eliminados (por si el usuario cancela).
       let index = this.proyectoDTO.validadores.indexOf(item)
       this.proyectoDTO.validadores.splice(index, 1)
       this.validatorsSelected = this.proyectoDTO.validadores
+
+      proyectoService.deleteValidator(validatorDelete.idCiaEmpleado, this.idPr)
+              .then((response) => {
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
     },
 
     /*EQUIPO DE TRABAJO*/
     getAllWorkTeam() {
       this.allWorkTeam = []
       rolesService.retrieveRolesExcept(8)
-          .then((response) => {
-            this.allWorkTeam = response.data
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+        .then((response) => {
+          this.allWorkTeam = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     saveEquipo(equipo) {
-      this.workTeamSelected = equipo
-      
+
+      if(this.aux == null)
+      {
+        /*****************************************************************************************
+         * Modificación: el hijo (ComponenteTablaSelecable) envía los empleado/s                 *
+         * seleccionados. Se realiza el guardado de estos en la lista "listaEquipoSeleccionado"  *
+         *****************************************************************************************/
+
+        this.listaEquipoSeleccionado = equipo // ---> Nota: que únicamente almacene todos los empleados para luego guardarlos en "saveWorkTeam()".
+      }
+      else
+      {
+        this.aux = null
+      }    
     },
     saveWorkTeam() {
-      
+
       if (this.$refs.formWorkTeam.validate()) {
-        for (const empleado of this.workTeamSelected) {
-          let emAux = empleado
+        for(let i=0; i<this.listaEquipoSeleccionado.length; i++) //Se recorre la lista de los empleados seleccionados...
+        {          
+            let emAux = this.listaEquipoSeleccionado[i]
+            
+        //for (const empleado of this.workTeamSelected) {
+          //let emAux = empleado
+          /*this.listaEquipo.push(emAux)
           let indexEmSelected = this.proyectoDTO.empleadosEquipo.findIndex(empleadoE =>
-              empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
+            empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
           )
-          if (indexEmSelected === -1) {
+          if (indexEmSelected === -1) {*/
             emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
             emAux.fechaFin = this.parseDate(this.fechaFinEm)
             emAux.dedicacion = this.dedicationPorcentage
+            emAux.estado = 0 //...se crea el objeto con todos sus campos...
 
-            this.proyectoDTO.empleadosEquipo.push(emAux)
-          }
-        }
-        this.proyectoDTO.empleadosEquipo = this.workTeamSelected
-        this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
+            this.workTeamSelected.push(emAux) //...y se guarda en la lista definitiva.            
+            this.proyectoDTO.empleadosEquipo = this.workTeamSelected            
+            this.aux = 1            
+          }//}
+        //}
+        //this.listaEquipo.concat(this.workTeamSelected)
+        //this.proyectoDTO.empleadosEquipo = this.workTeamSelected
+        this.workTeamSelectedBackup = this.workTeamSelected
+        this.tamañoEquipo = this.workTeamSelected.length
+        //this.listaEquipoSeleccionado = this.workTeamSelected
+        //this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
         this.closeSaveEquipoTrabajo()
+        this.forceRerender()
       }
     },
+
+    //Editar Empleado del Equipo de Trabajo.
     saveEditEmpleadoEquipo() {
-      
+
+      const equipoAuxiliar = this.workTeamSelectedBackup
+
       if (this.$refs.formEmpleadoEquipo.validate()) {
         let empleadoEdit = this.proyectoDTO.empleadosEquipo.find(empleado =>
-            empleado.idCiaEmpleado === this.editedItem.idCiaEmpleado)
-        if (empleadoEdit !== null) {
-          empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit)
-          empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit)
+          empleado.idCiaEmpleado === this.editedItem.idCiaEmpleado)
+        if (empleadoEdit !== null) {      
+         
+          empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit) //Se guardan los datos nuevos para poder actualizar la tabla...
+          empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit)      //...ya que de no hacerlo aquí, no se actualiza.
           empleadoEdit.dedicacion = this.dedicationPorcentageEdit
-          this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1)
-          this.proyectoDTO.empleadosEquipo.push(empleadoEdit)
+          empleadoEdit.estado = 0
+
+          let indice = 0 // ---> Nota: dicha variable se utiliza para que no replique en la tabla el empleado editado y aparezca dos veces.
+          this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(empleadoEdit)
+          indice = this.editedIndex
+          this.workTeamSelectedBackup = equipoAuxiliar
+
+          // ---> Nota: en la petición al back, se realiza la conversión del formato de fecha DD/MM/AA a AA-MM-DD
+          proyectoService.editEmployeeOfWorkTeam(empleadoEdit.idCiaEmpleado, (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null, 
+                                                                             (this.editedItem.fechaFin !== null && this.editedItem.fechaFin !== "") ? this.editedItem.fechaFin.split('/').reverse().join('-') : null, 
+                                                                              this.fechaInicioEmEdit, this.fechaFinEmEdit, this.dedicationPorcentageEdit, this.idPr)
+
+                .then((response) => {                                           
+
+                this.proyectoDTO.empleadosEquipo.splice(indice, 1) //Una vez actualizada la BBDD, se actualiza la tabla.
+                this.proyectoDTO.empleadosEquipo.push(empleadoEdit)
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
         }
+
         this.closeEditEmpleadoEquipo()
       }
     },
@@ -2307,8 +2314,15 @@ export default {
       this.closeEditEmpleadoEquipo()
     },
     cancelWorkTeam() {
-      this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-      this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
+      //this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+      //this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
+      
+
+      /*for(let i=this.tamañoEquipo-1; i<this.workTeamSelected.length; i++)
+      {
+        this.workTeamSelected.splice(i, 1)
+      }*/
+      this.workTeamSelected.splice(this.tamañoEquipo) // ---> Nota: A partir del índice pasado por parámetro, elimina lo restante. Así el equipo se mantiene.
       this.closeSaveEquipoTrabajo()
     },
     editEmployeeWorkTeam(item) {
@@ -2319,23 +2333,41 @@ export default {
       this.dedicationPorcentageEdit = this.editedItem.dedicacion
       this.dialogEditEmployeeWorkTeam = true
     },
+
+    //Borrar Empleado del Equipo de Trabajo.
     deleteWorkTeam(item) {
-      if(this.proyectoDTO.proyecto.idCiaRT===item.idCiaEmpleado){
-        this.gestionAvisos('warning', this.$t('tWarning'),this.$t("lWarningDeletePL"))
-      }else{
+      if (this.proyectoDTO.proyecto.idCiaRT === item.idCiaEmpleado) {
+        this.gestionAvisos('warning', this.$t('tWarning'), this.$t("lWarningDeletePL"))
+      } else {
         this.gestionAvisos('question', this.$t("tInfoAlert"), this.$t("lDeleteEmployeeWorkTeam"), true, true)
-      this.$refs.modalDialog.popUpPromise()
+        this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
-              this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1)
-              this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-              this.resetEditedItem()
+
+              /********************************************************************************************
+               * Modificación: se ha habilitado la acción de eliminar al empleado del equipo de trabajo   *
+               * pasando como parámetro el objeto del empleado, de dónde se obtiene su "idCiaEmpleado",   *
+               * junto al proyecto al que pertenece y se está editando en tiempo real.                    *
+               ********************************************************************************************/
+
+              proyectoService.deleteEmployeeOfWorkTeam(item, this.idPr)
+              .then((response) => {
+        
+                this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item) //Cuando se recibe la respuesta del borrado desde...
+                this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1)     //...el back, se elimina la fila de la tabla.
+                this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+                this.resetEditedItem()
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
             }
           })
 
       }
-      
+
     },
     closeSaveEquipoTrabajo() {
       this.workTeamDialog = false
@@ -2345,6 +2377,9 @@ export default {
       this.fechaFinEm = ''
       this.dedicationPorcentage = ''
       this.$refs.formWorkTeam.reset()
+      this.$refs.componenteTablaSelecableWorkTeam.page = 1;
+      this.$refs.componenteTablaSelecableWorkTeam.itemsPerPage = 5;
+      this.listaEquipoSeleccionado = []
     },
     closeEditEmpleadoEquipo() {
       this.dialogEditEmployeeWorkTeam = false
@@ -2361,6 +2396,13 @@ export default {
     altaOferta() {
       this.setChanges = true
       this.offerDialog = true
+      proyectoService.getProjectIdByName(this.proyectoDTO.proyecto.nombre).then((response) => {
+          this.proyectoDTO.proyecto.idProyecto = response.data;
+        }).catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.data.errorKey), false, false)
+        })
+
       ofertasService.emptyOffer().then((response) => {
         this.offerSelected = response.data
         this.offerSelected.idOferta = -1
@@ -2368,60 +2410,74 @@ export default {
         this.offerSelected.proyecto = this.proyectoDTO.proyecto
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
-      this.masPresupuesto=false;
+      this.masPresupuesto = false;
     },
     closeOffer() {
-	    this.offerDialog=false
-	    this.selectedEmpleado = null
-			this.autorOferta = null
-			this.$refs.formOffer.reset()
+      this.offerDialog = false
+      this.selectedEmpleado = null
+      this.autorOferta = null
+      this.$refs.formOffer.reset()
       this.offerSelected = Object.assign({}, [])
       this.numeroVersion = null
       this.desactivarSpinner()
       this.numeroRevision = null
       this.estadoOferta = null
-      this.autorOferta = null
+
     },
+
     createOffer() {
+      if (this.showMoreBudgetOptions == true && this.estadoOferta.idEstadoOferta == 1) {
+        this.disabledSaveOffer = false;
+      }
+
       if (this.$refs.formOffer.validate()) {
-        this.message = this.$t("lOnlySaving")
-        this.activarSpinner()
-        this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
-        this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
-        this.offerSelected.url = this.urlOffer
-        this.offerSelected.autor = this.autorOferta
+        this.message = this.$t("lOnlySaving");
+        this.activarSpinner();
+        this.offerSelected.numeroVersion = parseInt(this.numeroVersion);
+        this.offerSelected.numeroRevision = parseInt(this.numeroRevision);
+        this.offerSelected.url = this.urlOffer;
+        this.offerSelected.autor = this.autorOferta;
+        this.offerSelected.idProyecto = this.proyectoDTO.proyecto.idProyecto;
+        this.offerSelected.numeroOferta = 1;
+        this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC;
 
-        this.offerSelected.numeroOferta = 1
-        this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
-	      
-	      let offerDTO = {
-		      'numeroOferta': this.offerSelected.numeroOferta,
-		      'numeroVersion':  this.offerSelected.numeroVersion,
-		      'numeroRevision': this.offerSelected.numeroRevision,
-		      'idEstadoOferta': this.estadoOferta.idEstadoOferta,
-		      'idResponsableComercial': this.offerSelected.idResponsableComercial,
-		      'idProyecto': this.offerSelected.idProyecto,
-		      'autor': this.offerSelected.autor
-	      }
-	      ofertasService.createOffers(offerDTO,this.offerFile).then(() => {
-		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-		      this.closeOffer()
-		      this.getProjectInfo()
-           this.setChanges = false
-		      
-	      }).catch((error) => {
-		      this.gestionAvisos('error', this.$t('tErrorAlert'),
-				      this.$t('e' + error.response.headers["errorKey"]), false, false)
-              this.desactivarSpinner()
-	      })
-	      
-	     
+        let offerDTO = {
+          'numeroOferta': this.offerSelected.numeroOferta,
+          'numeroVersion': this.offerSelected.numeroVersion,
+          'numeroRevision': this.offerSelected.numeroRevision,
+          'idEstadoOferta': this.estadoOferta.idEstadoOferta,
+          'idResponsableComercial': this.offerSelected.idResponsableComercial,
+          'idProyecto': this.offerSelected.idProyecto,
+          'autor': this.offerSelected.autor
+        };
 
+        // Creación de la oferta
+        ofertasService.createOffers(offerDTO, this.offerFile)
+          .then(() => {
+            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false);
+            // Llamar a updateOfferList y esperar a que se resuelva
+            return this.updateOfferList();
+          })
+          .then(() => {
+            // Verificar si hay ofertas después de actualizar la lista
+            if (this.getOffers().length > 0) {
+              this.proyectoDTO.proyecto.idEstadoProyecto = 4;
+            }
+            this.setChanges = false;
+            this.closeOffer();  // Cerrar la oferta solo después de que todo esté actualizado
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.data.errorKey), false, false);
+            this.desactivarSpinner();
+          });
       }
     },
+
     editOffer(item) {
+      //this.getOffersStatus() //Línea para recuperar los estados de oferta antiguos en la edición de oferta(PENDIENTE, NO ENVIADA, ETC...)
       this.setChanges = false
       this.offerSelected = Object.assign({}, item)
       this.autorOferta = this.offerSelected.autor
@@ -2429,81 +2485,86 @@ export default {
       this.numeroRevision = this.offerSelected.numeroRevision
       this.estadoOferta = this.offerSelected.estadoOferta
       this.urlOffer = this.offerSelected.url
-	    
-	    let filename = path.normalize(this.urlOffer)
-	    filename = filename.replaceAll('\\','/')
-	    filename = path.basename(filename)
-	    
+
+      let filename = path.normalize(this.urlOffer)
+      filename = filename.replaceAll('\\', '/')
+      filename = path.basename(filename)
+
       this.currentOfferFile = new File([""], filename, {
         type: 'application/*',
       });
       this.offerDialog = true
     },
+    clearFechaArranqueProyecto(){
+      this.proyectoDTO.proyecto.fechaArranqueProyecto = null
+    },
+    clearFechaGarantia(){
+      this.proyectoDTO.proyecto.fechaGarantia = null
+    },
     getOfferFromLocal(idOferta) {
       ofertasService.downloadOffer(idOferta)
-          .then((response) => {
-            let blob = new Blob([response.data], {type: 'application/*'})
-            let name = response.headers.downloadfilename
-            // Se procesa la respuesta
-            const url = window.URL.createObjectURL(blob)
-            const link = document.createElement('a')
-            link.href = url
-            link.setAttribute('download', name)
-            document.body.appendChild(link)
-            link.click()
-            document.parentNode.removeChild(link)
+        .then((response) => {
+          let blob = new Blob([response.data], { type: 'application/*' })
+          let name = response.headers.downloadfilename
+          // Se procesa la respuesta
+          const url = window.URL.createObjectURL(blob)
+          const link = document.createElement('a')
+          link.href = url
+          link.setAttribute('download', name)
+          document.body.appendChild(link)
+          link.click()
+          document.parentNode.removeChild(link)
 
-          }).catch((error) => {
-            if(error&&error.response&&error.response.header){
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-            }
-          })
+        }).catch((error) => {
+          if (error && error.response && error.response.header) {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+          }
+        })
     },
     saveOffer() {
       if (this.$refs.formOffer.validate()) {
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
         this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
+        this.offerSelected.idProyecto = this.proyectoDTO.proyecto.idProyecto
         this.offerSelected.url = this.urlOffer
         this.offerSelected.autor = this.autorOferta
-	      
-	      let offerDTO = {
-		      'idOferta': this.offerSelected.idOferta,
-		      'numeroOferta': this.offerSelected.numeroOferta,
-		      'numeroVersion':  this.offerSelected.numeroVersion,
-		      'numeroRevision': this.offerSelected.numeroRevision,
-		      'idEstadoOferta': this.estadoOferta.idEstadoOferta,
-		      'idResponsableComercial': this.offerSelected.idResponsableComercial,
-		      'idProyecto': this.offerSelected.idProyecto,
-		      'autor': this.offerSelected.autor
-	      }
-         this.gestionAvisos(
-        "question",
-        this.$t("tEditOffert"),
-        this.$t("lEditOffert"),
-        true,
-        true
-      )
-      this.$refs.modalDialog.popUpPromise().then((result) => {
-        if(result.isConfirmed){
-          this.message = this.$t("lOnlySaving")
-          this.activarSpinner()
-          ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
-		      this.offerDialog = false;
-		      this.getProjectInfo()
 
-		      this.closeOffer()
-		      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-		      
-	      }).catch((error) => {
-		      this.gestionAvisos('error', this.$t('tErrorAlert'),
-				      this.$t('e' + error.response.headers["errorKey"]), false, false)
-	      })
-          this.desactivarSpinner()
+        let offerDTO = {
+          'idOferta': this.offerSelected.idOferta,
+          'numeroOferta': this.offerSelected.numeroOferta,
+          'numeroVersion': this.offerSelected.numeroVersion,
+          'numeroRevision': this.offerSelected.numeroRevision,
+          'idEstadoOferta': this.estadoOferta.idEstadoOferta,
+          'idResponsableComercial': this.offerSelected.idResponsableComercial,
+          'idProyecto': this.offerSelected.idProyecto,
+          'autor': this.offerSelected.autor
         }
-      })
-	     
+        this.gestionAvisos(
+          "question",
+          this.$t("tEditOffert"),
+          this.$t("lEditOffert"),
+          true,
+          true
+        )
+        this.$refs.modalDialog.popUpPromise().then((result) => {
+          if (result.isConfirmed) {
+            this.message = this.$t("lOnlySaving")
+            this.activarSpinner()
+            ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
+              this.offerDialog = false;
+              this.updateOfferList()
+              this.closeOffer()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+            }).catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            this.desactivarSpinner()
+          }
+        })
+
       }
     },
     confirmDeleteOffer(item) {
@@ -2515,36 +2576,36 @@ export default {
           let idToDelete = item.idOferta
 
           this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
-              true, true)
+            true, true)
           this.$refs.modalDialog.popUpPromise()
-              .then((result) => {
-                if (result.isConfirmed) {
-                  this.message = this.$t("lOnlySaving")
-                  this.activarSpinner()
-                  ofertasService.deleteOffers(idToDelete)
-                      .then(() => {
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                        this.getProjectInfo()
-                      }).catch((error) => {
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.message = this.$t("lOnlySaving")
+                this.activarSpinner()
+                ofertasService.deleteOffers(idToDelete)
+                  .then(() => {
+                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                    this.updateOfferList()
+                  }).catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["errorKey"]), false, false)
+                      this.$t('e' + error.response.headers["errorKey"]), false, false)
                   })
-                    this.desactivarSpinner()
-                }
-              })
+                this.desactivarSpinner()
+              }
+            })
         }
       }
     },
     activateOffers(item) {
       this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
       this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              this.activateOffer(item)
-            } else if (result.isDenied) {
-              this.isPersistent = false
-            }
-          })
+        .then((result) => {
+          if (result.isConfirmed) {
+            this.activateOffer(item)
+          } else if (result.isDenied) {
+            this.isPersistent = false
+          }
+        })
     },
     activateOffer(item) {
       for (let i = 0; i < this.offers.length; i++) {
@@ -2554,23 +2615,26 @@ export default {
           this.message = this.$t('lActivatingItem')
           this.activarSpinner()
           ofertasService.activateOffer(idActive)
-              .then(() => {
-                this.getProjectInfo()
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
-              })
-              .catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })
-              .finally(() => {
-                this.desactivarSpinner()
-              })
+            .then(() => {
+              this.updateOfferList()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
+            })
         }
       }
     },
+  
     getOffers() {
-      return this.offers
+      let acceptedOffers = this.offers ? this.offers.filter(offer => offer.idEstadoOferta  === 1) : [];
+      return acceptedOffers
     },
+
     altaPedido() {
       this.setChanges = true
       pedidosService.emptyOrder().then((response) => {
@@ -2580,7 +2644,7 @@ export default {
         this.orderSelected.proyecto = this.proyectoDTO.proyecto
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
     closeOrder() {
@@ -2588,40 +2652,48 @@ export default {
       this.ordersDialog = false
       this.uriOrder = null
     },
+    
     createOrder() {
+      if (this.showMoreBudgetOptions == true) {
+        this.disabledSaveOrder = false;
+      }
       if (this.$refs.formOrder.validate()) {
         this.message = this.$t("lOnlySaving")
         this.activarSpinner()
         this.orderSelected.uri = this.uriOrder
-        this.currentOrderFile = []
-				let pedidoDTO ={
-					'idProyecto': this.orderSelected.idProyecto,
-				}
-        pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
-          // Se llama al endpoint y guarda el archivo con el nombre del pedido
-	        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-	        this.getProjectInfo()
-          this.closeOrder()
-          
-        }).catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
-
+        let pedidoDTO = {
+          'idProyecto': this.orderSelected.idProyecto,
+        }
+        pedidosService.createOrder(pedidoDTO, this.orderFile)
+          .then(() => {
+            // Se llama al endpoint y guarda el archivo con el nombre del pedido
+            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false)
+            return this.updateOfferList();
+          })
+          .then(() => {
+            if(this.getOffers().length > 0){
+              this.proyectoDTO.proyecto.idEstadoProyecto = 6;
+            }
+            this.closeOrder()        
+          }).catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.data.errorKey), false, false)
+          })
+          .finally(()=>{
+            this.$refs.formOrder.reset();
+          })
         this.setChanges = false
         this.desactivarSpinner()
-    
-    
-	      
       }
     },
+
     editOrder(item) {
       this.orderSelected = Object.assign({}, item)
       this.uriOrder = this.orderSelected.uri
       // Nombre adjunto al pedido
-	    let filename = path.normalize(this.uriOrder)
-	    filename = filename.replaceAll('\\','/')
-	    filename = path.basename(filename)
+      let filename = path.normalize(this.uriOrder)
+      filename = filename.replaceAll('\\', '/')
+      filename = path.basename(filename)
 
       this.currentOrderFile = new File([""], filename, {
         type: 'application/*',
@@ -2630,53 +2702,58 @@ export default {
     },
     getOrderFromLocal(idPedido) {
       pedidosService.downloadOrder(idPedido)
-          .then((response) => {
-            let blob = new Blob([response.data], {type: 'application/*'})
-            let name = response.headers.downloadfilename
-            // Se procesa la respuesta
-            const uri = window.URL.createObjectURL(blob)
-            const link = document.createElement('a')
-            link.href = url
-            link.setAttribute('download', name)
-            document.body.appendChild(link)
-            link.click()
-            document.parentNode.removeChild(link)
+        .then((response) => {
+          let blob = new Blob([response.data], { type: 'application/*' })
+          let name = response.headers.downloadfilename
+          // Se procesa la respuesta
+          const uri = window.URL.createObjectURL(blob)
+          const link = document.createElement('a')
+          link.href = url
+          link.setAttribute('download', name)
+          document.body.appendChild(link)
+          link.click()
+          document.parentNode.removeChild(link)
 
-          }).catch((error) => {
-            if(error&&error.response&&error.response.header){
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-            }
-          })
+        }).catch((error) => {
+          if (error && error.response && error.response.header) {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+          }
+        })
     },
     saveOrder() {
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
-	      let pedidoDTO ={
-					'idPedido': this.orderSelected.id,
-		      'idProyecto': this.orderSelected.idProyecto
-	      }
-         this.gestionAvisos(
-        "question",
-        this.$t("tEditOrder"),
-        this.$t("lEditOrder"),
-        true,
-        true
-      )
-      this.$refs.modalDialog.popUpPromise().then((result) => {
-        if(result.isConfirmed){
-           pedidosService.updateOrder(pedidoDTO,this.orderFile).then(() => {
-          this.ordersDialog = false;
-          this.getProjectInfo()
-          this.closeOrder()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-        }).catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+        let pedidoDTO = {
+          'idPedido': this.orderSelected.id,
+          'idProyecto': this.orderSelected.idProyecto
         }
-      })
-       
+        this.gestionAvisos(
+          "question",
+          this.$t("tEditOrder"),
+          this.$t("lEditOrder"),
+          true,
+          true
+        )
+        this.$refs.modalDialog.popUpPromise().then((result) => {
+          if (result.isConfirmed) {
+
+            pedidosService.updateOrder(pedidoDTO, this.orderFile).then(() => {
+              //pedidosService.createOrder(pedidoDTO,this.orderFile).then(() => {
+              this.ordersDialog = false;
+              this.updateOfferList()
+              this.closeOrder()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            }).catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(()=>{
+              this.$refs.formOrder.reset();
+            })
+          }
+        })
+
       }
 
     },
@@ -2704,32 +2781,32 @@ export default {
           let idToDelete = item.id
 
           this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
-              true, true)
+            true, true)
           this.$refs.modalDialog.popUpPromise()
-              .then((result) => {
-                if (result.isConfirmed) {
-                  pedidosService.deleteOrder(idToDelete).then(() => {
-                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                    this.getProjectInfo()
-                  }).catch((error) => {
-                    this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["errorKey"]), false, false)
-                  })
-                }
-              })
+            .then((result) => {
+              if (result.isConfirmed) {
+                pedidosService.deleteOrder(idToDelete).then(() => {
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                  this.updateOfferList()
+                }).catch((error) => {
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
+                })
+              }
+            })
         }
       }
     },
     activateItem(item) {
       this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
       this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              this.activateOrder(item)
-            } else if (result.isDenied) {
-              this.isPersistent = false
-            }
-          })
+        .then((result) => {
+          if (result.isConfirmed) {
+            this.activateOrder(item)
+          } else if (result.isDenied) {
+            this.isPersistent = false
+          }
+        })
     },
     activateOrder(item) {
       for (let i = 0; i < this.orders.length; i++) {
@@ -2739,17 +2816,17 @@ export default {
           this.message = this.$t('lActivatingItem')
           this.activarSpinner()
           pedidosService.activateOrder(idActive)
-              .then(() => {
-                this.getProjectInfo()
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
-              })
-              .catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })
-              .finally(() => {
-                this.desactivarSpinner()
-              })
+            .then(() => {
+              this.updateOfferList()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
+            })
         }
       }
     },
@@ -2757,6 +2834,42 @@ export default {
       this.message = this.$t("lSavingProject");
       this.activarSpinner()
       if (this.$route.params.id !== undefined) {
+        /***************************************************************************************
+        * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
+        * inicial de estos, una vez se guarda la planning, se actualizará la rentabilidad, si  *
+        * se hacen cambios en rentabilidad, no se modificará la planning.                      *
+        ****************************************************************************************/
+
+        /** Guardando datos de planning.. **/
+
+        if ((typeof this.$refs.planning) != 'undefined') {
+          // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+          if (typeof this.$refs.planning._data.estadoRentabilidad.valorOferta != 'undefined') {
+            this.message = this.$t("lSavingProfitability");
+
+            //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+            if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
+              (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                this.roles.includes("ROLE_DIRECTOR") ||
+                this.roles.includes("ROLE_ADMIN"))) {
+
+              //Guardado de los grados de ejecución
+              //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+              if (this.$refs.planning.ejecuciones !== null && !this.proveProgressDegree(this.$refs.planning.ejecuciones)) {
+                this.desactivarSpinner()
+                this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
+                return //Corto el método
+
+              } else {
+                this.message = this.$t("lSavingProfitability");
+                this.activarSpinner()
+                this.$refs.planning.saveEjecuciones()
+              }
+            }
+
+          }
+        }
 
         /** Guardando datos de rentabilidad.. **/
         /**
@@ -2764,17 +2877,18 @@ export default {
          * Esto se ha añadido porque cuando se estaba usando el método save sin haber entrado a la pestaña de rentabilidad aparecían errores de consola
          * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
          */
+
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
-          // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
-          if(typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined'){            
+          //Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+          if (typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined') {
             this.message = this.$t("lSavingProfitability");
 
-            /** ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+            //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 
             if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
-                (this.roles.includes("ROLE_RESP_COMERCIAL") ||
-                    this.roles.includes("ROLE_JEFE_PROYECTO") ||
-                    this.roles.includes("ROLE_DIRECTOR") ||
-                    this.roles.includes("ROLE_ADMIN"))) {
+              (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                this.roles.includes("ROLE_DIRECTOR") ||
+                this.roles.includes("ROLE_ADMIN"))) {
 
               //Guardado de los grados de ejecución
               //En el caso de que no se cumpla que la suma del grado de avance sea 100...
@@ -2795,100 +2909,365 @@ export default {
         }
 
         this.message = this.$t("lSavingProject");
+        
+
+        /**************************************************************
+         * Modificación: antes de actualizar el proyecto en BBDD, se  *
+         * actualiza la fecha de garantía para el PL del proyecto.    *
+         **************************************************************/
+
+        for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++)
+        {
+          if(this.proyectoDTO.empleadosEquipo[i].puesto.idPuesto == 13)
+          {
+            this.proyectoDTO.empleadosEquipo[i].fechaFin = this.proyectoDTO.proyecto.fechaGarantia
+          }
+        }
 
         /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
-            .then(() => {        
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-              this.$router.go(-1)  
-            })
-            .catch((error) => {
-              if(this.proyectoDTO.proyecto.idEstadoProyecto ===4){
+          .then(() => {
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+            this.seHaGuardado = true;
+            this.proyectoEditado = true
+          })
+          .catch((error) => {
 
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
-              }
-              else if(this.proyectoDTO.proyecto.idEstadoProyecto ===6){
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
-              }
-              else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
-                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-                    this.$t('tLackOfData3CreateAProject'), false, false)
-              }
-							else {
-	              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
-	            }
+            /***************************************************************************************************
+             * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
+             * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
+             * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
+             * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
+             * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
+             ***************************************************************************************************/
 
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
+            this.getProjectInfo() /*Se obtiene la información del proyecto*/
+            if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
+
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+            }
+            else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
+              ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
+              )) {
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+            }
+            else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+                this.$t('tLackOfData3CreateAProject'), false, false)
+            }
+            else {
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
+            }
+          })
+          .finally(() => {
+            this.desactivarSpinner()
+          })
       } else {
         proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
-        .then((result) => {
-            if(result.data.length === 0){
-            proyectoService.saveNewProject(this.proyectoDTO,false)
-            .then(() => {
-              this.$router.go(-1)
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+          .then((result) => {
+            if (result.data.length === 0) {
+              proyectoService.saveNewProject(this.proyectoDTO, false)
+                .then(() => {
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                  this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
+                })
+                .catch((error) => {
+                  if (error.response.data.errorKey == "9999")
+                    this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
+                  else
+                    this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+                })
+                .finally(() => {
+                  this.desactivarSpinner()
+                })
+            } else {
 
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch(() => {
-              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
-          }
-          else {
-            this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSavePasarActividad'), false, true)
-        this.$refs.modalDialog.popUpPromise()
-        .then((result) => {
-          if (result.isConfirmed) {
-            proyectoService.saveNewProject(this.proyectoDTO,true)
-            .then(() => {
-              this.$router.go(-1)
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
 
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch(() => {
-              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
-          }
-          else{
-            proyectoService.saveNewProject(this.proyectoDTO,false)
-            .then(() => {
-              this.$router.go(-1)
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                /*********************************************************************
+                 * Modificación: se controlan los envíos de las fechas de inicio y   *
+                 * de fin con el formato DD/MM/AAAA, ya que el back así lo requiere. *
+                 *********************************************************************/
 
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            })
-            .catch(() => {
-              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
-            })
-            .finally(() => {
-              this.desactivarSpinner()
-            })
-          }
-        })
-          }
-        })
-      
-      
+                let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+                if(this.proyectoDTO.proyecto.fechaGarantia == null)
+                {
+                    f = this.proyectoDTO.proyecto.fechaFin
+                }
+                else
+                {
+                    f = this.proyectoDTO.proyecto.fechaGarantia
+                }
+                let fechaDeFin = f.split('-')
+                let fechaDeFinRT = fechaDeFin[2] + "/" + fechaDeFin[1] + "/" + fechaDeFin[0];
+                let fechaDeInicio = this.proyectoDTO.proyecto.fechaInicio.split('-')
+                let fechaDeInicioRT = fechaDeInicio[2] + "/" + fechaDeInicio[1] + "/" + fechaDeInicio[0];
+
+                this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
+                this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
+                proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                  .then(() => {
+                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                    this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
+                  })
+                  .catch((error) => {
+                    if (error.response.data.errorKey == "9999")
+                      this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
+                    else
+                      this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+                  }).finally(() => {
+                    this.desactivarSpinner()
+                  })
+              } else {
+                // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
+                this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
+                  .then(totalHoras => {
+                    if (totalHoras == '0' || totalHoras == 0) {
+                      this.activarSpinner()
+
+                    /*********************************************************************
+                     * Modificación: se controlan los envíos de las fechas de inicio y   *
+                     * de fin con el formato DD/MM/AAAA, ya que el back así lo requiere. *
+                     *********************************************************************/
+
+                      let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+                      if(this.proyectoDTO.proyecto.fechaGarantia == null)
+                      {
+                          f = this.proyectoDTO.proyecto.fechaFin
+                      }
+                      else
+                      {
+                          f = this.proyectoDTO.proyecto.fechaGarantia
+                      }
+                      let fechaDeFin = f.split('-')
+                      let fechaDeFinRT = fechaDeFin[2] + "/" + fechaDeFin[1] + "/" + fechaDeFin[0];
+                      let fechaDeInicio = this.proyectoDTO.proyecto.fechaInicio.split('-')
+                      let fechaDeInicioRT = fechaDeInicio[2] + "/" + fechaDeInicio[1] + "/" + fechaDeInicio[0];
+
+                      this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
+                      this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
+                      proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                        .then(() => {
+                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                          this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
+                        })
+                        .catch((error) => {
+                          if (error.response.data.errorKey == "9999")
+                            this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
+                          else
+                            this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+                        }).finally(() => {
+                          this.desactivarSpinner()
+                        })
+                    } else {
+                      this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
+                      this.$refs.modalDialog.popUpPromise()
+                        .then((result) => {
+                          if (result.isConfirmed) {
+                            this.activarSpinner()
+                            proyectoService.saveNewProject(this.proyectoDTO, true, true)
+                              .then(() => {
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                                this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
+                              })
+                              .catch((error) => {
+                                if (error.response.data.errorKey == "9999")
+                                  this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
+                                else
+                                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+                              })
+                              .finally(() => {
+                                this.desactivarSpinner()
+                              })
+                          } else {
+                            this.activarSpinner()
+                            proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                              .then(() => {
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                                this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
+                              })
+                              .catch((error) => {
+                                if (error.response.data.errorKey == "9999")
+                                  this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
+                                else
+                                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+                              }).finally(() => {
+                                this.desactivarSpinner()
+                              })
+                          }
+                        })
+
+                    }
+
+                    this.desactivarSpinner()
+                  })
+                  .catch((error) => {
+                    // Manejo del error, si la promesa es rechazada
+                    this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+                  });
+
+
+              }
+
+            }
+          })
       }
+      this.rentabilidadKey++ //Para cargar automáticamente los datos de rentabilidad al Guardar el proyecto.
     },
+
+    altaRedireccionEditar(nombreProyecto){
+      let idProyecto = '';
+      proyectoService.getProjectIdByName(nombreProyecto).then((response) => {
+        idProyecto = response.data;
+        if(sessionStorage.getItem('responsableTecnico')) { 
+          this.$router.push('/intranet/gestionProyectos/proyecto/responsableTécnico/' + idProyecto);
+        } else if (sessionStorage.getItem('responsableComercial')) { 
+          this.$router.push('/intranet/gestionProyectos/proyecto/responsableComercial/' + idProyecto);
+        } else if (sessionStorage.getItem('director')) { 
+          this.$router.push('/intranet/gestionProyectos/proyecto/director/' + idProyecto);
+        } else if (sessionStorage.getItem('admin')) { 
+          this.$router.push('/intranet/gestionProyectos/proyecto/rrhh/' + idProyecto); 
+        }
+      }).catch((error) => {
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+        this.$t('e' + error.response.data.errorKey), false, false)
+      })
+    },
+
+    /******************************************************************
+     * Modificación: se ha diferenciado el funcionamiento del botón   *
+     * Volver del botón Cancelar. Ahora se guardará lo editado si     *
+     * se ha pulsado previamente en Guardar, en caso contrario,       *
+     * su funcionamiento será como si se hubiera pulsado en           *
+     * Cancelar, es decir, no se guarda lo editado.                   *
+     ******************************************************************/
+
+    volver() {
+
+      if(this.proyectoEditado) //Si se ha editado el proyecto y se pulsa en Volver, se guarda todo y se vuelve a la página principal...
+      {
+        this.redirectGestionProyectosRol();        
+        this.clearValidations()
+      }
+      else //...en caso de que no se hayan guardado los cambios, se hará como si se hubiera pulsado en Cancelar.
+      {
+        proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr)
+            .then((response) => {    
+
+              proyectoService.addValidator(this.valDelete, this.idPr) //"idCiaEmpleado" de cada validador junto al "idProyecto".
+              .then((response) => {
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+
+            this.redirectGestionProyectosRol();        
+            his.clearValidations()
+      }
+
+      this.proyectoEditado = false
+
+    },
+
     cancel() {
-      this.$router.go(-1)
+
+      /*************************************************************************************
+       * Modificación: se ha realizado un nuevo endpoint para el caso de cancelar cambios  *
+       * y por tanto, mantener el equipo de trabajo original del proyecto.                 *
+       * Se ha realizado otro endpoint para el caso de cancelar cambios y mantener los     *
+       * validadores originales del proyecto.                                              *
+       *************************************************************************************/
+
+      proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr)
+              .then((response) => {    
+
+                proyectoService.addValidator(this.valDelete, this.idPr) //"idCiaEmpleado" de cada validador junto al "idProyecto".
+                .then((response) => {
+
+                })
+                .catch((error) => {
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
+                })
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+      this.redirectGestionProyectosRol();        
       this.clearValidations()
     },
+
+    //Método que redirecciona a la ruta del rol con el que se ha entrado al dar al botón cancelar y/o volver
+    redirectGestionProyectosRol(){
+        if(sessionStorage.getItem('responsableTecnico')) { 
+          this.$router.push('/intranet/gestionProyectos/responsableTécnico/proyectos');
+        } else if (sessionStorage.getItem('responsableComercial')) { 
+          this.$router.push('/intranet/gestionProyectos/responsableComercial/proyectos');
+        } else if (sessionStorage.getItem('director')) { 
+          this.$router.push('/intranet/gestionProyectos/director/proyectos');
+        } else if (sessionStorage.getItem('admin')) { 
+          this.$router.push('/intranet/gestionProyectos/rrhh/proyectos'); 
+        }else{
+          this.$router.go(-1)
+        }    
+    },
+
+    //cancelBack() {
+
+      /*************************************************************************************
+       * Modificación: se ha realizado un nuevo endpoint para el caso de cancelar cambios  *
+       * y por tanto, mantener el equipo de trabajo original del proyecto.                 *
+       * Se ha realizado otro endpoint para el caso de cancelar cambios y mantener los     *
+       * validadores originales del proyecto.                                              *
+       *************************************************************************************/
+      /*this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWarningGoingBack'), true, true)
+        //this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+
+              this.$router.go(-1)
+              this.clearValidations()
+
+            } else {
+              proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr)
+              .then((response) => {    
+
+                proyectoService.addValidator(this.valDelete, this.idPr) //"idCiaEmpleado" de cada validador junto al "idProyecto".
+                .then((response) => {
+
+                })
+                .catch((error) => {
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
+                })
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+                  
+              this.$router.go(-1)
+              this.clearValidations()
+            }
+          })*/
+    //},
     saveCreateProyect() {
-      if (this.validate()) {
-        this.save()
-      }
+      //if (this.validate()) {
+      this.save()
+      //}
     },
     validate() {
       return this.$refs.form.validate()
@@ -2906,7 +3285,7 @@ export default {
         this.disableEstadoProyecto = false
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
         this.creatingProject = true
-        this.disabledTabs = [false, false, true, true, true]
+        this.disabledTabs = [false, /*true*/false, false, true, true, true]
       }
     },
     dateNow() {
@@ -2929,27 +3308,122 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
-    verificarSiTieneRentabilidad(idTipoProyecto,idEstadoProyecto) {
+    verificarSiTieneRentabilidad(idTipoProyecto, idEstadoProyecto) {
       //Proyectos sin rentabilidad -> Tipo proyecto != cliente
-      if (idTipoProyecto !== 1 || idEstadoProyecto !== 6  && idEstadoProyecto !==4 && idEstadoProyecto !== 351  && idEstadoProyecto !== 352) {
+      if (idTipoProyecto !== 3 && idTipoProyecto !== 1) {
         //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
-        this.tabItems = [this.$t("tProyectData"),
+        this.tabItems = [
+          this.$t("tProyectData"),
+          //this.$t("tPlanning"),
           this.$t("tResponsible"),
           this.$t("tProyectWorkTeam"),
           this.$t("tProyectCostEffectiveness"),
           this.$t("tProyectDocumentation")]
         this.tabItems.splice(3, 1)
         this.showRent = false
-        //Proyectos con rentabilidad Tipo proyecto = cliente
-    
-      } else{
+
+        //Proyectos con rentabilidad Tipo proyecto = cliente o inversión
+      } else {
         this.showRent = true
       }
     },
-  
-  },
-  computed: {
 
+    /*************************************************************************************************
+     * Modificación: se ha realizado este método para exportar la información del equipo de trabajo  *
+     * asignado a un proyecto a un archivo Excel.                                                    *
+     * ***********************************************************************************************/
+
+    exportarEquipoTrabajo() {
+      let equipoTrabajo = [];
+
+      for (let i = 0; i < this.proyectoDTO.empleadosEquipo.length; i++) {
+        let oficina = {
+          "idOficina": this.proyectoDTO.empleadosEquipo[i].oficina.idOficina,
+          "nombre": this.proyectoDTO.empleadosEquipo[i].oficina.nombre
+        }
+        let puesto = {
+          "idPuesto": this.proyectoDTO.empleadosEquipo[i].puesto.idPuesto,
+          "nombre": this.proyectoDTO.empleadosEquipo[i].puesto.nombre,
+          "conRentabilidad": this.proyectoDTO.empleadosEquipo[i].puesto.conRentabilidad,
+          "periodo": this.proyectoDTO.empleadosEquipo[i].puesto.periodo,
+          "fechaAlta": this.proyectoDTO.empleadosEquipo[i].puesto.fechaAlta,
+          "idCiaUsuarioAlta": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioAlta,
+          "fechaModi": this.proyectoDTO.empleadosEquipo[i].puesto.fechaModi,
+          "idCiaUsuarioModi": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioModi,
+          "fechaBaja": this.proyectoDTO.empleadosEquipo[i].puesto.fechaBaja,
+          "costeHora": this.proyectoDTO.empleadosEquipo[i].puesto.costeHora,
+          "idCiaUsuarioBaja": this.proyectoDTO.empleadosEquipo[i].puesto.idCiaUsuarioBaja
+        }
+        let empleadoEquipoTrabajo = {
+          "idEquipoTrabajo": null,
+          "idCiaEmpleado": this.proyectoDTO.empleadosEquipo[i].idCiaEmpleado,
+          "nombre": this.proyectoDTO.empleadosEquipo[i].nombre,
+          "primerApellido": this.proyectoDTO.empleadosEquipo[i].primerApellido,
+          "segundoApellido": this.proyectoDTO.empleadosEquipo[i].segundoApellido,
+          "oficina": oficina,
+          "puesto": puesto,
+          "fechaInicio": this.proyectoDTO.empleadosEquipo[i].fechaInicio,
+          "fechaFin": this.proyectoDTO.empleadosEquipo[i].fechaFin,
+          "dedicacion": this.proyectoDTO.empleadosEquipo[i].dedicacion, 
+          "estado": this.proyectoDTO.empleadosEquipo[i].estado
+        }
+
+        equipoTrabajo.push(empleadoEquipoTrabajo);
+      }
+
+      proyectoService.exportWorkteam(equipoTrabajo).then((response) => {
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'EquipoTrabajo.xlsx');
+        document.body.appendChild(link);
+        link.click();
+      })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
+
+    fetchTotalHorasImputadas(idProyectoPadre) {
+      return imputacionesHorasService.getTotalHorasImputadas(idProyectoPadre)
+        .then(response => {
+          // Asume que la respuesta tiene el total directamente
+          return response.data;
+        })
+        .catch(error => {
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
+        });
+    },
+
+    modificarVariablesEstados(proyecto){
+      this.seHaGuardado = false;
+      this.estadoAnterior = proyecto.idEstadoProyecto;
+      this.accedePrimeraVez = false;
+    }
+
+  },
+
+  computed: {
+    //Propiedad computada para asegurarse de tener un proyecto y un estado antes de obtener la lista de estado permitidos 
+    // y así evitar realizar llamadas innecesarias al método.
+    estadosFiltrados() {
+      const currentProyecto = this.proyectoDTO.proyecto;
+      // Evita recalcular si el proyecto no ha cambiado
+      if (!currentProyecto || currentProyecto.idEstadoProyecto === undefined) {
+        return [];
+      } 
+
+      if(this.seHaGuardado || this.accedePrimeraVez){
+        this.modificarVariablesEstados(currentProyecto);
+      }
+      // Llama al método de filtrado solo si los datos son válidos
+      return this.estadosProyectoRoles(this.estadoAnterior);
+    },
+
+    isNewProject() {
+      return this.$route.params.id === undefined;
+    },
     pageTitle() {
       return this.$route.meta.title
     },
@@ -2967,49 +3441,202 @@ export default {
     },
     filteredWorkTeam() {
       return this.allWorkTeam.filter((element) => {
-        let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido
+        let toSearch = (element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, ''); // Elimina los acentos
 
-        return (this.workTeamSearch ? !this.workTeamSearch.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p)) : ' ')
-
-      })
+      return this.workTeamSearch ? !this.workTeamSearch.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ').some(
+        p => !toSearch.includes(p)) : ' ';
+      });
     },
     filteredValidators() {
       return this.allValidators.filter((element) => {
-        let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellidosave
-
-        return (this.validatorSearch ? !this.validatorSearch.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p)) : ' ')
+        let toSearch = (element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, ''); // Elimina los acentos
+        
+        return (this.validatorSearch ? !this.validatorSearch.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
       })
-    }
+    },
+
+    disablePlanningAndRenting() {
+      return this.idProyecto === null || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA
+    },
   },
+
+  watch: {
+    ordersDialog(newValue) {
+      if (!newValue) {
+        this.$refs.formOrder.currentOrderFile = ""
+      }
+    },
+    validatorDialog(newValue){
+      if(!newValue){
+        this.$refs.componenteTablaSelecable.page = 1
+        this.$refs.componenteTablaSelecable.itemsPerPage = 5
+      }
+    },
+    workTeamDialog(newValue){
+      if(!newValue){
+        this.$refs.componenteTablaSelecableWorkTeam.page = 1
+        this.$refs.componenteTablaSelecableWorkTeam.itemsPerPage = 5
+      }
+    },
+  },
+
   mounted() {
     if (this.$route.params.originView === 'rentabilidad')
       this.tabs = 3
+
+    this.accedePrimeraVez = true;
+    this.seHaGuardado = false;
 
     if (this.$route.params.id !== undefined) {
       this.getProjectInfo(this.$route.params.id)
     } else {
       this.createProyectDefaultValue()
     }
+
     this.getAdminUser()
     this.getDefaultCompany()
     this.getEU()
     this.getEstadosProyecto()
-    this.getAllResponsablesComerciales()
-    this.getAllResponsablesTecnicos()
     this.getProjectTypes()
     this.getAllTiposDesarrollo()
     this.getAllTiposGestorDocumentacion()
     this.getAllValidators()
     this.dateNow()
+    //this.getOffersStatusAlta() // Sólo muestra ACEPTADA, RECHAZADA, EN REALIZACIÓN (desde la query)
     this.getOffersStatus()
     this.getSonsProjects()
     this.getUserLoggedInRolesAndIdCia()
+    this.getAllResponsablesComerciales()
+    this.getAllResponsablesTecnicos()
     this.getAllWorkTeam()
-    this.isOnlyRT()
+    // this.isOnlyRT()
 
+    /******************************************************************************
+     * Modificación: se han realizado las diferentes casuísticas para los combos  *
+     * de Responsables.                                                           *
+     ******************************************************************************/
+
+  if(!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.menuAD = false;
+        this.menuRC = false;
+        this.menuPL = false;
+        this.roleEmpleado = '0';
+
+        if(sessionStorage.getItem('admin'))
+        {
+          this.menuAD = true;
+          this.roleEmpleado = 'A'
+        }
+
+    } else if (!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.menuAD = false;
+        this.menuRC = false;
+        this.menuPL = true;
+        this.roleEmpleado = 'P';
+
+        if(sessionStorage.getItem('admin'))
+        {
+          this.menuAD = true;
+          this.roleEmpleado = 'AP'
+          this.menuPL = false;
+        }
+
+    } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.menuAD = false;
+        this.menuRC = true;
+        this.menuPL = false;
+        this.roleEmpleado = 'R';
+
+        if(sessionStorage.getItem('admin'))
+        {
+          this.menuAD = true;
+          this.roleEmpleado = 'AR';
+          this.menuRC = false;
+        }        
+
+    } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+      this.menuAD = false;
+
+        if(sessionStorage.getItem('responsableComercial')) 
+        {       
+            this.menuRC = true;
+            this.menuPL = false;
+        }else {
+            this.menuPL = true;
+            this.menuRC = false;
+        } 
+        this.roleEmpleado = 'RP';
+
+        if(sessionStorage.getItem('admin')) 
+        {
+          this.roleEmpleado = 'ARP';
+          this.menuAD = true;
+          this.menuRC = false;
+          this.menuPL = false;
+        }
+
+    } else if((this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) 
+               || (this.roles.includes('ROLE_DIRECTOR') && (this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')))) {
+          this.menuAD = true;
+          this.menuRC = false;
+          this.menuPL = false;
+          this.roleEmpleado = 'A';
+
+    } else if (this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {      
+        this.menuRC = false;
+
+        if(sessionStorage.getItem('admin')) 
+        {       
+            this.menuAD = true;
+            this.menuPL = false;
+        }else {
+            this.menuPL = true;
+            this.menuAD = false;
+        } 
+
+        this.roleEmpleado = 'AP';
+        
+    } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        this.menuPL = false;
+
+      if(sessionStorage.getItem('admin')) {       
+        this.menuAD = true;
+        this.menuRC = false;
+      }else {
+        this.menuRC = true;
+        this.menuAD = false;
+      } 
+      
+      this.roleEmpleado = 'AR';
+
+    } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+
+      if(sessionStorage.getItem('admin')) 
+      {       
+        this.menuAD = true
+        this.menuRC = false;
+        this.menuPL = false;  
+
+      } else if(sessionStorage.getItem('responsableComercial')) { 
+        this.menuAD = false;
+        this.menuRC = true;
+        this.menuPL = false;  
+        
+      } else {
+        this.menuAD = false;
+        this.menuRC = false;
+        this.menuPL = true; 
+      } 
+      this.roleEmpleado = 'ARP';
+    }
   }
 }
 </script>
@@ -3020,5 +3647,13 @@ export default {
   width: 100%;
   text-align: left;
 }
+.v-date-picker-table .v-btn {
+  padding: 4px 8px !important; /* Ajusta el padding para reducir el tamaño */
+}
 
+.v-date-picker-table .v-btn:hover {
+  background-color: transparent !important; /* Elimina el fondo en hover */
+  box-shadow: none !important; /* Evita que haya sombra en hover */
+  padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+}
 </style>

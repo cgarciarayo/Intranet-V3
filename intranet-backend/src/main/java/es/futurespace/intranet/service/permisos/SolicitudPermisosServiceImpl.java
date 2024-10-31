@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.permisos;
 
 import es.futurespace.intranet.dto.permisos.SolicitudPermisosDTO;
+import es.futurespace.intranet.dto.permisos.ValidacionPermisosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -9,9 +10,10 @@ import es.futurespace.intranet.entity.mantenimiento.EmManager;
 import es.futurespace.intranet.entity.permisos.CtTipoPermiso;
 import es.futurespace.intranet.entity.permisos.PmSolicitudPermiso;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.excel.PermisosExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.permisos.PermisosRepository;
@@ -24,17 +26,16 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
-
-import javax.mail.MessagingException;
+import org.springframework.web.servlet.ModelAndView;
+import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -44,13 +45,12 @@ import java.sql.Date;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-import java.util.Optional;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalField;
+import java.time.temporal.WeekFields;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
@@ -74,7 +74,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     private static final Integer ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE = 8;
     private static final String PERMISSION = Constants.PETICIONESPERMISOS_PERMISOS;
     private static final String BARRA = System.getProperty("file.separator");
-    private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";
+    private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/home/future/";
 
     private static final String DIRECTORIO_JUSTIFIANTES = "Justificantes";
     private final SolicitudesPermisosRepository solicitudesPermisosRepository;
@@ -83,18 +83,17 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     private final EmpleadosRepository empleadosRepository;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
-    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final EmpleadosService empleadosService;
 
     private final EquiposTrabajoService equiposTrabajoService;
 
 
-    @Autowired
     public SolicitudPermisosServiceImpl(SolicitudesPermisosRepository solicitudesPermisosRepository,
                                         EmailService emailService, EmpleadosRepository empleadosRepository,
                                         PermisosRepository permisosRepository, PeriodoImputacionesRepository periodoImputacionesRepository,
                                         IaImputacionesHorasRepository imputacionesHorasRepository,
-                                        ImputacionesProyectosRepository imputacionesProyectosRepository, EmpleadosService empleadosService, EquiposTrabajoService equiposTrabajoService) {
+                                        IaImputacionesProyectosRepository imputacionesProyectosRepository, EmpleadosService empleadosService, EquiposTrabajoService equiposTrabajoService) {
         this.solicitudesPermisosRepository = solicitudesPermisosRepository;
         this.emailService = emailService;
         this.empleadosRepository = empleadosRepository;
@@ -180,7 +179,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @return Lista de solicitudes en ese estado
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
-    public List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado) throws IntranetException {
+    public List<SolicitudPermisosDTO> getSolicitudesByEstado(Integer idEstado, Integer idEstado2) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             List<PmSolicitudPermiso> solicitudesDePermiso;
@@ -189,7 +188,11 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                 // al empleado loggeado que crea la petición
                 solicitudesDePermiso = solicitudesPermisosRepository.getPermisosPendientesDeValidarPorManagerByIdCiaManager(SecurityUtils.getCurrentUserUidCia());
             } else {
-                solicitudesDePermiso = solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(idEstado);
+                if(idEstado2!=0){
+                    solicitudesDePermiso = solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstados(idEstado,idEstado2);
+                }else{
+                    solicitudesDePermiso = solicitudesPermisosRepository.getPmSolicitudPermisoByIdEstado(idEstado);
+                }
             }
             List<SolicitudPermisosDTO> solicitudPermisosDTOS = new ArrayList<>();
             //Devuelve los DTOS
@@ -242,52 +245,92 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
         }
     }
 
+
     /**
-     * Método para obtener las solicitudes por año y empleado
-     *
+     * Método para obtener las solicitudes por año tipo  permiso y empleado
      * @param idCiaEmpleado Identificador del empleado
-     * @param year          Año buscado
+     * @param year Año buscado
+     * @param idTipoPermiso tipo de permiso
      * @return Lista de permisos
-     * @throws IntranetException Excepción controlada de tipo IntranetException
+     * @throws IntranetException IntranetException Excepción controlada de tipo IntranetException
      */
-    public List<SolicitudPermisosDTO> getSolicitudByNombreAndByYear(Integer idCiaEmpleado, Integer year) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try {
-            List<PmSolicitudPermiso> permisosEmpleado = new ArrayList<>();
-            //CASO: se busca solo por año
-            if (idCiaEmpleado == null && year != null) {
-                log.info(LogConstants.LOG_GET_BY_YEAR, userLoggedIn, year);
-                permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByYearAprobado(year);
-                //CASO: se busca solo por empleado
-            } else if (idCiaEmpleado != null && year == null) {
-                log.info(LogConstants.LOG_GET_BY_EMPLOYEE, userLoggedIn, idCiaEmpleado);
-                permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAprobada(idCiaEmpleado);
-                //CASO: se busca por ambos
-            } else if (idCiaEmpleado != null) {
-                log.info(LogConstants.LOG_GET_BY_YEAR_EMPLOYEE, userLoggedIn, idCiaEmpleado, year);
-                permisosEmpleado = solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndYear(idCiaEmpleado, year);
-            }
+    public List<SolicitudPermisosDTO> getSolicitudByNombreAndByYearAndTypePermission(Integer idCiaEmpleado, Integer year, Integer idTipoPermiso) throws IntranetException {
+    String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+    try {
+        List<PmSolicitudPermiso> permisosEmpleado;
 
-            List<SolicitudPermisosDTO> solicitudPermisosDTOS = new ArrayList<>();
-            log.info(LogConstants.LOG_CREATING_DTO, userLoggedIn, StackTraceElement.class);
-            //Se crea el DTO
-            for (PmSolicitudPermiso permisos : permisosEmpleado) {
-                SolicitudPermisosDTO permiso;
-                String nombreCompleto = permisos.getEmpleado().getNombre() + " " + permisos.getEmpleado().getPrimerApellido() +
-                        " " + permisos.getEmpleado().getSegundoApellido();
-                permiso = new SolicitudPermisosDTO(permisos, nombreCompleto);
-                solicitudPermisosDTOS.add(permiso);
-            }
-            return solicitudPermisosDTOS;
+        // hace una búsqueda para todos los permisos al estar los "filtros" a 0
+        if (idCiaEmpleado == 0 && year == 0 && idTipoPermiso == 0) {
+            log.info(LogConstants.LOG_GET_BY_YEAR_EMPLOYEE, userLoggedIn, idCiaEmpleado, year);
+            permisosEmpleado = solicitudesPermisosRepository.getAllFilteredTotal();
+        } else {
+            // Construye el log y llama al método adecuado
+            String logMessage = buildLogMessage(idCiaEmpleado, year, idTipoPermiso);
+            log.info(logMessage, userLoggedIn, idCiaEmpleado, year, idTipoPermiso);
 
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(SolicitudPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            permisosEmpleado = fetchPermisosEmpleado(idCiaEmpleado, year, idTipoPermiso);
         }
 
+        // Crea los DTOs a partir de los permisos
+        List<SolicitudPermisosDTO> solicitudPermisosDTOS = new ArrayList<>();
+        log.info(LogConstants.LOG_CREATING_DTO, userLoggedIn, StackTraceElement.class);
+        //Se crea el DTO
+        for (PmSolicitudPermiso permisos : permisosEmpleado) {
+            SolicitudPermisosDTO permiso;
+            String nombreCompleto = permisos.getEmpleado().getNombre() + " " + permisos.getEmpleado().getPrimerApellido() +
+                    " " + permisos.getEmpleado().getSegundoApellido();
+            permiso = new SolicitudPermisosDTO(permisos, nombreCompleto);
+            solicitudPermisosDTOS.add(permiso);
+        }
+        return solicitudPermisosDTOS;
+
+    } catch (Exception e) {
+        log.error(e);
+        throw new IntranetException(SolicitudPermisosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+}
 
+// Construye el mensaje de log basado en los parámetros
+private String buildLogMessage(Integer idCiaEmpleado, Integer year, Integer idTipoPermiso) {
+    if (idCiaEmpleado != 0 && year != 0 && idTipoPermiso != 0) {
+        return LogConstants.LOG_GET_BY_YEAR_EMPLOYEE_TYPE;
+    } else if (idCiaEmpleado != 0 && year != 0) {
+        return LogConstants.LOG_GET_BY_YEAR_EMPLOYEE;
+    } else if (idCiaEmpleado != 0 && idTipoPermiso != 0) {
+        return LogConstants.LOG_GET_BY_EMPLOYEE_TYPE;
+    } else if (year != 0 && idTipoPermiso != 0) {
+        return LogConstants.LOG_GET_BY_YEAR_TYPE;
+    } else if (idCiaEmpleado != 0) {
+        return LogConstants.LOG_GET_BY_EMPLOYEE;
+    } else if (year != 0) {
+        return LogConstants.LOG_GET_BY_YEAR;
+    } else if (idTipoPermiso != 0) {
+        return LogConstants.LOG_GET_BY_TYPE;
+    } else {
+        return LogConstants.LOG_GET_BY_YEAR_EMPLOYEE;
+    }
+}
 
+// Llama al método adecuado para obtener los permisos
+private List<PmSolicitudPermiso> fetchPermisosEmpleado(Integer idCiaEmpleado, Integer year, Integer idTipoPermiso) {
+    if (idCiaEmpleado != 0 && year != 0 && idTipoPermiso != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoYearAndTipo(idCiaEmpleado, year, idTipoPermiso);
+    } else if (idCiaEmpleado != 0 && year != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndYear(idCiaEmpleado, year);
+    } else if (idCiaEmpleado != 0 && idTipoPermiso != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAndTipoAprobado(idCiaEmpleado, idTipoPermiso);
+    } else if (year != 0 && idTipoPermiso != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByYearAndTipoAprobado(year, idTipoPermiso);
+    } else if (idCiaEmpleado != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByIdCiaEmpleadoAprobada(idCiaEmpleado);
+    } else if (year != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByYearAprobado(year);
+    } else if (idTipoPermiso != 0) {
+        return solicitudesPermisosRepository.getPmSolicitudPermisoByTipoAprobado(idTipoPermiso);
+    } else {
+        return solicitudesPermisosRepository.getAllFilteredTotal();
+    }
+}
     /**
      * Método para obtener los PLS de los proyectos a los que pertenece el empleado
      *
@@ -318,6 +361,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      */
     public PmSolicitudPermiso createSolicitud(SolicitudPermisosDTO solicitud) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try {
             log.info(LogConstants.LOG_GET_SOLICITUD_PERMISO, userLoggedIn, solicitud.getIdSolicitudPermiso());
             //Busco la solicitud
@@ -334,6 +378,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             solicitudPermiso.setFechaSolicitud(new java.util.Date());
             solicitudPermiso.setFechaInicio(solicitud.getFechaInicio());
             solicitudPermiso.setFechaFin(solicitud.getFechaFin());
+            solicitudPermiso.setIdCiaUsuarioAlta(userUidCia);
             solicitudPermiso.setIdEstado(ESTADO_PENDIENTE_MANAGER);
             solicitudesPermisosRepository.save(solicitudPermiso);
 
@@ -417,7 +462,6 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
         }
     }
 
-
     /**
      * Método que se encarga de modificar el estado de la solicitud, en función de la decisión del mánager.
      *
@@ -429,43 +473,52 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     public void checkResponseValidationPermisoManager(Integer idSolicitud, Boolean isValidada, String motivo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_MANAGER_CHECK_PERMISSION, userLoggedIn);
+
         try {
-            //Obtengo el permiso
+            // Obtengo la solicitud de permiso
             PmSolicitudPermiso solicitudPermiso = solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
-            //Se comprueba que existe la solicitud
+
             if (solicitudPermiso == null) {
-                log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);
+                log.error(LogConstants.LOG_PERMISSION_REQUEST_NOT_FOUND, userLoggedIn, idSolicitud);                
                 throw new IntranetException(PERMISSION_REQUEST_NOT_FOUND);
             }
-            String tipoPermiso = solicitudPermiso.getPermiso().getNombre();
-            String periodo = "[" + formateDate(solicitudPermiso.getFechaInicio()) + "]" + " - " + "[" + formateDate(solicitudPermiso.getFechaFin()) + "]";
-            //Según si se ha validado o rechazado
+
+            // Verificación del tipo de permiso
+            CtTipoPermiso tipoPermiso = solicitudPermiso.getPermiso();
+
+            if (tipoPermiso == null) {
+                throw new IntranetException(ErroresEnum.PERMISSION_TYPE_NOT_FOUND.getValue());
+            }
+
+            if (tipoPermiso.getFechaBaja() != null) {
+                throw new IntranetException(ErroresEnum.PERMISSION_TYPE_INACTIVE.getValue());
+            }
+
+            String nombreTipoPermiso = tipoPermiso.getNombre();
+            String periodo = "[" + formateDate(solicitudPermiso.getFechaInicio()) + "] - [" + formateDate(solicitudPermiso.getFechaFin()) + "]";
+
+            // Validar o rechazar la solicitud según la entrada
             if (Boolean.TRUE.equals(isValidada)) {
                 log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD, userLoggedIn, ESTADO_PENDIENTE_RRHH);
-                //Pasa de ESTADO_PENDIENTE_MANAGER -> ESTADO_PENDIENTE_RRHH
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_PENDIENTE_RRHH, null);
-                /* Notificaciones */
+
                 EmEmpleados empleado = solicitudPermiso.getEmpleado();
-                //To: RRHH ; cc: empleado
-                notificacionManagerRRHH(null, empleado, empleado, periodo, tipoPermiso);
+                notificacionManagerRRHH(null, empleado, empleado, periodo, nombreTipoPermiso);
             } else {
                 log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD, userLoggedIn, ESTADO_RECHAZADA_MANAGER);
-                //Pasa de ESTADO_PENDIENTE_MANAGER -> ESTADO_RECHAZADA_MANAGER
                 solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_RECHAZADA_MANAGER, motivo);
-                /* Notificaciones */
+
                 EmEmpleados empleado = solicitudPermiso.getEmpleado();
                 EmManager cc = new EmManager();
-                //To: empleado ; cc:nadie
-                notificacionRechazoPermiso(empleado, cc, empleado, periodo, tipoPermiso, motivo);
+                notificacionRechazoPermiso(empleado, cc, empleado, periodo, nombreTipoPermiso, motivo);
             }
         } catch (IntranetException e) {
-            log.error(e);
+            log.error("Error en la validación de permisos: {}", e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.error(e);
+            log.error("Error inesperado: {}", e.getMessage());
             throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
         }
-
     }
 
     /**
@@ -475,12 +528,16 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
      * @param idSolicitud El identificador de la solicitud que válida.
      * @param isValidada  Decisión de si es validada o no
      * @param motivo      En caso de rechazo, el motivo del rechazo
+     * @param  rechazoPermiso Rechazar el permiso en cualquier estado
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
-    public void checkResponseValidationPermisoRRHH(Integer idSolicitud, Boolean isValidada, String motivo) throws IntranetException {
+    public void checkResponseValidationPermisoRRHH(Integer idSolicitud, Boolean isValidada, String motivo, Boolean rechazoPermiso) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_RRHH_CHECK_PERMISSION, userLoggedIn);
         try {
+            if(rechazoPermiso==null){
+                rechazoPermiso=false;
+            }
             //Obtengo el permiso
             PmSolicitudPermiso solicitudPermiso = solicitudesPermisosRepository.findByIdSolicitudPermiso(idSolicitud);
             Integer estadoSolicitud = solicitudPermiso.getIdEstado();
@@ -519,7 +576,7 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
                 EmManager cc = to.getManager();
                 String tipoPermiso = solicitudPermiso.getPermiso().getNombre();
                 String periodo = "[" + formateDate(solicitudPermiso.getFechaInicio()) + "]" + " - " + "[" + formateDate(solicitudPermiso.getFechaFin()) + "]";
-                if (ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(solicitudPermiso.getIdEstado())) {
+                if (ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE.equals(solicitudPermiso.getIdEstado()) && !rechazoPermiso) {
                     log.info(LogConstants.LOG_UPDATE_STATE_SOLICITUD, userLoggedIn, ESTADO_JUSTIFICANTE_PENDIENTE);
                     //Pasa de ESTADO_PENDIENTE_VALIDACION_JUSTIFICANTE -> ESTADO_JUSTIFICANTE_PENDIENTE
                     solicitudesPermisosRepository.updateSolicitudPermisoState(idSolicitud, ESTADO_JUSTIFICANTE_PENDIENTE, motivo);
@@ -581,6 +638,22 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
     }
 
     /**
+     * Método para calcular la cantidad de horas que se debe imputar a un permiso por horas
+     * @param diffTime
+     * @return
+     */
+    private float calcularHorasImputadas (long diffTime){
+        float horasImputadas;
+        long minutosTotales = diffTime / 60000;
+        long horas = minutosTotales / 60;
+        long minutos = minutosTotales % 60;
+
+        //Obtengo la diferencia de horas en formato float
+        horasImputadas = horas + (minutos / 60.0f);
+
+        return horasImputadas;
+    }
+    /**
      * Método para guardar las imputaciones
      *
      * @param solicitudPermisos     Permiso a guardar
@@ -630,22 +703,22 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             int jornada = jornadaEmpleado.intValue();
             float horasImputadas = jornada / 5f;
 
-            IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
-            iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
-            iaImputacionesHoras.setHorasImputadas(horasImputadas);
-            iaImputacionesHoras.setFechaAlta(empleado.getFechaAlta());
-            iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-            iaImputacionesHoras.setFechaModi(null);
-            iaImputacionesHoras.setIdCiaUsuarioModi(null);
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(fechaInicio);
+            long diffTime = fechaFin.getTime() - fechaInicio.getTime();
+            LocalDate fIni = LocalDate.parse(fechaInicio.toString());
+            LocalDate fFin = LocalDate.parse(fechaFin.toString());
+
+            long diffDays = DAYS.between(fIni, fFin);
+
             //Comprueba que la solicitud tenga como horas 0. Significará que es por días
-            if (calendar.get(Calendar.HOUR) != 0) {
-                //Relleno de las IAs en caso de que sea por horas
-                guardarImputacionIaCasoPorHoras(fechaInicio, fechaFin, iaImputacionesHoras);
+            if (diffDays== 0 && diffTime!=0) {
+                horasImputadas = calcularHorasImputadas(diffTime);
+
+                procesarImputacionesPorDias(fechaInicio,  fechaFin, horasImputadas, idImputacionProyecto, empleado);
+            }
+            else if (esMismaSemana(fIni, fFin)) {
+                procesarImputacionesPorDias(fechaInicio, fechaFin, horasImputadas, idImputacionProyecto, empleado);
             } else {
-                //Relleno de las IAs en caso de que sea por días
-                guardarImputacionesIaCasoPorDias(fechaInicio, fechaFin, iaImputacionesHoras, horasImputadas);
+                procesarImputacionesPorSemanas(fechaInicio, fechaFin, horasImputadas, idImputacionProyecto, empleado);
             }
             log.info(LogConstants.LOG_RRHH_VALIDATION_PERMISSION_ID, userLoggedIn,
                     solicitudPermisos.getIdSolicitudPermiso());
@@ -655,55 +728,146 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
         }
     }
 
+
     /**
-     * Método para guardar las horas de las imputaciones en caso de que el permiso sea por horas
-     *
-     * @param fechaInicio         Fecha inicio de la imputación
-     * @param fechaFin            Fecha final de la imputación
-     * @param iaImputacionesHoras IaImputacionesHoras
+     * Método para comprobar si la imputación es dentro de una misma semana o comprende varias
+     * @param fIni
+     * @param fFin
+     * @return
      */
-    public void guardarImputacionIaCasoPorHoras(Date fechaInicio, Date fechaFin,
-                                                IaImputacionesHoras iaImputacionesHoras) {
-        //Calculo las diferencia de tiempo en ms
-        long diffTime = fechaFin.getTime() - fechaInicio.getTime();
-        long minutosTotales = diffTime / 60000;
-        long horas = minutosTotales / 60;
-        long minutos = minutosTotales % 60;
-        //Obtengo la diferencia de horas en formato float
-        float horasYminFloat = horas + (minutos / 60.0f);
-        iaImputacionesHoras.setFechaImputacion(fechaInicio);
-        iaImputacionesHoras.setHorasImputadas(horasYminFloat);
-        imputacionesHorasRepository.save(iaImputacionesHoras);
+    private boolean esMismaSemana(LocalDate fIni, LocalDate fFin) {
+        TemporalField weekOfYear = WeekFields.of(Locale.getDefault()).weekOfYear();
+        return fIni.get(weekOfYear) == fFin.get(weekOfYear) && fIni.getYear() == fFin.getYear();
     }
 
     /**
-     * Método para guardar las horas de las imputaciones en caso de que el permiso NO sea por horas
-     * sea por días
-     *
-     * @param fechaInicio         Fecha inicio de la imputación
-     * @param fechaFin            Fecha final de la imputación
-     * @param iaImputacionesHoras IaImputacionesHoras
-     * @param horasImputadas      Horas a imputar en función de su rol en la empresa
+     * Método que realiza la imputación para permisos por dias sueltos, permisos por horas, o un rango de fechas dentro de una misma semana
+     * @param fechaInicio
+     * @param fechaFin
+     * @param horasImputadas
+     * @param idImputacionProyecto
+     * @param empleado
      */
-    public void guardarImputacionesIaCasoPorDias(Date fechaInicio, Date fechaFin, IaImputacionesHoras iaImputacionesHoras, float horasImputadas) {
-        LocalDate fIni = LocalDate.parse(fechaInicio.toString());
-        LocalDate fFin = LocalDate.parse(fechaFin.toString());
-        //Diferencia de tiempo
-        long diffDays = DAYS.between(fIni, fFin);
-        //Bucle para el rellenado de las tablas de IAs
-        for (int i = 0; i < diffDays; i++) {
-            try {
-                //Añado 1 dia
-                LocalDate localdateFechaImputacion = fIni.plusDays(i);
-                //Convierto a Date sql para postearlo
-                Date fechaImputacion = Date.valueOf(localdateFechaImputacion);
-                iaImputacionesHoras.setFechaImputacion(fechaImputacion);
-                iaImputacionesHoras.setHorasImputadas(horasImputadas);
-                imputacionesHorasRepository.save(iaImputacionesHoras);
-            } catch (Exception e) {
-                log.error(e.getMessage(), e.getStackTrace());
-                throw e;
+    public void procesarImputacionesPorDias(Date fechaInicio, Date fechaFin, float horasImputadas, int idImputacionProyecto, EmEmpleados empleado) {
+        try {
+            // Inicializa las fechas de inicio y fin a partir de los parámetros recibidos
+
+            LocalDate fIni = LocalDate.parse(fechaInicio.toString());
+            LocalDate fFin = LocalDate.parse(fechaFin.toString());
+
+            // Calcula la diferencia en días entre las dos fechas
+            long diffDays = ChronoUnit.DAYS.between(fIni, fFin);
+
+            // Crea una lista que representará las horas imputadas para cada día de la semana
+            // Inicialmente, todos los días tienen 0 horas imputadas
+            List<Float> semana = new ArrayList<>(Arrays.asList(0f, 0f, 0f, 0f, 0f, 0f, 0f));
+
+            // Obtener el día de la semana para las fechas de inicio y fin (donde 0 = Lunes, 6 = Domingo)
+            int diaInicial = fIni.getDayOfWeek().getValue() - 1;
+            int diaFinal = fFin.getDayOfWeek().getValue() - 1;
+
+            // Rellena la lista 'semana' con las horas imputadas
+            if (diffDays == 0) {
+                // Si es un solo día, imputar horas solo para el día inicial
+                semana.set(diaInicial, horasImputadas);
+            } else {
+                // Si es un periodo, imputar horas para todos los días entre el inicial y el final
+                for (int i = diaInicial; i <= diaFinal; i++) {
+                    if (diaInicial < 5) {// Solo de lunes a viernes (0 = Lunes, 4 = Viernes)
+                        semana.set(i, horasImputadas);
+                    }
+                }
             }
+
+            // Calcula el lunes anterior a la fecha de inicio (o la fecha de inicio si es un lunes)
+            LocalDate lunesAnterior = fIni.minusDays(diaInicial);
+
+            // Crea y guarda las imputaciones en la base de datos
+            for (int i = 0; i < semana.size(); i++) {
+                // Crea una nueva instancia de IaImputacionesHoras
+                IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
+                iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
+                iaImputacionesHoras.setHorasImputadas(semana.get(i));
+                iaImputacionesHoras.setFechaAlta(empleado.getFechaAlta());
+                iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                iaImputacionesHoras.setFechaModi(null);
+                iaImputacionesHoras.setIdCiaUsuarioModi(null);
+
+                // Calcula la fecha de imputación a partir del lunes anterior y el índice del día actual
+                LocalDate fechaImputacion = lunesAnterior.plusDays(i);
+                iaImputacionesHoras.setFechaImputacion(Date.valueOf(fechaImputacion));
+
+                // Guarda la imputación en la base de datos (ahora se guarda siempre, independientemente de las horas)
+                imputacionesHorasRepository.save(iaImputacionesHoras);
+            }
+        } catch(Exception e){
+            log.error(LOG_ERROR_RESPONSE,empleado.getIdCiaEmpleado(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+
+    public void procesarImputacionesPorSemanas(Date fechaInicio, Date fechaFin, float horasImputadas, int idImputacionProyecto, EmEmpleados empleado) {
+        try{
+            LocalDate fIni = LocalDate.parse(fechaInicio.toString());
+            LocalDate fFin = LocalDate.parse(fechaFin.toString());
+
+            // Calcula la diferencia en días entre las dos fechas
+            long totalDays = ChronoUnit.DAYS.between(fIni, fFin) + 1; // +1 para incluir el día final
+
+            // Crea una lista que representará las horas imputadas para cada día de la semana
+            // Inicialmente, todos los días tienen 0 horas imputadas
+            List<Float> semana = new ArrayList<>(Arrays.asList(0f, 0f, 0f, 0f, 0f, 0f, 0f));
+
+            // Inicializa las fechas de recorrido
+            LocalDate currentStart = fIni;
+
+            // Itera a través de cada semana completa o parcial
+            while (totalDays > 0) {
+                // Calcula el día de la semana para la fecha actual
+                int diaInicial = currentStart.getDayOfWeek().getValue() - 1;  // Convertir a índice basado en 0
+
+                // Calcula cuántos días quedan en la semana actual
+                int daysInWeek = (int) Math.min(totalDays, 7 - diaInicial);
+
+                // Rellena la lista 'semana' con las horas imputadas para los días correspondientes
+                for (int i = 0; i < daysInWeek; i++) {
+                    int diaActual = diaInicial + i;
+                    if (diaActual < 5) {  // Solo de lunes a viernes (0 = Lunes, 4 = Viernes)
+                        semana.set(diaActual, horasImputadas);
+                    }
+                }
+                // Calcula el lunes de la semana actual
+                LocalDate lunes = currentStart.minusDays(diaInicial);
+
+                // Crea y guarda las imputaciones en la base de datos para la semana actual
+                for (int i = 0; i < semana.size(); i++) {
+                    IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
+                    iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
+                    iaImputacionesHoras.setHorasImputadas(semana.get(i));
+                    iaImputacionesHoras.setFechaAlta(empleado.getFechaAlta());
+                    iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                    iaImputacionesHoras.setFechaModi(null);
+                    iaImputacionesHoras.setIdCiaUsuarioModi(null);
+
+                    LocalDate fechaImputacion = lunes.plusDays(i);
+                    iaImputacionesHoras.setFechaImputacion(Date.valueOf(fechaImputacion));
+
+                    imputacionesHorasRepository.save(iaImputacionesHoras);
+                }
+
+                // Reduce el número total de días restantes
+                totalDays -= daysInWeek;
+
+                // Mueve la fecha de inicio al primer día de la siguiente semana
+                currentStart = currentStart.plusDays(daysInWeek);
+
+                // Reinicia la lista 'semana' a 0 horas para la siguiente iteración
+                semana = new ArrayList<>(Arrays.asList(0f, 0f, 0f, 0f, 0f, 0f, 0f));
+            }
+        } catch(Exception e){
+            log.error(LOG_ERROR_RESPONSE, empleado.getIdCiaEmpleado(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 
@@ -904,7 +1068,28 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             log.info(LogConstants.LOG_EMAIL_RECHAZO_SOLICITUD, userLoggedIn);
-            emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo, tipoPermiso, motivo);
+
+            log.info("EmEmpleados to:, EmManager cc:, EmEmpleados empleado:, String periodo, String tipoPermiso, String motivo {} {} {} {} {} {} ", to, cc, empleado, periodo, tipoPermiso, motivo);
+
+            // Validación para evitar NullPointerException
+            if (to == null || to.getEmail() == null || to.getEmail().isEmpty()) {
+                log.error("Destinatario o correo no válido.");
+                throw new IntranetException("El destinatario o el correo no son válidos.");
+            }
+            if (periodo == null || motivo == null || motivo.isEmpty()) {
+                log.error("El periodo o el motivo son nulos o vacíos.");
+                throw new IntranetException("El periodo o el motivo no pueden ser nulos o vacíos.");
+            }
+
+            // Verifica si el CC (copia) es válido, y procede a enviar el correo
+            if (cc != null && cc.getEmail() != null && !cc.getEmail().isEmpty()) {
+                // Enviar con CC
+                emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(), to, cc, empleado, periodo, tipoPermiso, motivo);
+            } else {
+                // Enviar sin CC
+                emailService.rechazoSolicitudPermiso(SecurityUtils.getCurrentUserLogin(), to, null, empleado, periodo, tipoPermiso, motivo);
+                log.warn("El EmManager cc es nulo o no tiene un email válido, no se incluirá en la copia del correo.");
+            }
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         } catch (Exception e) {
@@ -1091,6 +1276,26 @@ public class SolicitudPermisosServiceImpl implements SolicitudPermisosService {
             log.error(LogConstants.LOG_EXTENSION,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
+        }
+    }
+
+    public ModelAndView getPermisosExcel(List<ValidacionPermisosDTO> listaPermisos, HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_EXPORTPROJECTEXCEL, userLoggedIn);
+
+        try
+        {
+            Map<String, Object> mapaAuxiliar = new HashMap<>();
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, listaPermisos);
+
+            response.setHeader("Content-Disposition", "attachment; filename=\"consultaProyectos.xlsx\"");
+            PermisosExcelView permisosExcelView = new PermisosExcelView();
+
+            return new ModelAndView(permisosExcelView, mapaAuxiliar);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 

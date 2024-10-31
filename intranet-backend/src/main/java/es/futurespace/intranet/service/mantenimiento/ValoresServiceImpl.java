@@ -1,5 +1,10 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import java.sql.Date;
+import java.util.Calendar;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
 
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
@@ -7,12 +12,6 @@ import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
-import java.sql.Date;
-import java.util.Calendar;
-import java.util.List;
 
 /**
  * Clase que implementa interfaz ValoresService para la gestion de operaciones relativas a Valores
@@ -23,7 +22,6 @@ public class ValoresServiceImpl implements ValoresService {
 
     private final ValoresRepository valoresRepository;
 
-    @Autowired
     public ValoresServiceImpl(ValoresRepository valoresRepository, AuthenticationFacade principal) {
         this.valoresRepository = valoresRepository;
         this.principal = principal;
@@ -40,21 +38,32 @@ public class ValoresServiceImpl implements ValoresService {
     }
 
     /**
-     * Metodo que da de alta un valor
+     * Metodo que crea un un valor
      *
      * @param valores objeto CtValores con la informacion del valor a dar de alta
      * @return objeto CtValores creado
-     * @throws Exception si ya existe un valor con el mismo nombre al dar el alta el valor
+     * @throws Exception si ya existe un valor con el mismo tipo dentro de los que tienen clave similar.
      */
     @Override
     public CtValores createValores(CtValores valores) throws IntranetException {
-        // comprobar si ya existe un valor con esta clave
-        if (valoresRepository.existsByClave(valores.getClave())) {
-            throw new IntranetException(ErroresEnum.VALORES_ALREADY_EXSISTS);
+
+        List<CtValores> valoresPorClave = valoresRepository.findValoresByClave(valores.getClave());
+        CtValores v = new CtValores(); //Mediante la consulta "findValoresByClave" se recogen los valores con la misma clave que "valores"...
+
+        for(int i=0; i<valoresPorClave.size(); i++) //...se recorre la lista y se comprueba si no existe el "clave-tipo" de "valores" en la lista...
+        {
+            if(valoresPorClave.get(i).getTipo() == valores.getTipo())
+            {
+                v = null;
+                throw new IntranetException(ErroresEnum.VALORES_ALREADY_EXSISTS);
+            }
+            else
+            {
+                valores.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+                v = valoresRepository.save(valores); //...si no existe, se guarda.
+            }
         }
-        // guardamos el nuevo valor asignando como autor al usuario autenticado
-        valores.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
-        return valoresRepository.save(valores);
+        return v;
     }
 
     /**
@@ -92,19 +101,21 @@ public class ValoresServiceImpl implements ValoresService {
     public CtValores bajaValores(Integer idValor) throws IntranetException {
         CtValores oldValor = valoresRepository.findById(idValor)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.VALORES_NOT_FOUND));
-        // TODO: No se han creado columnas fecha baja e idcia baja para CtValores
+
+        oldValor.setIdCiaUsuarioBaja(principal.getLoggedIdCia()); //Al dar de baja se registran el id del usuario y la fecha de baja.
+        oldValor.setFechaBaja(new Date(System.currentTimeMillis()));
+        oldValor.setFechaModi(new Date(System.currentTimeMillis()));
+
         return valoresRepository.save(oldValor);
     }
 
     /**
-     * Metodo que obtiene todos los valores activos
-     *
-     * @return listado de objetos CtValores con los compromisos activos
+     * Metodo que obtiene solo los valores activos.
+     * @return listado de objetos CtValores con los compromisos activos.
      */
     @Override
     public List<CtValores> getValoresFilteredActive() {
-        // TODO: Cuando exista la posibilidad de dar de baja, implementar esta casuística
-        return valoresRepository.findAll();
+        return valoresRepository.findAllActive();
     }
 
     /**
@@ -134,16 +145,34 @@ public class ValoresServiceImpl implements ValoresService {
                 .orElseThrow(() -> new IntranetException(ErroresEnum.VALORES_NOT_FOUND));
     }
 
-/**
- * Metodo que se añade 3 dias de margen para los cambios automaticos de Estados de Proyecto
- */
+    /**
+     * Método para activar un valor.
+     * @param ctValores
+     * @param userLoggedIn
+     * @return oldCtValores
+     * @throws IntranetException
+     */
+    @Override
+    public CtValores activarValor(CtValores ctValores, String userLoggedIn) throws IntranetException {
+        CtValores oldCtValores = valoresRepository.findById(ctValores.getIdValor())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND));
 
+        //Se elimina la fecha de baja junto al id del usuario que lo dio de baja, y además se registra la fecha de dicha modificación.
+        oldCtValores.setFechaBaja(null);
+        oldCtValores.setIdCiaUsuarioBaja(null);
+        oldCtValores.setFechaModi(new Date(System.currentTimeMillis()));
+        oldCtValores.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+
+        return valoresRepository.save(oldCtValores); //Se actualiza la BBDD.
+    }
+
+    /**
+     * Metodo que se añade 3 dias de margen para los cambios automaticos de Estados de Proyecto
+     */
     public Date sumar3Dias(Date fecha){
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(fecha); // Configuramos la fecha que se recibe
         calendar.add(Calendar.DAY_OF_YEAR, 3);  // numero de días a añadir, o restar en caso de días<0
         return new Date(calendar.getTimeInMillis()); // Devuelve el objeto Date con los nuevos días añadidos
-
     }
-
 }

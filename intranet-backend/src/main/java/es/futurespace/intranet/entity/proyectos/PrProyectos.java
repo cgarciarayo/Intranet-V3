@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -32,6 +32,9 @@ public class PrProyectos {
 
     @Column(name = "fechaArranqueProyecto")
     private java.sql.Date fechaArranqueProyecto;
+
+    @Column(name = "fechaBaja")
+    private java.sql.Date fechaBaja;
 
     @Column(name = "lugar", length = 30)
     private String lugar;
@@ -79,6 +82,14 @@ public class PrProyectos {
             referencedColumnName = "idUnidadEjecucion", insertable = false, updatable = false)
     private CtUnidadesEjecucion unidadEjecucion;
 
+    @Column(name = "idLineasNegocio")
+    private Integer idLineasNegocio;
+
+    @ManyToOne
+    @JoinColumn(name = "idLineasNegocio",
+            referencedColumnName = "idLineasNegocio", insertable = false, updatable = false)
+    private CtLineasNegocio lineasNegocio;
+
     @Column(name = "idCiaRT")
     private Integer idCiaRT;
 
@@ -89,6 +100,11 @@ public class PrProyectos {
 
     @Column(name = "idCiaSegundoRT")
     private Integer idCiaSegundoRT;
+
+    @ManyToOne
+    @JoinColumn(name = "idCiaSegundoRT",
+            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados segundoResponsableTecnico;
 
     @Column(name = "idCiaRC")
     private Integer idCiaRC;
@@ -144,5 +160,14 @@ public class PrProyectos {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.idCiaRT = idCiaRT;
+    }
+
+
+    public Integer getIdProyecto() {
+        return idProyecto;
+    }
+
+    public Integer getIdProyectoPadre() {
+        return idProyectoPadre;
     }
 }

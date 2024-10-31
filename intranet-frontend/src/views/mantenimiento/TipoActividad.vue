@@ -1,5 +1,5 @@
 <template>
-  <div >
+  <div>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
@@ -30,10 +30,16 @@
                         :itemPorDefecto="defaultActivity"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle"
-                        :flagNombre="true">
+                        :flagNombre="true"
+                        :key="componentKey">
     </componente-dialogo>
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
+    <componente-tabla 
+      :elements="filteredElements" 
+      :headers="headers"
+      :call-edit="editItem"
+      :call-delete="deleteItem"
+      :call-active-item="activateItem">
+    </componente-tabla>
   </div>
 </template>
 
@@ -43,7 +49,7 @@ import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteDialogo from '@/components/ComponenteDialogo.vue';
 
 export default {
   components: {
@@ -55,6 +61,7 @@ export default {
   },
   data() {
     return {
+      componentKey: 0, //Variable utilizada para refrescar el formulario de dar de alta un nuevo tipo actividad.
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -68,7 +75,6 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-
       nuevo: false,
       filterActive: true,
       elements: [],
@@ -108,6 +114,9 @@ export default {
     }
   },
   methods: {
+    forceRerender() {
+      this.componentKey += 1;  
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -115,14 +124,16 @@ export default {
       this.dialogLoadSpinner = false
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
-      this.icon = icon
-      this.titleAviso = title
-      this.stringAviso = message
-      this.isPersistent = persistent
-      this.buttonYesOrNo = buttons
-      this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      this.icon = icon;
+      this.titleAviso = title;
+      this.stringAviso = message;
+      this.isPersistent = persistent;
+      this.buttonYesOrNo = buttons;
+      this.flagTextArea = false;
+      
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
     },
     filterSearchFunction(search) {
       this.search = search
@@ -130,12 +141,14 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+      this.forceRerender()
     },
     editItem(item) {
       this.nuevo = false
+
       if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
-        this.editedItem = Object.assign({}, item)
+        this.editedItem = { ...item };
       }
       if (this.editedIndex === -1) {
         this.nuevo = true
@@ -146,7 +159,7 @@ export default {
     },
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      this.editedItem = { ...item }
       this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
       this.$refs.modalDialog.popUpPromise()
@@ -171,11 +184,11 @@ export default {
     },
     close() {
       if (this.dialogSave) {
-        this.dialogSave = false; // Cierra el diálogo de guardado sin restablecer los valores
+        this.dialogSave = false;
       } else {
         if (!this.nuevo) {
           this.editedIndex = -1;
-          this.editedItem = Object.assign({}, {});
+          this.editedItem = {};
         }
         this.nuevo = false;
         this.dialogSave = false;
@@ -206,7 +219,7 @@ export default {
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                  this.$t('e' + error.response.data.errorKey), false, false)
           })
     },
     deleteActivity() {
@@ -219,7 +232,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                  this.$t('e' + error.response.data.errorKey), false, false)
           })
           .finally(() => {
             this.desactivarSpinner()
@@ -234,11 +247,12 @@ export default {
             .then(() => {
               this.getActivities()
               this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              this.gestionAvisos('success', this.$t('tOkAlert'), 
+                    this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.gestionAvisos('error',
+                    this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
             })
             .finally(() => {
               this.desactivarSpinner()
@@ -250,11 +264,12 @@ export default {
             .then(() => {
               this.getActivities()
               this.resetearEditedItem()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+              this.gestionAvisos('success', this.$t('tOkAlert'),
+                    this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+                    this.$t('e' + error.response.data.errorKey), false, false)
             })
             .finally(() => {
               this.desactivarSpinner()
@@ -263,6 +278,7 @@ export default {
     },
     activateTipoActividad(item) {
       this.message = this.$t('lActivatingItem')
+      
       this.activaSpinner()
       tipoActividadService.activateTipoActividad(item)
           .then(() => {
@@ -271,14 +287,14 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                  this.$t('e' + error.response.data.errorKey), false, false)
           })
           .finally(() => {
             this.desactivarSpinner()
           })
     },
     resetearEditedItem() {
-      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
+      this.$refs.componenteDialogo.editedItem = this.editedItem = { ...this.defaultPosition };
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
@@ -290,11 +306,16 @@ export default {
       return this.$route.meta.title
     },
     filteredElements() {
+      if (!this.search) {
+        return this.elements;
+      }
+
+      let searchTerm = this.search.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
       return this.elements.filter((element) => {
-        let toSearch = element.nombre
-        return (this.search ? !this.search.toLowerCase().split(' ').some(
-            p => !toSearch.toLowerCase().includes(p)) : ' ')
-      })
+        let toSearch = element.nombre ? element.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase() : '';
+        return searchTerm.split(' ').every(p => toSearch.includes(p));
+      });
     },
     isDark() {
       return this.$vuetify.theme.dark;

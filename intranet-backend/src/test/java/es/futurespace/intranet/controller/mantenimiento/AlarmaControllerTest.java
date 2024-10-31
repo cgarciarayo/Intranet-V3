@@ -4,19 +4,22 @@ import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(MockitoExtension.class)
 public class AlarmaControllerTest {
 
     @InjectMocks
@@ -25,15 +28,9 @@ public class AlarmaControllerTest {
     @Mock
     private AlarmaService alarmaService;
 
-    @Before
-    public void init(){
-        MockitoAnnotations.initMocks(this);
-    }
-
     @Test
     public void createAlarmTest(){
 
-        MockSecurityTest.mockSecurity();
         ResponseEntity<AlAlarmas> result = null;
         try {
             AlAlarmas alAlarmas = new AlAlarmas();
@@ -41,10 +38,10 @@ public class AlarmaControllerTest {
             Mockito.when(alarmaService.createAlarma(Mockito.any())).thenReturn(alAlarmas);
             result=alarmaController.createAlarm(new AlAlarmas());
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
@@ -52,21 +49,20 @@ public class AlarmaControllerTest {
 
 
         List<AlAlarmas> result1 = null,result2 = null;
-        MockSecurityTest.mockSecurity();
+
         List<AlAlarmas> alAlarmasList = new ArrayList<>();
         alAlarmasList.add(new AlAlarmas());
         Mockito.when(alarmaService.getAllAlarmas(Mockito.anyBoolean())).thenReturn(alAlarmasList);
         result1 = alarmaController.getAllAlarmas(true).getBody();
         result2 = alarmaController.getAllAlarmas(false).getBody();
 
-        Assert.assertTrue(!result1.isEmpty());
-        Assert.assertTrue(!result2.isEmpty());
+        Assertions.assertTrue(!result1.isEmpty());
+        Assertions.assertTrue(!result2.isEmpty());
     }
 
     @Test
     public void updateAlarmaTest(){
 
-        MockSecurityTest.mockSecurity();
         ResponseEntity<AlAlarmas> result = null;
 
         try{
@@ -75,32 +71,30 @@ public class AlarmaControllerTest {
             Mockito.when(alarmaService.updateAlarma(Mockito.any())).thenReturn(alAlarmas);
             result = alarmaController.updateAlarma(new AlAlarmas());
         } catch(IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
     }
 
     @Test
     public void getAlarmaTest(){
 
-        MockSecurityTest.mockSecurity();
         ResponseEntity<AlAlarmas> result = null;
         try {
             AlAlarmas alAlarmas = new AlAlarmas();
             Mockito.when(alarmaService.getAlarma(Mockito.anyInt())).thenReturn(alAlarmas);
             result = alarmaController.getAlarma(0);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertNotNull(result.getBody());
 
     }
     @Test
     public void deleteAlarmaTest(){
-        MockSecurityTest.mockSecurity();
         ResponseEntity<AlAlarmas> result = null;
 
         try{
@@ -108,8 +102,8 @@ public class AlarmaControllerTest {
             Mockito.when(alarmaService.deleteAlarma(Mockito.anyInt())).thenReturn(alAlarmas);
             result=alarmaController.deleteAlarma(0);
         } catch (IntranetException e){
-            Assert.fail();
+            Assertions.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 }
