@@ -142,9 +142,9 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
       isPause: false,
-      disabledConnect: false,
-      disabledDisconnect: false,
-      disabledPause: false,
+      disabledConnect: true,
+      disabledDisconnect: true,
+      disabledPause: true,
       conexion: '',
       pausa: '',
       isRunning: false,
@@ -209,11 +209,8 @@ export default {
           if (response && response.data.horaFichaje) {
             const horaConexion = new Date(response.data.horaFichaje);
             this.horaConexion = horaConexion;
-
-            // Formateamos la hora de conexión de entrada
             this.horaEntradaConexionString = `${horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))} ${horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))}`;
             this.obtenerTiempoConexion();
-
           } else {
             this.horaEntradaConexionString = '';
           }
@@ -221,7 +218,7 @@ export default {
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
         });
-    }, 
+    },
     obtenerTiempoConexion() {
       fichajesOnlineService.getConnectionTimestamp()
         .then((response) => {
@@ -242,9 +239,9 @@ export default {
         .then((response) => {
           if (response && response.data.horaFichaje) {
             const horaSalida = new Date(response.data.horaFichaje);
-            this.horaSalidaConexionString = `${horaSalida.toLocaleDateString(this.$t('lDateStringFormat'))} ${horaSalida.toLocaleTimeString(this.$t('lTimeStringFormat'))}`;
+            this.horaSalidaConexionString = horaSalida.toLocaleTimeString(this.$t('lTimeStringFormat'));
           } else {
-            this.horaSalidaConexionString = 'No hay registros';
+            this.horaSalidaConexionString = '';
           }
         })
         .catch((error) => {
@@ -326,57 +323,54 @@ export default {
       fichajesOnlineService.statusEmpleado()
         .then((response) => {
           this.isRunning = false;
-
           if (!response || !response.data.acTipoFichaje) {
             this.estadoFichaje = 4;
           } else {
-            let fichaje = response.data.acTipoFichaje.tipoFichaje;
+            const fichaje = response.data.acTipoFichaje.tipoFichaje;
             this.estadoFichaje = fichaje;
-
           }
-
-          // Cambiar el estado según el valor de estadoFichaje para cambiar propiedades de botones ON/PAUSE/OFF
-          switch (this.estadoFichaje) {
-            case 0:
-              this.isRunning = true;
-              this.disabledConnect = true;
-              this.disabledPause = false;
-              this.disabledDisconnect = false;
-              this.isPause = true;
-              break;
-            case 1:
-              this.isRunning = false;
-              this.disabledConnect = false;
-              this.disabledPause = true;
-              this.disabledDisconnect = true;
-              this.isPause = true;
-              break;
-            case 2:
-              this.isRunning = false;
-              this.disabledConnect = true;
-              this.disabledPause = false;
-              this.disabledDisconnect = true;
-              this.isPause = false;
-              break;
-            default:
-              this.isRunning = false;
-              this.disabledConnect = false;
-              this.disabledPause = true;
-              this.disabledDisconnect = true;
-              this.isPause = false;
-              break;
-          }
-
-          // Emitir el estado del fichaje al componente padre
+          this.actualizarBotonesSegunEstado();
           this.$emit('getStatusColor', this.estadoFichaje);
-            
         })
         .catch((error) => {
           this.estadoFichaje = 4;
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-          this.$t('e' + (error.response?.headers?.errorKey || 'UnknownError')), false, false);
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + (error.response?.headers?.errorKey || 'UnknownError')), false, false);
         });
     },
+    actualizarBotonesSegunEstado(){
+      // Cambiar el estado según el valor de estadoFichaje para cambiar propiedades de botones ON/PAUSE/OFF
+      switch (this.estadoFichaje) {
+        case 0:
+          this.isRunning = true;
+          this.disabledConnect = true;
+          this.disabledPause = false;
+          this.disabledDisconnect = false;
+          this.isPause = true;
+          break;
+        case 1:
+          this.isRunning = false;
+          this.disabledConnect = false;
+          this.disabledPause = true;
+          this.disabledDisconnect = true;
+          this.isPause = true;
+          break;
+        case 2:
+          this.isRunning = false;
+          this.disabledConnect = true;
+          this.disabledPause = false;
+          this.disabledDisconnect = true;
+          this.isPause = false;
+          break;
+        default:
+          this.isRunning = false;
+          this.disabledConnect = false;
+          this.disabledPause = true;
+          this.disabledDisconnect = true;
+          this.isPause = false;
+          break;
+      }
+    },
+
     /**
      * Realiza la conexión
      */
@@ -387,12 +381,9 @@ export default {
       this.disabledPause = false;
       this.disabledDisconnect = false;
 
-      // Solo reiniciar el polling sin modificar la hora de conexión ni tiempo acumulado
-      this.pollData();
-
       fichajesOnlineService.newFichajeConexion()
         .then(() => {
-          this.estadoFichaje = 0;
+          this.estadoFichaje = 0;           
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'), 
@@ -400,7 +391,10 @@ export default {
         })
         .finally(() => {
           this.overlay = false;
-          this.refresh();
+          this.pollData();
+          this.getEstadoFichaje();
+          this.getLastConnection();
+          this.getFirstConnection();
           this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false);
         });
     },
@@ -420,12 +414,13 @@ export default {
 
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
+            this.tiempoConexionString = '';
             this.getEstadoFichaje();
-
+            this.getLastConnection();
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false);
+            this.$t('e' + error.response.headers["errorKey"]), false, false);
           })
           .finally(() => {
             this.overlay = false;
@@ -483,6 +478,9 @@ export default {
     },
   },
   mounted() {
+    this.refresh();
+  },
+  activated() {
     this.refresh();
   }
 }

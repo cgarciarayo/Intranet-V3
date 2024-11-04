@@ -1,10 +1,6 @@
 <template>
   <div class="fullHeigth">
     <dialog-sesion-caducada :dialogActive.sync="sessionExpiredDialogActive"/>
-    <v-container  fluid>
-      <BarraHerramientas  :user="user" :mini="mini" @miniSwitch="miniSwitch">
-      </BarraHerramientas>
-    </v-container>
     <v-container fluid class="pa-1 ma-0 pt-16  fullHeigth">
       <v-navigation-drawer 
         :class="{'pt-6': true, 'rightShadow': elevatedMenuBar }" 
@@ -35,7 +31,6 @@
 <script>
 import LateralMenuIcon from "@/components/LateralMenuIcons";
 import AppFooter from "@/components/AppFooter";
-import BarraHerramientas from "@/components/BarraHerramientas";
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js';
 import { EventBus } from "../eventBus";
 import DialogSesionCaducada from "../components/Avisos/DialogSesionCaducada.vue";
@@ -45,7 +40,6 @@ export default {
   components: {
     LateralMenuIcon,
     AppFooter,
-    BarraHerramientas,
     DialogSesionCaducada,
   },
   props: {
@@ -126,14 +120,10 @@ export default {
           this.$vuetify.theme.dark.toString()
       );
     }
-
-
   }
-
 }
 </script>
 <style lang="scss">
-
 
 #go-home :hover {
   cursor: pointer;
