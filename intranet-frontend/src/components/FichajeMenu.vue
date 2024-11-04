@@ -386,7 +386,7 @@ export default {
 
       fichajesOnlineService.newFichajeConexion()
         .then(() => {
-          this.estadoFichaje = 0;
+          this.estadoFichaje = 0;           
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'), 
@@ -394,7 +394,10 @@ export default {
         })
         .finally(() => {
           this.overlay = false;
-          this.refresh();
+          //this.refresh();
+          this.getEstadoFichaje();
+          this.getLastConnection();
+          this.obtenerTiempoConexion();
           this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false);
         });
     },
@@ -415,7 +418,6 @@ export default {
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
             this.getEstadoFichaje();
-            this.getLastConnection();
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -477,9 +479,6 @@ export default {
     },
   },
   mounted() {
-    this.refresh();
-  },
-  activated() {
     this.refresh();
   }
 }
