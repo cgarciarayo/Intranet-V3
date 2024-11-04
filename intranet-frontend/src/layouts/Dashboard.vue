@@ -1,8 +1,6 @@
 <template>
   <div class="fullHeigth">
     <dialog-sesion-caducada :dialogActive.sync="sessionExpiredDialogActive"/>
-    <v-container  fluid>
-    </v-container>
     <v-container fluid class="pa-1 ma-0 pt-16  fullHeigth">
       <v-navigation-drawer 
         :class="{'pt-6': true, 'rightShadow': elevatedMenuBar }" 
