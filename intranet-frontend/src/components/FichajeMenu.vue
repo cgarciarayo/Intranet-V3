@@ -395,6 +395,7 @@ export default {
         .finally(() => {
           this.overlay = false;
           this.getEstadoFichaje();
+          this.getFirstConnection();
           this.getLastConnection();
           this.obtenerTiempoConexion();
           this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false);
@@ -478,6 +479,9 @@ export default {
     },
   },
   mounted() {
+    this.refresh();
+  },
+  activated() {
     this.refresh();
   }
 }
