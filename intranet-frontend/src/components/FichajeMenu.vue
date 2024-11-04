@@ -394,7 +394,6 @@ export default {
         })
         .finally(() => {
           this.overlay = false;
-          //this.refresh();
           this.getEstadoFichaje();
           this.getLastConnection();
           this.obtenerTiempoConexion();
