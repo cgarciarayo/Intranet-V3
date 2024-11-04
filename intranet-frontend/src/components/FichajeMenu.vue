@@ -142,9 +142,9 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
       isPause: false,
-      disabledConnect: false,
-      disabledDisconnect: false,
-      disabledPause: false,
+      disabledConnect: true,
+      disabledDisconnect: true,
+      disabledPause: true,
       conexion: '',
       pausa: '',
       isRunning: false,
@@ -241,7 +241,7 @@ export default {
             const horaSalida = new Date(response.data.horaFichaje);
             this.horaSalidaConexionString = horaSalida.toLocaleTimeString(this.$t('lTimeStringFormat'));
           } else {
-            this.horaSalidaConexionString = 'No hay registros';
+            this.horaSalidaConexionString = '';
           }
         })
         .catch((error) => {
@@ -381,9 +381,6 @@ export default {
       this.disabledPause = false;
       this.disabledDisconnect = false;
 
-      // Solo reiniciar el polling sin modificar la hora de conexión ni tiempo acumulado
-      this.pollData();
-
       fichajesOnlineService.newFichajeConexion()
         .then(() => {
           this.estadoFichaje = 0;           
@@ -394,10 +391,10 @@ export default {
         })
         .finally(() => {
           this.overlay = false;
+          this.pollData();
           this.getEstadoFichaje();
-          this.getFirstConnection();
           this.getLastConnection();
-          this.obtenerTiempoConexion();
+          this.getFirstConnection();
           this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false);
         });
     },
@@ -417,11 +414,13 @@ export default {
 
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
+            this.tiempoConexionString = '';
             this.getEstadoFichaje();
+            this.getLastConnection();
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false);
+            this.$t('e' + error.response.headers["errorKey"]), false, false);
           })
           .finally(() => {
             this.overlay = false;
