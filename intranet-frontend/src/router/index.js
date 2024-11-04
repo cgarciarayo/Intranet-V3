@@ -196,7 +196,7 @@ const routes = [
                 props: (route) => ({
                     ...route.params
                 }),
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_COMUNICACION', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
+                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_COMUNICACION', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
                 meta: { requiresAuth: true, title: i18n.t('tIAsPasadas') }
             },
             {
