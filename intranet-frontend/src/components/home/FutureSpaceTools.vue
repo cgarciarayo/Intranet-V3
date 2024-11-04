@@ -14,13 +14,13 @@
               <span v-bind="attrs" v-on="on">
                 <v-card class="pt-1 logo-card rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme">
                   <v-img class="social-network-icon" contain max-height="55"
-                         v-on:click= "goTo('https://jenkins.futurespace.es', '_blank')"
+                         v-on:click= "goTo('https://jenkinsazure.futurespace.es', '_blank')"
                          :src="require('@/assets/future_space_tools_icons/jenkins.png')">
                   </v-img>
                 </v-card>
                 <v-card class="pt-1 pr-1 logo-card rounded-lg" color="background1" elevation="0" v-else>
                   <v-img class="social-network-icon" contain max-height="50"
-                         v-on:click= "goTo('https://jenkins.futurespace.es', '_blank')"
+                         v-on:click= "goTo('https://jenkinsazure.futurespace.es', '_blank')"
                          :src="require('@/assets/future_space_tools_icons/jenkins_blanco.png')">
                   </v-img>
                 </v-card>
