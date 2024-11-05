@@ -176,7 +176,7 @@ export default {
      ******************************************************************************************************************************/
 
     listaVacacionesExport(){   
-      
+      let idCiaEmpleadoLogged=JSON.parse(this.$store.getters.user).idCiaEmpleado;
       let lista = [];
       
       for(let i=0; i < this.empleadosVacaciones.length; i++){
@@ -185,7 +185,7 @@ export default {
         
         if (emp !== "undefined" && emp.first !== "undefined" && emp.first.idCiaEmpleado !== "undefined"){          
 
-            empleadosService.getEmployeesByIdCia(emp.first.idCiaEmpleado).then((response) => {        
+            empleadosService.getEmployeesByIdCia(emp.first.idCiaEmpleado,idCiaEmpleadoLogged).then((response) => {        
 
               let ob = {
                 "idCiaEmpleado": response.data.idCiaEmpleado,
@@ -444,11 +444,12 @@ export default {
     listaVacaciones(){
 
       let list = []         
+      let idCiaEmpleadoLogged=JSON.parse(this.$store.getters.user).idCiaEmpleado;
 
       this.empleadosVacaciones.forEach(function (emp){
         if (typeof emp.first.idCiaEmpleado !== "undefined") {
         
-          empleadosService.getEmployeesByIdCia(emp.first.idCiaEmpleado)          
+          empleadosService.getEmployeesByIdCia(emp.first.idCiaEmpleado,idCiaEmpleadoLogged)          
             .then((response) => {   
 
                 let ob = {
