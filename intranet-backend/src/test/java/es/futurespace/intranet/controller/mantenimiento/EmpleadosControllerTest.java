@@ -138,7 +138,7 @@ public class EmpleadosControllerTest {
         try {
             Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt()))
                     .thenReturn(empleado);
-            result = empleadosController.getEmpleadosByIdCia(0);
+            result = empleadosController.getEmpleadosByIdCia(0, 0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
