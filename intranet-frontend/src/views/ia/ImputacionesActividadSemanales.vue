@@ -694,7 +694,7 @@ export default {
     obtenerHorasSemanales() {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
       empleadosService
-        .getEmployeesByIdCia(this.idCiaEmpleado)
+        .getEmployeesByIdCia(this.idCiaEmpleado,this.idCiaEmpleado)
         .then((response) => {
           this.empleado = response.data;
           this.horasSemanales = this.empleado.horasSemanales;

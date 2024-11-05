@@ -570,7 +570,8 @@ export default {
     },
 
     fetchUserVacationData(idCiaEmpleado) {
-      empleadosService.getEmployeesByIdCia(idCiaEmpleado)
+      let idCiaEmpleadoLogged=JSON.parse(this.$store.getters.user).idCiaEmpleado;
+      empleadosService.getEmployeesByIdCia(idCiaEmpleado,idCiaEmpleadoLogged)
         .then((response) => {
           this.diasVacacionesPasado = response.data.diasVacacionesPasado
           this.diasVacacionesPresente = response.data.diasVacacionesPresente
