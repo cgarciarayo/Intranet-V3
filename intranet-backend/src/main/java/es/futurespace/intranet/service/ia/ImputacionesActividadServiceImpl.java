@@ -629,11 +629,28 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             if (listImputaciones != null && !listImputaciones.isEmpty()) {
                 listImputaciones.forEach(imputacion -> {
                     PrProyectos proyecto = proyectoRepository.findProyectoById(imputacion.getIdProyecto());
-                    java.util.Date today = Calendar.getInstance().getTime();
 
-                    if ((proyecto.getFechaGarantia() != null && today.after(proyecto.getFechaGarantia())) ||
-                            (proyecto.getFechaFin() != null && today.after(proyecto.getFechaFin()))) {
-                        imputationDisabled.set(true);
+                    // Recorre las horas introducidas en la imputación
+                    for (int i = 0; i < imputacion.getHoras().size(); i++) {
+                        // Solo verificamos si hay horas en el día actual
+                        if (imputacion.getHoras().get(i) > 0) { // Se asegura que las horas sean mayores que cero
+                            // Calcula la fecha de imputación
+                            java.util.Date fechaImputacion = DateUtil.sumarDias(imputacionActividadDTO.getFechaInicio(), i);
+
+                            // Verificar la fecha de garantía o fecha de fin si no hay garantía
+                            java.util.Date fechaLimite = (proyecto.getFechaGarantia() != null) ?
+                                    proyecto.getFechaGarantia() : proyecto.getFechaFin();
+
+                            //Se normalizan las fechas para que solo comparen el día y no tengan en cuenta las horas, minutos y segundos
+                            fechaImputacion = truncarHora(fechaImputacion);
+                            fechaLimite = truncarHora(fechaLimite);
+
+                            // Si fechaLimite no es null, permitimos imputar hasta el último día inclusive
+                            if (fechaLimite != null && fechaImputacion.after(fechaLimite)) {
+                                imputationDisabled.set(true); // Bloquear si ya pasó la fecha de garantía o la fecha de fin
+                                break;
+                            }
+                        }
                     }
                 });
             }
@@ -653,7 +670,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             validarImputacion(imputacion);
         }
     }
-
+    /**
+     * Método para truncar la hora de una fecha, dejándola a las 00:00:00
+     * @param fecha Objeto que contiene la fecha que se va a modificar
+     * @return Devuelve con las horas, minutos y segundos a 0
+     */
+    private java.util.Date truncarHora(java.util.Date fecha) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(fecha);
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        return calendar.getTime();
+    }
     private void validateImputacionActividadDTOControlVista(ImputacionActividadDTO imputacionActividadDTO)
             throws IntranetException {
         // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
