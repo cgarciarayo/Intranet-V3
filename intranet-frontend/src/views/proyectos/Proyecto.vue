@@ -353,6 +353,18 @@
               </v-card>
             </v-tab-item>
             <!-- Pestaña de Planning-->
+            <v-tab-item v-if="showRent">
+              <planning :key="rentabilidadKey" :masPresupuesto="masPresupuesto"
+                @actualizarMasPresupuesto="actualizarMasPresupuesto" @showMoreBudget="showMoreBudget" ref="planning"
+                class="rounded-xl" :tab-item-planning="true" :proyecto="proyectoDTO" @addPresupuesto="addPresupuesto" />
+              <p>
+                <v-row>
+                  <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{ $t('tNote') }}: </span>{{
+                    $t('lMessageRentabilidad') }}
+                  </v-col>
+                </v-row>
+              </p>
+            </v-tab-item>
             <!-- Pestaña de Responsables-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
@@ -901,7 +913,7 @@ import { ofertasService } from "@/services/mantenimiento/ofertas.service";
 import { pedidosService } from "@/services/mantenimiento/pedidos.service";
 import { tipoGestorDocumentacionService } from "@/services/mantenimiento/tiposGestorDocumentacion.service";
 import rentabilidad from "@/components/Proyectos/RentabilidadTab";
-//import planning from "@/components/Proyectos/PlanningTab";
+import planning from "@/components/Proyectos/PlanningTab";
 import EmpleadoSelector from "@/components/Selectores/EmpleadoSelector";
 import ClientesSelectorWithFrontPagination from "@/components/Selectores/ClientesSelectorWithFrontPagination"
 import proyectoSelector from "@/components/Selectores/ProyectoSelector";
@@ -924,7 +936,7 @@ export default {
   components: {
     EmpleadoSelector,
     rentabilidad,
-    //planning,
+    planning,
     ClientesSelectorWithFrontPagination,
     proyectoSelector,
     LoadSpinner,
@@ -983,7 +995,7 @@ export default {
       editandoProyecto: false,
       tabItems: [
         this.$t("tProyectData"),
-        //this.$t("tPlanning"),
+        this.$t("tPlanning"),
         this.$t("tResponsible"),
         this.$t("tProyectWorkTeam"),
         this.$t("tfollowUp"),
@@ -3285,7 +3297,7 @@ export default {
         this.disableEstadoProyecto = false
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
         this.creatingProject = true
-        this.disabledTabs = [false, /*true*/false, false, true, true, true]
+        this.disabledTabs = [false, true, false, true, true, true]
       }
     },
     dateNow() {
@@ -3314,7 +3326,7 @@ export default {
         //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
         this.tabItems = [
           this.$t("tProyectData"),
-          //this.$t("tPlanning"),
+          this.$t("tPlanning"),
           this.$t("tResponsible"),
           this.$t("tProyectWorkTeam"),
           this.$t("tProyectCostEffectiveness"),
