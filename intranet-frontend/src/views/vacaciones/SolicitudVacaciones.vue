@@ -221,7 +221,8 @@ export default {
       }
     },
     obtenerMaxDate() {
-      empleadosService.getEmployeesByIdCia(this.idCiaEmpleado)
+      let idCiaEmpleadoLogged=JSON.parse(this.$store.getters.user).idCiaEmpleado;
+      empleadosService.getEmployeesByIdCia(this.idCiaEmpleado,idCiaEmpleadoLogged)
         .then((response) => {
           this.empleado = response.data
           calendarioService.getWorkdayHoursByIdOfficeAndYear(this.empleado.idOficina, new Date().getFullYear() + 1)
@@ -599,8 +600,8 @@ export default {
         })
     },
     fetchUserVacationData(idCiaEmpleado) {
-
-      empleadosService.getEmployeesByIdCia(idCiaEmpleado)
+      let idCiaEmpleadoLogged=JSON.parse(this.$store.getters.user).idCiaEmpleado;
+      empleadosService.getEmployeesByIdCia(idCiaEmpleado,idCiaEmpleadoLogged)
         .then((response) => {
           this.diasVacacionesPasado = response.data.diasVacacionesPasado
           this.diasVacacionesPresente = response.data.diasVacacionesPresente
