@@ -130,7 +130,7 @@ export default {
     getIdEmpleado() {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
       let userLogged = this.idCiaEmpleado
-      empleadosService.getEmployeesByIdCia(1890,6453)
+      empleadosService.getEmployeesByIdCia(this.idCiaEmpleado,userLogged)
           .then((response)=>{
             this.empleado = response.data
           })
