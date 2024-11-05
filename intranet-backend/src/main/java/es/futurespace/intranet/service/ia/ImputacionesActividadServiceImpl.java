@@ -831,7 +831,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 Integer estadoImputacion = 0;
                 if (controlVista == 2) {
                     estadoImputacion = VALIDADA;
-                    enviarCorreoRRHHyEmpleado(imputacionActividadDTO);
+                    //enviarCorreoRRHHyEmpleado(imputacionActividadDTO);
                 } else {
                     estadoImputacion = this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos);
                 }
@@ -888,11 +888,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             }
 
             if (controlVista == 0) {
-                enviarCorreoRTyManager(imputacionActividadDTO);
+                //enviarCorreoRTyManager(imputacionActividadDTO);
             }
 
             if (controlVista == 1) { /***CONDICION PARA QUE AL MODIFICAR NUESTRAS PROPIAS IAs, SE ENVIE TAMBIEN EL CORREO. (PARA PRUEBAS)***/
-                enviarCorreoRTyManager(imputacionActividadDTO);
+                //enviarCorreoRTyManager(imputacionActividadDTO);
             }
 
             log.info("Deleted " + imputacionesProyectosRepository.deleteImputaciones(listaImputacionesProyecto, periodoImputaciones.getIdPeriodoImputacion()) + " imputations");
