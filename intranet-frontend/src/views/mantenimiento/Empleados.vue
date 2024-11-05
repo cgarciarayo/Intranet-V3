@@ -201,7 +201,6 @@ export default {
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.message = this.$t('lPerformingSearch')
       this.activarSpinner()
-
       /*****************************************************************************************
        * Modificación: para que se quede guardado el número de items por página seleccionado,  *
        * se guarda el último valor en "itemsPerPage", así se carga siempre el último valor.    *

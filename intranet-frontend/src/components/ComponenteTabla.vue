@@ -2170,7 +2170,6 @@ export default {
     let date2 = new Date(date)
     let today = new Date();
     let mesEnMilis = 30*24*60*60*1000;
-    console.log(date.getTime())
     let fechaUnMesAntes = new Date(date2.getTime() - mesEnMilis);
 
     // Comparar si la fecha está en el rango de hace un mes hasta hoy

@@ -10,6 +10,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
@@ -131,9 +132,12 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENEREMPLEADOIDCIA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> getEmpleadosByIdCia(@RequestParam Integer idCia) throws IntranetException {
+    public ResponseEntity<EmEmpleados> getEmpleadosByIdCia(@RequestParam Integer idCia, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_EMPLOYEEWITHPOSITIONIDCIA,userLoggedIn, RequestMethod.GET, idCia);
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCia);
