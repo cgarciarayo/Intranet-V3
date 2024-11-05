@@ -305,9 +305,10 @@ export default {
     },
 
     saveEmpleadoSelector(empleados) {
+      let idCiaEmpleadoLogged=JSON.parse(this.$store.getters.user).idCiaEmpleado;
       this.selectedId = []
       if (typeof empleados[0].idCiaEmpleado !== "undefined") {
-        empleadosService.getEmployeesByIdCia(empleados[0].idCiaEmpleado)
+        empleadosService.getEmployeesByIdCia(empleados[0].idCiaEmpleado,idCiaEmpleadoLogged)
             .then((response) => {
               this.employee = response.data
               if (this.employee.editedTarjeta != null) {
