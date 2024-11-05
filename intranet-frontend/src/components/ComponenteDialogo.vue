@@ -1401,7 +1401,6 @@ export default {
     guardarDatos() {
       if (this.validar()) {
         this.$emit("guardarDatos", this.editedItem);
-        console.log(this.editedItem)
       } else {
         this.gestionAvisos(
                 "error",
