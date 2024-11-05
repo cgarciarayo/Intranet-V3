@@ -477,11 +477,12 @@ export default {
       this.obtenerTiempoConexion();
     },
   },
-  mounted() {
-    this.refresh();
-  },
-  activated() {
-    this.refresh();
+  created() {
+    this.getEstadoFichaje();
+    this.getHoraPausa();
+    this.getFirstConnection();
+    this.getLastConnection();
+    this.pollData();
   }
 }
 </script>
