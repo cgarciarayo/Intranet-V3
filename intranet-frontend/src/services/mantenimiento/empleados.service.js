@@ -127,11 +127,14 @@ function getEmployeesByIdPuesto (idPuesto) {
   })
 }
 
-function getEmployeesByIdCia (idCia) {
+function getEmployeesByIdCia (idCia, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/idCia',
-    params: {idCia: idCia},
+    params: {
+      idCia: idCia,
+      userLogged:userLogged,
+    },
     headers: {
       Authorization: sessionStorage.getItem('token')
     }
