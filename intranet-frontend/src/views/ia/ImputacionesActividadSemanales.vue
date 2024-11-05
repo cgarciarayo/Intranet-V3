@@ -919,13 +919,14 @@ export default {
           });
         })
         .catch((error) => {
-          this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
-            false,
-            false
-          );
+          if(error.response.data.errorKey == '1112' && 
+          error.response.data.message == 'No se puede imputar a un proyecto fuera de su fecha de finalización o de garantía.'){
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t('e1112'), false, false);
+          }else{
+            this.gestionAvisos(
+              "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+          }
+          this.limpiarfilas();
         })
         .finally(() => {
           this.desactivaSpinner();
@@ -933,6 +934,12 @@ export default {
         });
       return true;
     },
+
+    limpiarfilas(){
+      this.rows = [];
+      this.cargarInformacionNecesariaParaLasIAs();
+    },
+
     saveIARechazadaLeave() {
       this.alertSaveIARechazada = false;
       let resultado = false;
