@@ -40,7 +40,7 @@ public class ComunicacionControllerTest {
         try {
             Mockito.when(comunicacionService.getAllDocuments(Mockito.anyString()))
                     .thenReturn(cmDocumentosList);
-            result = comunicacionController.getAllDocuments(StringUtils.EMPTY);
+            result = comunicacionController.getAllDocuments(StringUtils.EMPTY,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
