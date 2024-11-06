@@ -14,22 +14,14 @@ export const fichajesOnlineService = {
 function newFichajeConexion () {
     return AXIOS({
         method: 'put',
-        url: '/api/fichajesOnline/fichajeConexion',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
+        url: '/api/fichajesOnline/fichajeConexion'
     })
 }
 
 function newFichajeDesconexion () {
     return AXIOS({
         method: 'put',
-        url: '/api/fichajesOnline/fichajeDesconexion',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
+        url: '/api/fichajesOnline/fichajeDesconexion'
     })
 }
 
