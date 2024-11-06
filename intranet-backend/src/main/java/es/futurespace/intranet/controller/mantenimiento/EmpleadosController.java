@@ -82,15 +82,22 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmEmpleados>> getEmpleados(Pageable pageable, @RequestParam(required = false, defaultValue = "")
-    String userTextFilter, Boolean activos) throws IntranetException {
+    String userTextFilter, Boolean activos,@RequestParam Integer userLogged) throws IntranetException {
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return new ResponseEntity<>(empleadosService.getEmpleados(pageable, activos, userTextFilter), HttpStatus.OK);
     }
 
     @GetMapping(value = "/empleados/findEmployeesPlMngDir",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmEmpleados>> findEmployeesPlMngDir(Pageable pageable, @RequestParam(required = false, defaultValue = "")
-    String userTextFilter, Boolean activos) throws IntranetException{
-
+    String userTextFilter, Boolean activos,@RequestParam Integer userLogged) throws IntranetException{
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return new ResponseEntity<>(empleadosService.findEmployeesPlMngDir(pageable, activos, userTextFilter), HttpStatus.OK);
     }
 
@@ -109,9 +116,14 @@ public class EmpleadosController {
                                                                                  @RequestParam(required = false, defaultValue = "") String userTextFilter,
                                                                                  @RequestParam Boolean activos,
                                                                                  @RequestParam(required = false) String originView,
-                                                                                 @RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
+                                                                                 @RequestParam(required = false) Integer idCiaEmpleado,
+                                                                                 @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALLEMPLOYEESELECTOR, userLoggedIn,RequestMethod.GET);
             Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter, idCiaEmpleado);
@@ -158,14 +170,17 @@ public class EmpleadosController {
      */
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_INCORPORAREMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> newEmployee(@RequestBody EmEmpleados empleado) throws IntranetException {
+    public ResponseEntity<EmEmpleados> newEmployee(@RequestBody EmEmpleados empleado, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             String nuevoEmpleado = empleado.getNombre() + ' ' + empleado.getPrimerApellido();
             log.info(LogConstants.LOG_NEW_EMPLOYEE, userLoggedIn, RequestMethod.POST, nuevoEmpleado);
 
-            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             EmEmpleados result = empleadosService.newEmployee(empleado, userUidCia, userLoggedIn);
 
             return ResponseEntity.ok().body(result);
@@ -532,7 +547,6 @@ public class EmpleadosController {
         try {
             log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, empleado.getIdEmpleado());
 
-            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             empleadosService.activarEmpleado(empleado.getIdCiaEmpleado());
             return empleado;
         } catch (IntranetException e) {
