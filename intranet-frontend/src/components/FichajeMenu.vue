@@ -171,6 +171,14 @@ export default {
     }
   },
   methods:{
+    recargarMenu() {
+        this.getEstadoFichaje();
+        this.getHoraPausa();
+        this.getFirstConnection();
+        this.getLastConnection();
+        this.pollData();
+        this.obtenerTiempoConexion();
+    },
     getStatusColor(estadoFichaje) {
       switch (estadoFichaje) {
         case 0:
@@ -467,21 +475,22 @@ export default {
           this.getEstadoFichaje();
           this.getHoraPausa();
         });
-    },
-    refresh(){
-      this.getEstadoFichaje();
-      this.getHoraPausa();
-      this.getFirstConnection();
-      this.getLastConnection();
-      this.pollData();
-      this.obtenerTiempoConexion();
-    },
+    }
   },
-  mounted() {
-    this.refresh();
+  created() {
+    this.getEstadoFichaje();
+    this.getFirstConnection();
+    this.getLastConnection();   
   },
-  activated() {
-    this.refresh();
+  watch: {
+  $route(to, from) {},
+  estadoFichaje(newVal, oldVal) {
+      if (newVal === 0) {
+        this.pollData();
+      } else if (newVal === 2) {
+        this.getHoraPausa();
+      }
+    }
   }
 }
 </script>

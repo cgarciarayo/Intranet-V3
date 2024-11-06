@@ -118,7 +118,6 @@ public class FichajesController {
     public ResponseEntity<AcFichajes> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn,RequestMethod.GET);
             AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnectionByType(SecurityUtils.getCurrentUser().getUid(), connectionType);
             return new ResponseEntity<>(ultimoFichaje, HttpStatus.OK);
         } catch (IntranetException e) {
