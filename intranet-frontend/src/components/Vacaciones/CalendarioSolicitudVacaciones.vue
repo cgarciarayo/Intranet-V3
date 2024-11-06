@@ -69,7 +69,7 @@
           <v-col class="ma-5 mt-0">
             <Calendar :data-source="dataSourceCalendar" :language="$i18n.locale"
               :min-date="new Date(new Date().getFullYear() - 1, 0, 1)"
-              :max-date="new Date(new Date().getFullYear() + yearMargin, 0, 1)" :disabled-week-days="[0, 6]"
+              :max-date="new Date(new Date().getFullYear() + 0, 0, 1)" :disabled-week-days="[0, 6]"
               render-style="custom" :custom-day-renderer="customDayRender" @click-day="clickDay"
               :calendar-key="calendarKey">
             </Calendar>
