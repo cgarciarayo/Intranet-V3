@@ -48,8 +48,9 @@ export default {
   },
   mounted () {
     const originView = 'home'
+    let idCiaEmpleadoLogged=JSON.parse(this.$store.getters.user).idCiaEmpleado;
 
-    comunicacionService.getDocuments(originView)
+    comunicacionService.getDocuments(originView,idCiaEmpleadoLogged)
         .then((response) => {
           this.documents = response.data
           for (var i = 0; i < this.documents.length; i++) {

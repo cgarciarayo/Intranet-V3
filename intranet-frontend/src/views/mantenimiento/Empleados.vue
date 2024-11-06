@@ -185,7 +185,9 @@ export default {
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
-      empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
+      empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux, userLogged)
         .then((response) => {
           this.desactivarSpinner()
           this.employees = response.data.content
@@ -209,7 +211,8 @@ export default {
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
-      empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux, userLogged)
         .then((response) => {
           this.desactivarSpinner()
           this.employees = response.data.content
@@ -380,7 +383,8 @@ export default {
       
       this.message = this.$t('lPerformingOperation');
       this.activarSpinner();
-      empleadosService.newEmployee(editedItem)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.newEmployee(editedItem,userLogged)
         .then((response) => {
           if(response.data == '')
           {

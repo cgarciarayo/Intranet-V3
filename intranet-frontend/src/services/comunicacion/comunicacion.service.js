@@ -17,11 +17,14 @@ export const comunicacionService = {
 
 /* Executes the request to get all documents updloadeds
  in the cummunication modul */
-function getDocuments (originView) {
+function getDocuments (originView,userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/communication/documents',
-    params: { vistaOrigen: originView },
+    params: { 
+      vistaOrigen: originView,
+      userLogged: userLogged
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
