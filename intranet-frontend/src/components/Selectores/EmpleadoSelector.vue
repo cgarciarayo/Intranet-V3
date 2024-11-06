@@ -346,17 +346,19 @@ export default {
       this.filterActive=false
      }
 
-
+     let userLogged1 = JSON.parse(this.$store.getters.user).idCiaEmpleado
       let params = {
         pageOptions: optionsAux,
         userTextFilter: this.search,
         filterActive: this.filterActive,
         originView: this.originView,
         idCiaEmpleado: this.idCiaEmpleado,
+        userLogged: userLogged1
       }
       this.userTextFilter = this.search;
       if (this.flagAllEmployees){
-        empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        empleadosService.getAllEmployees(this.filterActive, this.userTextFilter, optionsAux, userLogged)
         .then((response) => {
           this.desactivarSpinner()
           this.allElements = response.data.content
@@ -375,7 +377,8 @@ export default {
           this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
         })
       }else if(this.flagPLMngDir){
-        empleadosService.getEmployeesPlsMngsDirs(this.filterActive, this.userTextFilter, optionsAux)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        empleadosService.getEmployeesPlsMngsDirs(this.filterActive, this.userTextFilter, optionsAux, userLogged)
         .then((response) => {
           if (response.data.content.length != 0) {
             this.elements = response.data.content
