@@ -175,8 +175,9 @@ export default {
     getDocuments() {
       this.activarSpinner();
       this.message = this.$t("lPerformingSearch");
+      let idCiaEmpleadoLogged=JSON.parse(this.$store.getters.user).idCiaEmpleado;
       comunicacionService
-        .getDocuments(originView)
+        .getDocuments(originView,idCiaEmpleadoLogged)
         .then((response) => {
           this.desactivarSpinner();
           this.documents = response.data;

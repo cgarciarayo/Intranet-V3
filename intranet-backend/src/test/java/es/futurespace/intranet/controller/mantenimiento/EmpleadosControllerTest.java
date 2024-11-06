@@ -12,6 +12,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,7 +91,7 @@ public class EmpleadosControllerTest {
         try {
             Mockito.when(empleadosService.getEmpleados(Mockito.any(), Mockito.any(), Mockito.any()))
                     .thenReturn(empleadosPage);
-            result = empleadosController.getEmpleados(pageable, StringUtils.EMPTY, Boolean.TRUE);
+            result = empleadosController.getEmpleados(pageable, StringUtils.EMPTY, Boolean.TRUE,0);
         } catch (IntranetException e) {
             throw new RuntimeException(e);
         }
@@ -117,8 +118,9 @@ public class EmpleadosControllerTest {
                             Mockito.any(Pageable.class), Mockito.anyString(), Mockito.anyInt()))
                     .thenReturn(empleadoManagerSelectorDTOPage);
 
+
             result = empleadosController.getEmpleadosSelector(pageable, StringUtils.EMPTY, true,
-                    StringUtils.EMPTY, 0);
+                    StringUtils.EMPTY, 0,0);
 
         } catch (IntranetException e) {
             Assertions.fail();
@@ -159,7 +161,7 @@ public class EmpleadosControllerTest {
             Mockito.when(empleadosService.newEmployee(Mockito.any(), Mockito.any(), Mockito.any()))
                     .thenReturn(empleado);
 
-            result = empleadosController.newEmployee(new EmEmpleados());
+            result = empleadosController.newEmployee(new EmEmpleados(),0);
         } catch (IntranetException e) {
             Assertions.fail();
         }

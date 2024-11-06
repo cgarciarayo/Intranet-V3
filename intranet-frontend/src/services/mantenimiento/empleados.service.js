@@ -45,7 +45,7 @@ function getInfoEmpleadoPorManager () {
   })
 }
 
-function  getAllEmployees (activos, userTextFilter, pageOptions) {
+function  getAllEmployees (activos, userTextFilter, pageOptions, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados',
@@ -55,6 +55,7 @@ function  getAllEmployees (activos, userTextFilter, pageOptions) {
       page:pageOptions.page,
       size:pageOptions.itemsPerPage,
       sort:pageOptions.sorting,
+      userLogged:userLogged,
     },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -74,7 +75,8 @@ function  getSelectorEmpleados (params) {
       userTextFilter: params.userTextFilter,
       activos: params.filterActive,
       originView: params.originView,
-      idCiaEmpleado: params.idCiaEmpleado
+      idCiaEmpleado: params.idCiaEmpleado,
+      userLogged:params.userLogged
     },
     headers: {
       'Content-Type': 'application/json',
@@ -83,7 +85,7 @@ function  getSelectorEmpleados (params) {
   })
 }
 
-function getEmployeesPlsMngsDirs(activos, userTextFilter, pageOptions){
+function getEmployeesPlsMngsDirs(activos, userTextFilter, pageOptions,userLogged){
   return AXIOS({
     method: 'get',
     url: 'api/empleados/findEmployeesPlMngDir',
@@ -93,6 +95,7 @@ function getEmployeesPlsMngsDirs(activos, userTextFilter, pageOptions){
       page:pageOptions.page,
       size:pageOptions.itemsPerPage,
       sort:pageOptions.sorting,
+      userLogged:userLogged,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -163,10 +166,13 @@ function getEmployeesByIdRol (idRol) {
   })
 }
 
-function newEmployee (empleado) {
+function newEmployee (empleado,userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/empleados/new',
+    params: {
+      userLogged:userLogged,
+    },
     data: JSON.stringify({
       idCiaEmpleado: empleado.idCiaEmpleado,
       tarjeta: empleado.tarjeta,

@@ -39,7 +39,11 @@ public class ComunicacionController {
      *                           o su sesión ha caducado.
      */
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_DOCUMENTOS_PATH)
-    public ResponseEntity<List<CmDocumentos>> getAllDocuments(String vistaOrigen) throws IntranetException {
+    public ResponseEntity<List<CmDocumentos>> getAllDocuments(String vistaOrigen, Integer userLogged) throws IntranetException {
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(comunicacionService.getAllDocuments(vistaOrigen));
     }
 
