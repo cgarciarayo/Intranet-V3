@@ -181,7 +181,7 @@ public class EmpleadosControllerTest {
             Mockito.when(empleadosService.updateEmployee(Mockito.any(EmEmpleados.class), Mockito.any(), Mockito.any()))
                     .thenReturn(empleado);
 
-            result = empleadosController.updateEmployee(new EmEmpleados());
+            result = empleadosController.updateEmployee(new EmEmpleados(),0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -202,7 +202,7 @@ public class EmpleadosControllerTest {
                             Mockito.anyInt(), Mockito.any()))
                     .thenReturn(empleados);
 
-            result = empleadosController.updateIdCiaManagerEmployee(0, 1);
+            result = empleadosController.updateIdCiaManagerEmployee(0, 1,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -226,7 +226,7 @@ public class EmpleadosControllerTest {
         Mockito.when(empleadosService.findEmpleadoByIdPuesto(Mockito.anyInt()))
                 .thenReturn(empleadosList);
         try {
-            result = empleadosController.getEmpleadosByPuesto(0);
+            result = empleadosController.getEmpleadosByPuesto(0,0);
         } catch (IntranetException e) {
             throw new RuntimeException(e);
         }
@@ -247,7 +247,7 @@ public class EmpleadosControllerTest {
                 .thenReturn(empleados);
 
         try {
-            result = empleadosController.getEmpleadosByPuestoTamSdm();
+            result = empleadosController.getEmpleadosByPuestoTamSdm(0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -275,7 +275,7 @@ public class EmpleadosControllerTest {
                 .thenReturn(empleados);
 
         try {
-            result = empleadosController.getEmpleadoWithRol(roleUser.intValue());
+            result = empleadosController.getEmpleadoWithRol(roleUser.intValue(),0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -298,8 +298,8 @@ public class EmpleadosControllerTest {
         try {
             Mockito.when(empleadosService.getAllManager(Mockito.anyBoolean()))
                     .thenReturn(managers);
-            result1 = empleadosController.getAllManagers(true);
-            result2 = empleadosController.getAllManagers(false);
+            result1 = empleadosController.getAllManagers(true,0);
+            result2 = empleadosController.getAllManagers(false,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -321,7 +321,7 @@ public class EmpleadosControllerTest {
         try {
             Mockito.when(empleadosService.getCountEmployeesAssigned2Managers(Mockito.anyList()))
                     .thenReturn(idCiaEmpleados);
-            result = empleadosController.getCountEmpleadosAssigned2Manager(new ArrayList<>());
+            result = empleadosController.getCountEmpleadosAssigned2Manager(new ArrayList<>(),0);
         } catch (IntranetException e) {
             throw new RuntimeException(e);
         }
@@ -342,7 +342,7 @@ public class EmpleadosControllerTest {
         try {
             Mockito.when(empleadosService.getEmployeesByRTList(Mockito.anyList()))
                     .thenReturn(empleadoList);
-            result = empleadosController.getEmployeesByRTList(idManagers);
+            result = empleadosController.getEmployeesByRTList(idManagers,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -366,7 +366,7 @@ public class EmpleadosControllerTest {
                             Mockito.any(HttpServletResponse.class)))
                     .thenReturn(excel);
             result = empleadosController.getEmpleadosIdDeManagerExcelView(idsEmpleados,
-                    response);
+                    response,0);
 
         } catch (IntranetException e) {
             Assertions.fail();
@@ -380,7 +380,7 @@ public class EmpleadosControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<EmEmpleados>> result = null;
         try {
-            result = empleadosController.getRts();
+            result = empleadosController.getRts(0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -395,7 +395,7 @@ public class EmpleadosControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<EmEmpleados>> result = null;
         try {
-            result = empleadosController.getRcs();
+            result = empleadosController.getRcs(0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
