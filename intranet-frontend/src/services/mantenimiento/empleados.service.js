@@ -105,12 +105,13 @@ function getEmployeesPlsMngsDirs(activos, userTextFilter, pageOptions,userLogged
 
 }
 
-function getAllManagers (activeManagers) {
+function getAllManagers (activeManagers,userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/managers',
     params:{
       managersActive: activeManagers,
+      userLogged:userLogged,
     },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -119,11 +120,14 @@ function getAllManagers (activeManagers) {
   })
 }
 
-function getEmployeesByIdPuesto (idPuesto) {
+function getEmployeesByIdPuesto (idPuesto,userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/puesto',
-    params: {idPuesto: idPuesto},
+    params: {
+      idPuesto: idPuesto,
+      userLogged:userLogged,
+    },
     headers: {
       Authorization: sessionStorage.getItem('token')
     }
@@ -144,21 +148,27 @@ function getEmployeesByIdCia (idCia, userLogged) {
   })
 }
 
-function getEmployeesByIdPuestoTamSdm () {
+function getEmployeesByIdPuestoTamSdm (userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/puestoTamSdm',
     headers: {
       Authorization: sessionStorage.getItem('token')
-    }
+    },
+    params: {
+      userLogged:userLogged,
+    },
   })
 }
 
-function getEmployeesByIdRol (idRol) {
+function getEmployeesByIdRol (idRol, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/rol',
-    params: {idRol: idRol},
+    params: {
+      idRol: idRol,
+      userLogged:userLogged,
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -203,13 +213,14 @@ function newEmployee (empleado,userLogged) {
   })
 }
 
-function assignManagerToEmployee (idCiaEmpleado, idCiaManager) {
+function assignManagerToEmployee (idCiaEmpleado, idCiaManager, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/empleado/assignManager',
     params: {
       idCiaEmpleado: idCiaEmpleado,
       idCiaManager : idCiaManager,
+      userLogged : userLogged,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -218,7 +229,7 @@ function assignManagerToEmployee (idCiaEmpleado, idCiaManager) {
   })
 }
 
-function updateEmployee (empleado) {
+function updateEmployee (empleado, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/empleado/update',
@@ -248,28 +259,35 @@ function updateEmployee (empleado) {
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
+    },
+    params: {
+      userLogged:userLogged,
     }
   })
 }
 
-function bajaEmpleado (idCiaEmpleado){
+function bajaEmpleado (idCiaEmpleado, userLogged){
   return AXIOS({
     method: 'delete',
     url: '/api/empleadosDeManager/bajaEmpleado/' + idCiaEmpleado,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
-    }
+    },
+    params: {
+      userLogged:userLogged,
+    },
   })
 }
 
-function calculaDiasAPagar (idEmpleado,fechaBajaCia){
+function calculaDiasAPagar (idEmpleado, fechaBajaCia, userLogged){
   return AXIOS({
     method: 'get',
     url: '/api/empleados/getDiasAPagar',
     params:{
       idEmpleado: idEmpleado,
-      fechaBajaCia:fechaBajaCia
+      fechaBajaCia:fechaBajaCia,
+      userLogged:userLogged,
     },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -278,7 +296,7 @@ function calculaDiasAPagar (idEmpleado,fechaBajaCia){
   })
 }
 
-function exportEmpleadosManager (idManager) {
+function exportEmpleadosManager (idManager, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/empleadosDeManager/exportarInforme',
@@ -287,11 +305,14 @@ function exportEmpleadosManager (idManager) {
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
+    },
+    params: {
+      userLogged:userLogged,
     }
   })
 }
 
-function getAllEmpleadosByManager (idManager) {
+function getAllEmpleadosByManager (idManager, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/empleadosDeManager',
@@ -299,11 +320,14 @@ function getAllEmpleadosByManager (idManager) {
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
+    },
+    params: {
+      userLogged:userLogged,
     }
   })
 }
 
-function getCountEmpleadoAssigned2Manager(idCiaList) {
+function getCountEmpleadoAssigned2Manager(idCiaList, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/empleados/countEmpleadosAssigned2Manager',
@@ -311,34 +335,46 @@ function getCountEmpleadoAssigned2Manager(idCiaList) {
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
+    },
+    params: {
+      userLogged:userLogged,
     }
   })
 }
 
-function getRts() {
+function getRts(userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/getRts',
     headers: {
       Authorization: sessionStorage.getItem('token')
+    },
+    params: {
+      userLogged:userLogged,
     }
   })
 }
 
-function getRcs() {
+function getRcs(userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/getRcs',
     headers: {
       Authorization: sessionStorage.getItem('token')
+    },
+    params: {
+      userLogged:userLogged,
     }
   })
 }
 
-function activateEmployee (empleado) {
+function activateEmployee (empleado, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/empleado/activar',
+    params: {
+      userLogged:userLogged,
+    },
     data: JSON.stringify({
       idCiaEmpleado: empleado.idCiaEmpleado
      }),
