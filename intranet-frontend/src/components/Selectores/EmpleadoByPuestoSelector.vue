@@ -103,7 +103,8 @@ export default {
   methods: {
     retrieveEmpleadosByIdPuestoTamSdm () {
       this.loadingData = true
-      empleadosService.getEmployeesByIdPuestoTamSdm()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getEmployeesByIdPuestoTamSdm(userLogged)
             .then((response) => {
                 this.empleados = response.data
                 this.loadingData = false

@@ -224,13 +224,16 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> updateEmployee(@RequestBody EmEmpleados empleado) throws IntranetException {
+    public ResponseEntity<EmEmpleados> updateEmployee(@RequestBody EmEmpleados empleado,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, empleado.getIdCiaEmpleado());
 
-            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             EmEmpleados result = empleadosService.updateEmployee(empleado, userUidCia, userLoggedIn);
 
             return ResponseEntity.ok()
@@ -252,13 +255,16 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADOMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> updateIdCiaManagerEmployee(@RequestParam Integer idCiaEmpleado, @RequestParam Integer idCiaManager) throws IntranetException {
+    public ResponseEntity<EmEmpleados> updateIdCiaManagerEmployee(@RequestParam Integer idCiaEmpleado, @RequestParam Integer idCiaManager, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, idCiaEmpleado);
 
-            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             EmEmpleados result = empleadosService.updateIdCiaManagerEmployee(idCiaEmpleado, idCiaManager, userUidCia, userLoggedIn);
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert
@@ -281,10 +287,14 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSMISMOPUESTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmpleadosByPuesto(@RequestParam Integer idPuesto)
+    public ResponseEntity<List<EmEmpleados>> getEmpleadosByPuesto(@RequestParam Integer idPuesto, @RequestParam Integer userLogged)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET, idPuesto);
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
@@ -306,10 +316,15 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSPUESTOTAMSDM_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmpleadosByPuestoTamSdm()
+    public ResponseEntity<List<EmEmpleados>> getEmpleadosByPuestoTamSdm(@RequestParam Integer userLogged)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET," 15 & 21");
 
@@ -333,9 +348,13 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSROL_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmpleadoWithRol(@RequestParam Integer idRol) throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getEmpleadoWithRol(@RequestParam Integer idRol, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHROLID, userLoggedIn, RequestMethod.GET, idRol);
             List<EmEmpleados> empleados = empleadosService.findEmpleadosWithIdRol(idRol);
@@ -360,11 +379,15 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAMANAGERS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmpleadosDTO>> getAllManagers(@RequestParam Boolean managersActive)
+    public ResponseEntity<List<EmpleadosDTO>> getAllManagers(@RequestParam Boolean managersActive, @RequestParam Integer userLogged)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALLMANAGERS, userLoggedIn, RequestMethod.GET);
 
@@ -387,11 +410,15 @@ public class EmpleadosController {
      */
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_GUARDARNUMEROEMPLEADOSMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> getCountEmpleadosAssigned2Manager(@RequestBody List<Integer> idCiaManagers)
+    public ResponseEntity<List<Integer>> getCountEmpleadosAssigned2Manager(@RequestBody List<Integer> idCiaManagers, @RequestParam Integer userLogged)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_NUMEMPLOYEESASIGNEDTOMANAGER, userLoggedIn, RequestMethod.GET, idCiaManagers);
 
@@ -412,10 +439,14 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmployeesByRTList(@RequestParam List<Integer> idRTList) throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getEmployeesByRTList(@RequestParam List<Integer> idRTList, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_EMPLOYEESBYRT, userLoggedIn, RequestMethod.GET, idRTList);
 
@@ -435,10 +466,14 @@ public class EmpleadosController {
      */
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager) throws IntranetException {
+    public ResponseEntity<List<List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_EMPLOYEESBYMANAGER,userLoggedIn,RequestMethod.POST,idManager);
             List<List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(idManager);
@@ -460,10 +495,14 @@ public class EmpleadosController {
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_EXPORTARINFORMESEGUNMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getEmpleadosIdDeManagerExcelView(@RequestBody List<Integer> idsEmpleadosManager,
-                                                         HttpServletResponse response) throws IntranetException {
+                                                         HttpServletResponse response, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_EXPORT_EMPLOYEESTOEXCEL, userLoggedIn, RequestMethod.POST, idsEmpleadosManager);
 
@@ -485,12 +524,15 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTART_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getRts() throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getRts(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userLoggedIdCia=SecurityUtils.getCurrentUserUidCia();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
-            log.info(LogConstants.LOG_GET_RTS_BYEMPLOYEE,userLoggedIn,RequestMethod.GET,userLoggedIdCia);
+            log.info(LogConstants.LOG_GET_RTS_BYEMPLOYEE,userLoggedIn,RequestMethod.GET,userUidCia);
             return ResponseEntity.ok().body(empleadosService.getRts());
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -505,12 +547,15 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getRcs() throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getRcs(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userLoggedIdCia=SecurityUtils.getCurrentUserUidCia();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
-            log.info(LogConstants.LOG_GET_RCS_BYEMPLOYEE,userLoggedIn,RequestMethod.GET,userLoggedIdCia);
+            log.info(LogConstants.LOG_GET_RCS_BYEMPLOYEE,userLoggedIn,RequestMethod.GET,userUidCia);
             return ResponseEntity.ok().body(empleadosService.getRcs());
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -525,10 +570,13 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.DIASAPAGAREMPLEADOBAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<int[]> diasAPagarEmpleadoBaja(@RequestParam Integer idEmpleado, java.sql.Date fechaBajaCia) throws IntranetException {
+    public ResponseEntity<int[]> diasAPagarEmpleadoBaja(@RequestParam Integer idEmpleado, java.sql.Date fechaBajaCia, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_DIASAPAGAR_EMPLOYEEBAJAR,userLoggedIn,RequestMethod.GET,idEmpleado);
             return ResponseEntity.ok(empleadosService.calculaDiasAPagarAEmpleadoDadoDeBaja(idEmpleado,fechaBajaCia));
@@ -541,9 +589,13 @@ public class EmpleadosController {
 
 
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTIVAREMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public EmEmpleados active(@RequestBody EmEmpleados empleado) throws IntranetException {
+    public EmEmpleados active(@RequestBody EmEmpleados empleado, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, empleado.getIdEmpleado());
 
