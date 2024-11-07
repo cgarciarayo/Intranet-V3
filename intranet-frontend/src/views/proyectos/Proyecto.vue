@@ -1902,7 +1902,8 @@ export default {
     },
     getAllResponsablesComerciales() {
       this.responsablesComerciales = []
-      empleadosService.getRcs()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getRcs(userLogged)
         .then((response) => {
           //this.responsablesComerciales = response.data
 
@@ -1938,7 +1939,8 @@ export default {
     },
     getAllResponsablesTecnicos() {
       this.responsablesTecnicos = []
-      empleadosService.getRts()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getRts(userLogged)
         .then((response) => {
           //this.responsablesTecnicos = response.data
 

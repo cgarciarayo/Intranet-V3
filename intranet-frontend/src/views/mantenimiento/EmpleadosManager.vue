@@ -236,14 +236,17 @@ export default {
     getAllManagerList () {
       //this.filterActive = this.$refs.componenteCabecera.filterActive
       this.filterActive = false
-      empleadosService.getAllManagers(this.filterActive)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
+      empleadosService.getAllManagers(this.filterActive,userLogged)
           .then((response) => {
             this.managersList=response.data
             let idCiaArray = []
             for (const manager of this.managersList){
               idCiaArray.push(manager.idCiaEmpleado)
             }
-            empleadosService.getCountEmpleadoAssigned2Manager(idCiaArray).then((response2)=>{
+            let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+            empleadosService.getCountEmpleadoAssigned2Manager(idCiaArray,userLogged).then((response2)=>{
               let index = 0
               for(const value of response2.data){
                 this.managersList[index].countEmpleado = value
@@ -286,7 +289,8 @@ export default {
           this.selectedManagerTab = this.menu[0].idCiaEmpleado
         }
       }
-      empleadosService.getAllEmpleadosByManager(managerSelectedAux)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getAllEmpleadosByManager(managerSelectedAux,userLogged)
           .then((response) => {
             this.desactivarSpinner()
             this.empleadosForEachManager = response.data
@@ -314,9 +318,10 @@ export default {
       this.activarSpinner()
       this.dialogAssignEmployee2ManagerActive = false
       this.selectedEmployees = empleados
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       for(let employee of this.selectedEmployees){
         employee.idCiaManager = this.idCiaSelectedManager
-        await empleadosService.assignManagerToEmployee(employee.idCiaEmpleado, this.selectedManagerTab)
+        await empleadosService.assignManagerToEmployee(employee.idCiaEmpleado, this.selectedManagerTab,userLogged)
             .catch((error) => {
               this.gestionAvisos('error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)})
@@ -345,7 +350,8 @@ export default {
       }else{
         this.managers2Export = this.idCiaSelectedManagersList
       }
-      empleadosService.exportEmpleadosManager(this.managers2Export)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.exportEmpleadosManager(this.managers2Export,userLogged)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
@@ -373,7 +379,8 @@ export default {
     },
     async updateEmployee (idCiaEmpleado, idCiaManager) {
       this.activarSpinner()
-      await empleadosService.assignManagerToEmployee(idCiaEmpleado, idCiaManager)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      await empleadosService.assignManagerToEmployee(idCiaEmpleado, idCiaManager,userLogged)
           .then(() => {
             let manager = this.managersList.find(manager2 => manager2.idCiaEmpleado === idCiaManager)
             if (manager.countEmpleado === 1){
