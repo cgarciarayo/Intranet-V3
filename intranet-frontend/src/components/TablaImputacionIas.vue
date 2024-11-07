@@ -66,8 +66,8 @@
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer
             hide-default-header>
 
-<!-- LUNES -->
-<template v-slot:[`item.L`]="{ item }">
+            <!-- LUNES -->
+            <template v-slot:[`item.L`]="{ item }"> 
               <td class="td-width" :class="{
                 'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.L.tipoJornada === 'Dia Future',
