@@ -130,6 +130,7 @@
           @delete-rows="deleteRowsRechazada"
           :proyecto-original="proyecto0"
           :user="user"
+          :horasSemanales="horasSemanales"
           :calendario="calendario"
           :periodo-inicial="selectedIA.fechaInicio"
           :periodo-final="selectedIA.fechaFin"
@@ -206,6 +207,7 @@
           @delete-rows="deleteRows"
           :proyecto-original="proyecto0"
           :user="user"
+          :horasSemanales="horasSemanales"
           :calendario="calendario"
           :periodo-inicial="selectedIA.fechaInicio"
           :periodo-final="selectedIA.fechaFin"
@@ -230,6 +232,7 @@ import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.
 import tablaImputacionIas from "@/components/TablaImputacionIas"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import LoadSpinner from "@/components/LoadSpinner";
+import { empleadosService } from "@/services/mantenimiento/empleados.service";
 
 const COMES_FROM_IAS_PASADAS = 1
 const COMES_FROM_IAS_ADMINISTRACION = 2
@@ -386,7 +389,9 @@ export default {
       rowsToDelete: [],
       rowsToDeleteRechazada: [],
       saveButton: true,
-      saveButtonRechazada: true
+      saveButtonRechazada: true,
+      horasSemanales: null,
+      empleado: null,
     }
   },
   computed: {
@@ -401,6 +406,23 @@ export default {
     },
   },
   methods: {
+    obtenerHorasSemanales(idCiaEmpleado, empleadoLogado) {
+      empleadosService
+        .getEmployeesByIdCia(idCiaEmpleado, empleadoLogado)
+        .then((response) => {
+          this.empleado = response.data;
+          this.horasSemanales = this.empleado.horasSemanales;
+        })
+        .catch((error) => {
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+            false,
+            false
+          );
+        });
+    },
     volver() {
       this.$router.go(-1)
     },
@@ -1218,8 +1240,13 @@ export default {
   created() {
     this.messageSpinner = this.$t('lOnlyLoading')
     this.activaSpinner()
-
+    
     this.selectedIA = this.$route.params;
+    //Se guarda el id del empleado que se van a mostrar sus imputaciones
+    const idCiaEmpleadoConsulta = this.selectedIA.idCiaEmpleado;
+    const empleadoLogado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+    //Se obtiene las horas que trabaja a la semana
+    this.obtenerHorasSemanales(idCiaEmpleadoConsulta, empleadoLogado);
 
     Date.prototype.GetDaysOfWeek = function (date) {
       let fechas = []
