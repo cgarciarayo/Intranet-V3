@@ -213,7 +213,7 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedProvisonal.direccion"
-                        :rules="[rules.validations.required, rules.length100ValidationMax, rules.validations.alphanumericPlus]"
+                        :rules="[rules.validations.required, rules.length100ValidationMax]"
                         counter="100"
                         :maxlength="100"
                         append-icon="mdi-map-marker-outline"
