@@ -1139,23 +1139,19 @@ export default {
     toggleGroupState(groupName) {
       if (this.isGroupOpen === groupName) {
         this.isGroupOpen = null;
-        console.log("1");
         localStorage.removeItem("activeGroup");
       } else {
         this.isGroupOpen = groupName;
         localStorage.setItem("activeGroup", groupName);
-        console.log("2");
       }
     },
     toggleSubGroupState(subGroupName) {
       if (this.isSubGroupOpen === subGroupName) {
         this.isSubGroupOpen = null;
         localStorage.removeItem("activeSubGroup");
-        console.log("3");
       } else {
         this.isSubGroupOpen = subGroupName;
         localStorage.setItem("activeSubGroup", subGroupName);
-        console.log("4");
       }
     },
     setActiveItem(item) {
