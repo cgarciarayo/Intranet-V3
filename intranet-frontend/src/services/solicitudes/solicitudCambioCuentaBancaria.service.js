@@ -9,10 +9,13 @@ export const solicitudCambioCuentaBancariaService = {
  * Solicita la cuenta bancaria actual de un empleado específico.
  * @returns {Promise} - Promesa con la respuesta del servidor.
  */
-function retrieveActualAccount() {
+function retrieveActualAccount(userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado',
+    params: {
+      userLogged:userLogged,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -25,11 +28,14 @@ function retrieveActualAccount() {
  * @param {Object} newAccount - Objeto con la cuenta bancaria cifrada y sus metadatos.
  * @returns {Promise} - Promesa con la respuesta del servidor.
  */
-function updateAccount(newAccount) {
+function updateAccount(newAccount,userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/actualizarCuentaBancariaEmpleado',
     data: newAccount,
+    params: {
+      userLogged:userLogged,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

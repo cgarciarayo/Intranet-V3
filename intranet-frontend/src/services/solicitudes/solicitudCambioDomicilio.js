@@ -7,11 +7,14 @@ export const solicitudCambioDomicilio = {
   updateDomicilio,
 };
 
-function retrieveDomicilioHabitual(idCiaEmpleado) {
+function retrieveDomicilioHabitual(idCiaEmpleado,userLogged) {
   return AXIOS({
     method: "get",
     url: "/api/domicilios/empleado/habitual",
-    params: { idCiaEmpleado: idCiaEmpleado },
+    params: { 
+      idCiaEmpleado: idCiaEmpleado,
+      userLogged:userLogged,
+    },
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       Authorization: sessionStorage.getItem("token"),
@@ -19,11 +22,14 @@ function retrieveDomicilioHabitual(idCiaEmpleado) {
   });
 }
 
-function retrieveDomicilioProvisional(idCiaEmpleado) {
+function retrieveDomicilioProvisional(idCiaEmpleado,userLogged) {
   return AXIOS({
     method: "get",
     url: "/api/domicilios/empleado/provisional",
-    params: { idCiaEmpleado: idCiaEmpleado },
+    params: { 
+      idCiaEmpleado: idCiaEmpleado,
+      userLogged:userLogged,
+    },
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
       Authorization: sessionStorage.getItem("token"),
@@ -31,7 +37,7 @@ function retrieveDomicilioProvisional(idCiaEmpleado) {
   });
 }
 
-function createDomicilio(domicilio) {
+function createDomicilio(domicilio,userLogged) {
   return AXIOS({
     method: "post",
     url: "/api/domicilios/nuevo",
@@ -46,6 +52,9 @@ function createDomicilio(domicilio) {
       fechaFin: domicilio.fechaFin,
       idTipoDomicilio: domicilio.idTipoDomicilio,
     }),
+    params: {
+      userLogged:userLogged,
+    },
     headers: {
       "Content-Type": "application/json",
       Authorization: sessionStorage.getItem("token"),
@@ -53,7 +62,7 @@ function createDomicilio(domicilio) {
   });
 }
 
-function updateDomicilio(domicilio) {
+function updateDomicilio(domicilio,userLogged) {
   return AXIOS({
     method: "put",
     url: "/api/domicilios/update",
@@ -69,6 +78,9 @@ function updateDomicilio(domicilio) {
       fechaFin: domicilio.fechaFin,
       idTipoDomicilio: domicilio.idTipoDomicilio,
     }),
+    params: {
+      userLogged:userLogged,
+    },
     headers: {
       "Content-Type": "application/json",
       Authorization: sessionStorage.getItem("token"),
