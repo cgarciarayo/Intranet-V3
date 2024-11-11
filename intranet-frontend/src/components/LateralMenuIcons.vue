@@ -46,21 +46,21 @@
     </v-list-group>
 
       <!-- Cambio de cuenta bancaria -->
-      <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }">
+      <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }" @click.native="setActiveItem('modificacionCuentaBancaria')">
         <v-list-item-title style="color: white">
           {{ $t("menu.personalSpace.changeBankAccount") }}
         </v-list-item-title>
       </v-list-item>
 
       <!-- Cambio de domicilio -->
-      <v-list-item link :to="{ name: 'modificacionDomicilio' }">
+      <v-list-item link :to="{ name: 'modificacionDomicilio' }" @click.native="setActiveItem('modificacionDomicilio')">
         <v-list-item-title style="color: white">
           {{ $t("menu.personalSpace.changeAddress") }}
         </v-list-item-title>
       </v-list-item>
 
       <!-- Solicitud de vacaciones -->
-      <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
+      <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }" @click.native="setActiveItem('solicitudVacacionesEmpleado')">
         <v-list-item-title style="color: white">
           {{ $t("menu.personalSpace.holidays") }}
         </v-list-item-title>
@@ -462,12 +462,13 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link :to="{ name: 'validacionVacaciones' }">
+      <v-list-item link :to="{ name: 'validacionVacaciones' }" @click.native="setActiveItem('validacionVacaciones')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.projectLeader.holidaysValidator") }}
         </v-list-item-title>
       </v-list-item>
-      <v-list-item link to="/intranet/ia/validacion/responsableTécnico">
+
+      <v-list-item link to="/intranet/ia/validacion/responsableTécnico" @click.native="setActiveItem('IaValidationRT')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.projectLeader.IaValidation") }}
         </v-list-item-title>
@@ -487,23 +488,23 @@
           </v-list-item-title>
         </template>
         
-        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
+        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }" @click.native="setActiveItem('consultaRentabilidadMensualIngresos')">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.projectLeader.consults.monthlyIncomeDistribution") }}
           </v-list-item-title>
         </v-list-item>
 
-        <v-list-item link to="/intranet/ia/consulta/responsableTécnico">
+        <v-list-item link to="/intranet/ia/consulta/responsableTécnico" @click.native="setActiveItem('IAsPL')">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.projectLeader.consults.IAs") }}
           </v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/gestionProyectos/responsableTécnico">
+        <v-list-item link to="/intranet/gestionProyectos/responsableTécnico" @click.native="setActiveItem('projectsPL')">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.projectLeader.consults.projects") }}
           </v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/vacaciones/consulta/responsableTécnico">
+        <v-list-item link to="/intranet/vacaciones/consulta/responsableTécnico" @click.native="setActiveItem('holidaysPL')">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.projectLeader.consults.holidays") }}
           </v-list-item-title>
@@ -528,12 +529,12 @@
           {{ $t("menu.others.validatorsSpace.title") }}
         </v-list-item-title>
       </template>
-      <v-list-item link :to="{ name: 'validacionVacaciones' }">
+      <v-list-item link :to="{ name: 'validacionVacaciones' }" @click.native="setActiveItem('holidaysValidation')">
         <v-list-item-title style="color: white">{{
           $t("menu.others.validatorsSpace.holidaysValidation")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link to="/intranet/ia/validacion/validador">
+      <v-list-item link to="/intranet/ia/validacion/validador" @click.native="setActiveItem('IaValidation')">
         <v-list-item-title style="color: white">{{
           $t("menu.others.validatorsSpace.IaValidation")
         }}</v-list-item-title>
@@ -547,14 +548,14 @@
         @click="toggleSubGroupState($t('menu.others.validatorsSpace.consults.title'))"
       >
         <template v-slot:activator>
-          <v-list-item-title style="color: white">{{
-            $t("menu.others.validatorsSpace.consults.title")
-          }}</v-list-item-title>
+          <v-list-item-title style="color: white">
+            {{ $t("menu.others.validatorsSpace.consults.title") }}
+          </v-list-item-title>
         </template>
         <v-list-item link to="/intranet/ia/consulta/validador">
-          <v-list-item-title style="color: white">{{
-            $t("menu.others.validatorsSpace.consults.IAs")
-          }}</v-list-item-title>
+          <v-list-item-title style="color: white">
+            {{ $t("menu.others.validatorsSpace.consults.IAs") }}
+          </v-list-item-title>
         </v-list-item>
         <v-list-item link to="/intranet/vacaciones/consulta/validador">
           <v-list-item-title style="color: white">{{
@@ -645,17 +646,17 @@
           $t("menu.others.managers.title")
         }}</v-list-item-title>
       </template>         
-        <v-list-item link :to="{ name: 'solicitudSobreesfuerzo', params: { originView: 'manager' } }">
+        <v-list-item link :to="{ name: 'solicitudSobreesfuerzo', params: { originView: 'manager' } }" @click.native="setActiveItem('solicitudSobreesfuerzoM')">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.overexertion")
             }}</v-list-item-title>
         </v-list-item>
-      <v-list-item link :to="{ name: 'validacionVacacionesManager' }">
+      <v-list-item link :to="{ name: 'validacionVacacionesManager' }" @click.native="setActiveItem('validacionVacacionesM')">
         <v-list-item-title style="color:white">{{
           $t("menu.others.managers.validation")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link to="/intranet/ia/validacion/Manager">
+      <v-list-item link to="/intranet/ia/validacion/Manager" @click.native="setActiveItem('IaValidationM')">
         <v-list-item-title style="color:white">{{
           $t("menu.others.projectLeader.IaValidation")
         }}</v-list-item-title>
@@ -973,17 +974,17 @@
           {{ $t("menu.others.maintenance.title")}}
         </v-list-item-title>
       </template>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'alarmas' }">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'alarmas' }" @click.native="setActiveItem('alarmas')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.alerts") }}
         </v-list-item-title>
       </v-list-item>
-      <v-list-item link v-if="isAdmin || isRC" :to="{ name: 'clientes' }">
+      <v-list-item link v-if="isAdmin || isRC" :to="{ name: 'clientes' }" @click.native="setActiveItem('clientes')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.clients") }}
         </v-list-item-title>
       </v-list-item>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'compañia' }">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'compañia' }" @click.native="setActiveItem('compañia')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.company") }}
         </v-list-item-title>
@@ -1014,73 +1015,73 @@
           </v-list-item>
       </v-list-group>
 
-      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosOferta' }" @click="setActiveItem('estadosOferta')">
+      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosOferta' }" @click.native="setActiveItem('estadosOferta')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.offertStatus") }}
         </v-list-item-title>
       </v-list-item>
       
-      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosProyecto' }" @click="setActiveItem('estadosProyecto')">
+      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosProyecto' }" @click.native="setActiveItem('estadosProyecto')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.projectsStatus") }}
         </v-list-item-title>
       </v-list-item>
       
-      <v-list-item link v-if="isAdmin" :to="{ name: 'puestos' }" @click="setActiveItem('puestos')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'puestos' }" @click.native="setActiveItem('puestos')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.stalls") }}
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'roles' }" @click="setActiveItem('roles')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'roles' }" @click.native="setActiveItem('roles')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.roles") }}
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'sectores' }" @click="setActiveItem('sectores')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'sectores' }" @click.native="setActiveItem('sectores')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.sections") }}
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoActividad' }"  @click="setActiveItem('tipoActividad')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoActividad' }"  @click.native="setActiveItem('tipoActividad')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.activityTypes") }}
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoCliente' }" @click="setActiveItem('tipoCliente')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoCliente' }" @click.native="setActiveItem('tipoCliente')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.clientsType") }}
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoProyecto' }" @click="setActiveItem('tipoCliente')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoProyecto' }" @click.native="setActiveItem('tipoCliente')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.categoryProject") }}
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoDesarrollo' }" @click="setActiveItem('tipoCliente')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoDesarrollo' }" @click.native="setActiveItem('tipoCliente')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.projectType") }}
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'unidadesEjecucion' }" @click="setActiveItem('tipoCliente')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'unidadesEjecucion' }" @click.native="setActiveItem('tipoCliente')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.units") }}
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'lineasNegocio' }" @click="setActiveItem('tipoCliente')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'lineasNegocio' }" @click.native="setActiveItem('tipoCliente')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.businessLines") }}
         </v-list-item-title>
       </v-list-item>
       
-      <v-list-item link v-if="isAdmin" :to="{ name: 'valores' }" @click="setActiveItem('tipoCliente')">
+      <v-list-item link v-if="isAdmin" :to="{ name: 'valores' }" @click.native="setActiveItem('tipoCliente')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.values") }}
         </v-list-item-title>
