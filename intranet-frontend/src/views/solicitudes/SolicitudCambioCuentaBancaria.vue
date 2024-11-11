@@ -267,8 +267,9 @@ export default {
       }
     },
     async getActualAccount() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       try {
-        const response = await solicitudCambioCuentaBancariaService.retrieveActualAccount();
+        const response = await solicitudCambioCuentaBancariaService.retrieveActualAccount(userLogged);
 
         if (response && response.data && response.data.encryptedAccount) {
           this.encryptedActualBankAccount = response.data.encryptedAccount;
@@ -307,8 +308,8 @@ export default {
         const encryptedAccountData = encrypt(this.decryptedNewBankAccount);
         this.message = this.$t('lSaving');
         this.activaSpinner();
-
-        await solicitudCambioCuentaBancariaService.updateAccount({ encryptedAccount: encryptedAccountData });
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        await solicitudCambioCuentaBancariaService.updateAccount({ encryptedAccount: encryptedAccountData },userLogged);
         await this.getActualAccount();
 
         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterBankAccount'), false, false);
