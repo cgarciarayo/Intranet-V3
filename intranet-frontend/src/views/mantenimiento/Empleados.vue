@@ -239,7 +239,8 @@ export default {
         })
     },
     getActualAccount(idCiaEmpleado) {
-      solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado,userLogged)
         .then((response) => {
           if (response.data.encryptedAccount && response.data.encryptedAccount !== '') {
             this.encryptedActualBankAccount = response.data.encryptedAccount;

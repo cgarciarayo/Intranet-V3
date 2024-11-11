@@ -32,7 +32,11 @@ public class SolicitudCambioCuentaBancariaController {
     }
 
     @GetMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH)
-    public Map<String, String> getCuentaBancaria() throws IntranetException {
+    public Map<String, String> getCuentaBancaria(@RequestParam Integer userLogged) throws IntranetException {
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         EmEmpleados empleadoLogeado = empleadosService.obtenerEmpleadoAutenticado();
         try {
             String encryptedAccountData = empleadoLogeado.getCuentaBancaria();
@@ -50,8 +54,12 @@ public class SolicitudCambioCuentaBancariaController {
 
     @PostMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH)
     @Transactional
-    public ResponseEntity<String> updateCuentaBancaria(@RequestBody Map<String, String> requestEncrypted) throws IntranetException {
+    public ResponseEntity<String> updateCuentaBancaria(@RequestBody Map<String, String> requestEncrypted,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         String encryptedAccountData = requestEncrypted.get("encryptedAccount");
 
         try {
