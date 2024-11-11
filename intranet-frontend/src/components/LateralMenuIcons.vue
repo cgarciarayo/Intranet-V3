@@ -305,23 +305,22 @@
       }}</v-list-item-title>
     </v-list-item>
 
+
     <!-- COMUNIDAD FUTURE -->
     <v-list-item style="color: white" no-action>
       <div>
-        <v-list-item-icon class="mx-0"
-          ><v-icon dense class="pt-5 ml-0 mb-0" v-if="mini" color="white"
-            >mdi-circle-small</v-icon
-          ></v-list-item-icon
-        >
+        <v-list-item-icon class="mx-0">
+          <v-icon dense class="pt-5 ml-0 mb-0" v-if="mini" color="white">mdi-circle-small</v-icon>
+        </v-list-item-icon>
         <v-list-item-title
           class="pt-0 mb-5 ml-1 font-weight-bold"
           v-if="!mini"
           style="color: white"
-          >{{ $t("menu.dividers.communityFuture") }}</v-list-item-title
         >
+          {{ $t("menu.dividers.communityFuture") }}
+        </v-list-item-title>
       </div>
     </v-list-item>
-    <v-list-group>
 
     <!-- Comunicación -->
     <v-list-group 
@@ -332,52 +331,59 @@
       @click="toggleGroupState($t('menu.dividers.communication.title'))"
     >
       <template v-slot:activator>
-        <v-list-item-icon class="mx-0"
-          ><v-icon dense color="iconColor">mdi-wechat</v-icon>
+        <v-list-item-icon class="mx-0">
+          <v-icon dense color="iconColor">mdi-wechat</v-icon>
         </v-list-item-icon>
-        <v-list-item-title
-          class="pl-3 menu-title-bold"
-          style="color: white"
-          >{{ $t("menu.dividers.communication.title") }}</v-list-item-title
-        >
+        <v-list-item-title class="pl-3 menu-title-bold" style="color: white">
+          {{ $t("menu.dividers.communication.title") }}
+        </v-list-item-title>
       </template>
 
-      <!--Logotipos-->
-      <v-list-item @click="linkToDocumentNoOfi('Logotipos')" target="_blank">
-        <v-list-item-title style="color: white">{{
-          $t("menu.dividers.communication.logotipos")
-        }}</v-list-item-title>
+      <!-- Logotipos -->
+      <v-list-item 
+        @click="linkToDocumentNoOfi('Logotipos'); setActiveItem('Logotipos')"
+        :class="{ 'active-item': activeItem === 'Logotipos' }"
+        target="_blank">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.dividers.communication.logotipos") }}
+        </v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocumentNoOfi('Identidad')" target="_blank">
-        <v-list-item-title style="color: white">{{
-          $t("menu.dividers.communication.manualIdentidad")
-        }}</v-list-item-title>
+      <v-list-item @click="linkToDocumentNoOfi('Identidad'); setActiveItem('Identidad')"
+        :class="{ 'active-item': activeItem === 'Identidad' }"
+        target="_blank">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.dividers.communication.manualIdentidad") }}
+        </v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocumentNoOfi('OtrosR')" target="_blank">
-        <v-list-item-title style="color: white">{{
-          $t("menu.dividers.communication.otrosRecursos")
-        }}</v-list-item-title>
+      <v-list-item @click="linkToDocumentNoOfi('OtrosR'); setActiveItem('OtrosR')"
+        :class="{ 'active-item': activeItem === 'OtrosR' }"
+        target="_blank">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.dividers.communication.otrosRecursos") }}
+        </v-list-item-title>
       </v-list-item>
-      <v-list-item
-        @click="linkToDocumentNoOfi('PlantillasP')"
-        target="_blank"
-      >
-        <v-list-item-title style="color: white">{{
-          $t("menu.dividers.communication.templates")
-        }}</v-list-item-title>
+      <v-list-item @click="linkToDocumentNoOfi('PlantillasP'); setActiveItem('PlantillasP')"
+        :class="{ 'active-item': activeItem === 'PlantillasP' }"
+        target="_blank">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.dividers.communication.templates") }}
+        </v-list-item-title>
       </v-list-item>
     </v-list-group>
 
     <!-- Eventos -->
-    <v-list-item @click="linkToDocumentNoOfi('FutureB')" target="_blank">
-      <v-list-item-icon class="mx-0"
-        ><v-icon dense color="iconColor"
-          >mdi-volume-medium</v-icon
-        ></v-list-item-icon
-      >
-      <v-list-item-title class="pl-3 menu-title-bold" style="color: white">{{
-        $t("menu.dividers.event")
-      }}</v-list-item-title>
+    <v-list-item 
+      @click="linkToDocumentNoOfi('FutureB'); setActiveItem('FutureB')"
+      :class="{ 'active-item': activeItem === 'FutureB' }"
+      target="_blank"
+    >
+      <v-list-item-icon class="mx-0">
+        <v-icon dense color="iconColor">mdi-volume-medium</v-icon>
+      </v-list-item-icon>
+
+      <v-list-item-title class="pl-3 menu-title-bold" style="color: white">
+        {{ $t("menu.dividers.event") }}
+      </v-list-item-title>
     </v-list-item>
 
     <!-- Formación -->
@@ -392,26 +398,30 @@
         <v-list-item-icon class="mx-0">
           <v-icon dense color="iconColor">mdi-pencil-box-multiple-outline</v-icon>
         </v-list-item-icon>
-
         <v-list-item-title class="pl-3 menu-title-bold" style="color: white">
           {{ $t("menu.dividers.training.title") }}
         </v-list-item-title>
       </template>
-      <v-list-item @click="linkToDocumentNoOfi('CursosO')" target="_blank">
-        <v-list-item-title style="color: white">
-          {{ $t("menu.dividers.training.courses") }}
-        </v-list-item-title>
+      <v-list-item @click="linkToDocumentNoOfi('CursosO'); setActiveItem('CursosO')"
+        :class="{ 'active-item': activeItem === 'CursosO' }"
+        target="_blank"
+      >
+        <v-list-item-title style="color: white">{{ $t("menu.dividers.training.courses") }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="linkToDocument('SolicitudF')" target="_blank">
-          <v-list-item-title style="color: white">
-            {{ $t("menu.dividers.training.request") }}
-          </v-list-item-title>
-        </v-list-item>
-      </v-list-group>
+      <v-list-item @click="linkToDocument('SolicitudF'); setActiveItem('SolicitudF')"
+        :class="{ 'active-item': activeItem === 'SolicitudF' }"
+        target="_blank"
+      >
+        <v-list-item-title style="color: white">{{ $t("menu.dividers.training.request") }}</v-list-item-title>
+      </v-list-item>
     </v-list-group>
 
     <!-- OTROS -->
-    <v-list-item style="color: white" no-action v-if="isAdmin || isPL || isValidator || isRC || isManager || isDirector || isComunicacion">
+    <v-list-item 
+      style="color: white" 
+      no-action 
+      v-if="isAdmin || isPL || isValidator || isRC || isManager || isDirector || isComunicacion"
+    >
       <div>
         <v-list-item-icon class="mx-0">
           <v-icon dense class="pt-5 ml-0 mb-0" v-if="mini" color="white">mdi-circle-small</v-icon>
@@ -420,8 +430,8 @@
           class="pt-0 mb-5 ml-1 font-weight-bold"
           v-if="!mini"
           style="color: white"
-          >{{ $t("menu.others.title") }}</v-list-item-title
-        >
+          >{{ $t("menu.others.title") }}
+        </v-list-item-title>
       </div>
     </v-list-item>
 
@@ -843,32 +853,38 @@
             $t("menu.others.administrationRrhh.menuIAs.title")
           }}</v-list-item-title>
         </template>
+
         <v-list-item link :to="{ name: 'administracion' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.menuIAs.week")
           }}</v-list-item-title>
         </v-list-item>
+
         <v-list-item link :to="{ name: 'largoPlazo' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.menuIAs.longTerm")
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
-      <v-list-item @click = saveAndRedirectAdmin()>
+
+      <v-list-item @click = "saveAndRedirectAdmin()">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.projects")
         }}</v-list-item-title>
       </v-list-item>
+
       <v-list-item link :to="{ name: 'solicitudVacacionesAdmin' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.holidays")
         }}</v-list-item-title>
       </v-list-item>
+
       <v-list-item link :to="{ name: 'validacionVacacionesRRHH' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.validationHollidays")
         }}</v-list-item-title>
       </v-list-item>
+
       <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
@@ -935,7 +951,7 @@
       </v-list-group>
     </v-list-group>
 
-    <!-- Mantenimiento -->
+    <!-- Mantenimiento Intranet -->
     <v-list-group 
       style="color: white" 
       group
@@ -950,109 +966,124 @@
             >mdi-traffic-cone</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3 menu-title-bold" style="color: white">{{
-          $t("menu.others.maintenance.title")
-        }}</v-list-item-title>
+        <v-list-item-title 
+          class="pl-3 menu-title-bold" 
+          style="color: white"
+        >
+          {{ $t("menu.others.maintenance.title")}}
+        </v-list-item-title>
       </template>
       <v-list-item link v-if="isAdmin" :to="{ name: 'alarmas' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.alerts")
-        }}</v-list-item-title>
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.alerts") }}
+        </v-list-item-title>
       </v-list-item>
-      <v-list-item link  v-if="isAdmin || isRC" :to="{ name: 'clientes' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.clients")
-        }}</v-list-item-title>
+      <v-list-item link v-if="isAdmin || isRC" :to="{ name: 'clientes' }">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.clients") }}
+        </v-list-item-title>
       </v-list-item>
-      <v-list-item link  v-if="isAdmin" :to="{ name: 'compañia' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.company")
-        }}</v-list-item-title>
+      <v-list-item link v-if="isAdmin" :to="{ name: 'compañia' }">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.company") }}
+        </v-list-item-title>
       </v-list-item>
-      
-      <v-list-group v-if="isAdmin || isComunicacion">
-        <v-list-group style="color: white" sub-group no-action>
-          <template v-slot:activator>
-            <v-list-item-title style="color: white">{{
-              $t("menu.others.maintenance.communication.title")
-            }}</v-list-item-title>
-          </template>
-          <v-list-item link :to="{ name: 'videos' }">
-            <v-list-item-title style="color: white">{{
-              $t("menu.others.maintenance.communication.videos")
-            }}</v-list-item-title>
+      <v-list-group 
+        style="color: white" 
+        v-if="isAdmin || isComunicacion"
+        sub-group 
+        no-action
+        :value="activeSubGroup === $t('menu.others.maintenance.title')"
+        @click="toggleSubGroupState($t('menu.others.maintenance.title'))"
+      >
+        <template v-slot:activator>
+          <v-list-item-title 
+            style="color: white"
+          >
+            {{ $t("menu.others.maintenance.communication.title") }}
+          </v-list-item-title>
+        </template>
+          <v-list-item link :to="{ name: 'videos' }" @click.stop>
+            <v-list-item-title style="color: white">
+              {{ $t("menu.others.maintenance.communication.videos") }}</v-list-item-title>
           </v-list-item>
-          <v-list-item link :to="{ name: 'documentos' }">
-            <v-list-item-title style="color: white">{{
-              $t("menu.others.maintenance.communication.documents")
-            }}</v-list-item-title>
+          <v-list-item link :to="{ name: 'documentos' }" @click.stop>
+            <v-list-item-title style="color: white">
+              {{ $t("menu.others.maintenance.communication.documents") }}
+            </v-list-item-title>
           </v-list-item>
-        </v-list-group>
       </v-list-group>
-      
-      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosOferta' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.offertStatus")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosProyecto' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.projectsStatus")
-        }}</v-list-item-title>
+
+      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosOferta' }" @click="setActiveItem('estadosOferta')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.offertStatus") }}
+        </v-list-item-title>
       </v-list-item>
       
-      <v-list-item link v-if="isAdmin" :to="{ name: 'puestos' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.stalls")
-        }}</v-list-item-title>
+      <v-list-item v-if="isAdmin" link :to="{ name: 'estadosProyecto' }" @click="setActiveItem('estadosProyecto')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.projectsStatus") }}
+        </v-list-item-title>
+      </v-list-item>
+      
+      <v-list-item link v-if="isAdmin" :to="{ name: 'puestos' }" @click="setActiveItem('puestos')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.stalls") }}
+        </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'roles' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.roles")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'sectores' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.sections")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoActividad' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.activityTypes")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoCliente' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.clientsType")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoProyecto' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.categoryProject")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoDesarrollo' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.projectType")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link v-if="isAdmin" :to="{ name: 'unidadesEjecucion' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.units")
-        }}</v-list-item-title>
+      <v-list-item link v-if="isAdmin" :to="{ name: 'roles' }" @click="setActiveItem('roles')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.roles") }}
+        </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link v-if="isAdmin" :to="{ name: 'lineasNegocio' }">
-        <v-list-item-title style="color: white">{{
-            $t("menu.others.maintenance.businessLines")
-          }}</v-list-item-title>
+      <v-list-item link v-if="isAdmin" :to="{ name: 'sectores' }" @click="setActiveItem('sectores')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.sections") }}
+        </v-list-item-title>
+      </v-list-item>
+
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoActividad' }"  @click="setActiveItem('tipoActividad')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.activityTypes") }}
+        </v-list-item-title>
+      </v-list-item>
+
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoCliente' }" @click="setActiveItem('tipoCliente')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.clientsType") }}
+        </v-list-item-title>
+      </v-list-item>
+
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoProyecto' }" @click="setActiveItem('tipoCliente')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.categoryProject") }}
+        </v-list-item-title>
+      </v-list-item>
+
+      <v-list-item link v-if="isAdmin" :to="{ name: 'tipoDesarrollo' }" @click="setActiveItem('tipoCliente')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.projectType") }}
+        </v-list-item-title>
+      </v-list-item>
+
+      <v-list-item link v-if="isAdmin" :to="{ name: 'unidadesEjecucion' }" @click="setActiveItem('tipoCliente')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.units") }}
+        </v-list-item-title>
+      </v-list-item>
+
+      <v-list-item link v-if="isAdmin" :to="{ name: 'lineasNegocio' }" @click="setActiveItem('tipoCliente')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.businessLines") }}
+        </v-list-item-title>
       </v-list-item>
       
-      <v-list-item link v-if="isAdmin" :to="{ name: 'valores' }">
-        <v-list-item-title style="color: white">{{
-          $t("menu.others.maintenance.values")
-        }}</v-list-item-title>
+      <v-list-item link v-if="isAdmin" :to="{ name: 'valores' }" @click="setActiveItem('tipoCliente')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.others.maintenance.values") }}
+        </v-list-item-title>
       </v-list-item>
     </v-list-group>
 
@@ -1108,19 +1139,23 @@ export default {
     toggleGroupState(groupName) {
       if (this.isGroupOpen === groupName) {
         this.isGroupOpen = null;
+        console.log("1");
         localStorage.removeItem("activeGroup");
       } else {
         this.isGroupOpen = groupName;
         localStorage.setItem("activeGroup", groupName);
+        console.log("2");
       }
     },
     toggleSubGroupState(subGroupName) {
       if (this.isSubGroupOpen === subGroupName) {
         this.isSubGroupOpen = null;
         localStorage.removeItem("activeSubGroup");
+        console.log("3");
       } else {
         this.isSubGroupOpen = subGroupName;
         localStorage.setItem("activeSubGroup", subGroupName);
+        console.log("4");
       }
     },
     setActiveItem(item) {
