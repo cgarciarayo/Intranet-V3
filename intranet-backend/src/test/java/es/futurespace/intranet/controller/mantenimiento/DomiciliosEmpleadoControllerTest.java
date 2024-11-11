@@ -67,7 +67,7 @@ public class DomiciliosEmpleadoControllerTest{
         try {
             DomicilioDTO domicilioDTO = new DomicilioDTO();
             Mockito.when(domicilioEmpleadoService.getHabitual(Mockito.any())).thenReturn(domicilioDTO);
-            result = domiciliosEmpleadoController.getHabitual(0);
+            result = domiciliosEmpleadoController.getHabitual(0,0);
         } catch (IntranetException e){
             Assertions.fail();
         }
@@ -84,7 +84,7 @@ public class DomiciliosEmpleadoControllerTest{
         try {
             DomicilioDTO domicilioDTO = new DomicilioDTO();
             Mockito.when(domicilioEmpleadoService.getProvisional(Mockito.any())).thenReturn(domicilioDTO);
-            result = domiciliosEmpleadoController.getProvisional(0);
+            result = domiciliosEmpleadoController.getProvisional(0,0);
         } catch (IntranetException e){
             Assertions.fail();
         }
@@ -101,7 +101,7 @@ public class DomiciliosEmpleadoControllerTest{
         ResponseEntity<Void> result = null;
         try {
             Mockito.doNothing().when(domicilioEmpleadoService).guardarDomicilio(Mockito.any(),Mockito.anyInt());
-            result = domiciliosEmpleadoController.newAddress(mockDomicilioDTO());
+            result = domiciliosEmpleadoController.newAddress(mockDomicilioDTO(),0);
         } catch (Exception e){
             Assertions.fail();
         }
@@ -118,7 +118,7 @@ public class DomiciliosEmpleadoControllerTest{
 
         try {
             Mockito.doNothing().when(domicilioEmpleadoService).update(Mockito.any(), Mockito.any());
-            result = domiciliosEmpleadoController.updateAddress(mockDomicilioDTO());
+            result = domiciliosEmpleadoController.updateAddress(mockDomicilioDTO(),0);
         } catch (IntranetException e){
             Assertions.fail();
         }

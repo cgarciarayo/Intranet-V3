@@ -608,7 +608,8 @@ export default {
        */
     },
     getDomicilios() {
-      solicitudCambioDomicilio.retrieveDomicilioHabitual(this.idCiaEmpleado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      solicitudCambioDomicilio.retrieveDomicilioHabitual(this.idCiaEmpleado,userLogged)
           .then((response) => {
             if (response.data !== "") {
               this.domHabitual = response.data
@@ -621,7 +622,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
 
-      solicitudCambioDomicilio.retrieveDomicilioProvisional(this.idCiaEmpleado)
+      solicitudCambioDomicilio.retrieveDomicilioProvisional(this.idCiaEmpleado,userLogged)
           .then((response) => {
             if (response.data !== "") {
               this.domProvisional = response.data
@@ -655,10 +656,11 @@ export default {
     saveDomicilio(domicilio) {
       this.message = this.$t('lOnlySaving')
       this.activaSpinner()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       if (domicilio.idCiaEmpleado === null) {
         domicilio.idCiaEmpleado = this.idCiaEmpleado
         domicilio.idCiaUsuarioAlta = this.idCiaEmpleado
-        solicitudCambioDomicilio.createDomicilio(domicilio)
+        solicitudCambioDomicilio.createDomicilio(domicilio,userLogged)
             .then(() => {
               this.getDomicilios()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAddress'), false, false)
@@ -671,7 +673,7 @@ export default {
               this.desactivaSpinner()
             })
       } else {
-        solicitudCambioDomicilio.updateDomicilio(domicilio)
+        solicitudCambioDomicilio.updateDomicilio(domicilio,userLogged)
             .then(() => {
               this.getDomicilios()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAddress'), false, false)
