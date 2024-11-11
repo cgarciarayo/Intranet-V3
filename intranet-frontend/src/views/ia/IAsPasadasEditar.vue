@@ -406,9 +406,9 @@ export default {
     },
   },
   methods: {
-    obtenerHorasSemanales(idCiaEmpleado) {
+    obtenerHorasSemanales(idCiaEmpleado, empleadoLogado) {
       empleadosService
-        .getEmployeesByIdCia(idCiaEmpleado)
+        .getEmployeesByIdCia(idCiaEmpleado, empleadoLogado)
         .then((response) => {
           this.empleado = response.data;
           this.horasSemanales = this.empleado.horasSemanales;
@@ -1244,8 +1244,9 @@ export default {
     this.selectedIA = this.$route.params;
     //Se guarda el id del empleado que se van a mostrar sus imputaciones
     const idCiaEmpleadoConsulta = this.selectedIA.idCiaEmpleado;
+    const empleadoLogado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
     //Se obtiene las horas que trabaja a la semana
-    this.obtenerHorasSemanales(idCiaEmpleadoConsulta);
+    this.obtenerHorasSemanales(idCiaEmpleadoConsulta, empleadoLogado);
 
     Date.prototype.GetDaysOfWeek = function (date) {
       let fechas = []
