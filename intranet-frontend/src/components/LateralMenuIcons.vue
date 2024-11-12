@@ -296,7 +296,10 @@
     </v-list-item>
 
     <!-- Normas ISO -->
-    <v-list-item @click="linkToDocumentNoOfi('ISO')" target="_blank">
+    <v-list-item @click="linkToDocumentNoOfi('ISO'); setActiveItem('ISO')"
+        :class="{ 'active-item': activeItem === 'ISO' }"
+        target="_blank"
+    >
       <v-list-item-icon class="mx-0">
         <v-icon dense color="iconColor">mdi-lock-outline</v-icon>
       </v-list-item-icon>
@@ -304,7 +307,6 @@
         $t("menu.normasIso")
       }}</v-list-item-title>
     </v-list-item>
-
 
     <!-- COMUNIDAD FUTURE -->
     <v-list-item style="color: white" no-action>
@@ -479,8 +481,8 @@
         style="color: white" 
         sub-group 
         no-action
-        :value="activeSubGroup === $t('menu.others.projectLeader.consults.title')"
-        @click="toggleSubGroupState($t('menu.others.projectLeader.consults.title'))"
+        :value="activeSubGroup === 'projectLeaderConsultsPL'"
+        @click="toggleSubGroupState('projectLeaderConsultsPL')"
       >
         <template v-slot:activator>
           <v-list-item-title style="color: white">
@@ -488,23 +490,23 @@
           </v-list-item-title>
         </template>
         
-        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }" @click.native="setActiveItem('consultaRentabilidadMensualIngresos')">
+        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.projectLeader.consults.monthlyIncomeDistribution") }}
           </v-list-item-title>
         </v-list-item>
 
-        <v-list-item link to="/intranet/ia/consulta/responsableTécnico" @click.native="setActiveItem('IAsPL')">
+        <v-list-item link to="/intranet/ia/consulta/responsableTécnico">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.projectLeader.consults.IAs") }}
           </v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/gestionProyectos/responsableTécnico" @click.native="setActiveItem('projectsPL')">
+        <v-list-item link to="/intranet/gestionProyectos/responsableTécnico">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.projectLeader.consults.projects") }}
           </v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/vacaciones/consulta/responsableTécnico" @click.native="setActiveItem('holidaysPL')">
+        <v-list-item link to="/intranet/vacaciones/consulta/responsableTécnico">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.projectLeader.consults.holidays") }}
           </v-list-item-title>
@@ -518,8 +520,8 @@
       group
       no-action  
       v-if="isValidator"
-      :value="activeGroup === $t('menu.others.validatorsSpace.title')"
-      @click="toggleGroupState($t('menu.others.validatorsSpace.title'))"
+      :value="activeGroup === $t('validatorsSpaceV')"
+      @click="toggleGroupState($t('validatorsSpaceV'))"
     >
       <template v-slot:activator>
         <v-list-item-icon class="mx-0">
@@ -729,9 +731,9 @@
         @click="toggleSubGroupState($t('menu.others.directors.consults.title'))"
       >
         <template v-slot:activator>
-          <v-list-item-title style="color: white">{{
-            $t("menu.others.directors.consults.title")
-          }}</v-list-item-title>
+          <v-list-item-title style="color: white">
+            {{ $t("menu.others.directors.consults.title") }}
+          </v-list-item-title>
         </template>
         <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
           <v-list-item-title style="color: white">{{
@@ -739,9 +741,9 @@
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link to="/intranet/ia/consulta/director">
-          <v-list-item-title style="color: white">{{
-            $t("menu.others.directors.consults.IAs")
-          }}</v-list-item-title>
+          <v-list-item-title style="color: white">
+            {{ $t("menu.others.directors.consults.IAs") }}
+          </v-list-item-title>
         </v-list-item>
         <v-list-item link to="/intranet/gestionProyectos/director">
           <v-list-item-title style="color: white">{{
@@ -749,9 +751,9 @@
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link to="/intranet/vacaciones/consulta/director">
-          <v-list-item-title style="color: white">{{
-            $t("menu.others.directors.consults.holidays")
-          }}</v-list-item-title>
+          <v-list-item-title style="color: white">
+            {{ $t("menu.others.directors.consults.holidays") }}
+          </v-list-item-title>
         </v-list-item>
       </v-list-group>
     </v-list-group>
@@ -761,51 +763,59 @@
       style="color:white" 
       group
       no-action 
-      v-if="isAdminQA || isAdmin" 
+      v-if="isAdmin" 
       :value="activeGroup === $t('menu.others.administrationRrhh.title')"
       @click="toggleGroupState($t('menu.others.administrationRrhh.title'))"
     >
       <template v-slot:activator>
-        <v-list-item-icon class="mx-0"
-          ><v-icon dense color="iconColor"
-            >mdi-account-group-outline</v-icon
-          ></v-list-item-icon
-        >
-        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
-          $t("menu.others.administrationRrhh.title")
-        }}</v-list-item-title>
+        <v-list-item-icon class="mx-0">
+          <v-icon dense color="iconColor">mdi-account-group-outline</v-icon>
+        </v-list-item-icon>
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">
+          {{ $t("menu.others.administrationRrhh.title") }}
+        </v-list-item-title>
       </template>  
-      <v-list-item link :to="{ name: 'calendario' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.administrationRrhh.calendar.title")
-        }}</v-list-item-title>
+      <v-list-item link :to="{ name: 'calendario' }" @click.native="setActiveItem('calendario')">
+        <v-list-item-title style="color:white">
+          {{ $t("menu.others.administrationRrhh.calendar.title") }}
+        </v-list-item-title>
       </v-list-item>    
-      <v-list-item link :to="{ name: 'empleado' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.administrationRrhh.employees")
-        }}</v-list-item-title>
+      <v-list-item link :to="{ name: 'empleado' }" @click.native="setActiveItem('empleado')">
+        <v-list-item-title style="color:white">
+          {{ $t("menu.others.administrationRrhh.employees") }}
+        </v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'empleadosDeManager' }">
-        <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.employeeManager")
-          }}</v-list-item-title>
+      <v-list-item link :to="{ name: 'empleadosDeManager'}" @click.native="setActiveItem('empleadosDeManager')">
+        <v-list-item-title style="color:white">
+          {{ $t("menu.others.administrationRrhh.employeeManager") }}
+        </v-list-item-title>
       </v-list-item>
-      <v-list-group style="color:white" sub-group no-action>
+
+      <!-- empleados y equipos -->
+      <v-list-group 
+        style="color:white" 
+        sub-group 
+        no-action
+        :value="activeSubGroup === 'EmployeesAndWorkteams'"
+        @click="toggleSubGroupState('EmployeesAndWorkteams')"
+      >
         <template v-slot:activator>
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.EmployeesAndWorkteams.title")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.EmployeesAndWorkteams.title") }}
+          </v-list-item-title>
         </template>
+
         <v-list-item link :to="{ name: 'EmpleadosEquipo' }">
-        <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.EmployeesAndWorkteams.employeeWorkteam")
-          }}</v-list-item-title>
+        <v-list-item-title style="color:white">
+          {{ $t("menu.others.administrationRrhh.EmployeesAndWorkteams.employeeWorkteam") }}
+        </v-list-item-title>
         </v-list-item>
+
         <v-list-item link :to="{ name: 'PLEmpleadosEquipo' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.EmployeesAndWorkteams.PLEmployeeWorkteam")
-          }}</v-list-item-title>
-      </v-list-item>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.EmployeesAndWorkteams.PLEmployeeWorkteam") }}
+          </v-list-item-title>
+        </v-list-item>
       </v-list-group>
 
       <v-list-group 
@@ -816,32 +826,33 @@
         @click="toggleSubGroupState($t('menu.others.administrationRrhh.signing.title'))"
       >
         <template v-slot:activator>
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.title")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.signing.title") }}
+          </v-list-item-title>
         </template>
         <v-list-item link :to="{ name: 'desgloseMensual' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.mensual")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.signing.mensual") }}
+          </v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'fichajes' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.signing")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.signing.signing") }}
+          </v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'horasTotales' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.totalHours")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.signing.totalHours") }}
+          </v-list-item-title>
         </v-list-item>        
         <v-list-item link :to="{ name: 'tarjetas' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.tarjets")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.signing.tarjets") }}
+          </v-list-item-title>
         </v-list-item>
       </v-list-group>
 
+      <!-- IAs -->
       <v-list-group 
         style="color:white" 
         sub-group 
@@ -850,9 +861,9 @@
         @click="toggleSubGroupState($t('menu.others.administrationRrhh.menuIAs.title'))"
       >
         <template v-slot:activator>
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.menuIAs.title")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.menuIAs.title") }}
+          </v-list-item-title>
         </template>
 
         <v-list-item link :to="{ name: 'administracion' }">
@@ -862,36 +873,37 @@
         </v-list-item>
 
         <v-list-item link :to="{ name: 'largoPlazo' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.menuIAs.longTerm")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.menuIAs.longTerm") }}
+          </v-list-item-title>
         </v-list-item>
       </v-list-group>
 
-      <v-list-item @click = "saveAndRedirectAdmin()">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.administrationRrhh.projects")
-        }}</v-list-item-title>
+      <v-list-item @click="() => { saveAndRedirectAdmin(); setActiveItem('administrationRRHH'); }">
+        <v-list-item-title style="color:white">
+          {{ $t("menu.others.administrationRrhh.projects") }}
+        </v-list-item-title>
       </v-list-item>
 
-      <v-list-item link :to="{ name: 'solicitudVacacionesAdmin' }">
+      <v-list-item link :to="{ name: 'solicitudVacacionesAdmin' }" @click.native="setActiveItem('solicitudVacacionesAdmin')">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.holidays")
         }}</v-list-item-title>
       </v-list-item>
 
-      <v-list-item link :to="{ name: 'validacionVacacionesRRHH' }">
+      <v-list-item link :to="{ name: 'validacionVacacionesRRHH' }" @click.native="setActiveItem('validacionVacacionesRRHH')">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.validationHollidays")
         }}</v-list-item-title>
       </v-list-item>
 
-      <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
+      <v-list-item link :to="{ name: 'validacionSobreesfurzo' }" @click.native="setActiveItem('validacionSobreesfurzo')">
           <v-list-item-title style="color:white">{{
               $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
           }}</v-list-item-title>
       </v-list-item>    
 
+      
       <v-list-group 
         style="color:white" 
         sub-group 
@@ -900,8 +912,8 @@
         @click="toggleSubGroupState($t('menu.others.administrationRrhh.consults.title'))"
       >
         <template v-slot:activator>
-          <v-list-item-title 
-          style="color:white">{{ $t("menu.others.administrationRrhh.consults.title") }}
+          <v-list-item-title style="color:white">
+          {{ $t("menu.others.administrationRrhh.consults.title") }}
           </v-list-item-title>
         </template>
         <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
@@ -930,9 +942,9 @@
           }}</v-list-item-title>
         </v-list-item>   
         <v-list-item link :to="{ name: 'informeProductividad' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.yieldDocument")
-          }}</v-list-item-title>
+          <v-list-item-title style="color:white">
+            {{ $t("menu.others.administrationRrhh.consults.yieldDocument") }}
+          </v-list-item-title>
         </v-list-item>  
         <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/administraciónRRHH">
           <v-list-item-title style="color:white">{{
@@ -1116,6 +1128,7 @@ export default {
   },
   data() {
     return {
+      scrollPosition: 0,
       isGroupOpen: false,
       isSubGroupOpen: false,
       activeGroup: localStorage.getItem('activeGroup') || null,
@@ -1123,7 +1136,6 @@ export default {
       activeItem: null,
       isAdmin: false,
       isValidator: false,
-      isAdminQA: false,
       isRC: false,
       isComunicacion: false,
       isDirector: false,
@@ -1137,11 +1149,21 @@ export default {
     };
   },
   methods: {
+    onScroll() {
+      this.scrollPosition = this.$refs.menuContainer.scrollTop;
+      localStorage.setItem("menuScrollPosition", this.scrollPosition);
+    },
+    restoreScrollPosition() {
+      this.$refs.menuContainer.scrollTop = this.scrollPosition;
+    },
     toggleGroupState(groupName) {
       if (this.isGroupOpen === groupName) {
         this.isGroupOpen = null;
+        this.activeSubGroup = null;
         localStorage.removeItem("activeGroup");
+        localStorage.removeItem("activeSubGroup");
       } else {
+        this.activeSubGroup = null;
         this.isGroupOpen = groupName;
         localStorage.setItem("activeGroup", groupName);
       }
@@ -1249,7 +1271,6 @@ export default {
         if (i.nombre === "ROLE_RESP_COMERCIAL") this.isRC = true;
         if (i.nombre === "ROLE_VALIDADOR") this.isValidator = true;
         if (i.nombre === "ROLE_COMUNICACION") this.isComunicacion = true;
-        if (i.nombre === "ROLE_ADMINIQA") this.isAdminQA = true;
         if (i.nombre === "ROLE_DIRECTOR") this.isDirector = true;
         if (i.nombre === "ROLE_JEFE_PROYECTO") this.isPL = true;
         if (i.nombre === "ROLE_MANAGER") this.isManager = true;
@@ -1285,6 +1306,11 @@ export default {
 
     this.activeGroup = localStorage.getItem('activeGroup');
     this.activeSubGroup = localStorage.getItem('activeSubGroup');
+
+    this.scrollPosition = localStorage.getItem("menuScrollPosition") || 0;
+    this.$nextTick(() => {
+      this.restoreScrollPosition();
+    });
   }
 };
 </script>
