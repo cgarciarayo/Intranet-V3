@@ -520,8 +520,8 @@
       group
       no-action  
       v-if="isValidator"
-      :value="activeGroup === $t('validatorsSpaceV')"
-      @click="toggleGroupState($t('validatorsSpaceV'))"
+      :value="activeGroup === $t('menu.others.validatorsSpace.title')"
+      @click="toggleGroupState($t('menu.others.validatorsSpace.title'))"
     >
       <template v-slot:activator>
         <v-list-item-icon class="mx-0">
@@ -1128,7 +1128,6 @@ export default {
   },
   data() {
     return {
-      scrollPosition: 0,
       isGroupOpen: false,
       isSubGroupOpen: false,
       activeGroup: localStorage.getItem('activeGroup') || null,
@@ -1149,13 +1148,6 @@ export default {
     };
   },
   methods: {
-    onScroll() {
-      this.scrollPosition = this.$refs.menuContainer.scrollTop;
-      localStorage.setItem("menuScrollPosition", this.scrollPosition);
-    },
-    restoreScrollPosition() {
-      this.$refs.menuContainer.scrollTop = this.scrollPosition;
-    },
     toggleGroupState(groupName) {
       if (this.isGroupOpen === groupName) {
         this.isGroupOpen = null;
@@ -1306,11 +1298,6 @@ export default {
 
     this.activeGroup = localStorage.getItem('activeGroup');
     this.activeSubGroup = localStorage.getItem('activeSubGroup');
-
-    this.scrollPosition = localStorage.getItem("menuScrollPosition") || 0;
-    this.$nextTick(() => {
-      this.restoreScrollPosition();
-    });
   }
 };
 </script>
