@@ -70,6 +70,8 @@ const actions = {
     [CLEAR_TOKEN]() {
         sessionStorage.removeItem('token')
         localStorage.removeItem('token');
+        localStorage.removeItem("activeGroup");
+        localStorage.removeItem("activeSubGroup");
     },
     [CLEAR_USER]() {
         sessionStorage.removeItem('user')
