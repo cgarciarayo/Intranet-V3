@@ -576,7 +576,8 @@ export default {
       } else {
         try {
           // Recupera la información del proyecto desde el servicio
-          const result = await proyectoService.retrieveProjectInfo(item.idProyecto);
+          let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+          const result = await proyectoService.retrieveProjectInfo(item.idProyecto,userLogged);
           if (result.data) {
             result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
             result.data.proyecto.activities = this.proyectoOriginal.activities;
@@ -688,7 +689,8 @@ export default {
      */
     async retrieveProjectInfo(item) {
       try {
-        const result = await proyectoService.retrieveProjectInfo(item.idProyecto);
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        const result = await proyectoService.retrieveProjectInfo(item.idProyecto,userLogged);
         return result.data ? result : null;
       } catch (reason) {
         this.gestionAvisos('error', this.$t('tErrorAlert'), `${this.$t('tErrorProject')} ${item.idProyecto} ${this.$t('tErrordoesNotExistOrNotFound')}`, false, false);
