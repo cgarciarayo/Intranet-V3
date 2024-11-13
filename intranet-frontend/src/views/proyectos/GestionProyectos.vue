@@ -214,8 +214,9 @@ export default {
     deleteProject(){
       this.activarSpinner();
       this.message = this.$t("lPerformingOperation");
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       gestionProyectosService
-        .updateFechaBaja(this.editedItem.proyecto.idProyecto)
+        .updateFechaBaja(this.editedItem.proyecto.idProyecto,userLogged)
         .then(() => {
           this.desactivarSpinner();
           this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
@@ -265,8 +266,9 @@ export default {
     activeProject(){
       this.activarSpinner();
       this.message = this.$t("lPerformingOperation");
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       gestionProyectosService
-        .borrarFechaBaja(this.editedItem.proyecto.idProyecto)
+        .borrarFechaBaja(this.editedItem.proyecto.idProyecto,userLogged)
         .then(() => {
           this.desactivarSpinner();
           this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
@@ -352,7 +354,8 @@ export default {
          * Modificacion: se quita el warning al no encontrar registros, ya que en la tabla ya aparece un mensaje indicando,
          * lo mismo y es menos invasivo para el usuario
          */
-        gestionProyectosService.retrieveProjects(params, this.$route.params.originView)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        gestionProyectosService.retrieveProjects(params, this.$route.params.originView,userLogged)
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
@@ -482,7 +485,8 @@ export default {
             filterOferta: filterOferta,
             filterPedido: filterPedido,
           }
-          gestionProyectosService.exportProjects(params, this.$route.params.originView)
+          let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+          gestionProyectosService.exportProjects(params, this.$route.params.originView,userLogged)
               .then((response) => {
                 try{
                   this.loadingExcel = false

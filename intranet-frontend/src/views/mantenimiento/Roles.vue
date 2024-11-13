@@ -230,7 +230,8 @@ export default {
       if (this.selectedRole && idCiasEmpleado.length > 0) {
         this.activaSpinner()
         this.message = this.$t('lSaving')
-        rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado,userLogged)
             .then(() => {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
@@ -280,8 +281,8 @@ export default {
           this.isResponsible = 0 //Valor por defecto si el empleado no es responsable de un proyecto
         }
         //Aviso de comprobacion de que el empleado está asignado a un proyecto como RT o RC
-
-        rolesService.compruebaSiResponsable(this.editedItem.idCiaEmpleado)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        rolesService.compruebaSiResponsable(this.editedItem.idCiaEmpleado,userLogged)
             .then((response) => {
               /**
                * En el caso de que se cumpla que los roles que se han borrado sean los mimos a los que está asignado
@@ -324,11 +325,12 @@ export default {
     assignAndDeleteRoles(insertRoles, deleteRoles) {
       this.activaSpinner()
       this.$t('lOnlySaving')
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       //Asignación de roles
-      rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
+      rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles,userLogged)
           .then(() => {
             //Borrado de roles
-            rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
+            rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles,userLogged)
                 .then(() => {
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
                   this.isResponsible = 0
@@ -369,8 +371,8 @@ export default {
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
-
-      rolesService.retrieveRoles(this.userTextFilter, 8, optionsAux)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      rolesService.retrieveRoles(this.userTextFilter, 8, optionsAux,userLogged)
           .then((response) => {
             this.elements = this.transformData(response.data.content)
             this.optionsTable.totalItems = response.data.totalElements
@@ -394,8 +396,8 @@ export default {
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
-
-      rolesService.retrieveRoles(this.userTextFilter, 8, optionsAux)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      rolesService.retrieveRoles(this.userTextFilter, 8, optionsAux,userLogged)
           .then((response) => {
             this.elements = this.transformData(response.data.content)
             this.optionsTable.totalItems = response.data.totalElements
@@ -412,7 +414,8 @@ export default {
     returnEmpleadosForSelected(rol) {
       this.assignElements = []
       this.selectedRole = rol
-      rolesService.retrieveRolesExcept(this.selectedRole)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      rolesService.retrieveRolesExcept(this.selectedRole,userLogged)
           .then((response) => {
             this.assignElements = this.transformData(response.data)
             this.$refs.componenteDialogoAlta.elementos = this.assignElements

@@ -96,7 +96,8 @@ export default {
   },
   methods: {
     getAuthors () {
-      rolesService.retrieveRolesExcept(8)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      rolesService.retrieveRolesExcept(8,userLogged)
           .then((response) => {
             this.authorOffer = response.data
           })
