@@ -58,9 +58,12 @@ public class ProyectosController {
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> getProyectoDTO(@PathVariable Integer idProyecto) throws IntranetException {
+    public ResponseEntity<ProyectosDTO> getProyectoDTO(@PathVariable Integer idProyecto,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET, idProyecto);
             return new ResponseEntity<>(proyectoService.getProyectoDTO(idProyecto, userLoggedIn), HttpStatus.OK);
@@ -74,9 +77,12 @@ public class ProyectosController {
 
     @GetMapping(value = ApiConstants.PROYECTOEQUIPOCONTROLLER_OBTENER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrEquiposTrabajo>> getEquipoDeTrabajoProyecto(@PathVariable Integer idProyecto) throws IntranetException {
+    public ResponseEntity<List<PrEquiposTrabajo>> getEquipoDeTrabajoProyecto(@PathVariable Integer idProyecto,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET, idProyecto);
             return new ResponseEntity<>(proyectoService.getEquipoDeTrabajoProyecto(idProyecto), HttpStatus.OK);
@@ -88,10 +94,13 @@ public class ProyectosController {
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERDATOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrProyectos> getProyectoInfoIA(@PathVariable Integer idProyecto) throws IntranetException {
+    public ResponseEntity<PrProyectos> getProyectoInfoIA(@PathVariable Integer idProyecto,@RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET, idProyecto);
             return new ResponseEntity<>(proyectoService.getProyectoInfoIA(idProyecto, userLoggedIn), HttpStatus.OK);
@@ -103,9 +112,12 @@ public class ProyectosController {
 
     @PutMapping(value = ApiConstants.PROYECTOCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException {
+    public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_UPDATE_PROYECTO, userLoggedIn, RequestMethod.PUT, idProyecto);
             log.debug(LogConstants.LOG_DEBUG_UPDATE_PROYECTO, userLoggedIn, RequestMethod.PUT, proyectosDTO);
@@ -122,9 +134,12 @@ public class ProyectosController {
     @PutMapping(value = ApiConstants.PROYECTOCONTROLLER_ACTUALIZARVARIOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
-    public ResponseEntity<List<ProyectosDTO>> updateProyectosDTOs(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
+    public ResponseEntity<List<ProyectosDTO>> updateProyectosDTOs(@RequestBody List<ProyectosDTO> proyectosDTOList,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_UPDATE_PROYECTOS, userLoggedIn, RequestMethod.PUT, proyectosDTOList.size());
             return new ResponseEntity<>(proyectoService.updateProyectosDTO(proyectosDTOList), HttpStatus.OK);
@@ -137,9 +152,12 @@ public class ProyectosController {
     @PutMapping(value = "/proyecto/updateFechaBaja",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<PrProyectos> updateFechaBaja(@RequestBody Integer idProyecto) throws IntranetException{
+    public ResponseEntity<PrProyectos> updateFechaBaja(@RequestBody Integer idProyecto,@RequestParam Integer userLogged) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try{
             return new ResponseEntity<>(proyectoService.updateFechaBaja(idProyecto), HttpStatus.OK);
         }catch(IntranetException e){
@@ -151,9 +169,12 @@ public class ProyectosController {
     @PutMapping(value = "/proyecto/borrarFechaBaja",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<PrProyectos> borrarFechaBaja(@RequestBody Integer idProyecto) throws IntranetException{
+    public ResponseEntity<PrProyectos> borrarFechaBaja(@RequestBody Integer idProyecto,@RequestParam Integer userLogged) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try{
             return new ResponseEntity<>(proyectoService.borrarFechaBaja(idProyecto), HttpStatus.OK);
         }catch(IntranetException e){
@@ -165,8 +186,12 @@ public class ProyectosController {
     @GetMapping(value = "/idProjectByName/{nombre}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<Integer> getIdProjectByName(@PathVariable String nombre) throws IntranetException{
+    public ResponseEntity<Integer> getIdProjectByName(@PathVariable String nombre,@RequestParam Integer userLogged) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             System.out.println("Proyecto Service Back: " + proyectoService.getIdProjectByName(nombre));
             return new ResponseEntity<>(proyectoService.getIdProjectByName(nombre), HttpStatus.OK);
@@ -179,8 +204,12 @@ public class ProyectosController {
 
     @PostMapping(value = "/proyecto/create-and-migrate",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> createProjectAndMigrateHours(@RequestBody ProyectosDTO proyectosDTO, @RequestParam Boolean pasarActividad, @RequestParam Boolean migrarImputaciones) throws IntranetException, MessagingException {
+    public ResponseEntity<ProyectosDTO> createProjectAndMigrateHours(@RequestBody ProyectosDTO proyectosDTO, @RequestParam Boolean pasarActividad, @RequestParam Boolean migrarImputaciones, @RequestParam Integer userLogged) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST, proyectosDTO.getProyecto().getNombre());
             return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO, pasarActividad, migrarImputaciones), HttpStatus.OK);
@@ -192,16 +221,23 @@ public class ProyectosController {
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<IaImputacionesProyectos>> getProyectoPadreActividadDesarrollo(Integer idProyectoPadre) throws IntranetException {
+    public ResponseEntity<List<IaImputacionesProyectos>> getProyectoPadreActividadDesarrollo(Integer idProyectoPadre, @RequestParam Integer userLogged) throws IntranetException {
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         List<IaImputacionesProyectos> ias = proyectoService.pasarActividadDesarrolloProyectoHijo(idProyectoPadre);
         return new ResponseEntity<>(ias, HttpStatus.OK);
     }
 
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CREARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
+    public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST, proyectosDTOList.size());
             return new ResponseEntity<>(proyectoService.createProyectosDTO(proyectosDTOList), HttpStatus.OK);
@@ -214,10 +250,13 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERPROYECTOSPAG_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos(
-            Pageable pageable, SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
+            Pageable pageable, SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen, @RequestParam Integer userLogged)
             throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             solicitudListaProyectosDTO.setPageable(pageable);
             Page<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.getGestionProyectosDTO(
@@ -226,10 +265,10 @@ public class ProyectosController {
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(listaGestionProyectosDTO, PrProyectos.class.getName());
             return new ResponseEntity<>(listaGestionProyectosDTO, headers, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(GestionProyectosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
@@ -237,23 +276,30 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERPROYECTOSPADRE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrProyectos>> getParentProjectsOfProjects(
-            @Param("fromActiveProjects") boolean fromActiveProjects) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-
+            @Param("fromActiveProjects") boolean fromActiveProjects, @RequestParam Integer userLogged) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
-            log.info(LogConstants.LOG_GET_PARENT_PROYECTS_OF_PARENTS, userLogged, RequestMethod.GET, fromActiveProjects);
+            log.info(LogConstants.LOG_GET_PARENT_PROYECTS_OF_PARENTS, userLoggedIn, RequestMethod.GET, fromActiveProjects);
             List<PrProyectos> proyectosList = gestionProyectosService.getParentProjectsOfProjectsByCurrentUser(
                     fromActiveProjects);
             return new ResponseEntity<>(proyectosList, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SelectorProyectosDTO>> getAllActiveProjects() throws IntranetException {
+    public ResponseEntity<List<SelectorProyectosDTO>> getAllActiveProjects(@RequestParam Integer userLogged) throws IntranetException {
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         log.info(LogConstants.LOG_GET_ALLPROYECTOSACTIVOS, SecurityUtils.getCurrentUserLogin());
         return new ResponseEntity<>(gestionProyectosService.getAllActiveProjects(), HttpStatus.OK);
     }
@@ -264,15 +310,23 @@ public class ProyectosController {
                                                                                   @RequestParam(required = false, defaultValue = "") String userTextFilter,
                                                                                   @RequestParam Boolean activos,
                                                                                   @RequestParam(required = false) String originView,
-                                                                                  @RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
+                                                                                  @RequestParam(required = false) Integer idCiaEmpleado,
+                                                                                  @RequestParam Integer userLogged) throws IntranetException {
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(gestionProyectosService.getSelectorProjectsPageable(page, userTextFilter, activos, originView, idCiaEmpleado));
     }
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERVALIDADORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmpleadosCanBeValidators() throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getEmpleadosCanBeValidators(@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_EMPLEADOSVALIDADORES, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getEmpleadosCanBeValidators(), HttpStatus.OK);
@@ -284,9 +338,12 @@ public class ProyectosController {
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERPROYECTOSHIJO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrProyectos>> getHijos(@PathVariable Integer idProyecto) throws IntranetException {
+    public ResponseEntity<List<PrProyectos>> getHijos(@PathVariable Integer idProyecto, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_PROYECTOHIJO, userLoggedIn, RequestMethod.GET, idProyecto);
             return new ResponseEntity<>(proyectoService.getHijos(idProyecto), HttpStatus.OK);
@@ -298,9 +355,12 @@ public class ProyectosController {
 
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EXPORTARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getConsultaExcel(SolicitudListaProyectosDTO solicitudListaProyectosDTO, HttpServletResponse response, String vistaOrigen) throws IntranetException {
+    public ModelAndView getConsultaExcel(SolicitudListaProyectosDTO solicitudListaProyectosDTO, HttpServletResponse response, String vistaOrigen, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_CONSULTAS_EXCEL, userLoggedIn, RequestMethod.POST, vistaOrigen);
             ModelAndView modelAndView = gestionProyectosService.getProyectosExcelView(solicitudListaProyectosDTO, response, vistaOrigen);
@@ -314,9 +374,12 @@ public class ProyectosController {
 
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EXPORTAREQUIPOTRABAJO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getExportarEquipoTrabajoExcel(@RequestBody List<Object> equipoTrabajoJson, HttpServletResponse response) throws IntranetException {
+    public ModelAndView getExportarEquipoTrabajoExcel(@RequestBody List<Object> equipoTrabajoJson, HttpServletResponse response, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         List<EmpleadoEquipoDTO> equipoTrabajo = new ArrayList<>();
         ObjectMapper mapper = new ObjectMapper();
 
@@ -338,9 +401,12 @@ public class ProyectosController {
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSBRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> getProjectsIdsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException {
+    public ResponseEntity<List<Integer>> getProjectsIdsByIdRT(@RequestParam Integer idCiaRT, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_PROYECTOIDCIART, userLoggedIn, RequestMethod.GET, idCiaRT);
             return new ResponseEntity<>(proyectoService.getProjectsIdsByIdRT(idCiaRT), HttpStatus.OK);
@@ -352,87 +418,105 @@ public class ProyectosController {
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSUE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdsUE(@RequestParam List<Integer> idsUE) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdsUE(@RequestParam List<Integer> idsUE, @RequestParam Integer userLogged) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
-            log.info(LogConstants.LOG_GET_PROYECTOBYIDSUE, userLogged, idsUE);
+            log.info(LogConstants.LOG_GET_PROYECTOBYIDSUE, userLoggedIn, idsUE);
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdsUE(idsUE), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRT(@RequestParam Integer idCiaRT, @RequestParam Integer userLogged) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
-            log.info(LogConstants.LOG_GET_PROYECTOBYIDCIART, userLogged, idCiaRT);
+            log.info(LogConstants.LOG_GET_PROYECTOBYIDCIART, userLoggedIn, idCiaRT);
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdRT(idCiaRT), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRC_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRC(@RequestParam Integer idCiaRC) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRC(@RequestParam Integer idCiaRC, @RequestParam Integer userLogged) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
-            log.info(LogConstants.LOG_GET_PROYECTOBYIDCIARC, userLogged, idCiaRC);
+            log.info(LogConstants.LOG_GET_PROYECTOBYIDCIARC, userLoggedIn, idCiaRC);
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdRC(idCiaRC), HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSVALIDADOR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdValidador(@RequestParam Integer idCiaValidador, @RequestParam Integer userLogged) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
-            log.info(LogConstants.LOG_GET_PROYECTOBYIDCIAVALIDADOR, userLogged, idCiaValidador);
+            log.info(LogConstants.LOG_GET_PROYECTOBYIDCIAVALIDADOR, userLoggedIn, idCiaValidador);
             List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdValidador(idCiaValidador);
             return new ResponseEntity<>(p, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdManager(@RequestParam Integer idCiaManager) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdManager(@RequestParam Integer idCiaManager, @RequestParam Integer userLogged) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
-            log.info(LogConstants.LOG_GET_PROYECTOBYIDCIAMANAGER, userLogged, idCiaManager);
+            log.info(LogConstants.LOG_GET_PROYECTOBYIDCIAMANAGER, userLoggedIn, idCiaManager);
             List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdManager(idCiaManager);
             return new ResponseEntity<>(p, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
 
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERIDTODOSEMPLEADOSPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> getAllEmployeesIdsByProjects(@RequestParam List<Integer> projectsIds) throws IntranetException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-
+    public ResponseEntity<List<Integer>> getAllEmployeesIdsByProjects(@RequestParam List<Integer> projectsIds, @RequestParam Integer userLogged) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
-            log.info(LogConstants.LOG_GET_EMPLEADOs_BYPROYECT, userLogged, RequestMethod.GET, projectsIds);
+            log.info(LogConstants.LOG_GET_EMPLEADOs_BYPROYECT, userLoggedIn, RequestMethod.GET, projectsIds);
             List<Integer> empleadosIds = proyectoService.getAllEmployeesIdsByProjectsIds(projectsIds);
             return new ResponseEntity<>(empleadosIds, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -451,9 +535,12 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_BORRAREMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public void deleteEmployeeOfWorkteam( @RequestParam(required = false) Integer idCiaEmpleado,
-                                          @PathVariable Integer idProyecto) throws IntranetException {
+                                          @PathVariable Integer idProyecto, @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             proyectoService.deleteEmployeeOfWorkteam(idCiaEmpleado, idProyecto);
 
@@ -482,9 +569,13 @@ public class ProyectosController {
                                         @RequestParam(required = false) Date fechaInicioNew,
                                         @RequestParam(required = false) Date fechaFinNew,
                                         @RequestParam(required = false) Integer dedicationPorcentageEdit,
-                                        @PathVariable Integer idProyecto) throws IntranetException {
+                                        @PathVariable Integer idProyecto,
+                                        @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             proyectoService.editEmployeeOfWorkteam(idCiaEmpleado, fechaInicioOld, fechaFinOld,
                     fechaInicioNew, fechaFinNew, dedicationPorcentageEdit, idProyecto);
@@ -504,9 +595,13 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CANCELEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public void cancelWorkTeam( @RequestBody List<Object> equipoTrabajo,
-                                @RequestParam Integer idProyecto) throws IntranetException {
+                                @RequestParam Integer idProyecto,
+                                @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
 
             List<EmpleadoEquipoDTO> equipo = new ArrayList<>();
@@ -536,10 +631,14 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_DELETEVALIDATOR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public void deletevalidador(@RequestParam(required = false) Integer idCiaEmpleado,
-                                @RequestParam(required = false) Integer idProyecto) throws IntranetException, ParseException {
+                                @RequestParam(required = false) Integer idProyecto,
+                                @RequestParam Integer userLogged) throws IntranetException, ParseException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
 
             proyectoService.deletevalidador(idCiaEmpleado, idProyecto);
@@ -559,9 +658,13 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_ADDVALIDADOR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public void addValidador( @RequestBody List<Integer> validadores,
-                              @RequestParam Integer idProyecto) throws IntranetException {
+                              @RequestParam Integer idProyecto,
+                              @RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
 
             proyectoService.addValidador(validadores, idProyecto);

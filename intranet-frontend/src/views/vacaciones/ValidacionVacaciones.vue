@@ -789,7 +789,8 @@ export default {
     getWorkTeam(){
       this.empleadosTWAux = []
       if(this.proyectoSeleccionado != null || undefined){
-      proyectoService.retrieveProjectWorkTeamInfo(this.proyectoSeleccionado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.retrieveProjectWorkTeamInfo(this.proyectoSeleccionado,userLogged)
         .then((response) => {
             this.empleadosTWAux = response.data
           })

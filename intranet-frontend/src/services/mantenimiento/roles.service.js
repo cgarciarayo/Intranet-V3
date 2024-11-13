@@ -10,11 +10,14 @@ export const rolesService = {
 }
 
 // executes the request to get all the employees with the desired role
-function compruebaSiResponsable (idCiaEmpleado) {
+function compruebaSiResponsable (idCiaEmpleado, userLogged) {
   return AXIOS({
     method: 'get',
     url: 'api/compruebaSiResponsable',
-    params: { idCiaEmpleado: idCiaEmpleado },
+    params: { 
+      userLogged:userLogged,
+      idCiaEmpleado: idCiaEmpleado
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -24,11 +27,12 @@ function compruebaSiResponsable (idCiaEmpleado) {
 
 
 // executes the request to get all the employees with the desired role
-function retrieveRoles (userTextFilter, idRol, pageOptions) {
+function retrieveRoles (userTextFilter, idRol, pageOptions,userLogged) {
   return AXIOS({
     method: 'get',
     url: 'api/rolesEmpleadosWithIdRol',
     params: {
+      userLogged:userLogged,
       idRol: idRol,
       page:pageOptions.page,
       size:pageOptions.itemsPerPage,
@@ -43,11 +47,14 @@ function retrieveRoles (userTextFilter, idRol, pageOptions) {
 }
 
 // executes the request to get all the employees without the desired role
-function retrieveRolesExcept (idRol) {
+function retrieveRolesExcept (idRol, userLogged) {
   return AXIOS({
     method: 'get',
     url: 'api/rolesEmpleadosWithoutIdRol',
-    params: { idRol: idRol },
+    params: { 
+      userLogged:userLogged,
+      idRol: idRol 
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -56,11 +63,14 @@ function retrieveRolesExcept (idRol) {
 }
 
 // executes the request to set a specific role to several employees
-function assignRoleToEmployees (idRol, idCiasEmpleado) {
+function assignRoleToEmployees (idRol, idCiasEmpleado,userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/roles/assignRoleToEmployees/' + idRol,
     data: JSON.stringify( idCiasEmpleado ),
+    params: {
+      userLogged:userLogged,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -70,11 +80,14 @@ function assignRoleToEmployees (idRol, idCiasEmpleado) {
 
 
 // executes the request to set one or several roles to an employee
-function assignRolesToEmployee (idCiaEmpleado, idRoles) {
+function assignRolesToEmployee (idCiaEmpleado, idRoles,userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/roles/assignRolesToEmployee/' + idCiaEmpleado,
     data: JSON.stringify( idRoles ),
+    params: {
+      userLogged:userLogged,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -84,11 +97,14 @@ function assignRolesToEmployee (idCiaEmpleado, idRoles) {
 
 
 // executes the request to delete one or several roles from an employee
-function deleteRolesFromEmployee (idCiaEmpleado, idRoles) {
+function deleteRolesFromEmployee (idCiaEmpleado, idRoles,userLogged) {
   return AXIOS({
     method: 'delete',
     url: '/api/roles/deleteRolesFromEmployee/' + idCiaEmpleado,
     data: JSON.stringify( idRoles ),
+    params: {
+      userLogged:userLogged,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

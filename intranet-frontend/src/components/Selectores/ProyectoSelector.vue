@@ -223,7 +223,8 @@ export default {
         filterActive: this.filterActive,
         originView: this.$route.name
       }
-      gestionProyectosService.getSelectorProjects(params)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      gestionProyectosService.getSelectorProjects(params,userLogged)
         .then((response) => {
 
           if (response.data.content.length !== 0) {
@@ -307,8 +308,8 @@ export default {
           idCiaEmpleadoSeleccionado: null
         }
       }
-
-      gestionProyectosService.getSelectorProjects(params)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      gestionProyectosService.getSelectorProjects(params,userLogged)
         .then((response) => {
           if (response.data.content.length !== 0) {
             this.elements = response.data.content

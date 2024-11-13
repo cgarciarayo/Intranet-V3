@@ -62,7 +62,7 @@ public class RolesControllerTest{
                             Mockito.anyString()))
                     .thenReturn(empleadosDTOPage);
 
-            result = rolesController.getAllRolesEmpleados(StringUtils.EMPTY, pageable, 0);
+            result = rolesController.getAllRolesEmpleados(StringUtils.EMPTY, pageable, 0,0);
         } catch (IntranetException e){
             Assertions.fail();
         }
@@ -81,7 +81,7 @@ public class RolesControllerTest{
             Mockito.when(rolesService.getEmpleadoWithRoles(Mockito.any()))
                     .thenReturn(empleadosDTO);
 
-            result = rolesController.getRolesFrom(Integer.valueOf(0));
+            result = rolesController.getRolesFrom(Integer.valueOf(0),0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -104,7 +104,7 @@ public class RolesControllerTest{
         try {
             Mockito.when(rolesService.getAllEmpleadosWithoutIdRol(Mockito.any(),Mockito.any()))
                     .thenReturn(empleadosDTOList);
-            result = rolesController.getAllRolesEmpleadosExcept(roleUser.intValue());
+            result = rolesController.getAllRolesEmpleadosExcept(roleUser.intValue(),0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -130,7 +130,7 @@ public class RolesControllerTest{
                     Mockito.any(),
                     Mockito.any()))
                     .thenReturn(rolesEmpleadoList);
-            result=rolesController.assignRoleToEmpleados(8,empleadosIdCiasList);
+            result=rolesController.assignRoleToEmpleados(8,empleadosIdCiasList,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -155,7 +155,7 @@ public class RolesControllerTest{
                         Mockito.any(),
                         Mockito.any()))
                         .thenReturn(rolesEmpleadoList);
-                result=rolesController.assignRolesToEmpleado(8,idRolesList);
+                result=rolesController.assignRolesToEmpleado(8,idRolesList,0);
 
             } catch (IntranetException e) {
                 throw new RuntimeException(e);
@@ -172,7 +172,7 @@ public class RolesControllerTest{
             Mockito.doNothing().when(rolesService).deleteRolesFromAnEmpleado(Mockito.any(),
                     Mockito.any(),
                     Mockito.any());
-            result=rolesController.deleteRolesFromAnEmpleado(8,idRolesList);
+            result=rolesController.deleteRolesFromAnEmpleado(8,idRolesList,0);
     }catch(IntranetException e){
             Assertions.fail();
         }

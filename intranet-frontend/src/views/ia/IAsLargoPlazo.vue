@@ -384,7 +384,8 @@ export default {
       this.idProyectoInput = id;
     },
     setProjectTextField(item) {
-      proyectoService.retrieveProjectInfoIA(item.idProyecto).then(
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.retrieveProjectInfoIA(item.idProyecto,userLogged).then(
           (result) => {
 
             if (result.data) { //result.data no tiene el campo proyecto por eso salen tantos errores de consola
@@ -444,7 +445,8 @@ export default {
     },
     saveProyectoSelector(item) {
       this.dialogProyectoSelector = false;
-      proyectoService.retrieveProjectInfoIA(item[0].idProyecto)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.retrieveProjectInfoIA(item[0].idProyecto,userLogged)
           .then((result) => {
             if (result.data.idProyecto === 0) {
               item[0].actividad = null;
@@ -627,7 +629,8 @@ export default {
     this.fechas = fecha.GetDaysOfWeek();
     this.estadoIA = "Pendiente";
     this.user = JSON.parse(this.$store.getters.user)
-    proyectoService.retrieveProjectInfo(0).then((result) => {
+    let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+    proyectoService.retrieveProjectInfo(0,userLogged).then((result) => {
       this.proyecto0 = result.data.proyecto;
       this.proyecto0.idEstado = 2;
       this.proyecto0.actividad = null;

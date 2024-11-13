@@ -638,7 +638,8 @@ export default {
       this.idProyectoInput = id;
     },
     setProjectTextField(item) {
-      proyectoService.retrieveProjectInfo(item.idProyecto).then(
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.retrieveProjectInfo(item.idProyecto,userLogged).then(
         (result) => {
           if (result.data) {
             let date = new Date();
@@ -654,7 +655,7 @@ export default {
               result.data.proyecto.fechaGarantia >= dateString) {
 
 
-              proyectoService.retrieveProjectInfo(result.data.proyecto.idProyecto)
+              proyectoService.retrieveProjectInfo(result.data.proyecto.idProyecto,userLogged)
                 .then((result) => {
                   result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
                   result.data.proyecto.actividad = this.proyecto0.activities[2];
@@ -728,9 +729,10 @@ export default {
       this.dialogProyectoSelector = true;
     },
     saveProyectoSelector(item) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.dialogProyectoSelector = false;
       proyectoService
-        .retrieveProjectInfo(item[0].idProyecto)
+        .retrieveProjectInfo(item[0].idProyecto,userLogged)
         .then((result) => {
           item[0].equiposTrabajo = result.data.equiposTrabajo;
           if (result.data.proyecto.idProyecto === 0) {
@@ -1147,8 +1149,9 @@ export default {
       this.fechas = fecha.GetDaysOfWeek(true);
       this.estadoIA = "Pendiente";
       this.rows = [];
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       proyectoService
-        .retrieveProjectInfo(0)
+        .retrieveProjectInfo(0,userLogged)
         .then((result) => {
           this.proyecto0 = result.data.proyecto;
           this.proyecto0.idEstado = 2;

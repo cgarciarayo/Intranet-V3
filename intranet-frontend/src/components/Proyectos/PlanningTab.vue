@@ -713,8 +713,9 @@ export default {
         });
     },
     getProjectInfo() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       proyectoService
-        .retrieveProjectInfo(this.proyecto.proyecto.idProyecto)
+        .retrieveProjectInfo(this.proyecto.proyecto.idProyecto,userLogged)
         .then((response) => {
           this.rentabilidadFechaFin(response.data.proyecto.idEstadoProyecto);
         })
