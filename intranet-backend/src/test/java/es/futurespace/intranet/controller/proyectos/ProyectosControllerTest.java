@@ -57,7 +57,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getProyectoDTO(Mockito.any(), Mockito.any()))
                     .thenReturn(proyectosDTO);
-            result = proyectosController.getProyectoDTO(0);
+            result = proyectosController.getProyectoDTO(0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -76,7 +76,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getProyectoInfoIA(Mockito.any(), Mockito.any()))
                     .thenReturn(proyectos);
-            result = proyectosController.getProyectoInfoIA(0);
+            result = proyectosController.getProyectoInfoIA(0,0);
         } catch (IntranetException e) {
             throw new RuntimeException(e);
         }
@@ -95,7 +95,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.updateProyectoDTO(Mockito.any(), Mockito.any()))
                     .thenReturn(proyectos);
-            result = proyectosController.updateProyectoDTO(0, new ProyectosDTO());
+            result = proyectosController.updateProyectoDTO(0, new ProyectosDTO(),0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -115,7 +115,7 @@ public class ProyectosControllerTest {
             Mockito.when(proyectoService.updateProyectosDTO(Mockito.any()))
                     .thenReturn(proyectosDTOList);
 
-            result = proyectosController.updateProyectosDTOs(proyectosDTOList);
+            result = proyectosController.updateProyectosDTOs(proyectosDTOList,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -153,7 +153,7 @@ public class ProyectosControllerTest {
         List<IaImputacionesProyectos> iaImputacionesProyectos=new ArrayList<>();
         Mockito.when(proyectoService.pasarActividadDesarrolloProyectoHijo(Mockito.anyInt()))
                 .thenReturn(iaImputacionesProyectos);
-        result=proyectosController.getProyectoPadreActividadDesarrollo(0);
+        result=proyectosController.getProyectoPadreActividadDesarrollo(0,0);
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result);
     }
@@ -168,7 +168,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.createProyectosDTO(Mockito.any()))
                     .thenReturn(proyectosDTOList);
-            result = proyectosController.createProyectosDTO(proyectosDTOList);
+            result = proyectosController.createProyectosDTO(proyectosDTOList,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -217,8 +217,8 @@ public class ProyectosControllerTest {
             Mockito.when(gestionProyectosService.getParentProjectsOfProjectsByCurrentUser(Mockito.anyBoolean()))
                     .thenReturn(proyectos);
 
-            result1 = proyectosController.getParentProjectsOfProjects(true);
-            result2 = proyectosController.getParentProjectsOfProjects(false);
+            result1 = proyectosController.getParentProjectsOfProjects(true,0);
+            result2 = proyectosController.getParentProjectsOfProjects(false,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -240,7 +240,7 @@ public class ProyectosControllerTest {
 
         Mockito.when(gestionProyectosService.getAllActiveProjects()).thenReturn(selectorProyectosDTOList);
         try {
-            result = proyectosController.getAllActiveProjects();
+            result = proyectosController.getAllActiveProjects(0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -266,7 +266,7 @@ public class ProyectosControllerTest {
             Mockito.when(gestionProyectosService.getSelectorProjectsPageable(Mockito.any(), Mockito.any(),
                             Mockito.any(), Mockito.any(), Mockito.any()))
                     .thenReturn(selectorProyectosDTOPage);
-            result = proyectosController.getProjectsSelectorPageable(pageable, StringUtils.EMPTY, Boolean.TRUE, StringUtils.EMPTY, 0);
+            result = proyectosController.getProjectsSelectorPageable(pageable, StringUtils.EMPTY, Boolean.TRUE, StringUtils.EMPTY, 0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -285,7 +285,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getEmpleadosCanBeValidators())
                     .thenReturn(empleados);
-            response = proyectosController.getEmpleadosCanBeValidators();
+            response = proyectosController.getEmpleadosCanBeValidators(0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -304,7 +304,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getHijos(Mockito.any()))
                     .thenReturn(prProyectosList);
-            response = proyectosController.getHijos(0);
+            response = proyectosController.getHijos(0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -324,7 +324,7 @@ public class ProyectosControllerTest {
                     Mockito.any(), Mockito.any()))
                     .thenReturn(excel);
             response = proyectosController.getConsultaExcel(new SolicitudListaProyectosDTO(),
-                    responseHttp, StringUtils.EMPTY);
+                    responseHttp, StringUtils.EMPTY,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -340,7 +340,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getProjectsIdsByIdRT(Mockito.any()))
                     .thenReturn(integerList);
-            response = proyectosController.getProjectsIdsByIdRT(0);
+            response = proyectosController.getProjectsIdsByIdRT(0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -362,7 +362,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getAllProjectsByIdsUE(Mockito.any()))
                     .thenReturn(new ArrayList<>());
-            response = proyectosController.getProjectsByIdsUE(integerList);
+            response = proyectosController.getProjectsByIdsUE(integerList,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -384,7 +384,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getAllProjectsByIdRT(Mockito.any()))
                     .thenReturn(selectorProyectosDTOList);
-            response = proyectosController.getProjectsByIdRT(0);
+            response = proyectosController.getProjectsByIdRT(0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -404,7 +404,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getAllProjectsByIdRC(Mockito.any()))
                     .thenReturn(selectorProyectosDTOList);
-            response = proyectosController.getProjectsByIdRC(0);
+            response = proyectosController.getProjectsByIdRC(0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -423,7 +423,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getAllProjectsByIdValidador(Mockito.any()))
                     .thenReturn(selectorProyectosDTOList);
-            response = proyectosController.getProjectsByIdValidador(0);
+            response = proyectosController.getProjectsByIdValidador(0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -442,7 +442,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getAllProjectsByIdManager(Mockito.any()))
                     .thenReturn(selectorProyectosDTOList);
-            response = proyectosController.getProjectsByIdManager(0);
+            response = proyectosController.getProjectsByIdManager(0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -461,7 +461,7 @@ public class ProyectosControllerTest {
         try {
             Mockito.when(proyectoService.getAllEmployeesIdsByProjectsIds(Mockito.any()))
                     .thenReturn(empleadosIds);
-            response = proyectosController.getAllEmployeesIdsByProjects(empleadosIds);
+            response = proyectosController.getAllEmployeesIdsByProjects(empleadosIds,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }

@@ -1270,7 +1270,8 @@ export default {
 
 
     this.user = JSON.parse(this.$store.getters.user);
-    proyectoService.retrieveProjectInfo(0)
+    let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+    proyectoService.retrieveProjectInfo(0,userLogged)
       .then((result) => {
 
         this.proyecto0 = result.data.proyecto

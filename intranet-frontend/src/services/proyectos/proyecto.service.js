@@ -19,12 +19,13 @@ export const proyectoService = {
     getProjectIdByName
 }
 
-function getProjectIdByName (nombre){
+function getProjectIdByName (nombre,userLogged){
     return AXIOS({
         method: 'get',
         url: '/api/idProjectByName/' + nombre,
         params:{
-            nombre: nombre
+            nombre: nombre,
+            userLogged:userLogged,
         },
         headers: {
             'Content-Type': 'application/json',
@@ -33,10 +34,13 @@ function getProjectIdByName (nombre){
     })
 }
 
-function retrieveProjectInfo (idProyecto) {
+function retrieveProjectInfo (idProyecto,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/' + idProyecto,
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -44,10 +48,13 @@ function retrieveProjectInfo (idProyecto) {
     })
 }
 
-function retrieveProjectWorkTeamInfo (idProyecto) {
+function retrieveProjectWorkTeamInfo (idProyecto,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/proyectoEquipo/' + idProyecto,
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -55,10 +62,13 @@ function retrieveProjectWorkTeamInfo (idProyecto) {
     })
 }
 
-function retrieveProjectInfoIA (idProyecto) {
+function retrieveProjectInfoIA (idProyecto,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/infoIA/' + idProyecto,
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -78,11 +88,14 @@ function pasarActividad (idProyectoPadre) {
     })
 }
 
-function updateProject (idProyecto, panelProyectoDTO) {
+function updateProject (idProyecto, panelProyectoDTO,userLogged) {
     return AXIOS({
         method: 'put',
         url: '/api/proyecto/' + idProyecto,
         data: panelProyectoDTO,
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -90,10 +103,13 @@ function updateProject (idProyecto, panelProyectoDTO) {
     })
 }
 
-function getEmpleadosCanBeValidators () {
+function getEmpleadosCanBeValidators (userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/validadores',
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -102,10 +118,13 @@ function getEmpleadosCanBeValidators () {
 }
 
 // Get all Son projects
-function getSonProjects(idProyecto){
+function getSonProjects(idProyecto,userLogged){
   return AXIOS({
     method: 'get',
     url:`/api/proyecto/hijos/${idProyecto}`,
+    params: {
+        userLogged:userLogged,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -124,14 +143,15 @@ function getNumDaysTeamWork(){
     })
 }
 
-function saveNewProject (panelProyectoDTO, pasarActividad, migrarImputaciones) {
+function saveNewProject (panelProyectoDTO, pasarActividad, migrarImputaciones,userLogged) {
     return AXIOS({
         method: 'post',
         url: '/api/proyecto/create-and-migrate',
         data: JSON.stringify(panelProyectoDTO),
         params: {
             pasarActividad: pasarActividad,
-            migrarImputaciones: migrarImputaciones
+            migrarImputaciones: migrarImputaciones,
+            userLogged:userLogged,
         },
         headers: {
             'Content-Type': 'application/json',
@@ -140,12 +160,15 @@ function saveNewProject (panelProyectoDTO, pasarActividad, migrarImputaciones) {
     })
 }
 
-function exportWorkteam(workteam){
+function exportWorkteam(workteam,userLogged){
     return AXIOS({
         method: "post",
         url: "/api/proyecto/exportarEquipoTrabajo",
         data: workteam,
         responseType: 'blob',
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
           "Content-Type": "application/json",
           Authorization: sessionStorage.getItem("token"),
@@ -153,12 +176,13 @@ function exportWorkteam(workteam){
       });
 }
 
-function deleteEmployeeOfWorkTeam (deleteEmpleados, idProyecto) {
+function deleteEmployeeOfWorkTeam (deleteEmpleados, idProyecto,userLogged) {
     return AXIOS({
         method: 'post',
         url: '/api/proyecto/deleteEmployeeOfWorkteam/' + idProyecto,
         params: {
-            idCiaEmpleado: deleteEmpleados.idCiaEmpleado
+            idCiaEmpleado: deleteEmpleados.idCiaEmpleado,
+            userLogged:userLogged,
         },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -169,7 +193,7 @@ function deleteEmployeeOfWorkTeam (deleteEmpleados, idProyecto) {
 
 
 
-function editEmployeeOfWorkTeam (idCiaEmpleado, fechaInicioOld, fechaFinOld, fechaInicioNew, fechaFinNew, dedicationPorcentageEdit, idProyecto) {
+function editEmployeeOfWorkTeam (idCiaEmpleado, fechaInicioOld, fechaFinOld, fechaInicioNew, fechaFinNew, dedicationPorcentageEdit, idProyecto,userLogged) {
     return AXIOS({
         method: 'post',
         url: '/api/proyecto/editEmployeeOfWorkteam/' + idProyecto,
@@ -179,7 +203,8 @@ function editEmployeeOfWorkTeam (idCiaEmpleado, fechaInicioOld, fechaFinOld, fec
             fechaFinOld: fechaFinOld,
             fechaInicioNew: fechaInicioNew,
             fechaFinNew: fechaFinNew,
-            dedicationPorcentageEdit: dedicationPorcentageEdit
+            dedicationPorcentageEdit: dedicationPorcentageEdit,
+            userLogged:userLogged,
         },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -188,13 +213,14 @@ function editEmployeeOfWorkTeam (idCiaEmpleado, fechaInicioOld, fechaFinOld, fec
     })
 }
 
-function cancelWorkTeam (equipo, idProyecto) {
+function cancelWorkTeam (equipo, idProyecto,userLogged) {
     return AXIOS({
         method: 'post',
         url: '/api/proyecto/cancelWorkteam',
         data: equipo,
         params:{
-            idProyecto: idProyecto
+            idProyecto: idProyecto,
+            userLogged:userLogged,
         },
         headers: {
             "Content-Type": "application/json",
@@ -203,13 +229,14 @@ function cancelWorkTeam (equipo, idProyecto) {
     })
 }
 
-function deleteValidator (idCiaEmpleado, idProyecto) {
+function deleteValidator (idCiaEmpleado, idProyecto,userLogged) {
     return AXIOS({
         method: 'post',
         url: '/api/proyecto/deleteValidator',
         params:{
             idCiaEmpleado: idCiaEmpleado,
-            idProyecto: idProyecto
+            idProyecto: idProyecto,
+            userLogged:userLogged,
         },
         headers: {
             "Content-Type": "application/json",
@@ -218,13 +245,14 @@ function deleteValidator (idCiaEmpleado, idProyecto) {
     })
 }
 
-function addValidator (validadores, idProyecto) {
+function addValidator (validadores, idProyecto,userLogged) {
     return AXIOS({
         method: 'post',
         url: '/api/proyecto/addValidator',
         data: validadores,
         params:{
-            idProyecto: idProyecto
+            idProyecto: idProyecto,
+            userLogged:userLogged
         },
         headers: {
             "Content-Type": "application/json",

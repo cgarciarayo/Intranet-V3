@@ -18,11 +18,12 @@ export const gestionProyectosService = {
 
 }
 
-function retrieveProjects (params, vistaOrigen) {
+function retrieveProjects (params, vistaOrigen,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/gestionProyectos/getProyectosPageable',
         params: {
+            userLogged:userLogged,
             page:params.pagination.page,
             size:params.pagination.itemsPerPage,
             sort:params.pagination.sorting,
@@ -55,10 +56,13 @@ function retrieveProjects (params, vistaOrigen) {
 }
 
 
-function getAllActiveProjects(){
+function getAllActiveProjects(userLogged){
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/getAllActiveProjects',
+        params:{
+            userLogged:userLogged
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -66,11 +70,12 @@ function getAllActiveProjects(){
     })
 }
 
-function getParentProjectsLimitedFromProjects(fromActiveProjects) {
+function getParentProjectsLimitedFromProjects(fromActiveProjects,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/parentProjectsLimitedFromProjects',
         params:{
+            userLogged:userLogged,
             fromActiveProjects:fromActiveProjects,
         },
         headers: {
@@ -79,11 +84,12 @@ function getParentProjectsLimitedFromProjects(fromActiveProjects) {
     })
 }
 
-function exportProjects (params, vistaOrigen) {
+function exportProjects (params, vistaOrigen,userLogged) {
     return AXIOS({
         method: 'post',
         url: '/api/gestionProyectos/exportProjects',
         params: {
+            userLogged:userLogged,
             page:params.pagination.page,
             size:params.pagination.itemsPerPage,
             sort:params.pagination.sorting,
@@ -116,11 +122,14 @@ function exportProjects (params, vistaOrigen) {
     })
 }
 
-function getProjectsIdsByIdRT (idRT) {
+function getProjectsIdsByIdRT (idRT,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/getProjectsIdsByRT',
-        params: { idCiaRT : idRT },
+        params: { 
+            userLogged:userLogged,
+            idCiaRT : idRT
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -128,11 +137,14 @@ function getProjectsIdsByIdRT (idRT) {
     })
 }
 
-function getProjectsByIdRT (idRT) {
+function getProjectsByIdRT (idRT,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/getAllProjectsByIdRT',
-        params: { idCiaRT : idRT },
+        params: { 
+            userLogged:userLogged,
+            idCiaRT : idRT
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -140,11 +152,14 @@ function getProjectsByIdRT (idRT) {
     })
 }
 
-function getProjectsByIdRC (idRC) {
+function getProjectsByIdRC (idRC,userLogged) {
   return AXIOS({
       method: 'get',
       url: '/api/proyecto/getAllProjectsByIdRC',
-      params: { idCiaRC : idRC },
+      params: { 
+        idCiaRC : idRC,
+        userLogged:userLogged
+    },
       headers: {
           'Content-Type': 'application/json',
           Authorization: sessionStorage.getItem('token')
@@ -152,12 +167,13 @@ function getProjectsByIdRC (idRC) {
   })
 }
 
-function getProjectsByIdsUE (idsUE) {
+function getProjectsByIdsUE (idsUE,userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/proyecto/getAllProjectsByIdsUE',
     params: {
       idsUE : idsUE.toString(),
+      userLogged:userLogged,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -166,12 +182,13 @@ function getProjectsByIdsUE (idsUE) {
   })
 }
 
-function getProjectsByIdValidador (idValidador) {
+function getProjectsByIdValidador (idValidador,userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/proyecto/getAllProjectsByIdValidador',
     params: {
       idCiaValidador : idValidador.toString(),
+      userLogged     : userLogged,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -180,11 +197,12 @@ function getProjectsByIdValidador (idValidador) {
   })
 }
 
-function getProjectsByIdManager (idCiaManager) {
+function getProjectsByIdManager (idCiaManager,userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/proyecto/getAllProjectsByIdManager',
     params: {
+      userLogged   : userLogged,
       idCiaManager : idCiaManager.toString(),
     },
     headers: {
@@ -194,11 +212,14 @@ function getProjectsByIdManager (idCiaManager) {
   })
 }
 
-function getAllEmployeesIdsByProjects (projectsIds) {
+function getAllEmployeesIdsByProjects (projectsIds,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/proyectos/getAllEmployeesIdsByProjects',
-        params: { projectsIds : projectsIds },
+        params: { 
+            projectsIds : projectsIds,
+            userLogged : userLogged
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -206,11 +227,12 @@ function getAllEmployeesIdsByProjects (projectsIds) {
     })
 }
 
-function getSelectorProjects(params){
+function getSelectorProjects(params,userLogged){
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/getSelectorProjects',
         params: {
+            userLogged:userLogged,
             page: params.pageOptions.page,
             size: params.pageOptions.itemsPerPage,
             sort: params.pageOptions.sorting,
@@ -226,11 +248,14 @@ function getSelectorProjects(params){
     });
 }
 
-function updateFechaBaja (idProyecto) {
+function updateFechaBaja (idProyecto,userLogged) {
     return AXIOS({
         method: 'put',
         url: '/api/proyecto/updateFechaBaja',
         data: idProyecto,
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -238,11 +263,14 @@ function updateFechaBaja (idProyecto) {
     })
 }
 
-function borrarFechaBaja (idProyecto){
+function borrarFechaBaja (idProyecto,userLogged){
     return AXIOS({
         method: 'put',
         url: '/api/proyecto/borrarFechaBaja',
         data: idProyecto,
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
