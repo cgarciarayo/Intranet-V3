@@ -26,7 +26,7 @@ public interface GestionTarjetasService {
     AcTarjetas deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException;
     AcTarjetas registerPermanentCardForEmployee(EmEmpleados empleado, String userLoggedIn, int userLoggedIdCia) throws IntranetException;
     ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia, String usserLogged) throws IntranetException;
-    void modifyCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia, String usserLogged) throws IntranetException;
+    ResponseEntity<Object> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia, String usserLogged) throws IntranetException;
     ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia, String usserLogged) throws IntranetException;
     List<FichajesControlAccesoDTO> getSignsFromRapsBerry(Date dateTimeInicio, String procedencia, String usserLogged) throws IntranetException, ParseException;
     void deleteExpiredTemporalCards(String userLogged, int userLoggedIdCia);

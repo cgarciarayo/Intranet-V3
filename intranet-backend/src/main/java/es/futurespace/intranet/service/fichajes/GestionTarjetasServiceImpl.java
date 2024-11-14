@@ -720,9 +720,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param numTarjeta  código de la tarjeta
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
      * @param usserLogged usuario que esta realizando la operación
-     * @return respuesta con solo el HttpStatus
+     * @return
      */
-    public ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia,
+    public ResponseEntity<Object> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia,
                                                           String usserLogged) throws IntranetException {
         log.info(LogConstants.LOG_INFO_CARD_MODIFY, procedencia, idEmpleado,
                 numTarjeta);
