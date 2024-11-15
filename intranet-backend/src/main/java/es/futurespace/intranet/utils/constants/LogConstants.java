@@ -5,8 +5,7 @@ package es.futurespace.intranet.utils.constants;
  */
 public class LogConstants {
 
-    private LogConstants() {
-    }
+    private LogConstants() {}
 
     ////////////////////  \\\\\\\\\\\\\\\\\\\\\\\
     // Formato log.info para los log
@@ -156,6 +155,8 @@ public class LogConstants {
     public static final String LOG_CARD_TEMPORAL = "[{}] La tarjeta temporal {} ya existe. Lanzando {}";
     public static final String LOG_CARD_INV_LESS = "[{}] El campo tarjeta de la tarjeta invitado no puede exceder 50 caracteres. Lanzando {}";
     public static final String LOG_CARD_DESC_LESS = "[{}] El campo descripción de la tarjeta invitado no puede exceder 100 caracteres. Lanzando {}";
+    public static final String ERROR_UPDATING_CARD = "Error updating the card: ID Usuario: {}";
+    public static final String SUCCESS_CARD_CREATION = "Card created successfully for user: {}";
 
     //IaPeriodoImputacionesServiceImpl
 
