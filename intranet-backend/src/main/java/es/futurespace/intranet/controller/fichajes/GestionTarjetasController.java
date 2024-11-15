@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-
 import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
@@ -24,7 +23,6 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 import lombok.extern.log4j.Log4j2;
 
 @RestController
@@ -76,7 +74,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(TarjetasControlAccesoDTO.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -101,7 +99,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(AcTarjetasDTO.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -126,7 +124,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -151,7 +149,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -178,7 +176,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -205,7 +203,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -233,7 +231,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -263,7 +261,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(Void.class, idCiaEmpleado);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 }
