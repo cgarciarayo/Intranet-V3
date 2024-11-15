@@ -70,8 +70,7 @@ public class RentabilidadControllerTest {
                     new ArrayList<Integer>(),
                     new ArrayList<Integer>(),
                     new ArrayList<Integer>(),
-                    new ArrayList<Integer>(),
-                    0
+                    new ArrayList<Integer>()
             );
         } catch (IntranetException e) {
             Assertions.fail();
@@ -118,7 +117,7 @@ public class RentabilidadControllerTest {
                     new ArrayList<>(),
                     new ArrayList<>(),
                     new ArrayList<>(),
-                    httpServletResponse,0
+                    httpServletResponse
             );
 
             Assertions.assertEquals(OK, response.getStatus());
@@ -158,7 +157,7 @@ public class RentabilidadControllerTest {
                     new ArrayList<Integer>(),
                     new ArrayList<String>(),
                     new ArrayList<String>(),
-                    httpServletResponse,0);
+                    httpServletResponse);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -239,7 +238,7 @@ public class RentabilidadControllerTest {
                     new ArrayList<Integer>(),
                     new ArrayList<Integer>(),
                     Boolean.TRUE,
-                    httpServletResponse,0
+                    httpServletResponse
             );
         } catch (IntranetException e) {
             Assertions.fail();
@@ -267,7 +266,7 @@ public class RentabilidadControllerTest {
 
         try {
             response = rentabilidadController.getCalidad(date1Sql,
-                    date2Sql, new ArrayList<>(), new ArrayList<>(),0);
+                    date2Sql, new ArrayList<>(), new ArrayList<>());
         } catch (IntranetException e) {
             Assertions.fail();
         }

@@ -77,14 +77,10 @@ public class RentabilidadController {
                                                                                                                 @RequestParam(required = false) List<Integer> idsUnits,
                                                                                                                 @RequestParam(required = false) List<Integer> idsRT,
                                                                                                                 @RequestParam(required = false) List<Integer> idsRC,
-                                                                                                                @RequestParam(required = false) List<Integer> idsCliente,
-                                                                                                                @RequestParam Integer userLogged) throws IntranetException {
+                                                                                                                @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+
         try {
             Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProject(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
@@ -120,14 +116,10 @@ public class RentabilidadController {
                                              @RequestParam(required = false) List<Integer> idsRT,
                                              @RequestParam(required = false) List<Integer> idsRC,
                                              @RequestParam(required = false) List<Integer> idsCliente,
-                                             HttpServletResponse response,
-                                             @RequestParam Integer userLogged) throws IntranetException {
+                                             HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+
         try {
             log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERY, userLoggedIn, RequestMethod.POST);
             return estadosRentabilidadService.exportConsultaRent(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits,
@@ -149,14 +141,10 @@ public class RentabilidadController {
                                                 @RequestParam List<Integer> idsRT,
                                                 @RequestParam List<String> rtNames,
                                                 @RequestParam List<String> proNames,
-                                                HttpServletResponse response,
-                                                @RequestParam Integer userLogged) throws IntranetException {
+                                                HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+
         try {
             log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERYQUALITY, userLoggedIn, RequestMethod.POST);
             return estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames, response);
@@ -170,12 +158,9 @@ public class RentabilidadController {
 
     @Transactional(rollbackFor = Exception.class)
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectoRentabilidadDTO> obtenerRentabilidadProyecto(@PathVariable Integer idProyecto,@RequestParam Integer userLogged) throws IntranetException {
+    public ResponseEntity<ProyectoRentabilidadDTO> obtenerRentabilidadProyecto(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+        
         try {
             log.info(LogConstants.LOG_GET_RENTABILIDAD_PROYECTO,userLoggedIn,RequestMethod.GET,idProyecto);
             return ResponseEntity.ok(rentabilidadService.obtenerRentabilidad(idProyecto));
@@ -191,12 +176,9 @@ public class RentabilidadController {
      */
     @Transactional(rollbackFor = Exception.class)
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PLANNING_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectoRentabilidadDTO> obtenerRentabilidadProyectoPlanning(@PathVariable Integer idProyecto,@RequestParam Integer userLogged) throws IntranetException {
+    public ResponseEntity<ProyectoRentabilidadDTO> obtenerRentabilidadProyectoPlanning(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+        
         try {
             log.info(LogConstants.LOG_GET_RENTABILIDAD_PROYECTO,userLoggedIn,RequestMethod.GET,idProyecto);
             return ResponseEntity.ok(rentabilidadService.obtenerRentabilidadPlanning(idProyecto));
@@ -210,13 +192,8 @@ public class RentabilidadController {
     @Transactional(rollbackFor = Exception.class)
     @PutMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectoRentabilidadDTO> actualizarRentabilidadProyecto(@PathVariable Integer idProyecto,
-                                                                                  @RequestBody ProyectoRentabilidadDTO rentabilidad,
-                                                                                  @RequestParam Integer userLogged) throws IntranetException {
+                                                                                  @RequestBody ProyectoRentabilidadDTO rentabilidad) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
         try {
             log.info(LogConstants.LOG_UPDATE_RENTABILIDAD_PROYECTO ,userLoggedIn,RequestMethod.PUT,idProyecto);
             return ResponseEntity.ok(rentabilidadService.actualizarRentabilidad(idProyecto, rentabilidad));
@@ -233,13 +210,8 @@ public class RentabilidadController {
     @Transactional(rollbackFor = Exception.class)
     @PutMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PLANNING_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectoRentabilidadDTO> actualizarPlanningProyecto(@PathVariable Integer idProyecto,
-                                                                              @RequestBody ProyectoRentabilidadDTO rentabilidad,
-                                                                              @RequestParam Integer userLogged) throws IntranetException {
+                                                                              @RequestBody ProyectoRentabilidadDTO rentabilidad) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
         try {
             log.info(LogConstants.LOG_UPDATE_RENTABILIDAD_PROYECTO ,userLoggedIn,RequestMethod.PUT,idProyecto);
             return ResponseEntity.ok(rentabilidadService.actualizarPlanning(idProyecto, rentabilidad));
@@ -252,13 +224,10 @@ public class RentabilidadController {
 
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERCOSTEHORA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Double> obtenerCosteHoraPuesto(@PathVariable Integer idProyecto, @PathVariable Integer idPuesto,@RequestParam Integer userLogged) throws IntranetException {
+    public ResponseEntity<Double> obtenerCosteHoraPuesto(@PathVariable Integer idProyecto, @PathVariable Integer idPuesto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+
 
         ProyectosDTO proyecto = proyectoService.getProyectoDTO(idProyecto, userLoggedIn);
         Date fecha = proyecto.getProyecto().getFechaArranqueProyecto() != null ? proyecto.getProyecto().getFechaArranqueProyecto() :
@@ -276,7 +245,6 @@ public class RentabilidadController {
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENEREJECUCIONPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ProyectoEjecucionDTO>> getEjecucionesByIdProyecto(@PathVariable Integer idProyecto) {
-
         return ResponseEntity.ok(ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
     }
 
@@ -292,13 +260,8 @@ public class RentabilidadController {
                                                                                 @RequestParam(required = false) List<Integer> idsProjects,
                                                                                 @RequestParam(required = false) List<Integer> idsUnit,
                                                                                 @RequestParam(required = false) List<Integer> idsCostumers,
-                                                                                @RequestParam Boolean filterActive,
-                                                                                @RequestParam Integer userLogged) throws IntranetException {
+                                                                                @RequestParam Boolean filterActive) throws IntranetException {
 
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
         List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, filterActive);
         return new ResponseEntity<>(results, HttpStatus.OK);
     }
@@ -322,14 +285,10 @@ public class RentabilidadController {
                                                 @RequestParam(required = false) List<Integer> idsUnit,
                                                 @RequestParam(required = false) List<Integer> idsCostumers,
                                                 @RequestParam Boolean filterActive,
-                                                HttpServletResponse response,
-                                                @RequestParam Integer userLogged) throws IntranetException {
+                                                HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+
         try {
             log.info(LogConstants.LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL, userLoggedIn, RequestMethod.POST);
             return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response, filterActive);
@@ -349,12 +308,7 @@ public class RentabilidadController {
     public ResponseEntity<List<CalidadDTO>> getCalidad(@RequestParam Date fechaInicio,
                                                        @RequestParam Date fechaFin,
                                                        @RequestParam(required = false) List<Integer> idsProjects,
-                                                       @RequestParam(required = false) List<Integer> idsRT,
-                                                       @RequestParam Integer userLogged) throws IntranetException {
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+                                                       @RequestParam(required = false) List<Integer> idsRT) throws IntranetException {
         List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
         return new ResponseEntity<>(results, HttpStatus.OK);
     }
@@ -365,11 +319,8 @@ public class RentabilidadController {
      **/
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERPROYECTOSRENTABILIDAD,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public boolean getRentProjectRtRc(@RequestParam Integer userLogged) throws IntranetException {
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+    public boolean getRentProjectRtRc() throws IntranetException {
+
         return estadosRentabilidadService.getRentProjectRtRc();
     }
 }

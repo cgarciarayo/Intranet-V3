@@ -815,7 +815,6 @@ export default {
     },
     saveEjecuciones() {
       let rentabilidadProyectoDTO = {};
-      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       if (this.estadoRentabilidad !== null) {
         rentabilidadProyectoDTO["estadoRentabilidad"] = this.estadoRentabilidad;
         rentabilidadProyectoDTO["ejecuciones"] = this.ejecuciones;
@@ -833,8 +832,7 @@ export default {
       consultasRentabilidadService
         .saveEjecuciones(
           this.proyecto.proyecto.idProyecto,
-          rentabilidadProyectoDTO,
-          userLogged
+          rentabilidadProyectoDTO
         )
         .then((data) => {})
         .catch((error) => {
@@ -1077,7 +1075,7 @@ export default {
     this.getLoggedInRoles();
     this.message = this.$t("lRentabilityProgress");
     this.progressValue = 10;
-    let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
     tipoRentabilidadService
       .getAllTiposRentabilidadProyecto(this.proyecto.proyecto.idProyecto)
       .then((response) => {
@@ -1086,7 +1084,7 @@ export default {
         this.progressValue = 60;
 
         consultasRentabilidadService
-          .getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto,userLogged)
+          .getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto)
           .then((response) => {
             // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
             if (response.data === "") {

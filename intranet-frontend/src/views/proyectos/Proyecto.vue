@@ -2948,6 +2948,7 @@ export default {
         }
 
         /** Actualizando los demás datos del proyecto.. **/
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
@@ -2991,7 +2992,7 @@ export default {
         proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre,userLogged)
           .then((result) => {
             if (result.data.length === 0) {
-              proyectoService.saveNewProject(this.proyectoDTO, false,false,userLogged)
+              proyectoService.saveNewProject(this.proyectoDTO, false)
                 .then(() => {
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                   this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
