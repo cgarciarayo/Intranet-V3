@@ -359,29 +359,27 @@ public enum ErroresEnum {
     VALORES_KEY_ALREADY_EXSISTS("1805", "CtValores key already exists"),
 
 
-    // Módulo fichajes (1810 - 1899)
-    CARD_NULL("1810", "Tarjeta nula"),
-    REPEATED_EMPLOYEES_IDS("1811", "IDs de empleados repetidos en la lista proporcionada"),
-    INIT_DATE_AFTER_ACTUAL("1812", "La fecha inicial es posterior a la fecha actual"),
-    INVALID_SERCH_PARAMETERS("1813", "Algunos de los parámetros de búsqueda son nulos"),
-    INIT_DATE_AFTER_FINAL("1814", "La fecha inicial es posterior a la fecha final"),
-    ALREADY_CONNECTED_ERROR("1815", "El usuario está intentando fichar para cambiar su estado a conectado, pero ya está conectado"),
-    ALREADY_DISCONNECTED_ERROR("1816", "El usuario está intentando fichar para cambiar su estado a desconectado, pero ya está desconectado"),
-    ALREADY_PAUSED_ERROR("1817", "El usuario está intentando fichar para cambiar su estado a pausado, pero ya está pausado"),
-    CHECK_OUT_UNRECOGNIZED("1818", "Tipo de fichaje de salida no reconocido"),
-    NO_CHECK_OUT_REGISTER_FOUND("1819", "No se han encontrado registros en la base de datos que cumplan con los parámetros de búsqueda"),
-    ACCESS_CONTROL_CONNECTION_ERROR("1820", "Fallo de conexión con el control de acceso"),
-    USER_NOT_FOUND("1821", "Usuario no encontrado"),
-    ACCESS_CONTROL_FAILED_REQUEST("1822", "El módulo de control de acceso no ha completado la operación correctamente"),
-    CARD_ALREADY_REGISTER_FOR_EMPLOYEE("1823", "Este empleado ya tiene asignada una tarjeta. Elimina la tarjeta antes de asignarle una nueva"),
-    EXTERNAL_USER_CARD_NOT_FOUND("1824", "Tarjeta de usuario externo no encontrada"),
-    INVALID_ID_EXTERNAL_USER_CARD("1825", "ID de tarjeta de usuario externo no válida"),
-    EXTERNAL_USER_CARD_ALREADY_EXISTS("1826", "La tarjeta de usuario externo ya existe"),
-    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827", "Fecha de volcado de los últimos fichajes no encontrada en AC_MANTENIMIENTO_FICHAJES"),
-    CARD_NOT_FOUND("1828", "Tarjeta del empleado no encontrada"),
-    TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS("1829", "La tarjeta temporal del empleado ya existe"),
-    DATABASE_ACCESS_UPDATE_CARD_ERROR("1830", "Error de acceso a la base de datos al actualizar la tarjeta"),
-    CARD_UPDATE_NOT_FOUND("1831", "No se encontró la tarjeta actualizada con ID de usuario: %s"),
+    //Modulo fichajes (1810 - 1899)
+    CARD_NULL("1810", "null card"),
+    REPEATED_EMPLOYEES_IDS("1811", "Repeated ids in the given list"),
+    INIT_DATE_AFTER_ACTUAL("1812", "Intial date is after actual date"),
+    INVALID_SERCH_PARAMETERS("1813", "Some of the search parameters are null"),
+    INIT_DATE_AFTER_FINAL("1814", "Intial date is after final date"),
+    ALREADY_CONNECTED_ERROR("1815", "The user is trying to clock in to change his status to connected, but he is already connected"),
+    ALREADY_DISCONNECTED_ERROR("1816", "The user is trying to clock in to change his status to disconnected, but he is already disconnected"),
+    ALREADY_PAUSED_ERROR("1817", "The user is trying to clock in to change his status to paused, but he is already paused"),
+    CHECK_OUT_UNRECOGNIZED("1818", "Unrecognized check out type"),
+    NO_CHECK_OUT_REGISTER_FOUND("1819", "No entries have been found in the databases that meet the search parameters"),
+    ACCESS_CONTROL_CONNECTION_ERROR("1820", "Connection failure with Access Control"),
+    USER_NOT_FOUND("1821", "User not found"),
+    ACCESS_CONTROL_FAILED_REQUEST("1822", "The access control module has not completed the operation correctly"),
+    CARD_ALREADY_REGISTER_FOR_EMPLOYEE("1823", "This employee has a card assigned, delete its before give him another one"),
+    EXTERNAL_USER_CARD_NOT_FOUND("1824", "External user card not found"),
+    INVALID_ID_EXTERNAL_USER_CARD("1825", "Invalid external user card id"),
+    EXTERNAL_USER_CARD_ALREADY_EXISTS("1826", "External user card already exists"),
+    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827", "Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES"),
+    CARD_NOT_FOUND("1828", "Employee card not found"),
+    TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS("1829", "Temporary employee card already exists"),
 
     //Modulo rentabilidad (1900- 1999)
     EXECUTION_DATA_SAVE_ERROR("1900", "Error when try to save or update an execution data register"),
@@ -401,6 +399,7 @@ public enum ErroresEnum {
     INICIAL_RENTABILITY_CANNOT_BE_NULL("1914", "Inicial Rentability value cannot be null"),
 
     //Compañia (1915 - 1925)
+
     COMPANY_NOT_FOUND("1915", "Company not found"),
     COMPANY_ALREADY_EXISTS("1916", "Company already exists"),
     INVALID_ID_COMPANY("1917", "Invalid company id"),
@@ -412,7 +411,9 @@ public enum ErroresEnum {
     //Rentabilidad 2 (1926 - 1999)
     RENTABILITY_CALCULATION_TYPE_NOT_FOUND("1926", "Rentability calculation type not found"),
     RENTABILITY_CALCULATION_TYPE_ALREADY_EXISTS("1926", "Rentability calculation type already exists"),
+
     RENTABILITY_OFFER_VALUE_DOESNOT_EXIST("1927", "Rentability offer value does not exist"),
+
     OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el documento de pedido y/o oferta está vacío."),
 
     //Módulo Permisos(2000-2099)
