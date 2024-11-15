@@ -77,10 +77,13 @@ function retrieveProjectInfoIA (idProyecto,userLogged) {
 }
 
 
-function pasarActividad (idProyectoPadre) {
+function pasarActividad (idProyectoPadre,userLogged) {
     return AXIOS({
         method: 'get',
         url: `/api/proyecto/${idProyectoPadre}`,
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
