@@ -4,8 +4,6 @@ import lombok.Data;
 
 @Data
 public class TarjetasControlAccesoDTO {
-
     private Integer idUsuario;
-
     private String tarjetaControlAcceso;
 }

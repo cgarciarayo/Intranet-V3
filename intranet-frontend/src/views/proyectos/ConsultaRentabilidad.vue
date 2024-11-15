@@ -351,7 +351,8 @@ export default {
       this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
       this.getDatosFromCabecera()
-      consultasRentabilidadService.getRentabilidad(this.$route.params.originView, this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      consultasRentabilidadService.getRentabilidad(this.$route.params.originView, this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId,userLogged)
           .then((response) => {
             this.itemsProyectoRentabilidad = response.data.first
             this.showProyectosRentabilidad = response.data.first.length != 0
@@ -389,7 +390,8 @@ export default {
       this.activarSpinner()
       this.message = this.$t("lSearching")
       this.getDatosFromCabecera()
-      consultasRentabilidadService.exportRentabilidadExcel(this.$route.params.originView, this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      consultasRentabilidadService.exportRentabilidadExcel(this.$route.params.originView, this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId,userLogged)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
@@ -419,7 +421,8 @@ export default {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
     },
     getRentabilidadProyecto(){
-      consultasRentabilidadService.getRentabilidadProyecto().then((response) => {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      consultasRentabilidadService.getRentabilidadProyecto(userLogged).then((response) => {
             this.proyectoRenta = response.data
 
             if ((this.proyectoRenta === false) && (this.$route.params.originView === 'responsableComercial') || (this.proyectoRenta === false) && (this.$route.params.originView === 'responsableTécnico')) {
