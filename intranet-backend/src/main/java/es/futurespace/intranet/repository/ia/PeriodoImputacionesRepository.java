@@ -90,8 +90,11 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @return lista con los registros obtenidos.
      */
     @Query(value = """
-            SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idCiaEmpleado\
-             AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC\
+            SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idCiaEmpleado
+                AND ((ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin) OR \
+                (ia.fechaInicio < :fechaInicio AND ia.fechaFin >= :fechaInicio) OR \
+                (ia.fechaInicio <= :fechaFin AND ia.fechaFin > :fechaFin)) \
+                ORDER BY ia.fechaInicio ASC\
             """)
     List<Integer> getImputationsOnDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                            @Param("fechaInicio") Date fechaInicio,
@@ -123,7 +126,10 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      */
     @Query(value = """
             SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idsCiaEmpleado\
-             AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC\
+             AND ((ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin) OR \
+              (ia.fechaInicio < :fechaInicio AND ia.fechaFin >= :fechaInicio) OR \
+              (ia.fechaInicio <= :fechaFin AND ia.fechaFin > :fechaFin)) \
+              ORDER BY ia.fechaInicio ASC\
             """)
     List<IaPeriodoImputaciones> getImputationsOnDateRangeByIdsCiaEmpleado(@Param("idsCiaEmpleado") List<Integer> idsCiaEmpleado,
                                                                           @Param("fechaInicio") Date fechaInicio,

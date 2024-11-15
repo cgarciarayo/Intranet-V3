@@ -30,13 +30,15 @@
                           :exportFunction="confirmExport"/>
 
     <v-col v-for="(value, index) in this.dataTable"  :key="value.index" class="my-5 class_tables_consultaIAs">
-      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" 
+      <ComponenteTablaConsultaIAs  class="mt-10"
+                                  :headersFinal="headersFinal" 
                                   :injected-items="value" 
                                   :total="imputacionesTotalesTodosLosProyectos[index]"
                                   :info-general="claves[index]">
       </ComponenteTablaConsultaIAs>
 
-      <ComponenteTablaConsultaIAs :headersFinal="headersF" 
+      <ComponenteTablaConsultaIAs  class="mt-10"
+                                  :headersFinal="headersF" 
                                   :injected-items="value" 
                                   :total="imputacionesTotalesTodosLosProyectos[index]"
                                   :info-general="clavesTablaHorasTotales[index]">

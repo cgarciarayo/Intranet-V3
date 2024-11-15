@@ -320,7 +320,7 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      */
     @Query(value = """
             SELECT ia FROM IaImputacionesProyectos ia WHERE\
-             ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idProyecto IN :idsProyectos AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion\
+             ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idProyecto IN :idsProyectos AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto ASC, ia.idTipoActividad ASC, ia.idPeriodoImputacion ASC\
             """)
     List<IaImputacionesProyectos> getImputedProjectsByPeriodosImputacionesAndProjects(@Param("idsPeriodoImputaciones") List<Integer> idsPeriodoImputaciones,
                                                                                       @Param("idsProyectos") List<Integer> idsProyectos,
@@ -334,7 +334,7 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      */
     @Query(value = """
             SELECT ia FROM IaImputacionesProyectos ia WHERE\
-             ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion\
+             ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto ASC, ia.idTipoActividad ASC, ia.idPeriodoImputacion ASC\
             """)
     List<IaImputacionesProyectos> getImputedProjectsByIdsPeriodoImputaciones(@Param("idsPeriodoImputaciones") List<Integer> idsPeriodoImputaciones,
                                                                              @Param("idsTiposActividad") List<Integer> idsTiposActividad);

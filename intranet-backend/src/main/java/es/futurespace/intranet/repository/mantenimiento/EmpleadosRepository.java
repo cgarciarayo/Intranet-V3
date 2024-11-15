@@ -293,7 +293,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     // Obtiene la lista de empleados activos en el momento de la consulta filtrando por idCiaEmpleado limitada a unos campos
     @Query("""
             SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) \
-            FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE\
+            FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)\
             """)
     List<EmEmpleados> getAllActiveEmployeesByIdCiaLimited(@Param("idsCiaEmpleados") List<Integer> idsCiaEmpleados);
 
