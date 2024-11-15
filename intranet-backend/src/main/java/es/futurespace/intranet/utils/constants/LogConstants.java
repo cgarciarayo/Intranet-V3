@@ -31,7 +31,6 @@ public class LogConstants {
     public static final String GET_WEEKLY_IA_ON_DATE_RANGE = " get weekly ia on date range: {}/{}. With Status:{} ";
 
     // EmailService
-
     public static final String LOG_MAIL_VACATION_REQUEST = "[{}] Preparing to send vacation request email [{}]";
     public static final String LOG_MAIL_VACATION_CANCELED = "[{}] Preparing to send email to cancel vacation [{}]";
     public static final String LOG_MAIL_VACATION_VALIDATED = "[{}] Preparing to send validated vacation email [{}]";
@@ -55,7 +54,6 @@ public class LogConstants {
     public static final String LOG_MAIL_SENT = "[{}] Mail sent";
 
     //ComunicacionService
-
     public static final String LOG_VALIDATION_VIDEO = "[{}] Validating video [{}]";
     public static final String LOG_VALIDATION_DOCUMENT = "[{}] Validating document [{}]";
     public static final String LOG_NULL_DESCRIPCION = "[{}] descripcion is null. Throwing {}";
@@ -157,9 +155,13 @@ public class LogConstants {
     public static final String LOG_CARD_DESC_LESS = "[{}] El campo descripción de la tarjeta invitado no puede exceder 100 caracteres. Lanzando {}";
     public static final String ERROR_UPDATING_CARD = "Error updating the card: ID Usuario: {}";
     public static final String SUCCESS_CARD_CREATION = "Card created successfully for user: {}";
+    public static final String LOG_ERROR_ACTUALIZAR_TARJETA = "Error al actualizar la tarjeta en la base de datos: {}";
+    public static final String LOG_INFO_TARJETA_ACTUALIZADA = "{} - Tarjeta actualizada: ID Usuario: {}, Tipo: {}, Descripción: {}";
+    public static final String ERROR_UPDATE_CARD = "[{}] Error al actualizar la tarjeta en la base de datos: {}";
+    public static final String CARD_UPDATED = "[{}] Tarjeta actualizada: ID Usuario: {}, Tipo: {}, Descripción: {}";
+
 
     //IaPeriodoImputacionesServiceImpl
-
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
     public static final String LOG_NOT_ADMIN_MAN_ROLE = "[{}] - User has not manager role or admin role";
 
