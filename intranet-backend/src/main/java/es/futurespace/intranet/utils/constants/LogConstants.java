@@ -153,13 +153,9 @@ public class LogConstants {
     public static final String LOG_CARD_TEMPORAL = "[{}] La tarjeta temporal {} ya existe. Lanzando {}";
     public static final String LOG_CARD_INV_LESS = "[{}] El campo tarjeta de la tarjeta invitado no puede exceder 50 caracteres. Lanzando {}";
     public static final String LOG_CARD_DESC_LESS = "[{}] El campo descripción de la tarjeta invitado no puede exceder 100 caracteres. Lanzando {}";
-    public static final String ERROR_UPDATING_CARD = "Error updating the card: ID Usuario: {}";
-    public static final String SUCCESS_CARD_CREATION = "Card created successfully for user: {}";
-    public static final String LOG_ERROR_ACTUALIZAR_TARJETA = "Error al actualizar la tarjeta en la base de datos: {}";
-    public static final String LOG_INFO_TARJETA_ACTUALIZADA = "{} - Tarjeta actualizada: ID Usuario: {}, Tipo: {}, Descripción: {}";
-    public static final String ERROR_UPDATE_CARD = "[{}] Error al actualizar la tarjeta en la base de datos: {}";
-    public static final String CARD_UPDATED = "[{}] Tarjeta actualizada: ID Usuario: {}, Tipo: {}, Descripción: {}";
-
+    public static final String LOG_ERROR_UPDATE_CARD = "[{}] Error al actualizar la tarjeta en la base de datos: {}";
+    public static final String LOG_CARD_UPDATED = "[{}] Tarjeta actualizada: ID Usuario: {}, Tipo: {}, Descripción: {}";
+    public static final String LOG_WARN_EMPTY_CARD = "[{}] El número de tarjeta está vacío o nulo para la operación de eliminación.";
 
     //IaPeriodoImputacionesServiceImpl
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
