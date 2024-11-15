@@ -1,7 +1,6 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
-import es.futurespace.intranet.utils.constants.TarjetasConstants;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -60,15 +59,13 @@ public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Int
     List<AcTarjetas> obtenerTarjetasEmpleadosActivos();
 
     /**
-     * Obtiene una lista con los registros de usuarios externos cuya fecha de baja sea inferior a la fecha actual
-     * esto se interpreta como que han caducado las tarjetas temporales
+     * Obtiene una lista de tarjetas de usuarios externos cuya fecha de baja es anterior a la fecha y hora actual.
+     * Esto se interpreta como que han caducado las tarjetas temporales. Solo se seleccionan las tarjetas
+     * con tipoTarjeta igual a 0, lo que indica tarjetas de tipo temporal en el sistema.
      *
-     * @return lista de tarjetas
+     * @return lista de tarjetas caducadas de usuarios externos
      */
-    /*@Query(value = "SELECT * FROM AC_TARJETAS WHERE fechaBajaTarjeta < CURRENT_TIMESTAMP AND tipoTarjeta = 0",
-            nativeQuery = true)
-    List<AcTarjetas> obtenerTarjetasUsuarioExternoCaducadas();*/
-    @Query("SELECT a FROM AcTarjetas a WHERE a.fechaBajaTarjeta < CURRENT_TIMESTAMP AND a.tipoTarjeta = '"+ TarjetasConstants.TIPO_TARJETA_0+"'")
+    @Query("SELECT a FROM AcTarjetas a WHERE a.fechaBajaTarjeta < CURRENT_TIMESTAMP AND a.tipoTarjeta = 0")
     List<AcTarjetas> obtenerTarjetasUsuarioExternoCaducadas();
 
     /**
@@ -93,13 +90,13 @@ public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Int
 
     @Modifying
     @Query(value = """
-            UPDATE AcTarjetas t SET t.tipoTarjeta = :tipoTarjeta, t.descripcion = :descripcion, \
-            t.idCiaUsuarioModi=:idCiaUsuarioModi,\
-            t.fechaBajaTarjeta=:fechaBajaTarjeta\
-             WHERE t.idUsuario = :idUsuario\
-            """)
-    void actualizarTarjetaUsuarioExterno(@Param("idUsuario") Integer idUsuario, @Param("tipoTarjeta") String tipoTarjeta,
-                                         @Param("descripcion") String descipcion, @Param("fechaBajaTarjeta") Date fechaBajaTarjeta,
+        UPDATE AcTarjetas t SET t.tipoTarjeta = :tipoTarjeta, t.descripcion = :descripcion, \
+        t.idCiaUsuarioModi=:idCiaUsuarioModi,\
+        t.fechaBajaTarjeta=:fechaBajaTarjeta\
+         WHERE t.idUsuario = :idUsuario\
+        """)
+    void actualizarTarjetaUsuarioExterno(@Param("idUsuario") Integer idUsuario, @Param("tipoTarjeta") int tipoTarjeta,
+                                         @Param("descripcion") String descripcion, @Param("fechaBajaTarjeta") Date fechaBajaTarjeta,
                                          @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
@@ -116,5 +113,4 @@ public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Int
                                   @Param("descripcion") String descipcion, @Param("fechaAltaTarjeta") Date fechaAltaTarjeta,
                                   @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("procedencia") String procedencia,
                                   @Param("accesoCPD") boolean accesoCPD, @Param("accesoAlmacen") boolean accesoAlmacen);
-
 }

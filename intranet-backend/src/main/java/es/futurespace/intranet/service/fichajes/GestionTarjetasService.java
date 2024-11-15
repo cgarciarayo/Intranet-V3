@@ -19,9 +19,9 @@ public interface GestionTarjetasService {
     AcTarjetas createTemporaryEmployeeCard(AcTarjetas acTarjetas) throws IntranetException;
     AcTarjetas updateExternalUserCard(AcTarjetas acTarjetas) throws IntranetException;
     AcTarjetas updateEmployeeCard(AcTarjetas acTarjetas) throws IntranetException;
-    List<AcTarjetasDTO> getAllActiveExternalUserCards() throws IntranetException, java.text.ParseException;
+    List<AcTarjetasDTO> getAllActiveExternalUserCards();
     List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys() throws IntranetException, ParseException;
-    List<AcTarjetas> getAllActiveEmployeeCards();
+    List<AcTarjetasDTO> getAllActiveEmployeeCardsDTO();
     AcTarjetas deleteCardForEmployee(Integer idCiaEmpleado, String userLoggedIn) throws IntranetException;
     AcTarjetas deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException;
     AcTarjetas registerPermanentCardForEmployee(EmEmpleados empleado, String userLoggedIn, int userLoggedIdCia) throws IntranetException;
