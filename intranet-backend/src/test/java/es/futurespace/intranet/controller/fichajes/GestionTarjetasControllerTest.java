@@ -32,7 +32,7 @@ public class GestionTarjetasControllerTest{
 
     @Test
     public void testGetAllActiveEmployeeCards() {
-        /*MockSecurityTest.mockSecurity();
+        MockSecurityTest.mockSecurity();
         List<AcTarjetas> acTarjetas = new ArrayList<>();
         acTarjetas.add(new AcTarjetas());
         ResponseEntity<List<AcTarjetas>> result = null;
@@ -44,7 +44,7 @@ public class GestionTarjetasControllerTest{
             Assertions.fail();
         }
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assertions.assertTrue(!result.getBody().isEmpty());*/
+        Assertions.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test

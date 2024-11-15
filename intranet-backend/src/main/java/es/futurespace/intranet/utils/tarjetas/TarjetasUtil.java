@@ -26,13 +26,11 @@ public class TarjetasUtil {
         acTarjetasDTOGenerada.setTarjeta(tarjeta.getTarjeta());
         acTarjetasDTOGenerada.setIdCiaEmpleado(tarjeta.getIdCiaEmpleado());
         acTarjetasDTOGenerada.setIdUsuario(tarjeta.getIdUsuario());
-
-        if (tarjeta.getTipoTarjeta() == TarjetasConstants.TIPO_TARJETA_1) {
+        if (tarjeta.getTipoTarjeta().equals(TarjetasConstants.ONE_STRING)) {
             acTarjetasDTOGenerada.setTipoTarjeta(TarjetasConstants.PERMANENT);
         } else {
             acTarjetasDTOGenerada.setTipoTarjeta(TarjetasConstants.TEMPORAL);
         }
-
         acTarjetasDTOGenerada.setDescripcion(tarjeta.getDescripcion());
         acTarjetasDTOGenerada.setAccesoCPD(tarjeta.getAccesoCPD());
         acTarjetasDTOGenerada.setAccesoAlmacen(tarjeta.getAccesoAlmacen());

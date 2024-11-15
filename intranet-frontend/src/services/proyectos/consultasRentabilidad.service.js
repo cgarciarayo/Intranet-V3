@@ -38,7 +38,7 @@ function deleteRentabilidadEjecucionMonth(meses, idProyecto){
 
 
 
-function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT, userLogged){
+function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT ){
   return AXIOS({
     method: 'get',
     url:'/api/rentabilidad/calidad',
@@ -46,8 +46,7 @@ function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT, userLogg
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       idsProjects: idsProjects.toString(),
-      idsRT: idsRT.toString(),
-      userLogged:userLogged,
+      idsRT: idsRT.toString()
     },
     headers: {
       'Content-Type': 'application/json',
@@ -56,7 +55,7 @@ function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT, userLogg
   })
 }
 
-function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive,userLogged){
+function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive){
   return AXIOS({
     method: 'get',
     url:'/api/rentabilidad/distribucion',
@@ -66,8 +65,7 @@ function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsU
       idsProjects: idsProjects.toString(),
       idsUnit: idsUnits.toString(),
       idsCostumers: idsCliente.toString(),
-      filterActive: filterActive,
-      userLogged:userLogged,
+      filterActive: filterActive
     },
     headers: {
       'Content-Type': 'application/json',
@@ -76,7 +74,7 @@ function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsU
   })
 }
 
-function getRentabilidad(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits, idsRT, idsRC, idsCliente, userLogged){
+function getRentabilidad(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits, idsRT, idsRC, idsCliente){
   return AXIOS({
     method: 'get',
     url: '/api/rentabilidad/proyectos/' + originView,
@@ -89,7 +87,6 @@ function getRentabilidad(originView, fechaInicio, fechaFin, idCiaEmpleado, idsPr
       idsRT: idsRT.toString(),
       idsRC: idsRC.toString(),
       idsCliente: idsCliente.toString(),
-      userLogged:userLogged,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -98,13 +95,10 @@ function getRentabilidad(originView, fechaInicio, fechaFin, idCiaEmpleado, idsPr
   })
 }
 
-function getEjecucionesByIdProyecto(idProyecto,userLogged){
+function getEjecucionesByIdProyecto(idProyecto){
   return AXIOS({
     method: 'get',
     url: '/api/rentabilidad/' + idProyecto,
-    params: {
-      userLogged:userLogged,
-    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -112,13 +106,10 @@ function getEjecucionesByIdProyecto(idProyecto,userLogged){
   })
 }
 
-function getEjecucionesByIdProyectoPlanning(idProyecto,userLogged){
+function getEjecucionesByIdProyectoPlanning(idProyecto){
   return AXIOS({
     method: 'get',
     url: '/api/rentabilidad/planning/' + idProyecto,
-    params: {
-      userLogged:userLogged,
-    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -152,14 +143,11 @@ function saveEstadosOferta(estadoRentabilidadDTO){
   })
 }
 
-function saveEjecuciones(idProyecto, rentabilidadProyectoDTO,userLogged){
+function saveEjecuciones(idProyecto, rentabilidadProyectoDTO){
   return AXIOS({
     method: 'put',
     url: '/api/rentabilidad/' + idProyecto,
     data: rentabilidadProyectoDTO,
-    params: {
-      userLogged:userLogged,
-    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -167,14 +155,11 @@ function saveEjecuciones(idProyecto, rentabilidadProyectoDTO,userLogged){
   })
 }
 
-function saveEjecucionesPlanning(idProyecto, rentabilidadProyectoDTO,userLogged){
+function saveEjecucionesPlanning(idProyecto, rentabilidadProyectoDTO){
   return AXIOS({
     method: 'put',
     url: '/api/rentabilidad/planning/' + idProyecto,
     data: rentabilidadProyectoDTO,
-    params: {
-      userLogged:userLogged,
-    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -193,13 +178,10 @@ function getCostePuestos(){
   })
 }
 
-function getCosteHoraPuesto(idProyecto, idPuesto,userLogged){
+function getCosteHoraPuesto(idProyecto, idPuesto){
   return AXIOS({
     method: 'get',
     url: '/api/costehora/'+idProyecto+'/'+idPuesto,
-    params: {
-      userLogged:userLogged,
-    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -218,7 +200,7 @@ function getEstadosProyecto(){
   })
 }
 
-function exportRentabilidadExcel(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits, idsRT, idsRC, idsCliente, userLogged) {
+function exportRentabilidadExcel(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits, idsRT, idsRC, idsCliente) {
   return AXIOS({
     method: 'post',
     url: '/api/rentabilidad/proyectos/'+ originView +'/exportarInforme',
@@ -230,8 +212,7 @@ function exportRentabilidadExcel(originView, fechaInicio, fechaFin, idCiaEmplead
       idsUnits: idsUnits.toString(),
       idsRT: idsRT.toString(),
       idsRC: idsRC.toString(),
-      idsCliente: idsCliente.toString(),
-      userLogged:userLogged,
+      idsCliente: idsCliente.toString()
     },
     responseType: 'blob',
     headers: {
@@ -242,7 +223,7 @@ function exportRentabilidadExcel(originView, fechaInicio, fechaFin, idCiaEmplead
 }
 
 
-function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames,userLogged){
+function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames){
   return AXIOS({
     method: 'post',
     url: '/api/rentabilidad/proyectos/calidad/exportarInforme',
@@ -253,7 +234,6 @@ function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, 
       idsRT: idsRT.toString(),
       rtNames: rtNames.toString(),
       proNames: proNames.toString(),
-      userLogged:userLogged,
     },
     responseType: 'blob',
     headers: {
@@ -263,17 +243,14 @@ function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, 
   })
 }
 
-function getRentabilidadProyecto(userLogged){
+function getRentabilidadProyecto(){
   return AXIOS({
     method: 'get',
-    url: '/api/rentabilidad/gestionProyectos',
-    params: {
-      userLogged:userLogged,
-    },
+    url: '/api/rentabilidad/gestionProyectos'
   })
 }
 
-function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive,userLogged){
+function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive){
   return AXIOS({
     method: 'post',
     url:'/api/rentabilidad/distribucion/exportarInforme',
@@ -283,8 +260,7 @@ function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, i
       idsProjects: idsProjects.toString(),
       idsUnit: idsUnits.toString(),
       idsCostumers: idsCliente.toString(),
-      filterActive: filterActive,
-      userLogged:userLogged,
+      filterActive: filterActive
     },
     responseType: 'blob',
     headers: {
