@@ -15,7 +15,7 @@ public class AcTarjetas {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idTarjeta;
 
-    @Column(name = "tarjeta", nullable = false)
+    @Column(name = "tarjeta", length = 50, nullable = false)
     private String tarjeta;
 
     @Column(name = "idCiaEmpleado")
@@ -24,10 +24,10 @@ public class AcTarjetas {
     @Column(name = "idUsuario")
     private Integer idUsuario;
 
-    @Column(name = "tipoTarjeta", nullable = false)
-    private Integer tipoTarjeta;
+    @Column(name = "tipoTarjeta", length = 50, nullable = false)
+    private String tipoTarjeta;
 
-    @Column(name = "descripcion", nullable = false)
+    @Column(name = "descripcion", length = 100, nullable = false)
     private String descripcion;
 
     @Column(name = "accesoCPD", nullable = false)
@@ -36,7 +36,7 @@ public class AcTarjetas {
     @Column(name = "accesoAlmacen", nullable = false)
     private Boolean accesoAlmacen;
 
-    @Column(name = "procedencia", nullable = false)
+    @Column(name = "procedencia", length = 15, nullable = false)
     private String procedencia;
 
     @Temporal(TemporalType.TIMESTAMP)
@@ -51,13 +51,13 @@ public class AcTarjetas {
     @Column(name = "fechaAlta")
     private Date fechaAlta;
 
-    @Column(name = "idCiaUsuarioAlta", nullable = false)
+    @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaModi")
     private Date fechaModi;
 
-    @Column(name = "idCiaUsuarioModi")
+    @Column(name = "idCiaUsuarioModi", length = 11)
     private Integer idCiaUsuarioModi;
 }
