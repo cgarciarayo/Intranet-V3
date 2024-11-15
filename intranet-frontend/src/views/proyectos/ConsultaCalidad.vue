@@ -128,7 +128,8 @@ export default {
       this.selectedProName = this.$refs.componenteCabecera.selectedProName
       this.selectedRTname = this.$refs.componenteCabecera.selectedRTname
 
-      consultasRentabilidadService.getCalidadProyectos(this.fechaInicio +'-01', this.fechaFin +'-31', this.selectedProyectoId, this.selectedRTId)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      consultasRentabilidadService.getCalidadProyectos(this.fechaInicio +'-01', this.fechaFin +'-31', this.selectedProyectoId, this.selectedRTId,userLogged)
         .then( response => {
           this.itemsProjects = []
           this.itemsProjects = response.data
@@ -172,8 +173,8 @@ export default {
       this.selectedRTId = this.$refs.componenteCabecera.rtsSelectedIds
       this.selectedProName = this.$refs.componenteCabecera.selectedProName
       this.selectedRTname = this.$refs.componenteCabecera.selectedRTname
-        
-        consultasRentabilidadService.exportCalidadExcel(this.fechaInicio +'-01', this.fechaFin +'-31', this.selectedProyectoId, this.selectedRTId, this.selectedRTname, this.selectedProName)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado 
+        consultasRentabilidadService.exportCalidadExcel(this.fechaInicio +'-01', this.fechaFin +'-31', this.selectedProyectoId, this.selectedRTId, this.selectedRTname, this.selectedProName,userLogged)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
