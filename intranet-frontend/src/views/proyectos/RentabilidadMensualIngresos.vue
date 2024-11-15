@@ -149,7 +149,8 @@ export default {
       this.selectedClientsIds = this.$refs.componenteCabecera.clientesSelectedFilter
       this.filterActive = this.$refs.componenteCabecera.filterOnlyActive
 
-      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive,userLogged)
         .then((response) => {
           this.itemsProjects = [];
           this.itemsProjects = response.data;
@@ -196,8 +197,8 @@ export default {
         this.selectedUEIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
         this.selectedClientsIds = this.$refs.componenteCabecera.clientesSelectedFilter
         this.filterActive = this.$refs.componenteCabecera.filterOnlyActive
-
-        consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive,userLogged)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
