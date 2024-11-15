@@ -247,21 +247,15 @@ public class GestionTarjetasController {
     @DeleteMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_BORRARTARJETAEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasEmpleados(@PathVariable Integer idCiaEmpleado) throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
             log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);
-            AcTarjetas tarjeta = gestionTarjetasService.deleteCardForEmployee(idCiaEmpleado, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(), tarjeta.toString())).build();
+            gestionTarjetasService.deleteCardForEmployee(idCiaEmpleado, SecurityUtils.getCurrentUserLogin());
+            return ResponseEntity.ok().build();
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(Void.class, idCiaEmpleado);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 }
