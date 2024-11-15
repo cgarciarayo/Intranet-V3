@@ -49,6 +49,7 @@ import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
+import java.time.temporal.TemporalAdjusters;
 import java.time.temporal.WeekFields;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -245,17 +246,28 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         Date fechaInicioSemana = Date.valueOf(fechas[0]);
                         String estadoAux = PENDIENTE_STR;
                         for (IaPeriodoImputaciones periodo : periodoImputaciones) {
-                            if (mes.getMonth().getValue() == periodo.getFechaInicio().getMonth() + 1 &&
-                                    (fechaInicioSemana.equals(periodo.getFechaInicio()))) {
+                            SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
+                            //Fecha inicio del periodo
+                            CharSequence fechaComoCharSequence = formato.format(periodo.getFechaInicio());
+                            LocalDate fechaInicioPeriodo = LocalDate.parse(fechaComoCharSequence);
+                            LocalDate inicioSemanaPeriodo = obtenerInicioSemana(fechaInicioPeriodo);
+
+                            //Fecha inicio de semana
+                            CharSequence fechaComoCharSequenceFIS = formato.format(fechaInicioSemana);
+                            LocalDate fechaInicioPeriodoFIS = LocalDate.parse(fechaComoCharSequenceFIS);
+                            LocalDate inicioSemanaPeriodoFIS = obtenerInicioSemana(fechaInicioPeriodoFIS);
+
+                            if (inicioSemanaPeriodoFIS.equals(inicioSemanaPeriodo)) {
                                 estadoAux = periodo.getEstadoImputacion().getNombre();
                             }
+
                         }
+                        //Almacena el estado de la semana
                         periodoImputacionesAux.add(estadoAux);
                     }
                     estadosMesDTO.setEstados(periodoImputacionesAux);
                     estadosMesDTOS.add(estadosMesDTO);
                 }
-
                 informe.setEstados(estadosMesDTOS);
 
                 /***********************************************************************************************
@@ -362,24 +374,50 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         for (int i = 0; i < semanas.size(); i++) {
                             String[] fechas = semanas.get(i).split("/");
                             Date fechaInicioSemana = Date.valueOf(fechas[0]);
-                            if (mes.getMonth().getValue() == periodoImputacion.getFechaInicio().getMonth() + 1 &&
-                                    (fechaInicioSemana.equals(periodoImputacion.getFechaInicio()))) {
+
+                            SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
+                            CharSequence fechaComoCharSequence = formato.format(periodoImputacion.getFechaInicio());
+                            LocalDate fechaInicioPeriodo = LocalDate.parse(fechaComoCharSequence);
+                            LocalDate inicioSemanaPeriodo = obtenerInicioSemana(fechaInicioPeriodo);
+
+                            CharSequence fechaComoCharSequenceFIS = formato.format(fechaInicioSemana);
+                            LocalDate fechaInicioPeriodoFIS = LocalDate.parse(fechaComoCharSequenceFIS);
+                            LocalDate inicioSemanaPeriodoFIS = obtenerInicioSemana(fechaInicioPeriodoFIS);
+
+                            LocalDate inicioMes = mes.withDayOfMonth(1); // Primer día del mes actual
+                            LocalDate finMes = mes.withDayOfMonth(mes.lengthOfMonth()); // Último día del mes actual
+
+                            // Convertir a Date para la consulta
+                            Date fechaInicioMes = Date.valueOf(inicioMes);
+                            Date fechaFinMes = Date.valueOf(finMes);
+
+                            if (inicioSemanaPeriodoFIS.equals(inicioSemanaPeriodo)) {
+
                                 if (conActividad) {
-                                    horas = imputacionesHorasRepository.obtenerTotalHorasPorImputacionProyecto(imputacionProyecto.getIdImputacionProyecto());
+                                    horas = imputacionesHorasRepository.obtenerTotalHorasPorImputacionProyectoYMes(
+                                            imputacionProyecto.getIdImputacionProyecto(), fechaInicioMes, fechaFinMes);
                                 } else {
                                     IaPeriodoImputaciones finalPeriodoImputacion = periodoImputacion;
-                                    imputacionProyectos = imputacionesProyecto.stream().filter(imputacion -> imputacion.getIdProyecto().equals(imputacionProyecto.getIdProyecto())
-                                            && imputacion.getIdPeriodoImputacion().equals(finalPeriodoImputacion.getIdPeriodoImputacion())).collect(Collectors.toList());
+                                    imputacionProyectos = imputacionesProyecto.stream()
+                                            .filter(imputacion -> imputacion.getIdProyecto().equals(imputacionProyecto.getIdProyecto())
+                                                    && imputacion.getIdPeriodoImputacion().equals(finalPeriodoImputacion.getIdPeriodoImputacion())
+                                                    && (imputacion.getIdProyecto() != 0 || (imputacion.getIdProyecto() == 0 &&
+                                                    imputacion.getTipoActividad().getNombre().equals(imputacionProyecto.getTipoActividad().getNombre()))))
+                                            .collect(Collectors.toList());
                                     idsImputacionProyecto = new ArrayList<>();
                                     for (IaImputacionesProyectos imputacion : imputacionProyectos) {
                                         idsImputacionProyecto.add(imputacion.getIdImputacionProyecto());
                                     }
-                                    horas = imputacionesHorasRepository.obtenerTotalHorasPorRangoImputacionProyectos(idsImputacionProyecto);
+                                    horas = imputacionesHorasRepository.obtenerTotalHorasPorRangoImputacionProyectosYMes(
+                                            idsImputacionProyecto, fechaInicioMes, fechaFinMes);
                                 }
+                                //asigna un objeto ImputacionesEstadoYTotalDTO en la posición correspondiente a una semana (i) dentro de la lista imputacionesEstadoYTotalDTO
                                 imputacionesEstadoYTotalDTO.set(i, new ImputacionesEstadoYTotalDTO(periodoImputacion.getEstadoImputacion().getNombre(), horas));
-                            } else if ((imputacionesSemanalesEmpleado.stream().filter(imputacion -> imputacion.getIdProyecto().equals(imputacionProyecto.getIdProyecto()) &&
-                                    imputacion.getActividad().equals(imputacionProyecto.getTipoActividad().getNombre())).findFirst().orElse(null) != null)
-                                    || (!conActividad && imputacionesSemanalesEmpleado.stream().filter(imputacion -> imputacion.getIdProyecto().equals(imputacionProyecto.getIdProyecto())).findFirst().orElse(null) != null)) {
+                            } else if ((imputacionesSemanalesEmpleado.stream()
+                                            .anyMatch(imputacion ->  imputacion.getIdProyecto().equals(imputacionProyecto.getIdProyecto())
+                                            && (imputacion.getIdProyecto() != 0
+                                            || (imputacion.getIdProyecto() == 0 && imputacion.getActividad().equals(imputacionProyecto.getTipoActividad().getNombre())))))
+                                    /*|| (!conActividad && imputacionesSemanalesEmpleado.stream().anyMatch(imputacion -> imputacion.getIdProyecto().equals(imputacionProyecto.getIdProyecto())))*/) {
                                 repetido = true;
                                 imputacionesEstadoYTotalDTO.set(i,
                                         new ImputacionesEstadoYTotalDTO(imputacionesSemanalesEmpleado.get(imputacionesSemanalesEmpleado.size() - 1).getImputacionesMes().get(nMes).getImputaciones().get(i).getEstado(),
@@ -411,6 +449,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             log.error(e);
             return Collections.emptyList();
         }
+    }
+
+    public static LocalDate obtenerInicioSemana(LocalDate fecha) {
+        // Ajusta la fecha al lunes de la semana
+        return fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
     @Override

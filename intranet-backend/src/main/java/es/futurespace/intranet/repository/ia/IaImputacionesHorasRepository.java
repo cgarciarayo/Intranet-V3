@@ -115,11 +115,15 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      * @param idImputacionProyecto id de IaImputacionesProyectos
      * @return lista con los registros obtenidos.
      */
-    @Query(value = """
-            SELECT sum(ia.horasImputadas) FROM IaImputacionesHoras ia WHERE\
-             ia.idImputacionProyecto = :idImputacionProyecto GROUP BY ia.idImputacionProyecto\
+    @Query("""
+            SELECT SUM(ia.horasImputadas) FROM IaImputacionesHoras ia WHERE ia.idImputacionProyecto = :idImputacionProyecto \
+            AND ia.fechaImputacion >= :fechaInicioMes AND ia.fechaImputacion <= :fechaFinMes
             """)
-    Float obtenerTotalHorasPorImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
+    Float obtenerTotalHorasPorImputacionProyectoYMes(
+            @Param("idImputacionProyecto") Integer idImputacionProyecto,
+            @Param("fechaInicioMes") Date fechaInicioMes,
+            @Param("fechaFinMes") Date fechaFinMes
+    );
 
     /**
      * Query para obtener las horas de un empleado en una lista de imputaciones
@@ -127,11 +131,16 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      * @param idsImputacionProyecto id de IaImputacionesProyectos
      * @return lista con los registros obtenidos.
      */
-    @Query(value = """
-            SELECT sum(ia.horasImputadas) FROM IaImputacionesHoras ia WHERE\
-             ia.idImputacionProyecto IN :idsImputacionProyecto\
+    @Query("""
+            SELECT SUM(ia.horasImputadas) FROM IaImputacionesHoras ia \
+            WHERE ia.idImputacionProyecto IN :idsImputacionProyecto \
+           AND ia.fechaImputacion >= :fechaInicioMes AND ia.fechaImputacion <= :fechaFinMes
             """)
-    Float obtenerTotalHorasPorRangoImputacionProyectos(@Param("idsImputacionProyecto") List<Integer> idsImputacionProyecto);
+    Float obtenerTotalHorasPorRangoImputacionProyectosYMes(
+            @Param("idsImputacionProyecto") List<Integer> idsImputacionProyecto,
+            @Param("fechaInicioMes") Date fechaInicioMes,
+            @Param("fechaFinMes") Date fechaFinMes
+    );
 
     ///////////////////// QUERY DINAMICA  EMPLEADO IA//////////////////////
 

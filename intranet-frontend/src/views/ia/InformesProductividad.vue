@@ -38,6 +38,7 @@
                   />
     <componente-tabla-informe-productividad
       v-if="productivityReports && productivityReports.length > 0"
+      class="mt-10"
       :elements="productivityReports"
       :with-activity="withActivity"
     />
@@ -237,13 +238,11 @@ export default {
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)
-            console.log(error)
-            
+            this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)            
           });
 
     },
-    toggleCheckbox () {
+    toggleCheckbox () {      
       this.withActivity=this.$refs.componenteCabecera.withActivity
     },
   
