@@ -17,4 +17,5 @@ public class TarjetasConstants {
     public static final String OBJETO_OBTENIDO5 = "puerta";
     public static final String CIFRADO_INSTANCE = "MD5";
     public static final int TIPO_TARJETA_0 = 0;
+    public static final int TIPO_TARJETA_1 = 1;
 }

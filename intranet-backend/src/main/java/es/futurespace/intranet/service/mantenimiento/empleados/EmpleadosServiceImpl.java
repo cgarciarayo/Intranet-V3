@@ -262,7 +262,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
                         .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
                 boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
-                if (vacacionesPasadoNoCaducan){
+                if (diasVacacionesPasado > 0 && vacacionesPasadoNoCaducan){
                     //Enviar correo a Empleado y Mánager
                     emailService.avisoVacacionesNoCaducan(userLoggedIn,empleado,managerEmpleado);
                 }
@@ -349,6 +349,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                 //Comprueba si el email del empleado ya existe
                 isValidMail(empleado);
+
+                //Obtener el empleado sin actualizar para después conseguir el valor que tienen los días de vacaciones a pasado
+                EmEmpleados empleadoAntesDeActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+                // Guarda el valor actual de `diasVacacionesPasado`
+                Integer oldDiasVacacionesPasado = empleadoAntesDeActualizar.getDiasVacacionesPasado() != null
+                        ? empleadoAntesDeActualizar.getDiasVacacionesPasado() : 0;
 
                 /*************************************************************************************************
                  * Modificación: variable con la que se comprueba si la tarjeta se ha cambiado en el formulario. *
@@ -447,7 +454,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     //Enviar correo a Empleado y Mánager
                     emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
                 }
-                if (vacacionesPasadoNoCaducan){
+                //Enviar mail si se modifican las vaciones del año anterior y estaban a 0
+                if (oldDiasVacacionesPasado == 0 && diasVacacionesPasado > 0 && vacacionesPasadoNoCaducan){
                     //Enviar correo a Empleado y Mánager
                     emailService.avisoVacacionesNoCaducan(userLoggedIn,empleado,managerEmpleado);
                 }
