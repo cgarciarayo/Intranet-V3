@@ -194,6 +194,8 @@ public class GestionTarjetasController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
+            log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
+            
             if (acTarjetas.getTipoTarjeta() == null || (acTarjetas.getTipoTarjeta() != 0 && acTarjetas.getTipoTarjeta() != 1)) {
                 throw new IntranetException("El tipo de tarjeta es inválido: " + acTarjetas.getTipoTarjeta());
             }
