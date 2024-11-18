@@ -1,5 +1,4 @@
 import { AXIOS } from '@/plugins/axios'
-
 export const gestionTarjetasService = {
     retrieveEmployeeCards,
     retrieveGestCards,
@@ -12,24 +11,38 @@ export const gestionTarjetasService = {
     retrieveRaspberryCards
 }
 
+// executes the request to get all employee cards
 function retrieveEmployeeCards () {
     return AXIOS({
         method: 'get',
-        url: '/api/gestionTarjetas/tarjetasEmpleados'
+        url: '/api/gestionTarjetas/tarjetasEmpleados',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
     })
 }
 
+// executes the request to get all raspberry cards
 function retrieveRaspberryCards () {
     return AXIOS({
         method: 'get',
-        url: '/api/gestionTarjetas/tarjetasRaspberrys'
+        url: '/api/gestionTarjetas/tarjetasRaspberrys',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
     })
 }
 
 function retrieveGestCards () {
     return AXIOS({
         method: 'get',
-        url: '/api/gestionTarjetas/tarjetasInvitados'
+        url: '/api/gestionTarjetas/tarjetasInvitados',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
     })
 }
 
@@ -46,10 +59,13 @@ function createGuestCards (guestCard) {
             procedencia: guestCard.procedencia,
             fechaAltaTarjeta: guestCard.fechaAltaTarjeta,
             fechaBajaTarjeta: guestCard.fechaBajaTarjeta,
-        })
+        }),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
     })
 }
-
 function createTemporaryEmployeeCards (temporaryEmployeeCards) {
     return AXIOS({
         method: 'post',
@@ -65,7 +81,11 @@ function createTemporaryEmployeeCards (temporaryEmployeeCards) {
             accesoAlmacen: temporaryEmployeeCards.accesoAlmacen,
             fechaAltaTarjeta: temporaryEmployeeCards.fechaAltaTarjeta,
             fechaBajaTarjeta: temporaryEmployeeCards.fechaBajaTarjeta,
-        })
+        }),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
     })
 }
 
@@ -73,56 +93,47 @@ function updateGuestCard (guestCard) {
     return AXIOS({
         method: 'put',
         url: '/api/tarjetasInvitados',
-        data: JSON.stringify(guestCard)
+        data: JSON.stringify(guestCard),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
     })
 }
 
-function formatToISO(dateString) {
-    if (!dateString) return null;
-    const date = new Date(dateString);
-    return date.toISOString();
-}
-
-function updateEmployeeCard(employeeCard) {
-    const tipoTarjetaMapping = {
-        Permanente: 1,
-        Temporal: 0,
-    };
-
-    const EmployeeCard = {
-        idTarjeta: employeeCard.idTarjeta,
-        tarjeta: employeeCard.tarjeta || "",
-        idCiaEmpleado: employeeCard.idCiaEmpleado,
-        idUsuario: employeeCard.idUsuario,
-        tipoTarjeta: tipoTarjetaMapping[employeeCard.tipoTarjeta] ?? employeeCard.tipoTarjeta,
-        descripcion: employeeCard.descripcion || "",
-        accesoCPD: employeeCard.accesoCPD !== undefined ? employeeCard.accesoCPD : false,
-        accesoAlmacen: employeeCard.accesoAlmacen !== undefined ? employeeCard.accesoAlmacen : false,
-        procedencia: employeeCard.procedencia || "",
-        fechaAltaTarjeta: formatToISO(employeeCard.fechaAltaTarjeta),
-        fechaBajaTarjeta: formatToISO(employeeCard.fechaBajaTarjeta),
-    };
-
+function updateEmployeeCard (employeeCard) {
     return AXIOS({
-        method: "put",
-        url: "/api/tarjetasEmpleados",
-        data: JSON.stringify(EmployeeCard),
+        method: 'put',
+        url: '/api/tarjetasEmpleados',
+        data: JSON.stringify(employeeCard),
         headers: {
-            "Content-Type": "application/json",
-        },
-    });
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }
-
+// executes the request to remove an external card
 function deleteExternalUserCards (idUsuario) {
     return AXIOS({
         method: 'delete',
-        url: '/api/tarjetas/usuarioExterno/' + idUsuario
+        url: '/api/tarjetas/usuarioExterno/' + idUsuario,
+
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
     })
 }
 
+// executes the request to remove an employee card
 function deleteEmployeeCards (idCiaEmpleado) {
     return AXIOS({
         method: 'delete',
-        url: '/api/tarjetas/empleado/' + idCiaEmpleado
+        url: '/api/tarjetas/empleado/' + idCiaEmpleado,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
     })
 }
+

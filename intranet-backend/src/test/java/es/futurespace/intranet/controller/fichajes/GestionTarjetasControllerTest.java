@@ -135,7 +135,7 @@ public class GestionTarjetasControllerTest{
 
     }
 
-    /*
+    @Test
     public void testUpdateEmployeeCard() {
         MockSecurityTest.mockSecurity();
         AcTarjetas acTarjetas = new AcTarjetas();
@@ -151,7 +151,7 @@ public class GestionTarjetasControllerTest{
         }
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
-    }*/
+    }
 
     @Test
     public void testDeleteTarjetasUsuarioExterno() {
@@ -172,7 +172,7 @@ public class GestionTarjetasControllerTest{
 
     @Test
     public void testDeleteTarjetasEmpleados() {
-        /*MockSecurityTest.mockSecurity();
+        MockSecurityTest.mockSecurity();
         AcTarjetas acTarjetas = new AcTarjetas();
         Integer id = Integer.valueOf(0);
         ResponseEntity<Void> result = null;
@@ -184,6 +184,6 @@ public class GestionTarjetasControllerTest{
             Assertions.fail();
         }
         Assertions.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assertions.assertNull(result.getBody());*/
+        Assertions.assertNull(result.getBody());
     }
 }
