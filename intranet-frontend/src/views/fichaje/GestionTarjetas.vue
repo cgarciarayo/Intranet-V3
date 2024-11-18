@@ -152,39 +152,46 @@ export default {
       this.search = search
     },
 
-
     // FUNCIONES OBTENCION TARJETAS //
-    getAllEmployeeCards(mensaje) {
-      gestionTarjetasService.retrieveEmployeeCards()
-        .then((response) => {
-          this.employeeCards = response.data
+getAllEmployeeCards(mensaje) {
+  gestionTarjetasService.retrieveEmployeeCards()
+    .then((response) => {
+      this.employeeCards = response.data;
 
-          gestionTarjetasService.retrieveRaspberryCards()
-            .then((response2) => {
-              this.raspberryCards = response2.data
+      // Comentar temporalmente la llamada a retrieveRaspberryCards
+      // Mientras tanto, solo se llenará la lista con employeeCards.
+      this.Cards = this.employeeCards.map(row => ({
+        ...row,
+        // Aquí podrías añadir un placeholder u omitir completamente raspberryCards.
+        // RaspberryCards se omite temporalmente
+      }));
 
-              for (let row of this.employeeCards) {
-                this.Cards.push({
-                  ...row,
-                  ...(this.raspberryCards.find((itmInner) => itmInner.idUsuario === row.idCiaEmpleado))
-                }
-                );
-              }
-            })
-            .catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+      /*
+      gestionTarjetasService.retrieveRaspberryCards()
+        .then((response2) => {
+          this.raspberryCards = response2.data;
+
+          for (let row of this.employeeCards) {
+            this.Cards.push({
+              ...row,
+              ...(this.raspberryCards.find((itmInner) => itmInner.idUsuario === row.idCiaEmpleado))
             });
-
+          }
         })
         .catch((error) => {
-          if(mensaje){
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
-          }
-
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false);
         });
-    },
+      */
+
+    })
+    .catch((error) => {
+      if (mensaje) {
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+          this.$t('e' + error.response.headers["errorKey"]), false, false);
+      }
+    });
+},
 
     getGuestCards() {
       gestionTarjetasService.retrieveGestCards()

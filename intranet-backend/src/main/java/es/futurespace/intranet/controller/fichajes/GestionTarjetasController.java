@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.fichajes;
 
 import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -195,15 +194,16 @@ public class GestionTarjetasController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
+            if (acTarjetas.getTipoTarjeta() == null || (acTarjetas.getTipoTarjeta() != 0 && acTarjetas.getTipoTarjeta() != 1)) {
+                throw new IntranetException("El tipo de tarjeta es inválido: " + acTarjetas.getTipoTarjeta());
+            }
+
             acTarjetas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            AcTarjetas updateEmployeeCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
-            return new ResponseEntity<>(updateEmployeeCard, HttpStatus.OK);
+            AcTarjetas updatedCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
+            return ResponseEntity.ok(updatedCard);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+            throw new IntranetException("Error al actualizar tarjeta");
         }
     }
 

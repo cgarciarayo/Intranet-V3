@@ -1,4 +1,5 @@
 import { AXIOS } from '@/plugins/axios'
+
 export const gestionTarjetasService = {
     retrieveEmployeeCards,
     retrieveGestCards,
@@ -11,7 +12,6 @@ export const gestionTarjetasService = {
     retrieveRaspberryCards
 }
 
-// executes the request to get all employee cards
 function retrieveEmployeeCards () {
     return AXIOS({
         method: 'get',
@@ -19,7 +19,6 @@ function retrieveEmployeeCards () {
     })
 }
 
-// executes the request to get all raspberry cards
 function retrieveRaspberryCards () {
     return AXIOS({
         method: 'get',
@@ -50,6 +49,7 @@ function createGuestCards (guestCard) {
         })
     })
 }
+
 function createTemporaryEmployeeCards (temporaryEmployeeCards) {
     return AXIOS({
         method: 'post',
@@ -77,14 +77,46 @@ function updateGuestCard (guestCard) {
     })
 }
 
-function updateEmployeeCard (employeeCard) {
-    return AXIOS({
-        method: 'put',
-        url: '/api/tarjetasEmpleados',
-        data: JSON.stringify(employeeCard)
-    })
+function formatToISO(dateString) {
+    if (!dateString) return null;
+    const date = new Date(dateString);
+    return date.toISOString();
 }
-// executes the request to remove an external card
+
+function updateEmployeeCard(employeeCard) {
+    console.log("employeeCard (original)", employeeCard);
+
+    const tipoTarjetaMapping = {
+        Permanente: 1,
+        Temporal: 0,
+    };
+
+    const EmployeeCard = {
+        idTarjeta: employeeCard.idTarjeta,
+        tarjeta: employeeCard.tarjeta || "",
+        idCiaEmpleado: employeeCard.idCiaEmpleado,
+        idUsuario: employeeCard.idUsuario,
+        tipoTarjeta: tipoTarjetaMapping[employeeCard.tipoTarjeta] ?? employeeCard.tipoTarjeta,
+        descripcion: employeeCard.descripcion || "",
+        accesoCPD: employeeCard.accesoCPD !== undefined ? employeeCard.accesoCPD : false,
+        accesoAlmacen: employeeCard.accesoAlmacen !== undefined ? employeeCard.accesoAlmacen : false,
+        procedencia: employeeCard.procedencia || "",
+        fechaAltaTarjeta: formatToISO(employeeCard.fechaAltaTarjeta),
+        fechaBajaTarjeta: formatToISO(employeeCard.fechaBajaTarjeta),
+    };
+
+    console.log("employeeCard (transformed)", EmployeeCard);
+
+    return AXIOS({
+        method: "put",
+        url: "/api/tarjetasEmpleados",
+        data: JSON.stringify(EmployeeCard),
+        headers: {
+            "Content-Type": "application/json",
+        },
+    });
+}
+
 function deleteExternalUserCards (idUsuario) {
     return AXIOS({
         method: 'delete',
@@ -92,11 +124,9 @@ function deleteExternalUserCards (idUsuario) {
     })
 }
 
-// executes the request to remove an employee card
 function deleteEmployeeCards (idCiaEmpleado) {
     return AXIOS({
         method: 'delete',
         url: '/api/tarjetas/empleado/' + idCiaEmpleado
     })
 }
-

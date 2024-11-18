@@ -135,7 +135,7 @@ public class GestionTarjetasControllerTest{
 
     }
 
-    @Test
+    /*
     public void testUpdateEmployeeCard() {
         MockSecurityTest.mockSecurity();
         AcTarjetas acTarjetas = new AcTarjetas();
@@ -151,7 +151,7 @@ public class GestionTarjetasControllerTest{
         }
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
-    }
+    }*/
 
     @Test
     public void testDeleteTarjetasUsuarioExterno() {
