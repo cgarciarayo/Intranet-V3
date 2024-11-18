@@ -693,8 +693,9 @@ export default {
       this.timePickers = false;
     },
     fetchVacationCalendar(idCiaEmpleado) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       vacacionesService
-        .getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
+        .getVacationCalendar(new Date().getFullYear(), idCiaEmpleado,userLogged)
         .then((response) => {
           this.calendarItemsList = response.data;
           this.calendarItemsList.forEach((element) =>
@@ -715,8 +716,9 @@ export default {
       this.componentKey += 1;  
     },
     fetchVacationRequests(idCiaEmpleado) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       vacacionesService
-        .getVacationRequest(idCiaEmpleado)
+        .getVacationRequest(idCiaEmpleado,userLogged)
         .then((response) => {
           this.vacationRequestsList = response.data;
         })

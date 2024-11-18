@@ -52,22 +52,29 @@ function cancelVacationRequest(idSolicitudVacationes, idCiaEmpleado){
     })
 }
 
-function getVacationRequest (idCiaEmpleado) {
+function getVacationRequest (idCiaEmpleado,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/vacaciones/solicitud',
-        params: {idCiaEmpleado: idCiaEmpleado},
+        params: {
+            userLogged:userLogged,
+            idCiaEmpleado: idCiaEmpleado
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
-function getVacationRequestEstado (idCiaEmpleado,idEstadoVacaciones) {
+function getVacationRequestEstado (idCiaEmpleado,idEstadoVacaciones,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/vacaciones/solicitudes',
-        params: {idCiaEmpleado: idCiaEmpleado,idEstadoVacaciones: idEstadoVacaciones},
+        params: {
+            idCiaEmpleado: idCiaEmpleado,
+            userLogged:userLogged,
+            idEstadoVacaciones: idEstadoVacaciones
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -75,11 +82,14 @@ function getVacationRequestEstado (idCiaEmpleado,idEstadoVacaciones) {
     })
 }
 
-function getVacationCalendar (year, idCiaEmpleado) {
+function getVacationCalendar (year, idCiaEmpleado,userLogged) {
     return AXIOS({
         method: 'get',
         url: 'api/vacaciones/calendario',
-        params: {year: year, idCiaEmpleado: idCiaEmpleado},
+        params: {
+            year: year, 
+            userLogged: userLogged,
+            idCiaEmpleado: idCiaEmpleado},
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

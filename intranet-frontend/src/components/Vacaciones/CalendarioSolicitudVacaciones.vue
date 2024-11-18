@@ -355,6 +355,8 @@ export default {
     }, //Metodo que cancela la solicitud de vacaciones
     async saveVacationRequests(idCiaEmpleado) {
     if (this.selectedDatesList.length === 0) return;
+
+    let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
     
     this.dialogLoadSpinner = true;
     this.message = 'Procesando solicitud de vacaciones';
@@ -362,7 +364,7 @@ export default {
     try {
         await vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado, this.$route.name);
         
-        const response = await vacacionesService.getVacationRequest(idCiaEmpleado);
+        const response = await vacacionesService.getVacationRequest(idCiaEmpleado,userLogged);
         
         const vacationRequestsList = response.data;
         const vacationRequest = vacationRequestsList[vacationRequestsList.length - 1];

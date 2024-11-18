@@ -281,12 +281,13 @@ export default {
         this.dialogLoadSpinner = false;
       };
 
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       if (this.idEstadoVacaciones !== null) {
-        vacacionesService.getVacationRequestEstado(this.idCiaEmpleado, this.idEstadoVacaciones)
+        vacacionesService.getVacationRequestEstado(this.idCiaEmpleado, this.idEstadoVacaciones,userLogged)
           .then(handleResponse)
           .catch(handleError);
       } else {
-        vacacionesService.getVacationRequest(this.idCiaEmpleado)
+        vacacionesService.getVacationRequest(this.idCiaEmpleado,userLogged)
           .then(handleResponse)
           .catch(handleError);
       }
@@ -556,7 +557,8 @@ export default {
     },
 
     fetchVacationRequests(idCiaEmpleado) {
-      vacacionesService.getVacationRequest(idCiaEmpleado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      vacacionesService.getVacationRequest(idCiaEmpleado,userLogged)
         .then((response) => {
           this.vacationRequestsList = response.data.sort((a, b) => {
             return new Date(b.solicitudesVacaciones.fechaAlta) - new Date(a.solicitudesVacaciones.fechaAlta);
@@ -610,7 +612,8 @@ export default {
     },
 
     fetchVacationCalendar(idCiaEmpleado) {
-      vacacionesService.getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      vacacionesService.getVacationCalendar(new Date().getFullYear(), idCiaEmpleado,userLogged)
         .then((response) => {
           this.calendarItemsList = response.data
 
@@ -621,7 +624,7 @@ export default {
           this.calendarItemsList.forEach(element => this.globalCalendarItemsList.push(element))
 
           if (this.fechaCaducidad.getTime() < new Date().getTime()) {
-            vacacionesService.getVacationCalendar(new Date().getFullYear() + 1, idCiaEmpleado)
+            vacacionesService.getVacationCalendar(new Date().getFullYear() + 1, idCiaEmpleado,userLogged)
               .then((response) => {
                 if (response.data.length != 0) {
                   this.fechaCaducidad = new Date(response.data.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
@@ -635,7 +638,7 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
 
-      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() - 1, idCiaEmpleado)
+      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() - 1, idCiaEmpleado,userLogged)
         .then((response) => {
           let datesInfo = response.data
           datesInfo.forEach(element => this.globalCalendarItemsList.push(element))
@@ -645,7 +648,7 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
 
-      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() + 1, idCiaEmpleado)
+      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() + 1, idCiaEmpleado,userLogged)
         .then((response) => {
 
           let datesInfo = response.data

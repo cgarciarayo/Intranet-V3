@@ -205,7 +205,11 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
             validateIdCiaEmpleado(idCiaEmpleado, userLogged);
-            return equiposTrabajoRepository.findProjectsByIdCiaEmpleadoAndDate(idCiaEmpleado, fechaInicio);
+            List<PrProyectos> projects = equiposTrabajoRepository.findProjectsByIdCiaEmpleadoAndDate(idCiaEmpleado, fechaInicio);
+            if(projects.isEmpty()){
+                return equiposTrabajoRepository.findProjectsByIdCiaEmpleadoAndStartDate(idCiaEmpleado);
+            }
+            return projects;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             throw e;

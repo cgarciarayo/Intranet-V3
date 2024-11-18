@@ -71,7 +71,7 @@ public class VacacionesControllerTest {
             Mockito.when(calendarioService.getVacationDataByIdOfficeAndYear(Mockito.anyInt(), Mockito.anyInt()))
                     .thenReturn(datosVacaciones);
 
-            response = vacacionesController.getVacationCalendar(0, 0);
+            response = vacacionesController.getVacationCalendar(0, 0,0);
 
         } catch (IntranetException e) {
             Assertions.fail();
@@ -91,7 +91,7 @@ public class VacacionesControllerTest {
             Mockito.when(vacacionesService.getUserVacationPeriods(Mockito.any()))
                     .thenReturn(validacionesVacacionesDTOS);
 
-            response = vacacionesController.getVacationRequests(0);
+            response = vacacionesController.getVacationRequests(0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -107,7 +107,7 @@ public class VacacionesControllerTest {
         try{
             Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt())).thenReturn(new EmEmpleados());
             Mockito.when(vacacionesService.getUserVacationPeriodsEstado(Mockito.anyInt(),Mockito.anyInt())).thenReturn(validacionesVacacionesDTOS);
-            response=vacacionesController.getVacationRequestsEstado(0,15);
+            response=vacacionesController.getVacationRequestsEstado(0,15,0);
         } catch (IntranetException e){
             Assertions.fail();
         }
