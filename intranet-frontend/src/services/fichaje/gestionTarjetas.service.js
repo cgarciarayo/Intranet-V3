@@ -84,8 +84,6 @@ function formatToISO(dateString) {
 }
 
 function updateEmployeeCard(employeeCard) {
-    console.log("employeeCard (original)", employeeCard);
-
     const tipoTarjetaMapping = {
         Permanente: 1,
         Temporal: 0,
@@ -104,8 +102,6 @@ function updateEmployeeCard(employeeCard) {
         fechaAltaTarjeta: formatToISO(employeeCard.fechaAltaTarjeta),
         fechaBajaTarjeta: formatToISO(employeeCard.fechaBajaTarjeta),
     };
-
-    console.log("employeeCard (transformed)", EmployeeCard);
 
     return AXIOS({
         method: "put",
