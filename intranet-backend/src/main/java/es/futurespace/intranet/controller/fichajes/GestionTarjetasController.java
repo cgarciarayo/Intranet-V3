@@ -1,6 +1,8 @@
 package es.futurespace.intranet.controller.fichajes;
 
 import java.util.List;
+
+import es.futurespace.intranet.utils.constants.TarjetasConstants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -207,7 +209,8 @@ public class GestionTarjetasController {
         try {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
 
-            if (acTarjetas.getTipoTarjeta() == null || (acTarjetas.getTipoTarjeta() != 0 && acTarjetas.getTipoTarjeta() != 1)) {
+            if (acTarjetas.getTipoTarjeta() == null ||
+                    (!acTarjetas.getTipoTarjeta().equals(TarjetasConstants.TIPO_TARJETA_0) && !acTarjetas.getTipoTarjeta().equals(TarjetasConstants.TIPO_TARJETA_1))) {
                 throw new IntranetException("El tipo de tarjeta es inválido: " + acTarjetas.getTipoTarjeta());
             }
 
