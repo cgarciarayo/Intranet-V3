@@ -232,13 +232,15 @@ export default {
     },
     getManagers() {
       let idRolManager = 6
-      empleadosService.getEmployeesByIdRol(idRolManager)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getEmployeesByIdRol(idRolManager,userLogged)
         .then((response) => {
           this.managers = response.data
         })
     },
     getActualAccount(idCiaEmpleado) {
-      solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado,userLogged)
         .then((response) => {
           if (response.data.encryptedAccount && response.data.encryptedAccount !== '') {
             this.encryptedActualBankAccount = response.data.encryptedAccount;
@@ -417,8 +419,9 @@ export default {
       this.message = this.$t('lPerformingOperation');
       this.activarSpinner();
       if (editedItem.fechaBajaCia != "" && editedItem.fechaBajaCia != null) {
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
         const getDiasAPagar = new Promise((resolve) => {
-          empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado, this.editedItem.fechaBajaCia)
+          empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado, this.editedItem.fechaBajaCia,userLogged)
           .then((response) => {
             resolve(response.data)
           })
@@ -442,8 +445,8 @@ export default {
                 + response[0].toString() + ' días de vacaciones del año anterior. ',
                 false, false)
             }
-            
-            empleadosService.updateEmployee(editedItem)
+            let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+            empleadosService.updateEmployee(editedItem,userLogged)
             .then(() => {
               this.filterActive = this.$refs.componenteCabecera.filterActive
               this.getEmployees()
@@ -463,7 +466,8 @@ export default {
 
       }
       else {
-        empleadosService.updateEmployee(editedItem)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        empleadosService.updateEmployee(editedItem,userLogged)
         .then(() => {
           this.filterActive = this.$refs.componenteCabecera.filterActive
           this.getEmployees()
@@ -508,8 +512,9 @@ export default {
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
 
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       const getDiasAPagar = new Promise((resolve) => {
-        empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado, this.editedItem.fechaBajaCia)
+        empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado, this.editedItem.fechaBajaCia,userLogged)
           .then((response) => {
             resolve(response.data)
           })
@@ -545,7 +550,8 @@ export default {
       this.resetearEditedItem()
     },
     bajaEmpleado() {
-      empleadosService.bajaEmpleado(this.editedItem.idCiaEmpleado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.bajaEmpleado(this.editedItem.idCiaEmpleado,userLogged)
         .then(() => {
           this.getEmployees()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)

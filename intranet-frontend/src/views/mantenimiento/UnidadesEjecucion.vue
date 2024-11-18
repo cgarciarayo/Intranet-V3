@@ -353,7 +353,8 @@ export default {
     },
     getEmpleadosPM() {
       let idPuestoPM = 12
-      empleadosService.getEmployeesByIdPuesto(idPuestoPM)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getEmployeesByIdPuesto(idPuestoPM,userLogged)
         .then((response) => {
           this.productManagers = response.data
           this.desactivaSpinner()
@@ -366,7 +367,8 @@ export default {
     },
     getDirectores() {
       let idRolDirector = 4
-      empleadosService.getEmployeesByIdRol(idRolDirector)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getEmployeesByIdRol(idRolDirector,userLogged)
           .then((response) => {
             this.desactivaSpinner()
             this.directores = response.data

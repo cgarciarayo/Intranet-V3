@@ -22,11 +22,14 @@ public class ImputacionDTO {
 
     private List<Float> horas;
 
-    public ImputacionDTO(Integer idProyecto, Integer idTipoActividad, Integer idEstado, Integer idImputacionProyecto, List<Float> horas) {
+    private List<Integer> posHorasImputadas;
+
+    public ImputacionDTO(Integer idProyecto, Integer idTipoActividad, Integer idEstado, Integer idImputacionProyecto, List<Float> horas, List<Integer> posHorasImputadas) {
         this.idProyecto = idProyecto;
         this.idTipoActividad = idTipoActividad;
         this.idEstado = idEstado;
         this.idImputacionProyecto = idImputacionProyecto;
         this.horas = horas;
+        this.posHorasImputadas = posHorasImputadas;
     }
 }

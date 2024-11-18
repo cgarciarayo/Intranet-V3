@@ -42,8 +42,12 @@ public class RolesController {
      */
     @GetMapping(value = "/rolesEmpleadosWithIdRol",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<EmpleadosDTO>> getAllRolesEmpleados(String userTextFilter, Pageable pageable, @RequestParam Integer idRol) throws IntranetException {
+    public ResponseEntity<Page<EmpleadosDTO>> getAllRolesEmpleados(String userTextFilter, Pageable pageable, @RequestParam Integer idRol,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALL_EMPLEADO_WITH_ROLE, userLoggedIn, RequestMethod.GET, idRol);
             Page<EmpleadosDTO> empleados = rolesService.getAllEmpleadosWithIdRol(idRol, userLoggedIn, pageable, userTextFilter);
@@ -65,8 +69,12 @@ public class RolesController {
      */
     @GetMapping(value = ApiConstants.ROLESCONTROLLER_OBTENERLISTARESPONSABLES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmpleadosDTO> getRolesFrom(@RequestParam Integer idCiaEmpleado) throws IntranetException {
+    public ResponseEntity<EmpleadosDTO> getRolesFrom(@RequestParam Integer idCiaEmpleado,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALL_ROLES_FROM_EMPLEADO, userLoggedIn, RequestMethod.GET, idCiaEmpleado);
             return new ResponseEntity<>(rolesService.getEmpleadoWithRoles(idCiaEmpleado), HttpStatus.OK);
@@ -87,8 +95,12 @@ public class RolesController {
      */
     @GetMapping(value = ApiConstants.ROLESCONTROLLER_OBTENERLISTAEMPLEADOSSINROL_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmpleadosDTO>> getAllRolesEmpleadosExcept(@RequestParam Integer idRol) throws IntranetException {
+    public ResponseEntity<List<EmpleadosDTO>> getAllRolesEmpleadosExcept(@RequestParam Integer idRol,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALL_WITH_NO_ROL, userLoggedIn, RequestMethod.GET, idRol);
             return new ResponseEntity<>(rolesService.getAllEmpleadosWithoutIdRol(idRol, userLoggedIn), HttpStatus.OK);
@@ -110,8 +122,12 @@ public class RolesController {
      */
     @PostMapping(value = ApiConstants.ROLESCONTROLLER_ASIGNARROLEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmRolesEmpleado>> assignRoleToEmpleados(@PathVariable Integer idRol, @RequestBody List<Integer> idCiasEmpleado) throws IntranetException {
+    public ResponseEntity<List<EmRolesEmpleado>> assignRoleToEmpleados(@PathVariable Integer idRol, @RequestBody List<Integer> idCiasEmpleado,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_ASSIGN_ROLETOSEVERALEMPLEADOS, userLoggedIn, RequestMethod.POST, idRol, idCiasEmpleado);
             return new ResponseEntity<>(rolesService.addRoleToEmpleados(idRol, idCiasEmpleado, userLoggedIn), HttpStatus.OK);
@@ -133,8 +149,12 @@ public class RolesController {
      */
     @PostMapping(value = ApiConstants.ROLESCONTROLLER_ASIGNARROLESEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmRolesEmpleado>> assignRolesToEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) throws IntranetException {
+    public ResponseEntity<List<EmRolesEmpleado>> assignRolesToEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_ASSIGN_ROLETOEMPLEADOS, userLoggedIn, RequestMethod.POST, idCiaEmpleado, idRoles);
             List<EmRolesEmpleado> rolesEmpleados = rolesService.addRolesToAnEmpleado(idCiaEmpleado, idRoles, userLoggedIn);
@@ -157,8 +177,12 @@ public class RolesController {
      */
     @DeleteMapping(value = ApiConstants.ROLESCONTROLLER_BORRARROLESEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmRolesEmpleado>> deleteRolesFromAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) throws IntranetException {
+    public ResponseEntity<List<EmRolesEmpleado>> deleteRolesFromAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles,@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_DELETE_ROLEFROMEMPLEADOS, userLoggedIn, RequestMethod.POST, idRoles, idCiaEmpleado);
             rolesService.deleteRolesFromAnEmpleado(idCiaEmpleado, idRoles, userLoggedIn);

@@ -25,6 +25,12 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
@@ -46,11 +52,11 @@ public class GestionTarjetasController {
      * *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
      */
     @GetMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_OBTENERTARJETASEMPLEADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<AcTarjetasDTO>> getAllActiveEmployeeCards() throws IntranetException {
+    public ResponseEntity<List<AcTarjetas>> getAllActiveEmployeeCards() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         log.info(LogConstants.LOG_GET_ALLACTIVEEMPLOYEECARD, userLoggedIn, RequestMethod.GET);
-        List<AcTarjetasDTO> tarjetasEmpleados = gestionTarjetasService.getAllActiveEmployeeCardsDTO();
+        List<AcTarjetas> tarjetasEmpleados = gestionTarjetasService.getAllActiveEmployeeCards();
         return new ResponseEntity<>(tarjetasEmpleados, HttpStatus.OK);
     }
 
@@ -117,6 +123,7 @@ public class GestionTarjetasController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+
         try {
             log.info(LogConstants.LOG_CREATE_TEMPORARYEMPLOYEECARD, userLogin, RequestMethod.POST);
             AcTarjetas temporaryEmployeeCard = gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
@@ -141,6 +148,7 @@ public class GestionTarjetasController {
     public ResponseEntity<AcTarjetas> createExternalUserCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
+
 
         try {
             log.info(LogConstants.LOG_CREATE_EXTERNALUSERCARD, userLogin, RequestMethod.POST);
@@ -167,6 +175,7 @@ public class GestionTarjetasController {
     public ResponseEntity<AcTarjetas> updateExternalUserCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
+
 
         try {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
@@ -206,6 +215,7 @@ public class GestionTarjetasController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+
         try {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
 
@@ -238,6 +248,7 @@ public class GestionTarjetasController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+
         try {
             log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idUsuario);
             AcTarjetas tarjeta = gestionTarjetasService.deleteCardForExternalUser(idUsuario, userLoggedIn);
@@ -264,6 +275,7 @@ public class GestionTarjetasController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasEmpleados(@PathVariable Integer idCiaEmpleado) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
 
         try {
             log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);

@@ -66,8 +66,8 @@
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer
             hide-default-header>
 
-
-            <template v-slot:[`item.L`]="{ item }">
+            <!-- LUNES -->
+            <template v-slot:[`item.L`]="{ item }"> 
               <td class="td-width" :class="{
                 'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.L.tipoJornada === 'Dia Future',
@@ -80,12 +80,14 @@
                 <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
                 <v-text-field placeholder="0" v-model="item.L.hora" min="0" dense solo flat background-color="transparent"
                   @input="valueOr0(item);sumaFila(item); checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L.hora)"
-                  @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''" @blur="checkMultipleOfHalf(item)"
+                  @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : 0" @blur="checkMultipleOfHalf(item)"
                   :disabled="item.L.deshabilitado">
 
                 </v-text-field>
               </td>
             </template>
+
+            <!-- MARTES -->
             <template v-slot:[`item.M`]="{ item }">
               <td class="td-width" :class="{
                 'iaRechazada': item.idEstado === 4,
@@ -100,11 +102,13 @@
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                   v-model="item.M.hora" :class="item.mClass" min="0" dense solo flat background-color="transparent"
                   @keypress="onlyForCurrency($event, item.M.hora)"
-                  @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''" @blur="checkMultipleOfHalf(item)"
+                  @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : 0" @blur="checkMultipleOfHalf(item)"
                   :disabled="item.M.deshabilitado">
                 </v-text-field>
               </td>
             </template>
+
+            <!-- MIÉRCOLES -->
             <template v-slot:[`item.X`]="{ item }">
               <td class="td-width" :class="{
                 'iaRechazada': item.idEstado === 4,
@@ -117,7 +121,7 @@
               }">
                 <v-subheader>{{ $t('hDays.Wednesday') }}</v-subheader>
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
-                  @focus="item.X.hora = item.X.hora > 0 ? item.X.hora : ''"
+                  @focus="item.X.hora = item.X.hora > 0 ? item.X.hora : 0"
                   @keypress="onlyForCurrency($event, item.X.hora)" v-model="item.X.hora"
                   :class="item.xClass" min="0" dense solo flat background-color="transparent" value="0"
                   @blur="checkMultipleOfHalf(item)"
@@ -125,6 +129,8 @@
                 </v-text-field>
               </td>
             </template>
+
+            <!-- JUEVES -->
             <template v-slot:[`item.J`]="{ item }">
               <td class="td-width" :class="{
                 'iaRechazada': item.idEstado === 4,
@@ -137,7 +143,7 @@
               }">
                 <v-subheader>{{ $t('hDays.Thursday') }}</v-subheader>
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
-                  @focus="item.J.hora = item.J.hora > 0 ? item.J.hora : ''"
+                  @focus="item.J.hora = item.J.hora > 0 ? item.J.hora : 0"
                   @keypress="onlyForCurrency($event, item.J.hora)" v-model="item.J.hora"
                   :class="item.jClass" min="0" dense solo flat background-color="transparent" value="0" align="center"
                   @blur="checkMultipleOfHalf(item)"
@@ -145,6 +151,8 @@
                 </v-text-field>
               </td>
             </template>
+
+            <!-- VIERNES -->
             <template v-slot:[`item.V`]="{ item }">
               <td class="td-width" :class="{
                 'iaRechazada': item.idEstado === 4,
@@ -157,7 +165,7 @@
               }">
                 <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
-                  @focus="item.V.hora = item.V.hora > 0 ? item.V.hora : ''"
+                  @focus="item.V.hora = item.V.hora > 0 ? item.V.hora : 0"
                   @keypress="onlyForCurrency($event, item.V.hora)" v-model="item.V.hora"
                   :class="item.vClass" min="0" dense solo flat background-color="transparent" value="0" align="center"
                   @blur="checkMultipleOfHalf(item)"
@@ -165,6 +173,8 @@
                 </v-text-field>
               </td>
             </template>
+
+            <!-- SÁBADO -->
             <template v-slot:[`item.S`]="{ item }">
               <td :class="{
                 'iaRechazada': item.idEstado === 4,
@@ -175,7 +185,7 @@
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
                   <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
-                    @focus="item.S.hora = item.S.hora > 0 ? item.S.hora : ''"
+                    @focus="item.S.hora = item.S.hora > 0 ? item.S.hora : 0"
                     @keypress="onlyForCurrency($event, item.S.hora)" v-model="item.S.hora"
                     :class="item.sClass" min="0" dense solo flat background-color="transparent" value="0"
                     @blur="checkMultipleOfHalf(item)"
@@ -184,6 +194,8 @@
                 </div>
               </td>
             </template>
+
+            <!-- DOMINGO -->
             <template v-slot:[`item.D`]="{ item }">
               <td :class="{
                 'td-dark td-width text-center': isDark,
@@ -193,7 +205,7 @@
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
                   <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
-                    @focus="item.D.hora = item.D.hora > 0 ? item.D.hora : ''"
+                    @focus="item.D.hora = item.D.hora > 0 ? item.D.hora : 0"
                     @keypress="onlyForCurrency($event, item.D.hora)" v-model="item.D.hora"
                     :class="item.dClass" background-color="transparent" min="0" dense solo flat value="0"
                     @blur="checkMultipleOfHalf(item)"
@@ -564,7 +576,8 @@ export default {
       } else {
         try {
           // Recupera la información del proyecto desde el servicio
-          const result = await proyectoService.retrieveProjectInfo(item.idProyecto);
+          let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+          const result = await proyectoService.retrieveProjectInfo(item.idProyecto,userLogged);
           if (result.data) {
             result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
             result.data.proyecto.activities = this.proyectoOriginal.activities;
@@ -676,7 +689,8 @@ export default {
      */
     async retrieveProjectInfo(item) {
       try {
-        const result = await proyectoService.retrieveProjectInfo(item.idProyecto);
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        const result = await proyectoService.retrieveProjectInfo(item.idProyecto,userLogged);
         return result.data ? result : null;
       } catch (reason) {
         this.gestionAvisos('error', this.$t('tErrorAlert'), `${this.$t('tErrorProject')} ${item.idProyecto} ${this.$t('tErrordoesNotExistOrNotFound')}`, false, false);

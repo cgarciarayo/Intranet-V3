@@ -292,7 +292,8 @@ const CIERRE = 7
             })
       },
       getEjecucionesByIdProyecto() {
-        consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto,userLogged)
             .then((response) => {
               this.rentabilidadProyecto = response.data
             })
@@ -397,8 +398,8 @@ const CIERRE = 7
         })
       },
       saveEjecuciones(){
-
-        consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta,userLogged)
             .then(() => {
               return true
             }).catch((error) => {

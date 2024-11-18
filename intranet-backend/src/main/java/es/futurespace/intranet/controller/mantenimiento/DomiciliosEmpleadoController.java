@@ -44,9 +44,12 @@ public class DomiciliosEmpleadoController {
      * obtiene el domicilio habitual de un empleado
      **/
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERHABITUALEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<DomicilioDTO> getHabitual(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+    public ResponseEntity<DomicilioDTO> getHabitual(@Param("idCiaEmpleado") Integer idCiaEmpleado,@RequestParam Integer userLogged) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin, RequestMethod.GET, idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
             DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
@@ -62,8 +65,12 @@ public class DomiciliosEmpleadoController {
      * obtiene el domicilio provisional de un empleado
      **/
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERPROVISIONALEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<DomicilioDTO> getProvisional(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+    public ResponseEntity<DomicilioDTO> getProvisional(@Param("idCiaEmpleado") Integer idCiaEmpleado,@RequestParam Integer userLogged) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
@@ -79,15 +86,19 @@ public class DomiciliosEmpleadoController {
      * crea un nuevo domicilio
      **/
     @PostMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> newAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
+    public ResponseEntity<Void> newAddress(@RequestBody DomicilioDTO domicilio,@RequestParam Integer userLogged) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
-            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             log.info(LogConstants.LOG_CREATE_DOMICILIO, userLogin, RequestMethod.POST);
             domicilioEmpleadoService.guardarDomicilio(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
-        } catch (IntranetException e) {
+
+        } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
@@ -97,15 +108,18 @@ public class DomiciliosEmpleadoController {
      * actualiza un domicilio
      **/
     @PutMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> updateAddress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
+    public ResponseEntity<Void> updateAddress(@RequestBody DomicilioDTO domicilio,@RequestParam Integer userLogged) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             log.info(LogConstants.LOG_UPDATE_DOMICILIO, userLogin, RequestMethod.PUT, DomiciliosEmpleadoController.class.getSimpleName());
-            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             domicilioEmpleadoService.update(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
-        } catch (IntranetException e) {
+        } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }

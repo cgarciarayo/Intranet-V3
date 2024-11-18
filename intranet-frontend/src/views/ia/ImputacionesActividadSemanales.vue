@@ -3099,8 +3099,8 @@ export default {
     cargarInformacionNecesariaParaLasIAs() {
       //Información proyecto 0
       let today = new Date();
-
-      proyectoService.retrieveProjectInfo(0).then((result) => {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.retrieveProjectInfo(0,userLogged).then((result) => {
         this.proyecto0 = result.data.proyecto;
         this.proyecto0.idEstado = 2;
         this.proyecto0.actividad = null;

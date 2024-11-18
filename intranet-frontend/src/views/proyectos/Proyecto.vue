@@ -1525,7 +1525,8 @@ export default {
       //this.$refs.rentabilidad.saveEjecuciones()
 
       //Actualización del proyecto
-      proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
         .then(() => {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           this.$refs.rentabilidad.showEditPresupuesto = false
@@ -1800,7 +1801,8 @@ export default {
     },
 
     getProjectInfo() {
-      proyectoService.retrieveProjectInfo(this.$route.params.id)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.retrieveProjectInfo(this.$route.params.id,userLogged)
         .then((response) => {
 
           this.editandoProyecto = true //Se activa el flag que identifica si se está editando el proyecto.
@@ -1871,8 +1873,9 @@ export default {
     },
 
     updateOfferList(){
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       return new Promise((resolve, reject) => {
-        proyectoService.retrieveProjectInfo(this.proyectoDTO.proyecto.idProyecto)
+        proyectoService.retrieveProjectInfo(this.proyectoDTO.proyecto.idProyecto,userLogged)
           .then((response) => {
           this.proyectoDTO.ofertas = response.data.ofertas
           this.proyectoDTO.pedidos = response.data.pedidos
@@ -1902,7 +1905,8 @@ export default {
     },
     getAllResponsablesComerciales() {
       this.responsablesComerciales = []
-      empleadosService.getRcs()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getRcs(userLogged)
         .then((response) => {
           //this.responsablesComerciales = response.data
 
@@ -1938,7 +1942,8 @@ export default {
     },
     getAllResponsablesTecnicos() {
       this.responsablesTecnicos = []
-      empleadosService.getRts()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      empleadosService.getRts(userLogged)
         .then((response) => {
           //this.responsablesTecnicos = response.data
 
@@ -2053,7 +2058,8 @@ export default {
     },
     getAllValidators() {
       this.allValidators = []
-      proyectoService.getEmpleadosCanBeValidators().then((response) => {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.getEmpleadosCanBeValidators(userLogged).then((response) => {
         this.allValidators = response.data
         let indexRT = this.allValidators.findIndex(empleado => empleado.idCiaEmpleado ===
           this.proyectoDTO.proyecto.idCiaRT)
@@ -2093,7 +2099,8 @@ export default {
         this.sonProject = []
         return
       }
-      proyectoService.getSonProjects(this.$route.params.id)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.getSonProjects(this.$route.params.id,userLogged)
         .then((response) => {
           this.sonProject = response.data
         })
@@ -2209,8 +2216,8 @@ export default {
       let index = this.proyectoDTO.validadores.indexOf(item)
       this.proyectoDTO.validadores.splice(index, 1)
       this.validatorsSelected = this.proyectoDTO.validadores
-
-      proyectoService.deleteValidator(validatorDelete.idCiaEmpleado, this.idPr)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.deleteValidator(validatorDelete.idCiaEmpleado, this.idPr,userLogged)
               .then((response) => {
 
               })
@@ -2223,7 +2230,8 @@ export default {
     /*EQUIPO DE TRABAJO*/
     getAllWorkTeam() {
       this.allWorkTeam = []
-      rolesService.retrieveRolesExcept(8)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      rolesService.retrieveRolesExcept(8,userLogged)
         .then((response) => {
           this.allWorkTeam = response.data
         })
@@ -2304,9 +2312,10 @@ export default {
           this.workTeamSelectedBackup = equipoAuxiliar
 
           // ---> Nota: en la petición al back, se realiza la conversión del formato de fecha DD/MM/AA a AA-MM-DD
+          let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
           proyectoService.editEmployeeOfWorkTeam(empleadoEdit.idCiaEmpleado, (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null, 
                                                                              (this.editedItem.fechaFin !== null && this.editedItem.fechaFin !== "") ? this.editedItem.fechaFin.split('/').reverse().join('-') : null, 
-                                                                              this.fechaInicioEmEdit, this.fechaFinEmEdit, this.dedicationPorcentageEdit, this.idPr)
+                                                                              this.fechaInicioEmEdit, this.fechaFinEmEdit, this.dedicationPorcentageEdit, this.idPr,userLogged)
 
                 .then((response) => {                                           
 
@@ -2361,8 +2370,8 @@ export default {
                * pasando como parámetro el objeto del empleado, de dónde se obtiene su "idCiaEmpleado",   *
                * junto al proyecto al que pertenece y se está editando en tiempo real.                    *
                ********************************************************************************************/
-
-              proyectoService.deleteEmployeeOfWorkTeam(item, this.idPr)
+              let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+              proyectoService.deleteEmployeeOfWorkTeam(item, this.idPr,userLogged)
               .then((response) => {
         
                 this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item) //Cuando se recibe la respuesta del borrado desde...
@@ -2408,7 +2417,8 @@ export default {
     altaOferta() {
       this.setChanges = true
       this.offerDialog = true
-      proyectoService.getProjectIdByName(this.proyectoDTO.proyecto.nombre).then((response) => {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.getProjectIdByName(this.proyectoDTO.proyecto.nombre,userLogged).then((response) => {
           this.proyectoDTO.proyecto.idProyecto = response.data;
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2845,6 +2855,7 @@ export default {
     save() {
       this.message = this.$t("lSavingProject");
       this.activarSpinner()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       if (this.$route.params.id !== undefined) {
         /***************************************************************************************
         * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
@@ -2937,7 +2948,7 @@ export default {
         }
 
         /** Actualizando los demás datos del proyecto.. **/
-        proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO)
+        proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             this.seHaGuardado = true;
@@ -2977,10 +2988,10 @@ export default {
             this.desactivarSpinner()
           })
       } else {
-        proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre)
+        proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre,userLogged)
           .then((result) => {
             if (result.data.length === 0) {
-              proyectoService.saveNewProject(this.proyectoDTO, false)
+              proyectoService.saveNewProject(this.proyectoDTO, false,false,userLogged)
                 .then(() => {
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                   this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
@@ -3019,7 +3030,7 @@ export default {
 
                 this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
                 this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
-                proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                proyectoService.saveNewProject(this.proyectoDTO, false, false,userLogged)
                   .then(() => {
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                     this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
@@ -3060,7 +3071,7 @@ export default {
 
                       this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
                       this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
-                      proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                      proyectoService.saveNewProject(this.proyectoDTO, false, false,userLogged)
                         .then(() => {
                           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                           this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
@@ -3079,7 +3090,7 @@ export default {
                         .then((result) => {
                           if (result.isConfirmed) {
                             this.activarSpinner()
-                            proyectoService.saveNewProject(this.proyectoDTO, true, true)
+                            proyectoService.saveNewProject(this.proyectoDTO, true, true,userLogged)
                               .then(() => {
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                                 this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
@@ -3095,7 +3106,7 @@ export default {
                               })
                           } else {
                             this.activarSpinner()
-                            proyectoService.saveNewProject(this.proyectoDTO, false, false)
+                            proyectoService.saveNewProject(this.proyectoDTO, false, false,userLogged)
                               .then(() => {
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
                                 this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
@@ -3131,7 +3142,8 @@ export default {
 
     altaRedireccionEditar(nombreProyecto){
       let idProyecto = '';
-      proyectoService.getProjectIdByName(nombreProyecto).then((response) => {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.getProjectIdByName(nombreProyecto,userLogged).then((response) => {
         idProyecto = response.data;
         if(sessionStorage.getItem('responsableTecnico')) { 
           this.$router.push('/intranet/gestionProyectos/proyecto/responsableTécnico/' + idProyecto);
@@ -3165,10 +3177,11 @@ export default {
       }
       else //...en caso de que no se hayan guardado los cambios, se hará como si se hubiera pulsado en Cancelar.
       {
-        proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr,userLogged)
             .then((response) => {    
 
-              proyectoService.addValidator(this.valDelete, this.idPr) //"idCiaEmpleado" de cada validador junto al "idProyecto".
+              proyectoService.addValidator(this.valDelete, this.idPr,userLogged) //"idCiaEmpleado" de cada validador junto al "idProyecto".
               .then((response) => {
 
               })
@@ -3199,11 +3212,11 @@ export default {
        * Se ha realizado otro endpoint para el caso de cancelar cambios y mantener los     *
        * validadores originales del proyecto.                                              *
        *************************************************************************************/
-
-      proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr,userLogged)
               .then((response) => {    
 
-                proyectoService.addValidator(this.valDelete, this.idPr) //"idCiaEmpleado" de cada validador junto al "idProyecto".
+                proyectoService.addValidator(this.valDelete, this.idPr,userLogged) //"idCiaEmpleado" de cada validador junto al "idProyecto".
                 .then((response) => {
 
                 })
@@ -3382,8 +3395,8 @@ export default {
 
         equipoTrabajo.push(empleadoEquipoTrabajo);
       }
-
-      proyectoService.exportWorkteam(equipoTrabajo).then((response) => {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.exportWorkteam(equipoTrabajo,userLogged).then((response) => {
         const url = window.URL.createObjectURL(new Blob([response.data]));
         const link = document.createElement('a');
         link.href = url;
