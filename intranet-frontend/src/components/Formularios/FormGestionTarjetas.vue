@@ -11,8 +11,6 @@
         </v-card-title>
         <v-card-text>
           <v-form ref="form">
-
-
             <v-row v-if="isEditEmpleado">
               <v-col cols="6">
                 <v-text-field
@@ -102,10 +100,6 @@
                 {{ $t('tMessageCard') }}
               </v-col>
             </v-row>
-
-
-
-
 
             <v-row v-if="isNewInvitado || isEditInvitado">
               <v-col cols="6">
