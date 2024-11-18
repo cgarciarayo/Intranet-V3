@@ -8,6 +8,12 @@
       :text-area-validation="textAreaValidation" :text-area-label="labelTextArea" :persistent="isPersistent">
     </dialog-avisos>
 
+    <!--TODO-->
+    <!-- Esta parte de código es una 'chapuza' que se ha tenido que realizar
+    para poder sacar un diseño impuesto tarde, es decir, este diseño conllevaría
+    cambiar muchas más cosas que en el estado actual del proyecto no se valoran,
+    por tanto se valorará en próximos evolutivos -->
+
     <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n12 rounded-xl" tile>
       <v-tabs v-model="tab" show-arrows hide-slider background-color="background1" active-class="active-tab" centered
         class="pb-5 mb-2 rounded-lg">
@@ -31,10 +37,12 @@
       </v-tab-item>
     </v-tabs-items>
 
+
     <!-- Alta tarjeta invitado-->
     <FormGestionTarjetas :title-tarjeta="$t('tNewGestCard')" :dialog-tarjeta="dialogAltaTarjetaInvitado"
       :is-new-invitado="true" :edited-tarjeta="tarjeta" @saveTarjeta="saveGuestCards" @cancel="closeTarjeta">
     </FormGestionTarjetas>
+
 
     <!-- Editar tarjeta invitado-->
     <FormGestionTarjetas :title-tarjeta="$t('ttEditGuestCard')" :dialog-tarjeta="dialogEditTarjetaInvitado"
@@ -50,6 +58,7 @@
     <FormGestionTarjetas :title-tarjeta="$t('tEditEmployee')" :dialog-tarjeta="dialogEditTarjetaEmpleado"
       :is-edit-empleado="true" :edited-tarjeta="tarjeta" @saveTarjeta="updateCard" @cancel="closeTarjeta">
     </FormGestionTarjetas>
+
 
   </div>
 </template>
@@ -85,6 +94,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
+
       tarjeta: {},
 
       // Boolean para activar los formularios
@@ -112,6 +122,7 @@ export default {
         tipoTarjeta: null,
       },
 
+      //raspberryCards: [],
       GuestCards: [],
       Cards: [],
       tab: null,
@@ -152,7 +163,6 @@ export default {
       this.search = search
     },
 
-
     // FUNCIONES OBTENCION TARJETAS //
     getAllEmployeeCards(mensaje) {
       gestionTarjetasService.retrieveEmployeeCards()
@@ -184,6 +194,7 @@ export default {
           }
 
         });
+
     },
 
     getGuestCards() {
@@ -296,6 +307,7 @@ export default {
         })
     },
 
+
     // FUNCIONES BORRADO TARJETA INVITADO //
     deleteInvitado(item) {
       this.gestionAvisos('question', this.$t('tDeleteItem'), this.$t('lDeleteItem'),
@@ -322,8 +334,8 @@ export default {
 
     // FUNCIONES BORRADO TARJETA EMPLEADO //
     deleteTarjetaEmpleado(item) {
-      this.gestionAvisos('question', this.$t('tDeleteItem'), this.$t('lDeleteItem'), true, true)
-      this.$refs.modalDialog.popUpPromise()
+      this.gestionAvisos('question', this.$t('tDeleteItem'), this.$t('lDeleteItem'),
+        true, true)
         .then((result) => {
           if (result.isConfirmed) {
             this.deleteEmployeeCards(item)

@@ -1,18 +1,5 @@
 package es.futurespace.intranet.controller.fichajes;
 
-import java.util.List;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
 import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
@@ -79,7 +66,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(TarjetasControlAccesoDTO.class);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -104,7 +91,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(AcTarjetasDTO.class);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -130,7 +117,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -156,7 +143,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -184,28 +171,17 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
     /**
-     * Método para actualizar la información de una tarjeta de empleado.
+     * PUT  /tarjetasEmpleados: Modifica una tarjeta de empleado
      *
-     * Este método recibe un objeto AcTarjetas que contiene los datos de la tarjeta 
-     * que se desea actualizar. Realiza las siguientes validaciones y operaciones:
-     * 
-     * - Verifica que el tipo de tarjeta (tipoTarjeta) sea válido (0 o 1).
-     * - Actualiza el campo idCiaUsuarioModi con el ID de la compañía del usuario 
-     *   que realiza la modificación.
-     * - Llama al servicio gestionTarjetasService para procesar la actualización 
-     *   de la tarjeta.
-     *
-     * Si ocurre una excepción de tipo IntranetException, se registra en los logs 
-     * y se relanza para que sea manejada por el controlador global de excepciones.
-     *
-     * @param acTarjetas Objeto con los datos de la tarjeta a actualizar.
-     * @return ResponseEntity con el objeto AcTarjetas actualizado y un estado HTTP 200 (OK).
-     * @throws IntranetException Si ocurre un error durante el proceso de actualización.
+     * @return - ResponseEntity con status 201 (Created) y body con la tarjeta de empleado,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo modificar la tarjeta para usuarios externos
      */
     @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -216,17 +192,14 @@ public class GestionTarjetasController {
 
         try {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
-
-            if (acTarjetas.getTipoTarjeta() == null || (acTarjetas.getTipoTarjeta() != 0 && acTarjetas.getTipoTarjeta() != 1)) {
-                throw new IntranetException("El tipo de tarjeta es inválido: " + acTarjetas.getTipoTarjeta());
-            }
-
             acTarjetas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            AcTarjetas updatedCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
-            return ResponseEntity.ok(updatedCard);
+            AcTarjetas updateEmployeeCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
+            return new ResponseEntity<>(updateEmployeeCard, HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException("Error al actualizar tarjeta");
+            throw e;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -255,7 +228,7 @@ public class GestionTarjetasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -271,16 +244,22 @@ public class GestionTarjetasController {
     @DeleteMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_BORRARTARJETAEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasEmpleados(@PathVariable Integer idCiaEmpleado) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
 
         try {
             log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);
-            gestionTarjetasService.deleteCardForEmployee(idCiaEmpleado, SecurityUtils.getCurrentUserLogin());
-            return ResponseEntity.ok().build();
+            AcTarjetas tarjeta = gestionTarjetasService.deleteCardForEmployee(idCiaEmpleado, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(), tarjeta.toString())).build();
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            throw e;
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(Void.class, idCiaEmpleado);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 }
