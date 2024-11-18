@@ -284,4 +284,25 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      */
     @Query("SELECT ih FROM IaImputacionesHoras ih WHERE ih.imputacionProyecto.idImputacionProyecto = :idImputacionProyecto")
     List<IaImputacionesHoras> findByImputacionProyectoId(@Param("idImputacionProyecto") Integer idImputacionProyecto);
+
+    @Query("SELECT ih FROM IaImputacionesHoras ih WHERE ih.idImputacionProyecto = :idImputacionProyecto AND ih.fechaImputacion = :fechaImputacion")
+    List<IaImputacionesHoras> findByImputacionProyectoIdAndFechaImputacion(@Param("idImputacionProyecto") Integer idImputacionProyecto, @Param("fechaImputacion") Date fechaImputacion);
+
+    @Modifying
+    @Query("DELETE FROM IaImputacionesHoras ih WHERE ih.idImputacion = :idImputacion")
+    void deleteIaImputacionesHoras(@Param("idImputacion") Integer idImputacion);
+
+    @Modifying
+    @Query("UPDATE IaImputacionesHoras ih SET ih.horasImputadas = :horasImputadas WHERE ih.idImputacion = :idImputacion")
+    Integer updateIaImputacionesHoras(@Param("idImputacion") Integer idImputacion, @Param("horasImputadas") Float horasImputadas);
+
+
+    @Modifying
+    @Query(value = "INSERT INTO IA_IMPUTACIONES_HORAS(idImputacionProyecto, idCiaUsuarioAlta, fechaAlta, fechaImputacion, horasImputadas) " +
+            "VALUES (:idImputacionProyecto, :idCiaUsuarioAlta, :fechaAlta, :fechaImputacion, :horasImputadas)", nativeQuery = true)
+    void insertIaImputacionesHoras(@Param("idImputacionProyecto") Integer idImputacionProyecto, @Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
+                          @Param("fechaAlta") Date fechaAlta, @Param("fechaImputacion") Date fechaImputacion,
+                          @Param("horasImputadas") Float horasImputadas);
+
+
 }
