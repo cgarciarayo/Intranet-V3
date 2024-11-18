@@ -180,12 +180,23 @@ public class GestionTarjetasController {
     }
 
     /**
-     * PUT  /tarjetasEmpleados: Modifica una tarjeta de empleado
+     * Método para actualizar la información de una tarjeta de empleado.
      *
-     * @return - ResponseEntity con status 201 (Created) y body con la tarjeta de empleado,
-     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo modificar la tarjeta para usuarios externos
+     * Este método recibe un objeto AcTarjetas que contiene los datos de la tarjeta 
+     * que se desea actualizar. Realiza las siguientes validaciones y operaciones:
+     * 
+     * - Verifica que el tipo de tarjeta (tipoTarjeta) sea válido (0 o 1).
+     * - Actualiza el campo idCiaUsuarioModi con el ID de la compañía del usuario 
+     *   que realiza la modificación.
+     * - Llama al servicio gestionTarjetasService para procesar la actualización 
+     *   de la tarjeta.
+     *
+     * Si ocurre una excepción de tipo IntranetException, se registra en los logs 
+     * y se relanza para que sea manejada por el controlador global de excepciones.
+     *
+     * @param acTarjetas Objeto con los datos de la tarjeta a actualizar.
+     * @return ResponseEntity con el objeto AcTarjetas actualizado y un estado HTTP 200 (OK).
+     * @throws IntranetException Si ocurre un error durante el proceso de actualización.
      */
     @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -195,7 +206,7 @@ public class GestionTarjetasController {
 
         try {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
-            
+
             if (acTarjetas.getTipoTarjeta() == null || (acTarjetas.getTipoTarjeta() != 0 && acTarjetas.getTipoTarjeta() != 1)) {
                 throw new IntranetException("El tipo de tarjeta es inválido: " + acTarjetas.getTipoTarjeta());
             }
