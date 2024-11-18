@@ -754,7 +754,8 @@ export default {
       return daysBetweenDateAndToday - (specialDaysInRange + weekendDays)
     },
     fetchVacationCalendar () {
-      vacacionesService.getVacationCalendar(new Date().getFullYear(), -1)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      vacacionesService.getVacationCalendar(new Date().getFullYear(), -1,userLogged)
           .then((response) => {
             this.calendarItemsList = response.data
           })
