@@ -394,8 +394,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             if (inicioSemanaPeriodoFIS.equals(inicioSemanaPeriodo)) {
 
                                 if (conActividad) {
-                                    horas = imputacionesHorasRepository.obtenerTotalHorasPorImputacionProyectoYMes(
-                                            imputacionProyecto.getIdImputacionProyecto(), fechaInicioMes, fechaFinMes);
+                                    horas = Optional.ofNullable(imputacionesHorasRepository.obtenerTotalHorasPorImputacionProyectoYMes(
+                                            imputacionProyecto.getIdImputacionProyecto(), fechaInicioMes, fechaFinMes)).orElse(0.0f);
                                 } else {
                                     IaPeriodoImputaciones finalPeriodoImputacion = periodoImputacion;
                                     imputacionProyectos = imputacionesProyecto.stream()
@@ -408,8 +408,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                     for (IaImputacionesProyectos imputacion : imputacionProyectos) {
                                         idsImputacionProyecto.add(imputacion.getIdImputacionProyecto());
                                     }
-                                    horas = imputacionesHorasRepository.obtenerTotalHorasPorRangoImputacionProyectosYMes(
-                                            idsImputacionProyecto, fechaInicioMes, fechaFinMes);
+                                    horas = Optional.ofNullable(imputacionesHorasRepository.obtenerTotalHorasPorRangoImputacionProyectosYMes(
+                                            idsImputacionProyecto, fechaInicioMes, fechaFinMes)).orElse(0.0f);
                                 }
                                 //asigna un objeto ImputacionesEstadoYTotalDTO en la posición correspondiente a una semana (i) dentro de la lista imputacionesEstadoYTotalDTO
                                 imputacionesEstadoYTotalDTO.set(i, new ImputacionesEstadoYTotalDTO(periodoImputacion.getEstadoImputacion().getNombre(), horas));

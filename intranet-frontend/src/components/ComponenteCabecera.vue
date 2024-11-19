@@ -621,7 +621,7 @@
                 <template v-slot:label>
                   <div>
                     {{ $t('lEmployee') }} 
-                    <span v-if="!flagNotRequiredEmployee" class="red-text">*</span>
+                    <span v-if="!flagNotRequiredEmployee && !pageTitle == $t('tProductivityReport')" class="red-text">*</span>
                   </div>
                 </template>
           </v-text-field>
@@ -963,9 +963,14 @@
                :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && numeroDiasSobreesfuerzoAct>0 && numeroDiasSobreesfuerzoAct<=999 &&(selectedEmpleados.length !==0) && (selectedProyecto.length !==0))">
           {{$t('bSave') }}
         </v-btn>
-        <v-btn v-if="consultFunction" :disabled="(!filterFinalMonth || flagSelectorEmployee && selectedIdsEmployees.length === 0)" class="mb-4 ml-3" right
-               color="primary" @click="consult">{{ $t('bSearch') }}
+
+        <v-btn v-if="consultFunction" 
+              :disabled="(!filterFinalMonth || flagSelectorEmployee && !pageTitle == $t('tProductivityReport') && selectedIdsEmployees.length === 0)" 
+              class="mb-4 ml-3" right
+              color="primary" 
+              @click="consult">{{ $t('bSearch') }}
         </v-btn>
+        
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
                                                 || flagInitialMonth && !filterStartMonth
@@ -993,7 +998,7 @@
                                                 || flagInitialDate && !filterInitialDate
                                                 || flagMonthlyBreakdown && selectedIdsEmployees.length === 0
                                                 || flagSelectorEmployeeWorkteam && selectedIdsEmployees.length === 0
-                                                || flagSelectorEmployee && selectedIdsEmployees.length === 0)
+                                                || flagSelectorEmployee && selectedIdsEmployees.length === 0 && !pageTitle == $t('tProductivityReport'))
                                                 || !flagExport"
                class="mb-4 ml-3" right
                append-icon="el-icon-document"
