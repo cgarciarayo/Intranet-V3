@@ -152,7 +152,6 @@ export default {
       this.search = search
     },
 
-
     // FUNCIONES OBTENCION TARJETAS //
     getAllEmployeeCards(mensaje) {
       gestionTarjetasService.retrieveEmployeeCards()

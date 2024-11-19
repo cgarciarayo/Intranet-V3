@@ -26,7 +26,7 @@ public class TarjetasUtil {
         acTarjetasDTOGenerada.setTarjeta(tarjeta.getTarjeta());
         acTarjetasDTOGenerada.setIdCiaEmpleado(tarjeta.getIdCiaEmpleado());
         acTarjetasDTOGenerada.setIdUsuario(tarjeta.getIdUsuario());
-        if (tarjeta.getTipoTarjeta().equals(TarjetasConstants.ONE_STRING)) {
+        if (tarjeta.getTipoTarjeta() == TarjetasConstants.TIPO_TARJETA_1) {
             acTarjetasDTOGenerada.setTipoTarjeta(TarjetasConstants.PERMANENT);
         } else {
             acTarjetasDTOGenerada.setTipoTarjeta(TarjetasConstants.TEMPORAL);

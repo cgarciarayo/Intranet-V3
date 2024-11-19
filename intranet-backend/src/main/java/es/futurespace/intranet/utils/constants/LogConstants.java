@@ -156,12 +156,13 @@ public class LogConstants {
     public static final String LOG_CARD_TEMPORAL = "[{}] La tarjeta temporal {} ya existe. Lanzando {}";
     public static final String LOG_CARD_INV_LESS = "[{}] El campo tarjeta de la tarjeta invitado no puede exceder 50 caracteres. Lanzando {}";
     public static final String LOG_CARD_DESC_LESS = "[{}] El campo descripción de la tarjeta invitado no puede exceder 100 caracteres. Lanzando {}";
+    public static final String LOG_ERROR_UPDATE_CARD = "[{}] Error al actualizar la tarjeta en la base de datos: {}";
+    public static final String LOG_CARD_UPDATED = "[{}] Tarjeta actualizada: ID Usuario: {}, Tipo: {}, Descripción: {}";
+    public static final String LOG_WARN_EMPTY_CARD = "[{}] El número de tarjeta está vacío o nulo para la operación de eliminación.";
 
     //IaPeriodoImputacionesServiceImpl
-
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
     public static final String LOG_NOT_ADMIN_MAN_ROLE = "[{}] - User has not manager role or admin role";
-
     public static final String LOG_SET_MESSAGE = "[{}] CRON - setMessageToManagersOfFirstDayValidation";
     public static final String LOG_NOT_RC_ROLE = "[{}] - User has not RC role";
     public static final String LOG_NOT_PL_ROLE = "[{}] - User has not PL role or validator role or admin role";

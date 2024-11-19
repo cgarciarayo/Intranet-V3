@@ -15,21 +15,30 @@ export const gestionTarjetasService = {
 function retrieveEmployeeCards () {
     return AXIOS({
         method: 'get',
-        url: '/api/gestionTarjetas/tarjetasEmpleados'
+        url: '/api/gestionTarjetas/tarjetasEmpleados',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
     })
 }
 
 function retrieveRaspberryCards () {
     return AXIOS({
         method: 'get',
-        url: '/api/gestionTarjetas/tarjetasRaspberrys'
+        url: '/api/gestionTarjetas/tarjetasRaspberrys',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
     })
 }
 
 function retrieveGestCards () {
     return AXIOS({
         method: 'get',
-        url: '/api/gestionTarjetas/tarjetasInvitados'
+        url: '/api/gestionTarjetas/tarjetasInvitados',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
     })
 }
 
@@ -46,11 +55,14 @@ function createGuestCards (guestCard) {
             procedencia: guestCard.procedencia,
             fechaAltaTarjeta: guestCard.fechaAltaTarjeta,
             fechaBajaTarjeta: guestCard.fechaBajaTarjeta,
-        })
+        }),
+        headers: {
+            'Content-Type': 'application/json',
+        }
     })
 }
 
-function createTemporaryEmployeeCards (temporaryEmployeeCards) {
+function createTemporaryEmployeeCards(temporaryEmployeeCards) {
     return AXIOS({
         method: 'post',
         url: '/api/tarjetasTemporalesEmpleados',
@@ -65,15 +77,21 @@ function createTemporaryEmployeeCards (temporaryEmployeeCards) {
             accesoAlmacen: temporaryEmployeeCards.accesoAlmacen,
             fechaAltaTarjeta: temporaryEmployeeCards.fechaAltaTarjeta,
             fechaBajaTarjeta: temporaryEmployeeCards.fechaBajaTarjeta,
-        })
-    })
+        }),
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    });
 }
 
 function updateGuestCard (guestCard) {
     return AXIOS({
         method: 'put',
         url: '/api/tarjetasInvitados',
-        data: JSON.stringify(guestCard)
+        data: JSON.stringify(guestCard),
+        headers: {
+            'Content-Type': 'application/json',
+        }
     })
 }
 
@@ -116,13 +134,19 @@ function updateEmployeeCard(employeeCard) {
 function deleteExternalUserCards (idUsuario) {
     return AXIOS({
         method: 'delete',
-        url: '/api/tarjetas/usuarioExterno/' + idUsuario
+        url: '/api/tarjetas/usuarioExterno/' + idUsuario,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
     })
 }
 
 function deleteEmployeeCards (idCiaEmpleado) {
     return AXIOS({
         method: 'delete',
-        url: '/api/tarjetas/empleado/' + idCiaEmpleado
+        url: '/api/tarjetas/empleado/' + idCiaEmpleado,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        }
     })
 }
