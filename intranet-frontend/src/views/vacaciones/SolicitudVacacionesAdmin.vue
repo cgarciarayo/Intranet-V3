@@ -472,10 +472,11 @@ export default {
     },
 
     saveVacationRequests(idCiaEmpleado) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       if (this.selectedDatesList.length === 0) return
       this.dialogLoadSpinner = true
       this.message = 'Procesando solicitud de vacaciones'
-      vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
+      vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado,userLogged)
         .then(() => {
           this.isCalendarLoaded = false
           this.dialogLoadSpinner = false
@@ -497,9 +498,10 @@ export default {
         })
     },
     cancelVacationRequest(idSolicitudVacaciones, idCiaEmpleado) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.dialogLoadSpinner = true
       this.message = 'Procesando cancelación de vacaciones'
-      vacacionesService.cancelVacationRequest(idSolicitudVacaciones, idCiaEmpleado)
+      vacacionesService.cancelVacationRequest(idSolicitudVacaciones, idCiaEmpleado,userLogged)
         .then(() => {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
           this.fetchVacationRequests(idCiaEmpleado)

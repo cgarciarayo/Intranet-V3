@@ -46,10 +46,14 @@ public class ClientesController {
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<ClClientes>> getClientsPageable(Pageable pageable,
                                                                @RequestParam(required = false,
-                                                                       defaultValue = "") String userTextFilter) throws IntranetException {
+                                                                       defaultValue = "") String userTextFilter,@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS,userLogin,RequestMethod.GET);
 
@@ -81,10 +85,14 @@ public class ClientesController {
      */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO() throws IntranetException {
+    public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin,RequestMethod.GET);
             return ResponseEntity.ok().body(clientesService.getAllClientesInClientesLimitedDTO());
@@ -102,10 +110,14 @@ public class ClientesController {
      */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO() throws IntranetException {
+    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin,RequestMethod.GET);
             Integer idCiaRT = SecurityUtils.getCurrentUserUidCia();
@@ -124,7 +136,11 @@ public class ClientesController {
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORUSUARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesLimitedFromProjectsForCurrentUser(
-            @Param("fromActiveProjects") boolean fromActiveProjects) throws IntranetException {
+            @Param("fromActiveProjects") boolean fromActiveProjects,@RequestParam Integer userLogged) throws IntranetException {
+            Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+            if (!userIdCiaSecure.equals(userLogged)){
+                throw new IntranetException("Acceso no autorizado");
+            }
             return ResponseEntity.ok().body(clientesService.getClientesFromProjectsByCurrentUser(fromActiveProjects));
     }
 
@@ -138,11 +154,15 @@ public class ClientesController {
      */
     @PostMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente)
+    public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente,@RequestParam Integer userLogged)
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_CREATE_CLIENT, userLogin, RequestMethod.POST);
             cliente.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -163,9 +183,13 @@ public class ClientesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
      */
     @PutMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH + "/{idCliente}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ClClientes> updateCliente(@PathVariable Integer idCliente, @RequestBody ClClientes cliente) throws IntranetException {
+    public ResponseEntity<ClClientes> updateCliente(@PathVariable Integer idCliente, @RequestBody ClClientes cliente,@RequestParam Integer userLogged) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_UPDATE_CLIENT, userLogin, RequestMethod.PUT);
 

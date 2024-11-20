@@ -307,10 +307,10 @@ export default {
 
       this.forceRerender() //Se refresca la parte de abajo del formulario al pulsar el aspa del buscador para resetear el nº de página.
       this.elements = []
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       let optionsAux = JSON.parse(JSON.stringify(options))
       optionsAux.page = optionsAux.page - 1
-      clientesService.getClientsPageable(this.userTextFilter, optionsAux)
+      clientesService.getClientsPageable(this.userTextFilter, optionsAux,userLogged)
           .then((response) => {
             this.elements = response.data.content
             this.totalPages = response.data.totalPages
@@ -366,8 +366,8 @@ export default {
       this.activaSpinner();
 
       const action = (this.editedItem.idCliente !== null && this.editedItem.idCliente !== undefined && this.editedItem.idCliente !== -1) ? 'updateCliente' : 'createCliente';
-      
-      clientesService[action](this.editedItem)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      clientesService[action](this.editedItem,userLogged)
         .then(() => {
           this.retrieveClientes();
           this.resetearEditedItem();

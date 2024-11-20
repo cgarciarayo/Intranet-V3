@@ -358,8 +358,9 @@ export default {
       this.search = search
     },
     getValidations () {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.validacion = []
-      vacacionesService.getValidateByPL()
+      vacacionesService.getValidateByPL(userLogged)
           .then((response) => {
             try{
               this.validacion = response.data
@@ -402,9 +403,9 @@ export default {
     },
   
     getSolicitudesTeamWork(){
-      
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.empleadosTW = this.empleadosTWAux
-      vacacionesService.getSolicitudesTeamWork()
+      vacacionesService.getSolicitudesTeamWork(userLogged)
           .then((response) => {
             this.empleadosTW = response.data
           })
@@ -525,8 +526,9 @@ export default {
       })
     },
     aceptarSolicitud(){
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.dialogLoadSpinner=true
-      vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,true,null).
+      vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,true,null,userLogged).
       then(() => {
         this.dialogLoadSpinner=false
         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'), false, false)
@@ -558,8 +560,9 @@ export default {
           })
     },
     rechazarSolicitud(comentario){
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.dialogLoadSpinner = true
-      vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,false, comentario).
+      vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,false, comentario,userLogged).
       then(() => {
         this.dialogLoadSpinner=false
         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'), false, false)
@@ -765,7 +768,8 @@ export default {
           })
     },
     getSolape(idSolicitud){
-      vacacionesService.getOverlaps(idSolicitud)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      vacacionesService.getOverlaps(idSolicitud,userLogged)
           .then((response) => {
             this.solapesList = response.data
             this.solapesList.forEach(function (solape) {
@@ -778,7 +782,8 @@ export default {
           })
     },
     getProyectos(idSolicitud){
-      vacacionesService.getProyectosRt(idSolicitud)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      vacacionesService.getProyectosRt(idSolicitud,userLogged)
           .then((response) => {
             this.idProyectos = response.data
           })

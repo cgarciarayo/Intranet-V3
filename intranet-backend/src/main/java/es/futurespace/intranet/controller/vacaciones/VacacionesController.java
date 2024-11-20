@@ -231,9 +231,13 @@ public class VacacionesController {
      */
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
-                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado,@Param("vista") String vista) throws IntranetException, MessagingException {
+                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado,@Param("vista") String vista,@RequestParam Integer userLogged) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try{
             Integer userUidCia = idCiaEmpleado != null ? idCiaEmpleado : SecurityUtils.getCurrentUserUidCia();
             log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST,userLoggedIn,RequestMethod.POST,idCiaEmpleado);
@@ -258,9 +262,14 @@ public class VacacionesController {
      */
     @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_CANCELARSOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<VcPeriodosVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones,
-                                                                      @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+                                                                      @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                      @RequestParam Integer userLogged) throws IntranetException {
         String userLogin;
         Integer userUidCia;
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         if (idCiaEmpleado == -1) {
             userLogin = SecurityUtils.getCurrentUserLogin();
             userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -303,12 +312,16 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getVacationValidationRT() throws IntranetException {
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getVacationValidationRT(@RequestParam Integer userLogged) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_PLVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
             List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService
@@ -335,10 +348,14 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLICITUDESTEAMWORK_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork() throws IntranetException {
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_TEAMWORKVACATIONS, userLogin, RequestMethod.GET);
             List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService.getSolicitudesTeamWork();
@@ -365,10 +382,15 @@ public class VacacionesController {
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLAPES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesConflictoDTO>> getOverlaps(
-            @NotNull @Param("idSolicitud") Integer idSolicitud) throws IntranetException {
+            @NotNull @Param("idSolicitud") Integer idSolicitud,
+            @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET,idSolicitud);
             List<ValidacionesVacacionesConflictoDTO> result = vacacionesService.findConflictos(idSolicitud);
@@ -392,10 +414,15 @@ public class VacacionesController {
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLAPESPROYECTOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> getProyectosRt(
-            @NotNull @Param("idSolicitud") Integer idSolicitud) throws IntranetException {
+            @NotNull @Param("idSolicitud") Integer idSolicitud,
+            @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET, idSolicitud);
             List<Integer> result = vacacionesService.findProyectos(idSolicitud);
@@ -418,10 +445,14 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager() throws IntranetException {
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_VACATIONVALIDATION, userLogin, RequestMethod.GET);
 
@@ -446,10 +477,14 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONRRHH_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarRRHH() throws IntranetException {
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarRRHH(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_VACATIONVALIDATION, userLogin, RequestMethod.GET);
 
@@ -474,10 +509,13 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesVacacionesPendienteValidarManager() throws IntranetException {
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesVacacionesPendienteValidarManager(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
 
@@ -503,10 +541,13 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLICITUDESVACACIONESMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PeriodosVacacionesDTO>> getSolicitudesVacacionesEmpleadosPorManager() throws IntranetException {
+    public ResponseEntity<List<PeriodosVacacionesDTO>> getSolicitudesVacacionesEmpleadosPorManager(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET,userUidCia);
 
@@ -535,10 +576,14 @@ public class VacacionesController {
      */
     @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> putRespuestaSolicitudesVacacionesPL(
-            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) throws IntranetException {
+            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO,@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_PUT_PLRESPONSETOVALIDATION, userLogin, RequestMethod.PUT,respuestaValidacionSolicitudesDTO.getIdSolicitud());
 
@@ -570,10 +615,14 @@ public class VacacionesController {
      */
     @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_ACTUALIZARVALIDACIONMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> putRespuestaSolicitudesVacacionesPendienteValidarManager(
-            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) throws IntranetException {
+            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO,@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_PUT_MANAGERRESPONSETOVALIDATION, userLogin, RequestMethod.GET,respuestaValidacionSolicitudesDTO.getIdSolicitud());
 
@@ -603,10 +652,15 @@ public class VacacionesController {
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudVacacionesByIdEstadoSolicitud(
-            @RequestParam Integer idEstadoVacaciones) throws IntranetException {
+            @RequestParam Integer idEstadoVacaciones,
+            @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID, userLogin, RequestMethod.GET,
                     idEstadoVacaciones);
@@ -635,11 +689,16 @@ public class VacacionesController {
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PAGEABLE_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<ValidacionesVacacionesDTO>> getSolicitudVacacionesByIdEstadoSolicitud(Pageable pageable,
                                                                                                      @RequestParam Integer idEstadoVacaciones,
-                                                                                                     @RequestParam String filter)
+                                                                                                     @RequestParam String filter,
+                                                                                                     @RequestParam Integer userLogged)
             throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID, userLogin, RequestMethod.GET,
                     idEstadoVacaciones);
@@ -662,11 +721,15 @@ public class VacacionesController {
     @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUDACTUALIZADA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ValidacionesVacacionesDTO> updateValidationDTOByRRHH(
             @PathVariable Integer idSolicitudVacaciones,
-            @RequestBody ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException {
+            @RequestBody ValidacionesVacacionesDTO validacionesVacacionesDTO,@RequestParam Integer userLogged) throws IntranetException {
 
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_UPDATE_VALIDATIONVACATION, userLogin, RequestMethod.PUT,idSolicitudVacaciones);
             return new ResponseEntity<>(vacacionesService.updateValidationDTOByRRHH(validacionesVacacionesDTO),
@@ -707,10 +770,15 @@ public class VacacionesController {
             @RequestParam(required = false) List<Integer> idManagersList,
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,
-            @RequestParam(required = false) String estado) throws IntranetException {
+            @RequestParam(required = false) String estado,
+            @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET,originView);
             List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
@@ -735,11 +803,15 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_VACACIONES_VALIDADAS_EMPLEADO, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesDTO>>  getVacacionesValidadasEmpleado() throws IntranetException {
+    public ResponseEntity<List<ValidacionesVacacionesDTO>>  getVacacionesValidadasEmpleado(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET,idCiaEmpleado);
         List<ValidacionesVacacionesDTO> result = vacacionesService.getVacacionesValidadasEmpleado();
 
@@ -748,10 +820,14 @@ public class VacacionesController {
 
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VacacionesPasadasDTO>> getPastVacationDays(@RequestParam Integer idCiaEmpleado,
-                                                                          @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList) throws IntranetException {
+                                                                          @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList,@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_PASTVACATIONSDAYSQUERYADMIN, userLogin, RequestMethod.GET);
             List<VacacionesPasadasDTO> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
@@ -784,10 +860,15 @@ public class VacacionesController {
                                          @RequestParam java.sql.Date fechaFin,
                                          @RequestParam(required = false) String estado,
                                          @RequestParam(required = false) List<String> proyectos,
-                                         HttpServletResponse response) throws IntranetException {
+                                         HttpServletResponse response,
+                                         @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             return vacacionesService.getConsultaExcel(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado, proyectos,
                     response, userLogin);
@@ -804,10 +885,15 @@ public class VacacionesController {
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTA_VACACIONES_RESTANTES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView exportVacacionesRestantes(@RequestBody List<LinkedHashMap<String, String>> itemVacacionesRestantes,
                                                   @PathVariable String originView,
-                                                  HttpServletResponse response) throws IntranetException, IOException {
+                                                  HttpServletResponse response,
+                                                  @RequestParam Integer userLogged) throws IntranetException, IOException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         List <VacacionesRestantesDTO> listaVacacionesRestantes = new ArrayList<>();
 
         //Se recorre la lista de objetos tipo "HashMap" para con cada uno, formar un objeto del tipo "VacacionesRestantesDTO"...
@@ -836,9 +922,13 @@ public class VacacionesController {
     public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam Integer idCiaEmpleado,
                                                               @RequestParam List<Integer> idEmpleadosList,
                                                               @RequestParam List<Integer> idRTsList,
-                                                              HttpServletResponse response) throws IntranetException {
+                                                              HttpServletResponse response,@RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             return vacacionesService.getConsultaDiasVacacionesPasadasExcel(idEmpleadosList, idRTsList, response,

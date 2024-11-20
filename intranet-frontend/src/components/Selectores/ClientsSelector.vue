@@ -144,9 +144,10 @@ export default {
           this.$refs.modalDialog.popUp(): ''
     },
     getClientes () {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.clientes = []
       this.loadingData =true
-      clientesService.getClientsPageable(this.userTextFilter,this.pageOptions)
+      clientesService.getClientsPageable(this.userTextFilter,this.pageOptions,userLogged)
           .then((response) => {
             this.clientes = response.data.content
             this.pageOptions.totalItems=response.data.totalElements

@@ -362,7 +362,7 @@ export default {
     this.message = 'Procesando solicitud de vacaciones';
     
     try {
-        await vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado, this.$route.name);
+        await vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado, this.$route.name,userLogged);
         
         const response = await vacacionesService.getVacationRequest(idCiaEmpleado,userLogged);
         

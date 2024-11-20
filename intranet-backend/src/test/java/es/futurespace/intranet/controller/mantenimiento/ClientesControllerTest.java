@@ -47,7 +47,7 @@ public class ClientesControllerTest {
         try {
             Mockito.when(clientesService.getClientsPageable(Mockito.any(Pageable.class), Mockito.anyString()))
                     .thenReturn(clientesPage);
-            result = clientesController.getClientsPageable(pageable, "Clientes");
+            result = clientesController.getClientsPageable(pageable, "Clientes",0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -68,7 +68,7 @@ public class ClientesControllerTest {
         try {
             Mockito.when(clientesService.getAllClientesInClientesLimitedDTO())
                     .thenReturn(clienteLimitedDTOArrayList);
-            result = clientesController.getAllClientesInClientesLimitedDTO();
+            result = clientesController.getAllClientesInClientesLimitedDTO(0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -89,7 +89,7 @@ public class ClientesControllerTest {
             Mockito.when(clientesService.getClientesByRT(Mockito.anyInt()))
                     .thenReturn(clienteLimitedDTOList);
 
-            result = clientesController.getClientesByRTDTO();
+            result = clientesController.getClientesByRTDTO(0);
         } catch (IntranetException e) {
             throw new RuntimeException(e);
         }
@@ -111,8 +111,8 @@ public class ClientesControllerTest {
             Mockito.when(clientesService.getClientesFromProjectsByCurrentUser(Mockito.anyBoolean()))
                     .thenReturn(clienteLimitedDTOList);
 
-            result1 = clientesController.getClientesLimitedFromProjectsForCurrentUser(true);
-            result2 = clientesController.getClientesLimitedFromProjectsForCurrentUser(false);
+            result1 = clientesController.getClientesLimitedFromProjectsForCurrentUser(true,0);
+            result2 = clientesController.getClientesLimitedFromProjectsForCurrentUser(false,0);
 
         } catch (IntranetException e) {
             throw new RuntimeException(e);
@@ -138,7 +138,7 @@ public class ClientesControllerTest {
             Mockito.when(clientesService.createCliente(Mockito.any()))
                     .thenReturn(clientes);
 
-            result = clientesController.createCliente(new ClClientes());
+            result = clientesController.createCliente(new ClClientes(),0);
         } catch (IntranetException e) {
             Assertions.fail();
         }

@@ -1878,8 +1878,9 @@ export default {
       this.dialogListaClientes = true
     },
     getClientes(filterActive) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.clientesAll = []
-      clientesService.getClientesLimitedFromProjectsByUser(filterActive)
+      clientesService.getClientesLimitedFromProjectsByUser(filterActive,userLogged)
           .then((response) => {
             this.clientesAll = response.data
           })
