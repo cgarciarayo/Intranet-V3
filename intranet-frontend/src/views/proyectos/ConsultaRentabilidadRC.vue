@@ -246,7 +246,8 @@ export default {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
     },
     getClientes() {
-      clientesService.getClientesByRT()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      clientesService.getClientesByRT(userLogged)
           .then(response => {
             this.clientes = response.data
           })

@@ -137,12 +137,13 @@ export default {
     },
     searchVacations(){
       // Activamos el LoadSpinner
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       this.getDatosFromCabecera()
       if(typeof this.selectEstado === "undefined") this.selectEstado = ""
       vacacionesService.getVacationRequestQuery(this.$route.params.originView, this.selectedIdsEmployees.toString(), this.selectedProyectoId.toString(), this.managerSelectedIds.toString(),
-        this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado)
+        this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado,userLogged)
           .then((response) => {
             this.empleadosVacaciones = []
             this.empleadosVacaciones = response.data
@@ -230,6 +231,7 @@ export default {
     exportConsultaVacacionesRestantes(){
 
       // Activamos el LoadSpinner
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.dialogLoadSpinner = true
       this.message = this.$t('lProcessingExcel')
       this.getDatosFromCabecera()
@@ -240,7 +242,7 @@ export default {
 
         this.timer = setTimeout(() => {
 
-            vacacionesService.exportVacacionesRestantes(vacacionesLista, this.$route.params.originView)
+            vacacionesService.exportVacacionesRestantes(vacacionesLista, this.$route.params.originView,userLogged)
             .then((response) => {
 
             this.dialogLoadSpinner = false
@@ -260,11 +262,12 @@ export default {
 
     exportConsulta(){
       // Activamos el LoadSpinner
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.dialogLoadSpinner = true
       this.message = this.$t('lProcessingExcel')
       this.getDatosFromCabecera()
       if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-      vacacionesService.exportConsulta(this.$route.params.originView, this.selectedIds.toString(), this.selectedProyectoId.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado, this.selectedProjects.toString())
+      vacacionesService.exportConsulta(this.$route.params.originView, this.selectedIds.toString(), this.selectedProyectoId.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado, this.selectedProjects.toString(),userLogged)
           .then((response) => {
             this.dialogLoadSpinner = false
             const url = window.URL.createObjectURL(new Blob([response.data]));

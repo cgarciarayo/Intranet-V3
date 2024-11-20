@@ -49,7 +49,8 @@ export default {
   },
   methods: {
     getVacacionesEmpleadosManager() {
-      vacacionesService.solicitudesVacacionesByManager()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      vacacionesService.solicitudesVacacionesByManager(userLogged)
           .then((result) => {
             this.vacacionesEmpleadosPorManager = this.mapeoEventos(result.data)
 
@@ -92,9 +93,10 @@ export default {
     },
 
     getValidations() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.empleados = []
       this.validacionesVacacionesDTOList = []
-      vacacionesService.getValidateByManager()
+      vacacionesService.getValidateByManager(userLogged)
           .then((response) => {
             this.validacionManager = response.data
             if (this.validacionManager.length === 0) {

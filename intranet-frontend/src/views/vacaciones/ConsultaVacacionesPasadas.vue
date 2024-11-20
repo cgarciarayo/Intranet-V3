@@ -142,8 +142,8 @@ export default {
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       /**Para acceder a variables del hijo */
-
-      vacacionesService.getPastVacationDays(this.idCiaUsserLoggedIn, this.$refs.componenteCabecera.selectedIdsEmployees.toString(), this.$refs.componenteCabecera.managerSelectedIds.toString())
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      vacacionesService.getPastVacationDays(this.idCiaUsserLoggedIn, this.$refs.componenteCabecera.selectedIdsEmployees.toString(), this.$refs.componenteCabecera.managerSelectedIds.toString(),userLogged)
           .then((response) => {
             this.empleadosVacaciones = [];
             this.empleadosVacaciones = response.data
@@ -179,8 +179,8 @@ export default {
       /**Para acceder a variables del hijo */
       this.managerSelectedIds =  this.$refs.componenteCabecera.managerSelectedIds
       // activamos el LoadSpinner. TODO
-
-      vacacionesService.exportConsultaDiasVacacionesPasadas(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      vacacionesService.exportConsultaDiasVacacionesPasadas(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString(),userLogged)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');

@@ -189,8 +189,9 @@ export default {
         },
 
     getValidations() {
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
         this.validacionManager = []
-        vacacionesService.getValidateByManager()
+        vacacionesService.getValidateByManager(userLogged)
             .then((response) => {
                 this.validacionManager = response.data
                 if (this.validacionManager.length === 0) {
@@ -204,9 +205,10 @@ export default {
         },
 
     validateSolicitud(item) {
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
         this.dialogLoadSpinner = true
         vacacionesService.responseValidationRequestFormManager(
-            item.solicitudesVacaciones.idSolicitudVacaciones, true, '')
+            item.solicitudesVacaciones.idSolicitudVacaciones, true, '',userLogged)
 
             .then(() => {
                 this.dialogLoadSpinner = false
@@ -221,9 +223,10 @@ export default {
         })
         },
     rejectSolicitud(item, comment) {
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
         this.dialogLoadSpinner = true
         vacacionesService.responseValidationRequestFormManager(
-            item.solicitudesVacaciones.idSolicitudVacaciones, false, comment)
+            item.solicitudesVacaciones.idSolicitudVacaciones, false, comment,userLogged)
             .then(() => {
                 this.dialogLoadSpinner = true
                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)

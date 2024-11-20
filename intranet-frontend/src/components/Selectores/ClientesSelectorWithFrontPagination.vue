@@ -148,8 +148,9 @@ export default {
       }
     },
     getClientes() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.loadingData = true;
-      clientesService.getClientesLimited()
+      clientesService.getClientesLimited(userLogged)
         .then((response) => {
           this.clientes = response.data;
           this.loadingData = false;

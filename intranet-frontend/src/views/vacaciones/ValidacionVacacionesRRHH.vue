@@ -293,10 +293,10 @@ export default {
       //activamos el LoadSpinner
       this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.validacionRRHH = []
       this.loading = true
-      vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH()
+      vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH(userLogged)
           .then((response) => {
             this.validacionRRHH = response.data
             this.calculateDays(this.validacionRRHH)
@@ -313,6 +313,7 @@ export default {
     },
 
     getVacacionesDisfrutadas() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 			let pagination = {
 				itemsPerPage: this.paginationDisfrutadas.itemsPerPage === -1 ? this.totalDisfrutadas : this.paginationDisfrutadas.itemsPerPage,
 				page: this.paginationDisfrutadas.page - 1,
@@ -324,7 +325,7 @@ export default {
 	    if(this.search === undefined || this.search === null){
 				this.search = ''
 	    }
-      vacacionesService.getSolicitudVacacionesPageableByIdEstadoVacaciones(pagination,idEstadoVacaciones,this.search)
+      vacacionesService.getSolicitudVacacionesPageableByIdEstadoVacaciones(pagination,idEstadoVacaciones,this.search,userLogged)
           .then((response) => {
             this.disfrutadas = response.data.content
             this.calculateDays(this.disfrutadas)
@@ -343,10 +344,11 @@ export default {
     },
 
     getVacacionesValidadas() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.validadas = []
       let idEstadoVacaciones = 16
       this.loading = true
-      vacacionesService.getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones)
+      vacacionesService.getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones,userLogged)
           .then((response) => {
             this.validadas = response.data
             this.calculateDays(this.validadas)
@@ -360,8 +362,9 @@ export default {
 
     getSolicitudesVacacionesPendienteValidarPLManager() {
       this.validacionPLandManager = []
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.loading = true
-      vacacionesService.getSolicitudesVacacionesPendienteValidarPLManager()
+      vacacionesService.getSolicitudesVacacionesPendienteValidarPLManager(userLogged)
           .then((response) => {
             this.validacionPLandManager = response.data
             this.calculateDays(this.validacionPLandManager)
@@ -377,13 +380,14 @@ export default {
     },
 
     confirmarValidate(item) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.gestionAvisos('question', this.$t('tHolidaysValidation'), this.$t('lHolidaysValidationAccept'), true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
               this.activarSpinner()
               this.message = 'Procesando validación de vacaciones'
-              vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones, item)
+              vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones, item,userLogged)
                   .then(() => {
                     this.getSolicitudesVacacionesPendienteValidarPLManager();
                     this.getVacacionesValidadas();
@@ -403,6 +407,7 @@ export default {
     },
 
     confirmarRechazo(item) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       item.solicitudesVacaciones.idEstadoVacaciones = 15;
       this.confirmaOperacionConTextArea('question', this.$t('tHolidaysReject'), this.$t('lHolidaysValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'), this.$t('lVacationRefuseTextAreaMessageCanNotBeEmptyOrMaxLength'), true, true, true)
@@ -413,7 +418,7 @@ export default {
               item.solicitudesVacaciones.descripcion = result.value;
               this.activarSpinner()
               this.message = 'Procesando rechazo de vacaciones'
-              vacacionesService.cancelVacationRequest(item.solicitudesVacaciones.idSolicitudVacaciones, item.solicitudesVacaciones.idCiaEmpleado)
+              vacacionesService.cancelVacationRequest(item.solicitudesVacaciones.idSolicitudVacaciones, item.solicitudesVacaciones.idCiaEmpleado,userLogged)
               .then(() => {
                 this.getSolicitudesVacacionesPendienteValidarPLManager();
                 this.getVacacionesValidadas();
