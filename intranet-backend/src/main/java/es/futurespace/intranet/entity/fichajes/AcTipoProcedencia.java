@@ -21,3 +21,11 @@ public class AcTipoProcedencia {
     @Column(name = "nombre", length = 15, nullable = false)
     private String nombre;
 }
+
+/* Registros de la tabla de tipo de procedencia
+	0	Fichaje Online
+	1	Madrid
+	2	Cuenca
+	3	Almacen
+	4	CPD
+ */

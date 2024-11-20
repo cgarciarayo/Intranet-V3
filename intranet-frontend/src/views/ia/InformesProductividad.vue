@@ -204,44 +204,49 @@ export default {
      * la tabla de la web.                                                *
      **********************************************************************/
     getProductivityReport() {
-        //activamos el LoadSpinner
-        this.dialogLoadSpinner = true
-        this.message = this.$t('lPerformingSearch')
-        //establecemos el valor de las variables accediendo al valor del componente hijo
-        this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
-        this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
-        this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
-        this.lineasNegocio = this.$refs.componenteCabecera.idLineaNegocio || [];
-        this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
+      this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
+      this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
+      this.lineasNegocio = this.$refs.componenteCabecera.idLineaNegocio || [];
+      this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
 
-        let consulta = {
-          fechaInicio: this.$refs.componenteCabecera.filterStartMonth + '-01',
-          fechaFin: this.$refs.componenteCabecera.filterFinalMonth +'-31',
-          idsCiaEmpleados: this.employeesIdsCiaSelected.toString(),
-          idsProyectos: this.projectsIdsSelected.toString(),
-          idsUnidadesEjecucion: this.executionUnitsIdsSelected.toString(),
-          lineasNegocio: this.lineasNegocio.toString(),
-          conActividad: this.withActivity,
-          idsTiposActividad: this.activitiesIdsSelected.toString(),
-        };
+      let consulta = {
+        fechaInicio: this.$refs.componenteCabecera.filterStartMonth + '-01',
+        fechaFin: this.$refs.componenteCabecera.filterFinalMonth +'-31',
+        idsCiaEmpleados: this.employeesIdsCiaSelected.toString(),
+        idsProyectos: this.projectsIdsSelected.toString(),
+        idsUnidadesEjecucion: this.executionUnitsIdsSelected.toString(),
+        lineasNegocio: this.lineasNegocio.toString(),
+        conActividad: this.withActivity,
+        idsTiposActividad: this.activitiesIdsSelected.toString(),
+      };
 
-        imputacionesActividadService.getProductivityReports(consulta)
-          .then((response) => {
-            this.productivityReports = response.data
-
-            if (response.data.length === 0) {
-              this.dialogLoadSpinner = false
-              this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)
-            }else{
-              this.dialogLoadSpinner = false
-            }
-          })
-          .catch((error) => {
+      imputacionesActividadService.getProductivityReports(consulta)
+        .then((response) => {
+          this.productivityReports = response.data
+          if (response.data.length === 0) {
             this.dialogLoadSpinner = false
-            this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)            
-          });
-
+            this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tNoDataFound"), false, false)
+          }else{
+            this.dialogLoadSpinner = false
+          }
+        })
+        .catch((error) => {
+          this.dialogLoadSpinner = false
+          if (error.code == 'ECONNABORTED') {
+            this.gestionAvisos("warning", this.$t("tWarning"), this.$t("lTimeExceeded"), false, false)          
+          } else if(error.response != "undefined" && error.response.status != "undefined" && error.response.status == 504) {
+            this.gestionAvisos("error", this.$t("tError504"), this.$t("lError504Gateway"), false, false)            
+          } else {
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("lErrorAlert"), false, false)            
+          }
+        });
     },
+    
     toggleCheckbox () {      
       this.withActivity=this.$refs.componenteCabecera.withActivity
     },

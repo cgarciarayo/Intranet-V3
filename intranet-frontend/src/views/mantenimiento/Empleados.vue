@@ -108,7 +108,6 @@ export default {
         totalPages: 0,
       },
       ancho: '70%',
-
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%', class: "headerTableColor" },
         { text: this.$t('lName'), value: 'fullName', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true, class: "headerTableColor" },

@@ -117,7 +117,6 @@ public class GestionTarjetasController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-
         try {
             log.info(LogConstants.LOG_CREATE_TEMPORARYEMPLOYEECARD, userLogin, RequestMethod.POST);
             AcTarjetas temporaryEmployeeCard = gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
@@ -140,9 +139,7 @@ public class GestionTarjetasController {
      */
     @PostMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_TARJETASINVITADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> createExternalUserCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
-
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
 
         try {
             log.info(LogConstants.LOG_CREATE_EXTERNALUSERCARD, userLogin, RequestMethod.POST);
@@ -169,7 +166,6 @@ public class GestionTarjetasController {
     public ResponseEntity<AcTarjetas> updateExternalUserCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
 
         try {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
@@ -209,7 +205,6 @@ public class GestionTarjetasController {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-
         try {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
 
@@ -242,7 +237,6 @@ public class GestionTarjetasController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-
         try {
             log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idUsuario);
             AcTarjetas tarjeta = gestionTarjetasService.deleteCardForExternalUser(idUsuario, userLoggedIn);
@@ -269,7 +263,6 @@ public class GestionTarjetasController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasEmpleados(@PathVariable Integer idCiaEmpleado) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
 
         try {
             log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);
