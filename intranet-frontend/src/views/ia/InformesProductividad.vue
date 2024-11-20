@@ -228,20 +228,25 @@ export default {
         imputacionesActividadService.getProductivityReports(consulta)
           .then((response) => {
             this.productivityReports = response.data
-
             if (response.data.length === 0) {
               this.dialogLoadSpinner = false
-              this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)
+              this.gestionAvisos("warning", this.$t("tWarning"), this.$t("tNoDataFound"), false, false)
             }else{
               this.dialogLoadSpinner = false
             }
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)            
-          });
-
+            if (error.code == 'ECONNABORTED') {
+              this.gestionAvisos("warning", this.$t("tWarning"), this.$t("lTimeExceeded"), false, false)          
+            } else if(error.response != "undefined" && error.response.status != "undefined" && error.response.status == 504) {
+              this.gestionAvisos("error", this.$t("tError504"), this.$t("lError504Gateway"), false, false)            
+            } else {
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("lErrorAlert"), false, false)            
+            }
+        });
     },
+    
     toggleCheckbox () {      
       this.withActivity=this.$refs.componenteCabecera.withActivity
     },
