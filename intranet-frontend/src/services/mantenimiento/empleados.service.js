@@ -28,7 +28,8 @@ function getUserLoggedIn () {
     method: 'get',
     url: 'api/empleados/loggedIn',
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded'
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -38,7 +39,8 @@ function getInfoEmpleadoPorManager () {
     method: 'get',
     url: 'api/empleados/getInfoEmpleadosPorManager',
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded'
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -56,7 +58,8 @@ function  getAllEmployees (activos, userTextFilter, pageOptions, userLogged) {
       userLogged:userLogged,
     },
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded'
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -76,7 +79,8 @@ function  getSelectorEmpleados (params) {
       userLogged:params.userLogged
     },
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -94,9 +98,11 @@ function getEmployeesPlsMngsDirs(activos, userTextFilter, pageOptions,userLogged
       userLogged:userLogged,
     },
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
     }
   })
+
 }
 
 function getAllManagers (activeManagers,userLogged) {
@@ -108,7 +114,8 @@ function getAllManagers (activeManagers,userLogged) {
       userLogged:userLogged,
     },
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -122,7 +129,7 @@ function getEmployeesByIdPuesto (idPuesto,userLogged) {
       userLogged:userLogged,
     },
     headers: {
-      'Content-Type': 'application/json'
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -136,7 +143,7 @@ function getEmployeesByIdCia (idCia, userLogged) {
       userLogged:userLogged,
     },
     headers: {
-      'Content-Type': 'application/json'
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -146,7 +153,7 @@ function getEmployeesByIdPuestoTamSdm (userLogged) {
     method: 'get',
     url: '/api/empleados/puestoTamSdm',
     headers: {
-      'Content-Type': 'application/json'
+      Authorization: sessionStorage.getItem('token')
     },
     params: {
       userLogged:userLogged,
@@ -163,12 +170,13 @@ function getEmployeesByIdRol (idRol, userLogged) {
       userLogged:userLogged,
     },
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
 
-function newEmployee (empleado, userLogged) {
+function newEmployee (empleado,userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/empleados/new',
@@ -199,7 +207,8 @@ function newEmployee (empleado, userLogged) {
       esManager: empleado.esManager,
       idCiaManager: empleado.idCiaManager}),
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -214,7 +223,8 @@ function assignManagerToEmployee (idCiaEmpleado, idCiaManager, userLogged) {
       userLogged : userLogged,
     },
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -247,7 +257,8 @@ function updateEmployee (empleado, userLogged) {
       esManager: empleado.esManager,
       idCiaManager: empleado.idCiaManager}),
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
     },
     params: {
       userLogged:userLogged,
@@ -260,7 +271,8 @@ function bajaEmpleado (idCiaEmpleado, userLogged){
     method: 'delete',
     url: '/api/empleadosDeManager/bajaEmpleado/' + idCiaEmpleado,
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded'
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
     },
     params: {
       userLogged:userLogged,
@@ -278,7 +290,8 @@ function calculaDiasAPagar (idEmpleado, fechaBajaCia, userLogged){
       userLogged:userLogged,
     },
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded'
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
@@ -290,7 +303,8 @@ function exportEmpleadosManager (idManager, userLogged) {
     data: JSON.stringify(idManager),
     responseType: 'blob',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
     },
     params: {
       userLogged:userLogged,
@@ -304,7 +318,8 @@ function getAllEmpleadosByManager (idManager, userLogged) {
     url: '/api/empleadosDeManager',
     data:JSON.stringify(idManager),
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
     },
     params: {
       userLogged:userLogged,
@@ -318,7 +333,8 @@ function getCountEmpleadoAssigned2Manager(idCiaList, userLogged) {
     url: '/api/empleados/countEmpleadosAssigned2Manager',
     data: JSON.stringify(idCiaList),
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
     },
     params: {
       userLogged:userLogged,
@@ -363,7 +379,8 @@ function activateEmployee (empleado, userLogged) {
       idCiaEmpleado: empleado.idCiaEmpleado
      }),
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
     }
   })
 }
