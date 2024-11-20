@@ -209,7 +209,9 @@ function getProductivityReports(consult) {
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
-    }
+    },
+    //Timeout para solventar el error que aparece al hacer una consulta con un volumen grande de datos
+    timeout: 300000,
   })
 }
 
