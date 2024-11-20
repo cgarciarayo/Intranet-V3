@@ -2,8 +2,6 @@ package es.futurespace.intranet.service.mantenimiento.empleados;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
-import es.futurespace.intranet.entity.fichajes.AcTarjetas;
-import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
@@ -12,7 +10,6 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.fichajes.AcTipoProcedenciaRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
@@ -31,7 +28,6 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.EmpleadoConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.constants.TarjetasConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
@@ -42,7 +38,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -72,38 +67,30 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     private final AuthenticationFacade principal;
     private final EmpleadosRepository empleadosRepository;
+
     private final ProyectoRepository proyectoRepository;
     private final CalendarioVacacionesRepository calendarioVacacionesRepository;
+
     private final RolesService rolesService;
+
     private final EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
+
     private final ValidadoresRepository validadoresRepository;
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
+
     private final EquiposTrabajoRepository equiposTrabajoRepository;
+
     private final GestionTarjetasService gestionTarjetasService;
+
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
     private final VacacionesService vacacionesService;
+
     private final EmailService emailService;
     private final ProyectoService proyectoService;
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
-    private final AcTipoProcedenciaRepository acTipoProcedenciaRepository;
 
-    public EmpleadosServiceImpl(
-            AuthenticationFacade principal,
-            EmpleadosRepository empleadosRepository,
-            EmailService emailService,
-            RolesService rolesService,
-            EmpleadosPorManagerExcelView empleadosDeManagerExcelView,
-            SolicitudesVacacionesRepository solicitudesVacacionesRepository,
-            GestionTarjetasService gestionTarjetasService,
-            RolesEmpleadoRepository rolesEmpleadoRepository,
-            @Lazy ProyectoService proyectoService,
-            ProyectoRepository proyectoRepository,
-            CalendarioVacacionesRepository calendarioVacacionesRepository,
-            ValidadoresRepository validadoresRepository,
-            EquiposTrabajoRepository equiposTrabajoRepository,
-            @Lazy VacacionesService vacacionesService,
-            PeriodosVacacionesRepository periodosVacacionesRepository,
-            AcTipoProcedenciaRepository acTipoProcedenciaRepository) {
+
+    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, EmailService emailService, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, SolicitudesVacacionesRepository solicitudesVacacionesRepository, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository, ValidadoresRepository validadoresRepository, EquiposTrabajoRepository equiposTrabajoRepository, @Lazy VacacionesService vacacionesService, PeriodosVacacionesRepository periodosVacacionesRepository) {
         this.principal = principal;
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
@@ -119,7 +106,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         this.emailService=emailService;
         this.vacacionesService=vacacionesService;
         this.periodosVacacionesRepository = periodosVacacionesRepository;
-        this.acTipoProcedenciaRepository = acTipoProcedenciaRepository;
     }
 
     /**
@@ -151,7 +137,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 empleados = empleadosRepository.getAllEmployeesLimited();
             }
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
         return empleados;
@@ -195,122 +181,102 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     }
 
     /**
-     * Método para crear un nuevo empleado.
+     * Método para dar de alta un nuevo empleado y asignarle el rol por defecto "ROLE_USER"
      *
-     * Este método sigue los pasos necesarios para registrar un nuevo empleado en la base de datos,
-     * configurar sus datos, asignarle roles por defecto, gestionar su tarjeta de acceso y enviar notificaciones.
-     *
-     * @param empleado     Objeto con los datos del empleado a crear.
-     * @param userUidCia   ID del usuario que realiza la operación.
-     * @param userLoggedIn Nombre del usuario que realiza la operación.
-     * @return El empleado creado, o `null` si ya existe un empleado con el mismo ID.
-     * @throws IntranetException Si ocurre algún error durante el proceso, como fallos en la sincronización de tarjetas
-     *                           o validaciones fallidas.
+     * @param empleado     objeto con los datos del empleado
+     * @param userUidCia   idCia del usuario que realiza la petición
+     * @param userLoggedIn nombre de usuario que realiza la petición
+     * @return devuelve el empleado guardado
+     * @throws IntranetException excepción que salta cuando se validan los campos del empleado
      */
     @Transactional
     public EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException {
         try {
             Integer idCiaNuevoEmpleado = empleado.getIdCiaEmpleado();
+            // Comprueba que no exista previamente un empleado con ese idCia
+            boolean empleadoExiste = empleadosRepository.existsByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
-            // Validar si el empleado ya existe
-            if (empleadosRepository.existsByIdCiaEmpleado(idCiaNuevoEmpleado)) {
-                log.warn("El empleado con idCia {} ya existe. No se guardará.", idCiaNuevoEmpleado);
-                return null;
+            // Realiza la operación de guardado si el empleado no existe previamente
+            if (!empleadoExiste) {
+                // Valida que no haya nulos en los campos obligatorios
+                validateEmployee(empleado, EmpleadoConstants.CREATE, userLoggedIn);
+
+                // Añade el idCia del usuario que realiza el alta
+                empleado.setIdCiaUsuarioAlta(userUidCia);
+
+                // Comprueba que el manager existe
+                validateExistingManager(empleado.getIdCiaManager());
+
+                // Comprueba que el empleado no sea el manager de su manager
+                checkMangerOfManager(empleado);
+
+                //Comprueba que el correo sea extensión @futurespace.com/es
+                comprobarCorreo(empleado, userLoggedIn);
+
+                //Comprueba que no exista empleado con el mismo email que esté activo. Puede haber dos con mismo email si uno no está activo
+                isValidMail(empleado);
+
+                /* Comprueba si al nuevo empleado se le han incluido días de vacaciones y
+                 de ser así, se suman al contador "diasVacacionesTotal"
+                 */
+                Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente() != null ? empleado.getDiasVacacionesPresente() : 0;
+                Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado() != null ? empleado.getDiasVacacionesPasado() : 0;
+                Integer diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
+                if (diasVacacionesTotales > 0) {
+                    empleado.setDiasVacacionesTotal(diasVacacionesTotales);
+                } else {
+                    empleado.setDiasVacacionesTotal(0);
+                }
+                empleadosRepository.save(empleado);
+
+                if (empleado.getTarjeta() != null) {
+
+                    gestionTarjetasService.registerPermanentCardForEmployee(empleado, userLoggedIn, userUidCia);
+
+                    if (empleado.getIdOficina() == 1) {
+
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
+                    } else {
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
+                    }
+
+                    if (empleado.isAccesoCPD()) {
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(), userLoggedIn);
+                    }
+                    if (empleado.isAccesoAlmacen()) {
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLoggedIn);
+                    }
+                }
+                boolean empleadoCreado = empleadosRepository.existsByIdCiaEmpleado(idCiaNuevoEmpleado);
+
+                //Comprueba que el empleado se ha guardado.
+                if (empleadoCreado) {
+                    // Parámetros necesarios para asignarle el rol por defecto
+                    Integer idRoleRoleUser = 8;
+                    List<Integer> listaNuevoEmpleado = new ArrayList<>();
+                    listaNuevoEmpleado.add(idCiaNuevoEmpleado);
+
+                    // Le asigna el rol por defecto "ROLE_USER"
+                    rolesService.addRoleToEmpleados(idRoleRoleUser, listaNuevoEmpleado, userLoggedIn);
+                }
+                EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+                boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
+                if (diasVacacionesPasado > 0 && vacacionesPasadoNoCaducan){
+                    //Enviar correo a Empleado y Mánager
+                    emailService.avisoVacacionesNoCaducan(userLoggedIn,empleado,managerEmpleado);
+                }
+                log.info(LogConstants.LOG_INFO_CREATE_EMPLOYEE,USER_LOGGED);
             }
-
-            // Validar y preparar los datos del empleado
-            prepareEmployeeForCreation(empleado, userUidCia, userLoggedIn);
-
-            // Obtener nombre de procedencia
-            String procedenciaNombre = getProcedenciaNombre(empleado.getIdOficina());
-
-            // Configurar tarjeta y sincronizar con Raspberry Pi si aplica
-            if (empleado.getTarjeta() != null) {
-                synchronizeCardWithRaspberry(empleado, idCiaNuevoEmpleado, procedenciaNombre, userLoggedIn);
-            } else {
-                log.warn("El empleado no tiene una tarjeta asignada. Saltando creación de tarjeta.");
+            if(empleadoExiste == true) //Cuando el codigo introducido en el formulario ya existe para otro empleado, no se guardará en BBDD...
+            {
+                empleado = null; //...y se devolverá "null".
             }
-
-            // Calcular días de vacaciones totales
-            calculateVacationDays(empleado);
-
-            // Guardar empleado en la base de datos
-            empleadosRepository.save(empleado);
-
-            // Asignar rol por defecto al empleado
-            assignDefaultRoleToEmployee(empleado, userLoggedIn);
-
-            // Notificar si las vacaciones pasadas no caducan
-            notifyIfNonExpiringVacation(empleado, userLoggedIn);
-
-            log.info(LogConstants.LOG_INFO_CREATE_EMPLOYEE, userLoggedIn);
             return empleado;
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
-    }
-
-    private void prepareEmployeeForCreation(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException {
-        validateEmployee(empleado, EmpleadoConstants.CREATE, userLoggedIn);
-        empleado.setIdCiaUsuarioAlta(userUidCia);
-        validateExistingManager(empleado.getIdCiaManager());
-        checkMangerOfManager(empleado);
-        comprobarCorreo(empleado, userLoggedIn);
-        isValidMail(empleado);
-    }
-
-    private void synchronizeCardWithRaspberry(EmEmpleados empleado, Integer idCiaNuevoEmpleado, String procedenciaNombre, String userLoggedIn) throws IntranetException {
-        AcTarjetas acTarjetas = getAcTarjetas(empleado, idCiaNuevoEmpleado, procedenciaNombre);
-
-        AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
-        if (externalUserCard == null) {
-            throw new IntranetException("Error al crear la tarjeta externa para el empleado.");
-        }
-
-        ResponseEntity<String> raspberryResponse = gestionTarjetasService.addCard2RaspBerry(
-                idCiaNuevoEmpleado.toString(),
-                externalUserCard.getTarjeta(),
-                externalUserCard.getProcedencia(),
-                userLoggedIn
-        );
-
-        if (!raspberryResponse.getStatusCode().is2xxSuccessful()) {
-            throw new IntranetException("Error al sincronizar la tarjeta con la Raspberry Pi.");
-        }
-    }
-
-    private void calculateVacationDays(EmEmpleados empleado) {
-        Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente() != null ? empleado.getDiasVacacionesPresente() : 0;
-        Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado() != null ? empleado.getDiasVacacionesPasado() : 0;
-        empleado.setDiasVacacionesTotal(diasVacacionesPresente + diasVacacionesPasado);
-    }
-
-    private void assignDefaultRoleToEmployee(EmEmpleados empleado, String userLoggedIn) throws IntranetException {
-        Integer idRoleRoleUser = 8;
-        List<Integer> listaNuevoEmpleado = Collections.singletonList(empleado.getIdCiaEmpleado());
-        rolesService.addRoleToEmpleados(idRoleRoleUser, listaNuevoEmpleado, userLoggedIn);
-    }
-
-    private void notifyIfNonExpiringVacation(EmEmpleados empleado, String userLoggedIn) throws IntranetException, MessagingException {
-        if (empleado.isVacacionesPasadoNoCaducan()) {
-            EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-            emailService.avisoVacacionesNoCaducan(userLoggedIn, empleado, managerEmpleado);
-        }
-    }
-
-    private static AcTarjetas getAcTarjetas(EmEmpleados empleado, Integer idCiaNuevoEmpleado, String procedenciaNombre) {
-        AcTarjetas acTarjetas = new AcTarjetas();
-        acTarjetas.setIdCiaEmpleado(idCiaNuevoEmpleado);
-        acTarjetas.setDescripcion("");
-        acTarjetas.setProcedencia(procedenciaNombre);
-        acTarjetas.setTarjeta(empleado.getTarjeta());
-        acTarjetas.setTipoTarjeta(TarjetasConstants.TIPO_TARJETA_1);
-        acTarjetas.setAccesoCPD(empleado.isAccesoCPD());
-        acTarjetas.setAccesoAlmacen(empleado.isAccesoAlmacen());
-        acTarjetas.setFechaAltaTarjeta(empleado.getFechaAltaCia());
-        return acTarjetas;
     }
 
     /**
@@ -347,135 +313,205 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
             return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
 
     /**
-     * Método para actualizar los datos de un empleado existente.
+     * Método para actualizar los datos de un empleado
      *
-     * @param empleado     Objeto con los datos actualizados del empleado.
-     * @param userUidCia   ID del usuario que realiza la operación.
-     * @param userLoggedIn Nombre del usuario que realiza la operación.
-     * @return El empleado actualizado.
-     * @throws IntranetException Si ocurre algún error durante el proceso, como un empleado inexistente
-     *                           o fallos en la sincronización de tarjetas.
+     * @param empleado     Objeto con los datos a actualizar
+     * @param userUidCia   idCia del usuario que realiza la petición
+     * @param userLoggedIn nombre de usuario que realiza la petición
+     * @return devuelve el empleado actualizado
+     * @throws IntranetException excepción que se lanza en las validaciones de los campos de empleado
      */
     public EmEmpleados updateEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException {
         try {
+            // idCia del empleado que se va a actualizar
             Integer idCiaEmpleadoActualizado = empleado.getIdCiaEmpleado();
+            // Comprueba que el empleado a actualizar exista
+            boolean empleadoExiste = empleadosRepository.existsByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
-            // Validar existencia del empleado
-            EmEmpleados empleadoSinActualizar = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleadoActualizado)
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+            if (empleadoExiste) {
+                // Valida que no haya nulos en los campos obligatorios
+                validateEmployee(empleado, EmpleadoConstants.UPDATE, userLoggedIn);
 
-            validateEmployee(empleado, EmpleadoConstants.UPDATE, userLoggedIn);
-            validateExistingManager(empleado.getIdCiaManager());
-            checkMangerOfManager(empleado);
-            comprobarCorreo(empleado, userLoggedIn);
-            isValidMail(empleado);
+                // Comprueba que el manager existe
+                validateExistingManager(empleado.getIdCiaManager());
 
-            // Obtener datos de procedencia
-            String procedenciaNombre = getProcedenciaNombre(empleado.getIdOficina());
+                // Comprueba que el empleado no sea el manager de su manager
+                checkMangerOfManager(empleado);
 
-            // Actualizar datos principales del empleado
-            updateEmployeeMainData(empleado, empleadoSinActualizar, userUidCia);
+                //Comprueba que el correo sea extension @futurespace.com/es
+                comprobarCorreo(empleado, userLoggedIn);
 
-            // Actualizar tarjeta si es necesario
-            if (shouldUpdateCard(empleado, empleadoSinActualizar)) {
-                updateCard(empleado, procedenciaNombre, userLoggedIn);
+                //Comprueba si el email del empleado ya existe
+                isValidMail(empleado);
+
+                //Obtener el empleado sin actualizar para después conseguir el valor que tienen los días de vacaciones a pasado
+                EmEmpleados empleadoAntesDeActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+                // Guarda el valor actual de `diasVacacionesPasado`
+                Integer oldDiasVacacionesPasado = empleadoAntesDeActualizar.getDiasVacacionesPasado() != null
+                        ? empleadoAntesDeActualizar.getDiasVacacionesPasado() : 0;
+
+                /*************************************************************************************************
+                 * Modificación: variable con la que se comprueba si la tarjeta se ha cambiado en el formulario. *
+                 *************************************************************************************************/
+                Boolean actualizarTarjetaRaspberry = false;
+
+                String tarjeta = empleado.getTarjeta();
+                BigDecimal horasSemanales = empleado.getHorasSemanales();
+                Date fechaAltaCia = empleado.getFechaAltaCia();
+                Date fechaBajaCia = empleado.getFechaBajaCia();
+                String nombre = empleado.getNombre();
+                String primerApellido = empleado.getPrimerApellido();
+                String segundoApellido = empleado.getSegundoApellido();
+                String email = empleado.getEmail();
+                Integer idUnidadEjecucion = empleado.getIdUnidadEjecucion();
+                Integer idPuesto = empleado.getIdPuesto();
+                Integer idOficina = empleado.getIdOficina();
+                boolean excluidoNotificaciones = empleado.isExcluidoNotificaciones();
+                boolean esManager = empleado.isEsManager();
+                Integer idCiaManager = empleado.getIdCiaManager();
+                Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+                if(diasVacacionesPasado == null){
+                    diasVacacionesPasado = 0;
+                }
+                boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
+                Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
+                if(diasVacacionesPresente == null){
+                    diasVacacionesPresente = 0;
+                }
+                Integer diasSobreesfuerzo = empleado.getDiasSobreesfuerzo();
+                if(diasSobreesfuerzo == null){
+                    diasSobreesfuerzo = 0;
+                }
+                Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo();
+                if(diasVacacionesFuturo == null){
+                    diasVacacionesFuturo = 0;
+                }
+                boolean accesoCPD = empleado.isAccesoCPD();
+                boolean accesoAlmacen = empleado.isAccesoAlmacen();
+
+                EmEmpleados empleadoSinActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
+                Integer diasVacacionesTotales;
+
+                Integer diasVacionesPresentesSinActualizar = empleadoSinActualizar.getDiasVacacionesPresente() != null ? empleadoSinActualizar.getDiasVacacionesPresente() : 0;
+
+                if(diasVacionesPresentesSinActualizar.equals(diasVacacionesPresente)){
+                    diasVacacionesTotales  = 22;
+                }
+                else{
+                    diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
+
+                }
+
+                /******************************************************************************
+                 * Modificación: se comprueba si el número de la tarjeta para las RaspBerry   *
+                 * se ha cambiado en el formulario, y por tanto hay que actualizarla en       *
+                 * BBDD (if línea 399 e if línea 434). Se ha realizado esta modificación      *
+                 * porque siempre borraba y actualizaba los números de las tarjetas.          *
+                 ******************************************************************************/
+                if(empleadoSinActualizar.getTarjeta() != null) {
+                    if (!empleadoSinActualizar.getTarjeta().equals(empleado.getTarjeta())) //Solo borrará si se ha cambiado el número de la tarjeta.
+                    {
+                        actualizarTarjetaRaspberry = true;
+
+                        try {
+                            gestionTarjetasService.deleteCardForEmployee(empleadoSinActualizar.getIdCiaEmpleado(), userLoggedIn);
+
+                            if (empleado.getIdOficina() == 1) {
+                                gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
+                            } else {
+                                gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
+                            }
+
+                        } catch (Exception e) {
+                            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                        }
+
+                    }
+                }
+                List<PrEquiposTrabajo> equiposTrabajo = equiposTrabajoRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                for(PrEquiposTrabajo e: equiposTrabajo){
+                    e.setFechaFin(fechaBajaCia);
+                }
+
+
+                empleadosRepository.updateEmployeeEsManager(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen, horasSemanales,
+                        fechaAltaCia, fechaBajaCia, nombre, primerApellido, segundoApellido, idUnidadEjecucion, email, idPuesto, idOficina,
+                        excluidoNotificaciones, esManager, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan, diasVacacionesPresente,
+                        diasSobreesfuerzo, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
+                EmEmpleados managerEmpleado=empleadosRepository.findByIdCiaEmpleado(idCiaManager)
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+                //Se comprueba que se haya modificado el manager
+                if(!empleadoSinActualizar.getIdCiaManager().equals(idCiaManager)){
+                    //Enviar correo a Empleado y Mánager
+                    emailService.avisoManager(userLoggedIn,empleado,managerEmpleado);
+                }
+                //Enviar mail si se modifican las vaciones del año anterior y estaban a 0
+                if (oldDiasVacacionesPasado == 0 && diasVacacionesPasado > 0 && vacacionesPasadoNoCaducan){
+                    //Enviar correo a Empleado y Mánager
+                    emailService.avisoVacacionesNoCaducan(userLoggedIn,empleado,managerEmpleado);
+                }
+
+                if(actualizarTarjetaRaspberry == true) /*Solo actualizará si se ha borrado la antigua previamente.*/
+                {
+                    if (empleado.getTarjeta() != null) {
+
+                        if (empleado.getIdOficina() == 1) {
+
+                            gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
+                        } else {
+                            gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
+                        }
+
+                        gestionTarjetasService.registerPermanentCardForEmployee(empleado, userLoggedIn, userUidCia);
+
+                        if (empleado.isAccesoCPD()) {
+                            gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(), userLoggedIn);
+                        }
+                        if (empleado.isAccesoAlmacen()) {
+                            gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLoggedIn);
+                        }
+                    }
+                }
+
+                log.info(EmpleadoConstants.EMPLEADOS_INFO);
             }
-
-            // Enviar notificaciones si aplica
-            sendNotificationsIfNeeded(empleado, empleadoSinActualizar, userLoggedIn);
-
-            log.info(EmpleadoConstants.EMPLEADOS_INFO);
             return empleado;
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
 
-    private String getProcedenciaNombre(Integer procedenciaId) throws IntranetException {
-        AcTipoProcedencia procedenciaEntity = acTipoProcedenciaRepository.findByIdProcedencia(procedenciaId);
-        if (procedenciaEntity == null) {
-            throw new IntranetException("Procedencia no encontrada para el ID: " + procedenciaId);
-        }
-        return procedenciaEntity.getNombre();
-    }
-
-    private void updateEmployeeMainData(EmEmpleados empleado, EmEmpleados empleadoSinActualizar, Integer userUidCia) {
-        Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente() != null ? empleado.getDiasVacacionesPresente() : 0;
-        Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado() != null ? empleado.getDiasVacacionesPasado() : 0;
-        empleado.setDiasVacacionesTotal(diasVacacionesPresente + diasVacacionesPasado);
-
-        empleadosRepository.updateEmployeeEsManager(
-                empleado.getIdCiaEmpleado(),
-                empleado.getTarjeta(),
-                empleado.isAccesoCPD(),
-                empleado.isAccesoAlmacen(),
-                empleado.getHorasSemanales(),
-                empleado.getFechaAltaCia(),
-                empleado.getFechaBajaCia(),
-                empleado.getNombre(),
-                empleado.getPrimerApellido(),
-                empleado.getSegundoApellido(),
-                empleado.getIdUnidadEjecucion(),
-                empleado.getEmail(),
-                empleado.getIdPuesto(),
-                empleado.getIdOficina(),
-                empleado.isExcluidoNotificaciones(),
-                empleado.isEsManager(),
-                empleado.getIdCiaManager(),
-                diasVacacionesPasado,
-                empleado.isVacacionesPasadoNoCaducan(),
-                diasVacacionesPresente,
-                empleado.getDiasSobreesfuerzo() != null ? empleado.getDiasSobreesfuerzo() : 0,
-                empleado.getDiasVacacionesFuturo() != null ? empleado.getDiasVacacionesFuturo() : 0,
-                empleado.getDiasVacacionesTotal(),
-                userUidCia
-        );
-    }
-
-    private boolean shouldUpdateCard(EmEmpleados empleado, EmEmpleados empleadoSinActualizar) {
-        return empleadoSinActualizar.getTarjeta() != null &&
-                !empleadoSinActualizar.getTarjeta().equals(empleado.getTarjeta());
-    }
-
-    private void updateCard(EmEmpleados empleado, String procedenciaNombre, String userLoggedIn) throws IntranetException {
-        gestionTarjetasService.deleteCardForEmployee(empleado.getIdCiaEmpleado(), userLoggedIn);
-
-        AcTarjetas acTarjetas = getAcTarjetas(empleado, empleado.getIdCiaEmpleado(), procedenciaNombre);
-        AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
-
-        if (externalUserCard == null) {
-            throw new IntranetException("Error al crear la tarjeta externa para el empleado.");
-        }
-
-        gestionTarjetasService.addCard2RaspBerry(
-                empleado.getIdCiaEmpleado().toString(),
-                externalUserCard.getTarjeta(),
-                externalUserCard.getProcedencia(),
-                userLoggedIn
-        );
-    }
-
-    private void sendNotificationsIfNeeded(EmEmpleados empleado, EmEmpleados empleadoSinActualizar, String userLoggedIn) throws IntranetException, MessagingException {
-        if (!empleadoSinActualizar.getIdCiaManager().equals(empleado.getIdCiaManager())) {
-            EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-            emailService.avisoManager(userLoggedIn, empleado, managerEmpleado);
-        }
-
-        if (empleado.isVacacionesPasadoNoCaducan() && empleado.getDiasVacacionesPasado() > 0) {
-            EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-            emailService.avisoVacacionesNoCaducan(userLoggedIn, empleado, managerEmpleado);
-        }
-    }
-
+//
+//    public Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException {
+//        try {
+//            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(id)
+//                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+//            if (empleado == null) {
+//                log.error(LOG_EMPLEADO_IDCIA_NOT_FOUND, userLoggedIn, id, IntranetException.class.getSimpleName());
+//                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+//            }
+//            empleado.setFechaBajaCia(new Date(System.currentTimeMillis()));
+//            empleado.setFechaBaja(new Date(System.currentTimeMillis()));
+//            empleadosRepository.save(empleado);
+//            log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
+//
+//
+//        } catch (Exception e) {
+//            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+//            throw e;
+//        }
+//        return 0;
+//    }
 
     private int[] calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado,Date fechaBajaCia) throws MessagingException, IntranetException {
         log.info("EmpleadoResource - calculoVacacionesPagarEmpleadoBaja -Empleado {} - Se comienza el calculo de los dias de vaciones a pagar", empleado.getIdCiaEmpleado());
@@ -630,7 +666,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return managers.stream().map(m -> EmpleadosUtil.generarEmpleadosDTO(m)).collect(Collectors.toList());
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -659,10 +695,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             return countEmployees;
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
+
 
     /**
      * devuelve todos los empleados de los manager seleccionados, y en caso de no seleccionar niguno, de vuelve
@@ -709,7 +746,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
             return mapEmpleados;
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -739,7 +776,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
             return empleadosFinal;
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -756,10 +793,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         try {
             return empleadosRepository.getEmployeesByRTList(idRTList);
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+
     }
+
 
     /**
      * Método que crea el excel para descargar con todos los empleados por manager
@@ -793,7 +832,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"empleadosPorManager.xlsx\"");
             return new ModelAndView(empleadosDeManagerExcelView, mapa);
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
@@ -850,7 +889,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -993,7 +1032,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleadosRepository.getAllRts(idCiaRtsByRol);
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -1017,7 +1056,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleadosRepository.getAllRcs(idCiaRcsByRol);
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -1079,10 +1118,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             //Obtener los empleados que pueden ser asignados al manager seleccionado
         } else if (originView.equals(EmpleadoConstants.EMPLEADOS_MANAGER) && idCiaEmpleado != null) {
+
             List<EmEmpleados> empleadosQuePuedenSerManager = getEmpleadosQuePuedenSerManager(idCiaEmpleado, activos, userTextFilter);
             final int start = (int) page.getOffset();
             final int end = Math.min((start + page.getPageSize()), empleadosQuePuedenSerManager.size());
             emEmpleados = new PageImpl<>(empleadosQuePuedenSerManager.subList(start, end), page, empleadosQuePuedenSerManager.size());
+
         }
         //En caso de combinación de roles todos los empleados
         else {
@@ -1090,6 +1131,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
         return new PageImpl<>(emEmpleados.getContent().stream().map(EmpleadosUtil::generarEmpleadoManagerSelectorDTO).collect(Collectors.toList()), page, emEmpleados.getTotalElements());
+
+
+
     }
 
     public Page<EmEmpleados> getEmpleadosPorRT(String userTextFilter, Pageable page, Integer idCiaEmpleadoLogueado, boolean activos) {
@@ -1303,7 +1347,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 //This line is to check if there is a StackOverFlowError
                 manager2Check.toString();
             } catch (StackOverflowError e) {
-                log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+                log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
                 throw new IntranetException(ErroresEnum.MANAGER_STACK_OVERFLOW);
 
             }
@@ -1318,7 +1362,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 }
             }
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
@@ -1343,7 +1387,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
             return empleados.stream().map(e -> EmpleadosUtil.generarEmpleadosDTO(e)).collect(Collectors.toList());
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
@@ -1387,8 +1431,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
     }
-    
     ///////////////////////////////////////////////CHECKS DE PERMISOS ////////////////////////////////////////////////////////
+
     /**
      * Método para comprobar si el usuario tiene rol de validador
      **/
@@ -1422,7 +1466,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         try{
             empleadosRepository.activeEmpleado(idCiaEmpleado);
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
 
@@ -1444,4 +1488,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         }
     }
+
+
 }
