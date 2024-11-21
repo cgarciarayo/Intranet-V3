@@ -41,7 +41,7 @@ public class SolicitudesControllerTest {
         try {
             Mockito.when(solicitudesService.getSolicitudesSobreesfuerzoPendienteValidar())
                     .thenReturn(emDiasSobreesfuerzoList);
-            response = solicitudesController.getSolicitudesSobreesfuerzoValidacion();
+            response = solicitudesController.getSolicitudesSobreesfuerzoValidacion(0);
 
         } catch (IntranetException e) {
             Assertions.fail();
@@ -67,11 +67,11 @@ public class SolicitudesControllerTest {
                     .thenReturn(solicitudesSobreesfuerzoValidacion);
 
             response = solicitudesController.getSolicitudesSobreesfuerzoConsulta(
-                    ogirinViewManager, page, StringUtils.EMPTY);
+                    ogirinViewManager, page, StringUtils.EMPTY,0);
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
 
             response = solicitudesController.getSolicitudesSobreesfuerzoConsulta(
-                    ogirinViewAdministracion, page, StringUtils.EMPTY);
+                    ogirinViewAdministracion, page, StringUtils.EMPTY,0);
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
             Assertions.fail();
@@ -87,7 +87,7 @@ public class SolicitudesControllerTest {
             Mockito.doNothing().when(solicitudesService).validarSolicitudSobreesfuerzo(Mockito.any(),
                     Mockito.any());
             response = solicitudesController.setSolicitudSobreesfuerzoValidacion(new EmDiasSobreesfuerzo(),
-                    StringUtils.EMPTY);
+                    StringUtils.EMPTY,0);
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (Exception e) {
             Assertions.fail();
@@ -103,7 +103,7 @@ public class SolicitudesControllerTest {
 
         try {
             Mockito.doNothing().when(solicitudesService).saveSolicitudSobreesfuerzo(Mockito.any());
-            response = solicitudesController.saveSobreesfuerzo(solicitudSobreesfuerzo);
+            response = solicitudesController.saveSobreesfuerzo(solicitudSobreesfuerzo,0);
         } catch (IntranetException | MessagingException e) {
             Assertions.fail();
         }

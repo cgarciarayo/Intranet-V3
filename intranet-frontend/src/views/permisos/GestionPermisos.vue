@@ -365,8 +365,9 @@ export default {
         if (result.isConfirmed) {
           this.message = this.$t("lActivatingPermission");
           this.activeSpinner();
+          let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
           permisosService
-            .activatePermission(item.idTipoPermiso)
+            .activatePermission(item.idTipoPermiso,userLogged)
             .then(() => {
               this.getPermissions();
               this.gestionAvisos(
@@ -445,11 +446,12 @@ export default {
       });
     },
     getPermissions() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
       this.permissions = [];
       permisosService
-        .getAllPermissions()
+        .getAllPermissions(userLogged)
         .then((response) => {
           if (this.filterActive) {
             this.permissions = response.data.filter(
@@ -502,9 +504,9 @@ export default {
       this.editedItem.idActividad = this.activities.filter(
         (e) => e.nombre === editedItem.idActividad
       )[0].idTipoActividad;
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       permisosService
-        .addPermission(this.editedItem)
+        .addPermission(this.editedItem,userLogged)
         .then(() => {
           this.getPermissions();
           this.editedItem = Object.assign({}, this.defaultPermission);
@@ -532,7 +534,7 @@ export default {
         });
     },
     updatePermission(editedItem) {
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.editedItem.idActividad = this.activities.filter(
         (e) => e.nombre === editedItem.idActividad
       )[0].idTipoActividad;
@@ -540,7 +542,7 @@ export default {
       this.activeSpinner();
       this.editedItem = editedItem;
       permisosService
-        .updatePermission(this.editedItem)
+        .updatePermission(this.editedItem,userLogged)
         .then(() => {
           this.getPermissions();
           this.editedItem = Object.assign({}, this.defaultPermission);
@@ -573,8 +575,9 @@ export default {
       );
     },
     deletePermission(item) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       permisosService
-        .deletePermission(item.idTipoPermiso)
+        .deletePermission(item.idTipoPermiso,userLogged)
         .then(() => {
           this.getPermissions();
           if (item.enUso) {
@@ -615,8 +618,9 @@ export default {
       );
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if (result.isConfirmed) {
+          let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado 
         permisosService
-          .bajaPermission(item.idTipoPermiso)
+          .bajaPermission(item.idTipoPermiso,userLogged)
           .then(() => {
             this.getPermissions();
             if (item.enUso) {

@@ -41,9 +41,13 @@ public class PermisosController {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     @GetMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<TipoPermisoDTO>> getPermisos() throws IntranetException {
+    public ResponseEntity<List<TipoPermisoDTO>> getPermisos(@RequestParam Integer userLoggedSecure) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_PERMISOS,userLogged,RequestMethod.GET);
             List<TipoPermisoDTO> permisos = permisosService.getAllPermisos();
@@ -65,9 +69,13 @@ public class PermisosController {
      *                           ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
     @PostMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public  ResponseEntity<String>  createPermiso(@RequestBody TipoPermisoDTO permiso) throws IntranetException {
+    public  ResponseEntity<String>  createPermiso(@RequestBody TipoPermisoDTO permiso,@RequestParam Integer userLoggedSecure) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_CREATE_PERMISO,userLogged,RequestMethod.POST,
                     permiso.getNombre());
@@ -88,9 +96,13 @@ public class PermisosController {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> updatePermiso(@RequestBody TipoPermisoDTO permiso) throws IntranetException {
+    public ResponseEntity<String> updatePermiso(@RequestBody TipoPermisoDTO permiso,@RequestParam Integer userLoggedSecure) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_UPDATE_PERMISO,userLogged,RequestMethod.PUT,
                     permiso.getIdTipoPermiso());
@@ -110,9 +122,13 @@ public class PermisosController {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_BORRARPERMISOID_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> deletePermiso(@PathVariable Integer id) throws IntranetException{
+    public ResponseEntity<String> deletePermiso(@PathVariable Integer id,@RequestParam Integer userLoggedSecure) throws IntranetException{
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try{
             log.info(LogConstants.LOG_DELETE_PERMISO, userLogged,RequestMethod.PUT,
                     id);
@@ -131,9 +147,13 @@ public class PermisosController {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_BAJAPERMISOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> bajaPermiso(@PathVariable Integer id) throws IntranetException {
+    public ResponseEntity<String> bajaPermiso(@PathVariable Integer id,@RequestParam Integer userLoggedSecure) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try{
             log.info(LogConstants.LOG_BAJA_PERMISO,userLogged,RequestMethod.PUT,
                     id);
@@ -153,9 +173,13 @@ public class PermisosController {
      * @throws IntranetException Excepción controlada de tipo IntranetException
      */
     @PutMapping(value = ApiConstants.PERMISOSCONTROLLER_ACTIVAR_PERMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> activarPermiso(@PathVariable Integer id) throws IntranetException {
+    public ResponseEntity<String> activarPermiso(@PathVariable Integer id,@RequestParam Integer userLoggedSecure) throws IntranetException {
         //Se comprueba que el usuario esta logged
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try{
             log.info(LogConstants.LOG_ACTIVAR_PERMISO,userLogged,RequestMethod.PUT,id);
             permisosService.activarPermiso(id);

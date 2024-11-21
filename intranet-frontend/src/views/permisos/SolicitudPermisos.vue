@@ -1160,8 +1160,9 @@ export default {
       this.message = this.$t("lPerformingSearch");
       this.activeSpinner();
       this.permissions = [];
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       permisosService
-        .getAllPermissions()
+        .getAllPermissions(userLogged)
         .then((response) => {
           this.permissions = response.data.filter(
             (item) => item.fechaBaja === null
