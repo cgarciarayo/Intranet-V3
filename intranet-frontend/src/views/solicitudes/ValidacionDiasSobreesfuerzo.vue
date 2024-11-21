@@ -317,9 +317,9 @@ export default {
     getSolicitudSobreesfuerzoEstadoValidacion() {
       this.activarSpinner();
       this.messageLoadSpinner = this.$t("lPerformingSearch");
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       solicitudesService
-          .retrieveSolicitudSobreesfuerzoEstadoValidadas()
+          .retrieveSolicitudSobreesfuerzoEstadoValidadas(userLogged)
           .then((response) => {
               this.estadoValidadas = response.data
                   .map((solicitud) => {
@@ -346,9 +346,9 @@ export default {
       // Activamos el LoadSpinner
       this.activarSpinner();
       this.messageLoadSpinner = this.$t("lPerformingSearch");
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       solicitudesService
-          .retrieveSolicitudesSobreesfuerzoValidacion()
+          .retrieveSolicitudesSobreesfuerzoValidacion(userLogged)
           .then((response) => {
               // Ordenar la respuesta por fechaAlta de forma descendente
               this.validacion = response.data.sort((a, b) => new Date(b.fechaAlta) - new Date(a.fechaAlta));
@@ -385,8 +385,9 @@ export default {
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo) {
       this.activarSpinner();
       this.buttonYesOrNo = false;
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       solicitudesService
-        .validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo)
+        .validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo, userLogged)
         .then(() => {
           this.desactivarSpinner();
           if (idEstado === 2) {

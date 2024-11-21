@@ -132,8 +132,8 @@ export default {
 
       if (showSpinner) this.activarSpinner();
       this.message = this.$t('lPerformingSearch');
-      
-      solicitudesService.retrieveSolicitudesSobreesfuerzoConsulta(this.$route.params.originView, pageOptions, this.search)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      solicitudesService.retrieveSolicitudesSobreesfuerzoConsulta(this.$route.params.originView, pageOptions, this.search,userLogged)
           .then((response) => {
               // Ordenar de forma descendente para que el más reciente aparezca primero
               this.validacion = response.data.content.sort((a, b) => new Date(b.fechaAlta) - new Date(a.fechaAlta));
@@ -158,7 +158,8 @@ export default {
       this.buttonYesOrNo = false
       this.message = this.$t('lPerformingOperation')
       this.activarSpinner()
-      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo, userLogged)
           .then(() => {
             this.desactivarSpinner()
             this.gestionAvisos('success', this.$t('tOkAlert'), idEstado === 3 ? this.$t('lRejectAlert') : this.$t('lValidationAlert'), false, false)

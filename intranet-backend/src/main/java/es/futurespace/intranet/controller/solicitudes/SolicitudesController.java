@@ -38,9 +38,13 @@ public class SolicitudesController {
      * @throws IntranetException
      */
     @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERVALIDADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudSobreesfuerzoEstadoValidadas() throws IntranetException {
+    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudSobreesfuerzoEstadoValidadas(@RequestParam Integer userLogged) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTSTATEVALIDATION, userLoggedIn, RequestMethod.GET);
             List<EmDiasSobreesfuerzo> solicitudSobreesfuerzoValidadas = solicitudesService.getSolicitudesSobreesfuerzoValidadas();
@@ -52,10 +56,14 @@ public class SolicitudesController {
     }
 
     @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoValidacion() throws IntranetException {
+    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoValidacion(@RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION, userLoggedIn, RequestMethod.GET);
             List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getSolicitudesSobreesfuerzoPendienteValidar();
@@ -69,10 +77,15 @@ public class SolicitudesController {
     @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsulta(@PathVariable String originView,
                                                                                          Pageable pageable,
-                                                                                         String textFilter) throws IntranetException {
+                                                                                         String textFilter,
+                                                                                         @RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             if (textFilter == null) {
                 textFilter = StringUtils.EMPTY;
@@ -101,10 +114,14 @@ public class SolicitudesController {
      * Actualiza el estado de la solicitud tras validacion de admin o rechazo del manager
      **/
     @PutMapping(value = ApiConstants.SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmDomiciliosEmpleado> setSolicitudSobreesfuerzoValidacion(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo, @RequestParam(required = false) String motivoRechazo) throws IntranetException {
+    public ResponseEntity<EmDomiciliosEmpleado> setSolicitudSobreesfuerzoValidacion(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo, @RequestParam(required = false) String motivoRechazo,@RequestParam Integer userLogged) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             if (motivoRechazo == null) {
                 motivoRechazo = StringUtils.EMPTY;
@@ -129,11 +146,15 @@ public class SolicitudesController {
      * @throws IntranetException IntranetException
      */
     @PostMapping(value = ApiConstants.SOLICITUDESCONTROLLER_CREAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo)
+    public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo,@RequestParam Integer userLogged)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION, userLoggedIn, RequestMethod.POST);
 

@@ -103,11 +103,11 @@ export default {
 
       this.message = this.$t('lPerformingOperation')
       this.activarSpinner()
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       for (let empleado of this.selectedEmpl) {
         this.sobreesfuerzo.idCiaEmpleado = empleado.idCiaEmpleado;
         this.sobreesfuerzo.idCiaSolicitor = this.userLoggedInIdCia;
-        solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1)
+        solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1,userLogged)
             .then(() => {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'), false, false)
               this.sobreesfuerzo.numeroDias = ''

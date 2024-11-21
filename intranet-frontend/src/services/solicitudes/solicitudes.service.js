@@ -8,10 +8,13 @@ export const solicitudesService = {
     solicitudDiasSobreesfuerzoSave,
 }
 
-function retrieveSolicitudesSobreesfuerzoValidacion() {
+function retrieveSolicitudesSobreesfuerzoValidacion(userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/solicitudes/sobreesfuerzo/validacion',
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -19,10 +22,13 @@ function retrieveSolicitudesSobreesfuerzoValidacion() {
     })
 }
 
-function retrieveSolicitudSobreesfuerzoEstadoValidadas() {
+function retrieveSolicitudSobreesfuerzoEstadoValidadas(userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/solicitudes/sobreesfuerzo/estadoValidadas',
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -30,7 +36,7 @@ function retrieveSolicitudSobreesfuerzoEstadoValidadas() {
     })
 }
 
-function retrieveSolicitudesSobreesfuerzoConsulta (originView, pageOptions, textFilter) {
+function retrieveSolicitudesSobreesfuerzoConsulta (originView, pageOptions, textFilter, userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/solicitudes/sobreesfuerzo/consulta/' + originView,
@@ -38,6 +44,7 @@ function retrieveSolicitudesSobreesfuerzoConsulta (originView, pageOptions, text
             page:pageOptions.page,
             size:pageOptions.itemsPerPage,
             sort:pageOptions.sorting,
+            userLogged:userLogged,
             textFilter: textFilter
         },
         headers: {
@@ -45,7 +52,7 @@ function retrieveSolicitudesSobreesfuerzoConsulta (originView, pageOptions, text
         }
     })
   }
-function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
+function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado, userLogged) {
     return AXIOS({
         method: 'post',
         url: '/api/solicitudes/sobreesfuerzo/save',
@@ -61,6 +68,9 @@ function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
             fechaModi: sobreesfuezo.fechaModi,
             idCiaUsuarioModi: sobreesfuezo.idCiaUsuarioModi,
         }),
+        params: {
+            userLogged:userLogged,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -69,7 +79,7 @@ function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
 
 }
 
-function validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo) {
+function validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo, userLogged) {
     return AXIOS({
         method: 'put',
         url: '/api/solicitudes/sobreesfuerzo/validacion',
@@ -84,7 +94,10 @@ function validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo) {
             fechaModi: solicitud.fechaModi,
             idCiaUsuarioModi: solicitud.idCiaUsuarioModi,
         }),
-        params: {motivoRechazo: motivoRechazo},
+        params: {
+            userLogged:userLogged,
+            motivoRechazo: motivoRechazo
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
