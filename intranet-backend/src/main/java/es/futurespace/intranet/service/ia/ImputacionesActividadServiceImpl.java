@@ -487,7 +487,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 iaImputacionesProyectosDTO.setEstadoImputacion(imputacionProyecto.getEstadoImputacion());
                 iaImputacionesProyectosDTO.setProyecto(proyectosRepository.findByIDProyecto(imputacionProyecto.getIdProyecto()));
                 iaImputacionesProyectosDTO.setHoras(imputacionesHorasRepository.obtenerNumeroHorasImputadasPorImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
-                iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
+
+
+                if(iaImputacionesProyectosDTO.getActividad().getIdTipoActividad() != 1){
+                    iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
+                }
 
                 //Transformación de IAS antiguas o incompletas a un ArrayList con las siete posiciones
                 //de la semana que se van a mostrar en el Front
@@ -497,7 +501,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 Collections.reverse(getHorasReverse);
                 List<String> iaHoras = imputacionesHorasRepository.obtenerFechasIaImputacionesHoras(fechaInicio, fechaFin, iaImputacionesProyectosDTO.getActividad().getIdTipoActividad(), idCiaEmpleado, imputacionProyecto.getIdProyecto());
 
-                for(int i=0; i<iaHoras.size();i++){
+                //Set<String> set = new HashSet<>(iaHoras);
+
+                //Creación de lista con horas únicas para vacaciones de días sueltos.
+                ArrayList<String> iaHorasUnicas = iaHoras.stream().distinct().collect(Collectors.toCollection(ArrayList::new));
+
+
+                for(int i=0; i<iaHorasUnicas.size();i++){
                     String[] horasSplit = iaHoras.get(i).split("/");
 
                     int anio = Integer.parseInt(horasSplit[2]);
@@ -828,6 +838,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 List<Integer> posHorasImputadas = new ArrayList<>(Collections.nCopies(7,0));
                 int pos = 0;
                 for(Float h : imp.getHoras()){
+
+                    h = (h==null) ? 0.0f : h; //Estoy comprobando si el valor llega nulo para evitar errores.
+
                     if(h > 0.0f){
                         horas.add(h);
                         posHorasImputadas.set(pos, 1);
