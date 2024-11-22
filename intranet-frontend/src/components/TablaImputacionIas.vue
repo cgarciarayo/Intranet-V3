@@ -80,7 +80,7 @@
                 <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
                 <v-text-field placeholder="0" v-model="item.L.hora" min="0" dense solo flat background-color="transparent"
                   @input="valueOr0(item);sumaFila(item); checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L.hora)"
-                  @blur="checkMultipleOfHalf(item)"
+                  @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : 0" @blur="checkMultipleOfHalf(item)"
                   :disabled="item.L.deshabilitado">
 
                 </v-text-field>
@@ -102,7 +102,7 @@
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                   v-model="item.M.hora" :class="item.mClass" min="0" dense solo flat background-color="transparent"
                   @keypress="onlyForCurrency($event, item.M.hora)"
-                  @blur="checkMultipleOfHalf(item)"
+                  @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : 0" @blur="checkMultipleOfHalf(item)"
                   :disabled="item.M.deshabilitado">
                 </v-text-field>
               </td>
@@ -121,6 +121,7 @@
               }">
                 <v-subheader>{{ $t('hDays.Wednesday') }}</v-subheader>
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
+                  @focus="item.X.hora = item.X.hora > 0 ? item.X.hora : 0"
                   @keypress="onlyForCurrency($event, item.X.hora)" v-model="item.X.hora"
                   :class="item.xClass" min="0" dense solo flat background-color="transparent" value="0"
                   @blur="checkMultipleOfHalf(item)"
@@ -142,6 +143,7 @@
               }">
                 <v-subheader>{{ $t('hDays.Thursday') }}</v-subheader>
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
+                  @focus="item.J.hora = item.J.hora > 0 ? item.J.hora : 0"
                   @keypress="onlyForCurrency($event, item.J.hora)" v-model="item.J.hora"
                   :class="item.jClass" min="0" dense solo flat background-color="transparent" value="0" align="center"
                   @blur="checkMultipleOfHalf(item)"
@@ -163,6 +165,7 @@
               }">
                 <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
+                  @focus="item.V.hora = item.V.hora > 0 ? item.V.hora : 0"
                   @keypress="onlyForCurrency($event, item.V.hora)" v-model="item.V.hora"
                   :class="item.vClass" min="0" dense solo flat background-color="transparent" value="0" align="center"
                   @blur="checkMultipleOfHalf(item)"
@@ -182,6 +185,7 @@
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
                   <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
+                    @focus="item.S.hora = item.S.hora > 0 ? item.S.hora : 0"
                     @keypress="onlyForCurrency($event, item.S.hora)" v-model="item.S.hora"
                     :class="item.sClass" min="0" dense solo flat background-color="transparent" value="0"
                     @blur="checkMultipleOfHalf(item)"
@@ -201,6 +205,7 @@
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
                   <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
+                    @focus="item.D.hora = item.D.hora > 0 ? item.D.hora : 0"
                     @keypress="onlyForCurrency($event, item.D.hora)" v-model="item.D.hora"
                     :class="item.dClass" background-color="transparent" min="0" dense solo flat value="0"
                     @blur="checkMultipleOfHalf(item)"
@@ -216,7 +221,7 @@
                   $t('hTotal')
                 }}
                 </v-subheader>
-                <v-text-field v-model="item.sumaFila" style="color: blue;" class="font-weight-bold" readonly dense solo flat
+                <v-text-field v-model="item.sumaFila" class="font-weight-bold" readonly dense solo flat
                   background-color="transparent">
                 </v-text-field>
               </td>
@@ -248,38 +253,31 @@
             <v-data-table id="total-day-table" :class="isDark ? 'td-dark-total' : 'td-light-total'" :headers="subheaders"
               :items="totales" hide-default-footer hide-default-header>
               <template v-slot:[`item.L`]="{ item }">
-                <v-text-field v-model="item.L" :class="{ 'text-red': parseFloat(item.L.replace(',', '.')) > 24 }"
-                   readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.L" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.M`]="{ item }">
-                <v-text-field v-model="item.M" :class="{ 'text-red': parseFloat(item.M.replace(',', '.')) > 24 }"
-                 readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.M" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.X`]="{ item }">
-                <v-text-field v-model="item.X" :class="{ 'text-red': parseFloat(item.X.replace(',', '.')) > 24 }"
-                readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.X" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.J`]="{ item }">
-                <v-text-field v-model="item.J" :class="{ 'text-red': parseFloat(item.J.replace(',', '.')) > 24 }"
-                readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.J" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.V`]="{ item }">
-                <v-text-field v-model="item.V" :class="{ 'text-red': parseFloat(item.V.replace(',', '.')) > 24 }"
-                readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.V" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.S`]="{ item }">
-                <v-text-field v-model="item.S" :class="{ 'text-red': parseFloat(item.S.replace(',', '.')) > 24 }"
-                readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.S" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.D`]="{ item }">
-                <v-text-field v-model="item.D" :class="{ 'text-red': parseFloat(item.D.replace(',', '.')) > 24 }"
-                readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.D" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.sumaFila`]="{ item }">
@@ -789,7 +787,7 @@ export default {
         }
         suma += parseFloat("" + item.dias[0].L.hora.toString().replace(",", ".")) || 0
         if (suma > 24) {
-          //item.dias[0].L.hora = 0
+          item.dias[0].L.hora = 0
           this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
@@ -804,7 +802,7 @@ export default {
         }
         suma += parseFloat(item.dias[0].M.hora.toString().replace(",", ".")) || 0
         if (suma > 24) {
-          //item.dias[0].M.hora = 0
+          item.dias[0].M.hora = 0
           this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
@@ -818,7 +816,7 @@ export default {
         }
         suma += parseFloat(item.dias[0].X.hora.toString().replace(",", ".")) || 0
         if (suma > 24) {
-          //item.dias[0].X.hora = 0
+          item.dias[0].X.hora = 0
           this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
@@ -832,7 +830,7 @@ export default {
         }
         suma += parseFloat(item.dias[0].J.hora.toString().replace(",", ".")) || 0
         if (suma > 24) {
-          //item.dias[0].J.hora = 0
+          item.dias[0].J.hora = 0
           this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
@@ -846,7 +844,7 @@ export default {
         }
         suma += parseFloat(item.dias[0].V.hora.toString().replace(",", ".")) || 0
         if (suma > 24) {
-          //item.dias[0].V.hora = 0
+          item.dias[0].V.hora = 0
           this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })
@@ -860,7 +858,7 @@ export default {
         }
         suma += parseFloat(item.dias[0].S.hora.toString().replace(",", ".")) || 0
         if (suma > 24) {
-          //item.dias[0].S.hora = 0
+          item.dias[0].S.hora = 0
           this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
         }
       })

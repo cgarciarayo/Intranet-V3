@@ -1403,15 +1403,11 @@ export default {
     },
     changeWeekIA(actual) {
       if (actual) {
-        this.$router.go(0);
-        //window.location.reload(); //Genera el mismo efecto que this.$router.go(0), pero recarga toda la página
-        /*
         this.goCurrentWeek();
         this.rowsBeginning = [];
         this.rows = [];
         this.message = this.$t("lOnlyLoading");
         this.activaSpinner();
-        
         imputacionesActividadService
           .getIAPorSemana(
             this.fechaInicio,
@@ -1427,6 +1423,7 @@ export default {
               this.rowsBeginning.push(
                 JSON.parse(JSON.stringify({ ...this.proyecto0 }))
               );
+              this.getIAsVacacionesPendientes(this.fechaInicio, this.fechaFin);
               this.getIAsPermisosPendientes(this.fechaInicio, this.fechaFin);
             } else {
               resultIA.data.imputacionesProyectos.forEach((ia) => {
@@ -1512,7 +1509,7 @@ export default {
             this.rowsBeginning.push(
               JSON.parse(JSON.stringify({ ...this.proyecto0 }))
             );
-          });*/
+          });
       } else {
         if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
           this.gestionAvisos(
@@ -2688,29 +2685,26 @@ export default {
     },
     getIASemanaActual() {
       //IA de la semana actual
+
       imputacionesActividadService
         .getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
         .then((resultIA) => {
           this.desactivaSpinner();
 
-          setTimeout(() => {
-            this.getIAsVacacionesPendientes();
-          }, 50);
-          
           if (
             resultIA.data.length === 0 ||
             resultIA.data.imputacionesProyectos.length === 0
           ) {
-            
-            
+            this.compruebaSiExistenDiasFestivosYFuture();
+            this.compruebaSiExistenJornadasReducidas();
+
             if (this.diasFuture.length !== 0) {
               this.creaImputacionFestiva(this.diasFuture);
             }
             if (this.diasFuture.length !== 0) {
               this.creaImputacionFestiva(this.diasFestivos);
             }
-            this.compruebaSiExistenDiasFestivosYFuture();
-            this.compruebaSiExistenJornadasReducidas();
+            this.getIAsVacacionesPendientes();
             this.getIAsPermisosPendientes();
             this.rowsBeginning = this.rows;
             this.saveButton = true;
@@ -2722,7 +2716,7 @@ export default {
                 if (
                   ia.actividad.nombre === "Vacaciones"
                 ) {
-                  proyecto.activities = this.proyecto0.activities;
+                  proyecto.activities = this.activitiesNoFilter;
                 } else {
                   proyecto.activities = this.proyecto0.activities;
                 }
