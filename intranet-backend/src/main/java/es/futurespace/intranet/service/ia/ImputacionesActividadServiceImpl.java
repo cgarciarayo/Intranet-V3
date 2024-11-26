@@ -489,7 +489,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 iaImputacionesProyectosDTO.setHoras(imputacionesHorasRepository.obtenerNumeroHorasImputadasPorImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
 
 
-                if(iaImputacionesProyectosDTO.getActividad().getIdTipoActividad() != 1){
+                Date fechaActual = new java.sql.Date(System.currentTimeMillis());
+                //Comprobación de tipo de actividad y fecha para mostrar vacaciones dependiendo de
+                // la semana que se quiera consultar (actual o anterior) El mostrado en el front es
+                // diferente.
+                if(iaImputacionesProyectosDTO.getActividad().getIdTipoActividad() == 1){
+                    if(fechaActual.after(fechaFin)){
+                        iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
+                    }
+                }else{
                     iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
                 }
 

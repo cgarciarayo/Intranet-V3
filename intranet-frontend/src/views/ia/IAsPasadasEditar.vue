@@ -1292,7 +1292,7 @@ export default {
                   /**Modificacion: añado esta comprobación y llamo al método getIasPendientes para que los datos correspondientes a la ia a editar aparezcan. */
                       } else if(this.estadoIA === ESTADO_PENDIENTE||this.estadoIA === ESTADO_COMPLETADA ||this.estadoIA === ESTADO_VALIDADA ||this.estadoIA === ESTADO_MODIFICADA){
                   this.getIAsPendientes();
-                  this.getIAsVacacionesPendientes()
+                  //this.getIAsVacacionesPendientes() //Línea comentada para evitar líneas duplicadas de vacaciones.
                 }
               })
           })
