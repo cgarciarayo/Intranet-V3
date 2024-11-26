@@ -1260,7 +1260,10 @@ export default {
 
       return fechas
     }
+
     let fecha = new Date();
+    let fechaFormato = fecha.toISOString().substring(0, 10);
+
     this.fechas = fecha.GetDaysOfWeek(new Date(this.selectedIA.fechaInicio));
     /*En función de donde se haya redirigido a esta vista el objeto selectedIA viene de una forma u otra por eso
     se evalua el tipo en la linea de abajo
@@ -1292,7 +1295,9 @@ export default {
                   /**Modificacion: añado esta comprobación y llamo al método getIasPendientes para que los datos correspondientes a la ia a editar aparezcan. */
                       } else if(this.estadoIA === ESTADO_PENDIENTE||this.estadoIA === ESTADO_COMPLETADA ||this.estadoIA === ESTADO_VALIDADA ||this.estadoIA === ESTADO_MODIFICADA){
                   this.getIAsPendientes();
-                  this.getIAsVacacionesPendientes()
+                  if( fechaFormato < this.fechas[6]){
+                    this.getIAsVacacionesPendientes() //Se aplica si es la semana actual. Evita duplicados en semanas anteriores.
+                  }
                 }
               })
           })

@@ -2236,7 +2236,16 @@ export default {
         this.$refs.modalDialog.popUpPromise().then((result) => {
           let deletedRows = 0;
           this.rowsToDelete.forEach((i) => {
-            const { actividad } = this.rows[i];
+            let { actividad } = this.rows[i];
+
+            if(!actividad){
+              actividad = {
+                idTipoActividad: 0 
+                //El idTipoActividad 0 no existe, aquí se usa para dar un valor, evitar el null 
+                //y que así se pueda eliminar una línea recién creada antes de guardar.
+              };
+            }
+
             if (
               actividad.nombre == "Vacaciones" 
             ) {
@@ -2692,7 +2701,7 @@ export default {
         .getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
         .then((resultIA) => {
           this.desactivaSpinner();
-
+          
           setTimeout(() => {
             this.getIAsVacacionesPendientes();
           }, 50);
