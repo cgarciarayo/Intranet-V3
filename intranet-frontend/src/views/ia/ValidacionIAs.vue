@@ -113,7 +113,7 @@
         ></componente-tabla>
       </v-card>
       <v-card-actions v-if="mapProyectos.get([key, 0].toString())">
-        <v-btn color="primary" @click="validateAll(iasRechazadasItems)">Validar todas</v-btn>
+        <v-btn color="primary" @click="validateAllModificated(iasRechazadasItems)">Validar todas</v-btn>
       </v-card-actions>
     </v-card>
 
@@ -903,7 +903,6 @@ export default {
          for(let imputacion in imputacionesProyectos[imputacionesEmpleado]){
           imputaciones.push(imputacionesProyectos[imputacionesEmpleado][imputacion])
         }
-       
       }
       this.validateAllIAs(imputaciones)
       this.getIAs()
@@ -1066,6 +1065,18 @@ export default {
       return newArray
     },
 
+    validateAllModificated(imputacionesProyectos) {
+      //Valida todas las imputaciones modificadas de un proyecto
+      let imputaciones = []
+      for (let imputacionesEmpleado in imputacionesProyectos) {
+         for(let imputacion in imputacionesProyectos[imputacionesEmpleado]){
+          imputaciones.push(imputacionesProyectos[imputacionesEmpleado][imputacion])
+        }
+       
+      }
+      this.validateAllIAs(imputaciones[0])
+      this.getIAs()
+    },
     //Metodos para obtener los headers y representarlos en la tabla al proyecto 0
     getHeaders(object) {
 
