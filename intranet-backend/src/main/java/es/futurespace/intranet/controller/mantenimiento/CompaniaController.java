@@ -47,9 +47,12 @@ public class CompaniaController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CoCompania>> getCompaniaPageable(Pageable pageable,
                                                                 @RequestParam(required = false,
-                                                                        defaultValue = "") String userTextFilter, boolean filtroActivo) throws IntranetException {
+                                                                        defaultValue = "") String userTextFilter, boolean filtroActivo,@RequestParam Integer userLoggedSecure) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
             Page<CoCompania> compania = null;
@@ -105,10 +108,13 @@ public class CompaniaController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CompaniaDTO>> getCompaniaDTOPageable(Pageable pageable,
                                                                     @RequestParam(required = false,
-                                                                            defaultValue = "") String userTextFilter) throws IntranetException {
+                                                                            defaultValue = "") String userTextFilter, @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
             Page<CompaniaDTO> companiaDTOs = companiaService.getCompaniaDTOPageable(pageable, userTextFilter);
@@ -130,10 +136,13 @@ public class CompaniaController {
      * @throws IntranetException the intranet exception
      */
     @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERCOMPANIAPORDEFECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CompaniaDTO> getCompaniaDTOPageable() throws IntranetException {
+    public ResponseEntity<CompaniaDTO> getCompaniaDTOPageable(@RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_COMPANIA,userLogin,RequestMethod.GET);
             CompaniaDTO companiaDefDTO = companiaService.getDefaultCompaniaDTO();
@@ -153,10 +162,13 @@ public class CompaniaController {
      */
     @PutMapping(value = ApiConstants.COMPANIACONTROLLER_ACTUALIZARCOMPANIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CoCompania> updateCompania(@RequestBody CoCompania compania) throws IntranetException {
+    public ResponseEntity<CoCompania> updateCompania(@RequestBody CoCompania compania,@RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_UPDATE_COMPANIA, userLogin, RequestMethod.POST,compania.getIdCompania());
             compania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -181,10 +193,13 @@ public class CompaniaController {
      */
     @PostMapping(value = ApiConstants.COMPANIACONTROLLER_CREARCOMPANIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CoCompania> createCompania(@RequestBody CoCompania compania) throws IntranetException {
+    public ResponseEntity<CoCompania> createCompania(@RequestBody CoCompania compania,@RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_CREATE_COMPANIA, userLogin, RequestMethod.POST,compania.getNombre());
 
@@ -202,10 +217,13 @@ public class CompaniaController {
     }
 
     @PutMapping(value = ApiConstants.COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> bajaCompania(@PathVariable Integer id) throws IntranetException {
+    public ResponseEntity<Void> bajaCompania(@PathVariable Integer id,@RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_DELETE_COMPANIAID, userLogin, RequestMethod.DELETE, id);
 
@@ -218,10 +236,13 @@ public class CompaniaController {
     }
 
     @PutMapping(value = ApiConstants.COMPANIASCONTROLLER_ACTIVAR_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CoCompania> activarCompania(@RequestBody CoCompania compania) throws IntranetException {
+    public ResponseEntity<CoCompania> activarCompania(@RequestBody CoCompania compania,@RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_ACTIVAR_COMPANIA, userLogin, RequestMethod.PUT,compania.getIdCompania());
 

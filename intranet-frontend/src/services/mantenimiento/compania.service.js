@@ -10,11 +10,12 @@ export const companiaService = {
     activateCommitment
 }
 
-function getCompaniaPageable ( userTextFilter,pageOptions,filtroActivo) {
+function getCompaniaPageable ( userTextFilter,pageOptions,filtroActivo,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/companiaAll',
         params: {
+            userLoggedSecure:userLogged,
             filtroActivo: filtroActivo,
             page:pageOptions.page,
             size:pageOptions.itemsPerPage,
@@ -27,7 +28,7 @@ function getCompaniaPageable ( userTextFilter,pageOptions,filtroActivo) {
     })
 }
 
-function createCompania (compania) {
+function createCompania (compania,userLogged) {
     return AXIOS({
         method: 'post',
         url: '/api/compania',
@@ -46,6 +47,9 @@ function createCompania (compania) {
             web: compania.web,
             sector: compania.sector,
         }),
+        params: {
+            userLoggedSecure:userLogged,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -53,11 +57,14 @@ function createCompania (compania) {
     })
 }
 
-function updateCompania (compania) {
+function updateCompania (compania,userLogged) {
     return AXIOS({
         method: 'put',
         url: '/api/compania',
         data: JSON.stringify(compania),
+        params: {
+            userLoggedSecure:userLogged,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -65,11 +72,12 @@ function updateCompania (compania) {
     })
 }
 
-function getCompaniasLimited(params) {
+function getCompaniasLimited(params,userLogged) {
     return AXIOS({
         method: 'get',
         url: '/api/companiaAll',
         params: {
+            userLoggedSecure:userLogged,
             page:params.pageOptions.page,
             size:params.pageOptions.itemsPerPage,
             sort:params.pageOptions.sorting,
@@ -82,21 +90,27 @@ function getCompaniasLimited(params) {
     })
 }
 
-function getCompaniaDefault() {
+function getCompaniaDefault(userLogged) {
   return AXIOS({
       method: 'get',
       url: '/api/companiaPorDefecto',
+      params: {
+        userLoggedSecure:userLogged,
+    },
       headers: {
           Authorization: sessionStorage.getItem('token')
       }
   })
 }
 // executes the request to delete an existing commitment
-function deleteCommitment (id) {
+function deleteCommitment (id,userLogged) {
 
     return AXIOS({
       method: 'put',
       url: '/api/compania/' + id,
+      params: {
+        userLoggedSecure:userLogged,
+        },
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
         Authorization: sessionStorage.getItem('token')
@@ -105,12 +119,15 @@ function deleteCommitment (id) {
   }
 
 // executes the request to activate an existing commitment
-function activateCommitment (commitment) {
+function activateCommitment (commitment,userLogged) {
 
     return AXIOS({
       method: 'put',
       url: '/api/activarCompania',
       data: commitment,
+      params: {
+        userLoggedSecure:userLogged,
+    },
       headers: {
         'Content-Type': 'application/json',
         Authorization: sessionStorage.getItem('token')

@@ -1618,7 +1618,8 @@ export default {
       return pageCount !== 1
     },
     getDefaultCompany() {
-      companiaService.getCompaniaDefault()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      companiaService.getCompaniaDefault(userLogged)
         .then((response) => {
           this.companiaDefault.idCompania = response.data.idCompania
           this.companiaDefault.nombre = response.data.nombre

@@ -47,7 +47,7 @@ public class CompaniaControllerTest {
         Mockito.when(companiaService.getCompaniaDTOPageable(Mockito.any(Pageable.class), Mockito.any()))
                 .thenReturn(companiaPage);
 
-        ResponseEntity<Page<CompaniaDTO>> result = companiaController.getCompaniaDTOPageable(pageable, StringUtils.EMPTY);
+        ResponseEntity<Page<CompaniaDTO>> result = companiaController.getCompaniaDTOPageable(pageable, StringUtils.EMPTY,0);
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(Objects.requireNonNull(result.getBody()).getContent());
@@ -65,7 +65,7 @@ public class CompaniaControllerTest {
         Mockito.when(companiaService.getCompaniaDTOPageable(Mockito.any(Pageable.class), Mockito.any()))
                 .thenReturn(companiaPage);
 
-        ResponseEntity<Page<CompaniaDTO>> result = companiaController.getCompaniaDTOPageable(pageable, StringUtils.EMPTY);
+        ResponseEntity<Page<CompaniaDTO>> result = companiaController.getCompaniaDTOPageable(pageable, StringUtils.EMPTY,0);
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(Objects.requireNonNull(result.getBody()).getContent());
@@ -94,7 +94,7 @@ public class CompaniaControllerTest {
 
         Mockito.when(companiaService.updateCompania(Mockito.any())).thenReturn(compania);
 
-        ResponseEntity<CoCompania> result = companiaController.updateCompania(compania);
+        ResponseEntity<CoCompania> result = companiaController.updateCompania(compania,0);
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
@@ -109,7 +109,7 @@ public class CompaniaControllerTest {
 
         Mockito.when(companiaService.createCompania(Mockito.any())).thenReturn(compania);
 
-        ResponseEntity<CoCompania> result = companiaController.createCompania(compania);
+        ResponseEntity<CoCompania> result = companiaController.createCompania(compania,0);
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
@@ -124,7 +124,7 @@ public class CompaniaControllerTest {
 
         Mockito.when(companiaService.bajaCompania(Mockito.anyInt(), Mockito.anyString())).thenReturn(compania);
 
-        ResponseEntity<Void> result = companiaController.bajaCompania(0);
+        ResponseEntity<Void> result = companiaController.bajaCompania(0,0);
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
@@ -138,7 +138,7 @@ public class CompaniaControllerTest {
 
         Mockito.when(companiaService.activarCompania(Mockito.any(), Mockito.anyString())).thenReturn(compania);
 
-        ResponseEntity<CoCompania> result = companiaController.activarCompania(compania);
+        ResponseEntity<CoCompania> result = companiaController.activarCompania(compania,0);
 
         Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assertions.assertNotNull(result.getBody());
