@@ -1981,22 +1981,48 @@ export default {
         return true;
       }
     },
+
     minFinalLongTermDate(val) {
       let initialDayOfWeek = new Date(
           new Date(this.filterInitialDate).setDate(new Date(this.filterInitialDate).getDate())
       ).getDay();
       if (initialDayOfWeek === 0) {
-        initialDayOfWeek = 7;
+        initialDayOfWeek = 6;
       }
       let minFinalLongTermDate = new Date(
           new Date(this.filterInitialDate).setDate(
-              new Date(this.filterInitialDate).getDate() + 8 - initialDayOfWeek
+              new Date(this.filterInitialDate).getDate() + 7 - initialDayOfWeek
           )
       )
           .toISOString()
           .substring(0, 10);
       return val >= minFinalLongTermDate;
     },
+
+  //   minFinalLongTermDate(val) {
+  //     if (!this.filterInitialDate) return true; // Si no hay fecha inicial, todas las fechas son válidas
+      
+  //     // Convertir la fecha inicial a un objeto Date válido
+  //     const initialDate = new Date(this.filterInitialDate);
+  //     if (isNaN(initialDate)) return true; // Si la fecha inicial no es válida, permitir todas las fechas
+
+  //     // Obtener el día de la semana (0 = domingo, 6 = sábado)
+  //     let initialDayOfWeek = initialDate.getDay();
+  //     if (initialDayOfWeek === 0) {
+  //       initialDayOfWeek = 6; // Ajustar el domingo para tratarlo como el sexto día
+  //     }
+
+  //     // Calcular la fecha mínima para el filtro final
+  //     const minFinalLongTermDate = new Date(
+  //       initialDate.setDate(initialDate.getDate() + 7 - initialDayOfWeek)
+  //     )
+  //       .toISOString()
+  //       .substring(0, 10); // Convertir al formato ISO (YYYY-MM-DD)
+
+  //     // Comparar la fecha seleccionada con la fecha mínima
+  //     return val >= minFinalLongTermDate;
+  // },
+
     multipleRows() {
       let cont = 0
       let filters = [this.flagInitialMonth, this.flagFinalMonth, this.flagInitialDate, this.flagInitialDateWorkteam, this.flagFinalDate, this.flagFinalDateWorkteam,

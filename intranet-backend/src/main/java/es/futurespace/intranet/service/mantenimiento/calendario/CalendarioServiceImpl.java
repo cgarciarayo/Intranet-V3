@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.ArrayList;
@@ -560,7 +561,13 @@ public class CalendarioServiceImpl implements CalendarioService {
             validateIdOffice(userIdOffice, userLoggedIn);
             validateDates(fechaInicio, fechaFin, userLoggedIn);
 
-            return calendarioRepository.getCalendarsByOfficeAndPeriod(userIdOffice, fechaInicio, fechaFin);
+            SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
+            Date fechaInicioF = Date.valueOf(formato.format(fechaInicio));
+            Date fechaFinF = Date.valueOf(formato.format(fechaFin));
+
+            List<CaCalendarios> calendarios = calendarioRepository.getCalendarsByOfficeAndPeriod(userIdOffice, fechaInicioF, fechaFinF);
+
+            return calendarios;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

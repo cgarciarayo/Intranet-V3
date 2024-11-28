@@ -360,8 +360,8 @@ export default {
               this.rowsBeginning.push(row);
             });
           })
-          .catch(() => {
-            this.gestionAvisos("error", this.$t("e1104"), this.$t("e1114"), false, false)
+          .catch((error) => {
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           .finally(() => {
             this.resetData();
@@ -473,7 +473,6 @@ export default {
             );
           })
           .catch((error) => {
-            console.log(error);
             this.gestionAvisos("error", this.$t("e1101"), this.$t("e1103"), false, false)
           });
     },
