@@ -61,7 +61,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      */
     @Query(value = """
             SELECT new IaImputacionesHoras(ia.idImputacion,ia.idImputacionProyecto,ia.horasImputadas) FROM IaImputacionesHoras ia WHERE\
-             ia.idImputacionProyecto = :idImputacionProyecto ORDER BY ia.idImputacion DESC\
+             ia.idImputacionProyecto = :idImputacionProyecto ORDER BY ia.fechaImputacion ASC\
             """)
     List<IaImputacionesHoras> obtenerHorasImputadasPorImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 
