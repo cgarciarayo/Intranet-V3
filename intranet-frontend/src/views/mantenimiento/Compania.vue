@@ -302,6 +302,7 @@ export default {
           this.activaSpinner()
         this.filterActive = this.$refs.componenteCabecera.filterActive
 
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage //Mediante el evento definido en el hijo, se actualiza la tabla.
         this.optionsTable.page = pageOptions.page
 
@@ -310,7 +311,7 @@ export default {
 
         this.elements = []
         this.loadingData = true
-        companiaService.getCompaniaPageable(this.userTextFilter, optionsAux, this.filterActive)
+        companiaService.getCompaniaPageable(this.userTextFilter, optionsAux, this.filterActive,userLogged)
             .then((response) => {
               this.elements = response.data.content
               this.optionsTable.totalItems = response.data.totalElements
@@ -335,10 +336,10 @@ export default {
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.elements = []
       this.loadingData = true
-      companiaService.getCompaniaPageable(this.userTextFilter, optionsAux, this.filterActive)
+      companiaService.getCompaniaPageable(this.userTextFilter, optionsAux, this.filterActive,userLogged)
           .then((response) => {
             this.elements = response.data.content
             this.optionsTable.totalItems = response.data.totalElements
@@ -379,8 +380,9 @@ export default {
       this.forceRerender(); //Se refresca el formulario para que no se muestren campos obligatorios en rojo al volver a entrar.
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       if (this.editedItem.idCompania === -1) {
-        companiaService.createCompania(this.editedItem)
+        companiaService.createCompania(this.editedItem,userLogged)
         .then(() => {
           this.retrieveCompanias()
           this.resetearEditedItem()
@@ -400,7 +402,7 @@ export default {
               }
             })
           } else {
-        companiaService.updateCompania(this.editedItem)
+        companiaService.updateCompania(this.editedItem,userLogged)
             .then(() => {
               this.retrieveCompanias()
               this.resetearEditedItem()
@@ -416,8 +418,9 @@ export default {
       this.resetearEditedItem()
     },
     deleteCompania() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.message = this.$t('lDeleting')
-      companiaService.deleteCommitment(this.editedItem.idCompania)
+      companiaService.deleteCommitment(this.editedItem.idCompania,userLogged)
           .then(() => {
             this.retrieveCompanias()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
@@ -429,8 +432,9 @@ export default {
 
     },
     activateCompania(item) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.message = this.$t('lActivatingItem')
-      companiaService.activateCommitment(item)
+      companiaService.activateCommitment(item,userLogged)
           .then(() => {
             this.retrieveCompanias()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)

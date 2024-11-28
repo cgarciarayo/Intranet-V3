@@ -159,7 +159,7 @@ export default {
           this.$refs.modalDialog.popUp() : ''
     },
     getCompanies(pageOptions) {
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       if (pageOptions === undefined) {
         this.page = 1
         this.itemsPerPage = 5
@@ -179,7 +179,7 @@ export default {
 
       this.companies = []
       this.loading = true
-      companiaService.getCompaniasLimited(params)
+      companiaService.getCompaniasLimited(params,userLogged)
           .then((response) => {
 
             this.companies = response.data.content
