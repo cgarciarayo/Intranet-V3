@@ -1577,4 +1577,34 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
     }
 
+    /**
+     * Encuentra una tarjeta asociada a un empleado por su ID de compañía.
+     *
+     * @param idCiaEmpleado ID de compañía del empleado.
+     * @return La tarjeta encontrada o null si no existe.
+     */
+    public AcTarjetas findCardByEmployeeId(Integer idCiaEmpleado) {
+        return gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(idCiaEmpleado);
+    }
+
+    /**
+     * Actualiza los detalles de una tarjeta existente en la base de datos.
+     *
+     * @param tarjeta Objeto tarjeta con los datos actualizados.
+     * @return
+     */
+    public AcTarjetas updateCard(AcTarjetas tarjeta) {
+        gestionTarjetasRepository.actualizarTajetaEmpleado(
+                tarjeta.getIdCiaEmpleado(),
+                tarjeta.getTarjeta(),
+                tarjeta.getDescripcion(),
+                tarjeta.getFechaAltaTarjeta(),
+                tarjeta.getIdCiaUsuarioModi(),
+                tarjeta.getProcedencia(),
+                tarjeta.getAccesoCPD(),
+                tarjeta.getAccesoAlmacen()
+        );
+        return tarjeta;
+    }
+
 }
