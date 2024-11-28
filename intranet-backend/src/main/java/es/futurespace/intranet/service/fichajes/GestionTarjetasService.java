@@ -1,17 +1,18 @@
 package es.futurespace.intranet.service.fichajes;
 
+import java.util.Date;
+import java.util.List;
+
+import org.json.simple.parser.ParseException;
+import org.springframework.http.ResponseEntity;
+
 import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import org.json.simple.parser.ParseException;
-import org.springframework.http.ResponseEntity;
-
 import jakarta.mail.MessagingException;
-import java.util.Date;
-import java.util.List;
 
 public interface GestionTarjetasService {
     List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia, String userLogged) throws IntranetException, ParseException;
@@ -33,4 +34,6 @@ public interface GestionTarjetasService {
     void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia);
     void checkRegisteredCards(String userLogged, Integer userLoggedIdCia) throws MessagingException;
     void getSignsFromRaspberriesAndSaveInDataBase(int userLoggedIdCia, String userLogged) throws IntranetException, MessagingException;
+    AcTarjetas findCardByEmployeeId(Integer idCiaEmpleado) throws IntranetException;
+    AcTarjetas updateCard(AcTarjetas tarjeta) throws IntranetException;
 }
