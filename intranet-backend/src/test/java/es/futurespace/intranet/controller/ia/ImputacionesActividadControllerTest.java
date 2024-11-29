@@ -73,7 +73,7 @@ public class ImputacionesActividadControllerTest {
 
         Mockito.when(imputacionesActividadService.getIAPorSemana(Mockito.any(), Mockito.any(), Mockito.anyInt())).thenReturn(iaPorSemanaDTO);
         try {
-            result = imputacionesActividadController.getIAPorSemana(fechaInicio, fechaFin, 0);
+            result = imputacionesActividadController.getIAPorSemana(fechaInicio, fechaFin, 0,0);
         } catch (Exception e) {
             Assertions.fail();
         }
@@ -90,7 +90,7 @@ public class ImputacionesActividadControllerTest {
         Mockito.when(imputacionesActividadService.getIARechazada(Mockito.anyInt(), Mockito.any(), Mockito.any())).thenReturn(iaPorSemanaDTO);
 
         try {
-            result = imputacionesActividadController.getIARechazada(fechaInicio, fechaFin, 0);
+            result = imputacionesActividadController.getIARechazada(fechaInicio, fechaFin, 0,0);
         } catch (Exception e) {
             Assertions.fail();
         }
@@ -109,7 +109,7 @@ public class ImputacionesActividadControllerTest {
         try {
             Mockito.when(imputacionesActividadService.saveIA(Mockito.any(), Mockito.anyInt())).thenReturn(a);
             Mockito.when(imputacionesActividadService.saveIA(Mockito.any(), Mockito.anyInt())).thenReturn(b);
-            result = imputacionesActividadController.saveIA(imputaciones, 0);
+            result = imputacionesActividadController.saveIA(imputaciones, 0,0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -129,7 +129,7 @@ public class ImputacionesActividadControllerTest {
         try {
             Mockito.when(imputacionesActividadService.saveIALargoPlazo(Mockito.any())).thenReturn(a);
             Mockito.when(imputacionesActividadService.saveIALargoPlazo(Mockito.any())).thenReturn(b);
-            result = imputacionesActividadController.saveIALargoPlazo(imputacionLargoPlazo);
+            result = imputacionesActividadController.saveIALargoPlazo(imputacionLargoPlazo,0);
         } catch (Exception e) {
             Assertions.fail();
         }
@@ -149,7 +149,7 @@ public class ImputacionesActividadControllerTest {
         Mockito.when(imputacionesActividadService.getEstadosImputacionesEmpleados(Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.any())).thenReturn(consultaEstadoDTOS);
 
         try {
-            result = imputacionesActividadController.getEstadosImputacionesEmpleados(fechaInicio, fechaFin, 0, data);
+            result = imputacionesActividadController.getEstadosImputacionesEmpleados(fechaInicio, fechaFin, 0, data,0);
         } catch (Exception e) {
             Assertions.fail();
         }
@@ -171,7 +171,7 @@ public class ImputacionesActividadControllerTest {
         try {
             Mockito.when(empleadosService.getAllEmpleadoPorManager(Mockito.any())).thenReturn(empleadosPorManager);
             Mockito.when(imputacionesActividadService.getEstadosImputacionesEmpleados(Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.any())).thenReturn(consultaEstadoDTOS);
-            result = imputacionesActividadController.getEstadosImputacionesManager(fechaInicio, fechaFin, 0, data);
+            result = imputacionesActividadController.getEstadosImputacionesManager(fechaInicio, fechaFin, 0, data,0);
         } catch (Exception e) {
             Assertions.fail();
         }
@@ -193,7 +193,7 @@ public class ImputacionesActividadControllerTest {
         try {
             Mockito.when(empleadosService.getAllEmpleadoPorRt(Mockito.any())).thenReturn(empleadosPorRt);
             Mockito.when(imputacionesActividadService.getEstadosImputacionesEmpleados(Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.any())).thenReturn(consultaEstadoDTOS);
-            result = imputacionesActividadController.getEstadosImputacionesRt(fechaInicio, fechaFin, 0, data);
+            result = imputacionesActividadController.getEstadosImputacionesRt(fechaInicio, fechaFin, 0, data,0);
         } catch (Exception e) {
             Assertions.fail();
         }
@@ -291,7 +291,7 @@ public class ImputacionesActividadControllerTest {
 
             )).thenReturn(result);
 
-            result = imputacionesActividadController.exportConsultaEstado(new ArrayList<>(), new ArrayList<>(), fechaInicio, fechaFin, 0, StringUtils.EMPTY, Mockito.mock(HttpServletResponse.class));
+            result = imputacionesActividadController.exportConsultaEstado(new ArrayList<>(), new ArrayList<>(), fechaInicio, fechaFin, 0, StringUtils.EMPTY, Mockito.mock(HttpServletResponse.class),0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -309,7 +309,7 @@ public class ImputacionesActividadControllerTest {
         try {
             Mockito.when(imputacionesActividadService.getActivityAllocationRequestQuery(Mockito.anyString(), Mockito.anyList(), Mockito.any(Date.class), Mockito.any(Date.class), Mockito.anyList(), Mockito.anyList(), Mockito.anyList(), Mockito.anyList())).thenReturn(imputacionesProyectoDTO);
 
-            response = imputacionesActividadController.getActivityAllocationRequestQuery(StringUtils.EMPTY, new ArrayList<>(), fechaInicio, fechaFin, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            response = imputacionesActividadController.getActivityAllocationRequestQuery(StringUtils.EMPTY, new ArrayList<>(), fechaInicio, fechaFin, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),0);
 
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
 
@@ -347,7 +347,7 @@ public class ImputacionesActividadControllerTest {
                     new ArrayList<>(),
                     new ArrayList<>(),
                     new ArrayList<>(),
-                    Mockito.mock(HttpServletResponse.class));
+                    Mockito.mock(HttpServletResponse.class),0);
 
             Assertions.assertEquals(HttpStatus.OK, response.getStatus());
         } catch (IntranetException e) {
@@ -364,7 +364,7 @@ public class ImputacionesActividadControllerTest {
         try {
             Mockito.when(imputacionesActividadService.getStatusValidationsExcel(Mockito.any(Date.class), Mockito.any(Date.class), Mockito.anyList(), Mockito.anyList(), Mockito.any(), Mockito.any())).thenReturn(excel);
 
-            response = imputacionesActividadController.getConsultaIAsEstadoValidacionesExcel(fechaInicio, fechaFin, new ArrayList<>(), new ArrayList<>(), Mockito.mock(HttpServletResponse.class));
+            response = imputacionesActividadController.getConsultaIAsEstadoValidacionesExcel(fechaInicio, fechaFin, new ArrayList<>(), new ArrayList<>(), Mockito.mock(HttpServletResponse.class),0);
 
             Assertions.assertNotNull(response);
         } catch (IntranetException e) {
@@ -385,7 +385,7 @@ public class ImputacionesActividadControllerTest {
         Mockito.when(ctEstadosImputacionesService.getAll()).thenReturn(estadosImputaciones);
 
         try {
-            response = imputacionesActividadController.getEstados();
+            response = imputacionesActividadController.getEstados(0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -426,7 +426,7 @@ public class ImputacionesActividadControllerTest {
 
         try {
             Mockito.when(iaPeriodoImputacionesService.getDataWithOutDates(Mockito.any(), Mockito.any())).thenReturn(iaPeriodoImputacionesList);
-            response = imputacionesActividadController.getAllIaEstados(new ArrayList<>());
+            response = imputacionesActividadController.getAllIaEstados(new ArrayList<>(),0);
 
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
@@ -452,7 +452,7 @@ public class ImputacionesActividadControllerTest {
                     Mockito.any(),
                     Mockito.anyList()
             )).thenReturn(estadoRentabilidadDTOList);
-            response=imputacionesActividadController.getSatusManagers(fecha1,fecha2,new ArrayList<>());
+            response=imputacionesActividadController.getSatusManagers(fecha1,fecha2,new ArrayList<>(),0);
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
             Assertions.fail();
@@ -477,7 +477,7 @@ public class ImputacionesActividadControllerTest {
         try {
             Mockito.when(imputacionesActividadService.getValidationsRT(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(ias);
 
-            response = imputacionesActividadController.getSatusRT(fechaInicio, fechaFin, new ArrayList<>());
+            response = imputacionesActividadController.getSatusRT(fechaInicio, fechaFin, new ArrayList<>(),0);
 
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
@@ -494,7 +494,7 @@ public class ImputacionesActividadControllerTest {
 
         try {
             Mockito.when(iaPeriodoImputacionesService.getIaAdmin(fechaInicio, fechaFin, new ArrayList<>())).thenReturn(ias);
-            response = imputacionesActividadController.allIAsEmployeesStateAdmin(fechaInicio, fechaFin, new ArrayList<>());
+            response = imputacionesActividadController.allIAsEmployeesStateAdmin(fechaInicio, fechaFin, new ArrayList<>(),0);
         } catch (IntranetException e) {
             Assertions.fail();
         }
@@ -534,7 +534,7 @@ public class ImputacionesActividadControllerTest {
             Mockito.when(iaPeriodoImputacionesService.getImputationOtherProjectsInfo(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(result);
 
 
-            response = imputacionesActividadController.getImputationOtherProjects(fechaInicio, fechaFin, StringUtils.EMPTY);
+            response = imputacionesActividadController.getImputationOtherProjects(fechaInicio, fechaFin, StringUtils.EMPTY,0);
 
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
@@ -552,7 +552,7 @@ public class ImputacionesActividadControllerTest {
         try {
             Mockito.when(iaPeriodoImputacionesService.getImputacionesByPeriodAndState(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(result);
 
-            response = imputacionesActividadController.getAllIAsForValidationByWeek(fechaInicio, fechaFin, 0, StringUtils.EMPTY);
+            response = imputacionesActividadController.getAllIAsForValidationByWeek(fechaInicio, fechaFin, 0, StringUtils.EMPTY,0);
 
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
@@ -567,7 +567,7 @@ public class ImputacionesActividadControllerTest {
 
         try {
             Mockito.doNothing().when(iaPeriodoImputacionesService).validateIAByIdImputacionProyecto(Mockito.anyList(), Mockito.anyBoolean(), Mockito.anyString());
-            response = imputacionesActividadController.validateIA(new ArrayList<>(), true, StringUtils.EMPTY);
+            response = imputacionesActividadController.validateIA(new ArrayList<>(), true, StringUtils.EMPTY,0);
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
             Assertions.fail();
@@ -580,7 +580,7 @@ public class ImputacionesActividadControllerTest {
 
         try {
             Mockito.doNothing().when(iaPeriodoImputacionesService).validateIAByIdImputacionProyecto(Mockito.anyList(), Mockito.anyBoolean(), Mockito.anyString());
-            response = imputacionesActividadController.validateAllIAs(new ArrayList<>());
+            response = imputacionesActividadController.validateAllIAs(new ArrayList<>(),0);
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
             Assertions.fail();
@@ -608,7 +608,7 @@ public class ImputacionesActividadControllerTest {
             Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
             Mockito.when(proyectoRepository.findProyectoById(Mockito.anyInt())).thenReturn(proyectos);
             Mockito.doNothing().when(emailService).emailRecordatorioRellenarIA(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyString(),Mockito.anyString());
-            response=imputacionesActividadController.enviarEmailRecordatorio(0,0, StringUtils.EMPTY, StringUtils.EMPTY);
+            response=imputacionesActividadController.enviarEmailRecordatorio(0,0, StringUtils.EMPTY, StringUtils.EMPTY,0);
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         }  catch (Exception e){
             Assertions.fail();
@@ -625,7 +625,7 @@ public class ImputacionesActividadControllerTest {
             Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
             Mockito.when(proyectoRepository.findProyectoById(Mockito.anyInt())).thenReturn(proyectos);
             Mockito.doNothing().when(emailService).emailAvisoRechazoIA(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyString(),Mockito.anyString(),Mockito.anyString());
-            response=imputacionesActividadController.enviarEmailAvisoRechazo(0,0,StringUtils.EMPTY,StringUtils.EMPTY,StringUtils.EMPTY);
+            response=imputacionesActividadController.enviarEmailAvisoRechazo(0,0,StringUtils.EMPTY,StringUtils.EMPTY,StringUtils.EMPTY,0);
             Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         }catch (Exception e){
             Assertions.fail();
@@ -643,7 +643,7 @@ public class ImputacionesActividadControllerTest {
         PrProyectos proyectos=new PrProyectos();
         try{
             Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
-            response=imputacionesActividadController.enviarEmailAvisoIARechazadaEditada(0,new ArrayList<>(),StringUtils.EMPTY,StringUtils.EMPTY);
+            response=imputacionesActividadController.enviarEmailAvisoIARechazadaEditada(0,new ArrayList<>(),StringUtils.EMPTY,StringUtils.EMPTY,0);
             Assertions.assertEquals(HttpStatus.OK,response.getStatusCode());
         } catch (Exception e){
             Assertions.fail();

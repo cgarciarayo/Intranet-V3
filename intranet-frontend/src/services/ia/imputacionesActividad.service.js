@@ -38,13 +38,14 @@ export const imputacionesActividadService = {
   getIAPermisosPorSemana,
 }
 
-function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen) {
+function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen,userLogged) {
   return AXIOS({
     method: 'get',
     url: 'api/ia/consultas/infoOtherProjects',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
       vistaOrigen: vistaOrigen
     },
     headers: {
@@ -54,13 +55,14 @@ function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen) {
   })
 }
 
-function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList) {
+function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList, userLogged) {
   return AXIOS({
     method: 'get',
     url: 'api/ia/status/validationsManagers',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
       idsManagers: idManagerList.toString(),
     },
     headers: {
@@ -70,13 +72,14 @@ function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList) {
   })
 }
 
-function getStatusValidationsRT(fechaInicio, fechaFin, idsRT) {
+function getStatusValidationsRT(fechaInicio, fechaFin, idsRT, userLogged) {
   return AXIOS({
     method: 'get',
     url: 'api/ia/status/validationsRT',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
       idsRT: idsRT.toString(),
     },
     headers: {
@@ -101,13 +104,14 @@ function getPeriodosValidations(fechaInicio, fechaFin) {
   })
 }
 
-function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
+function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/ia-por-semana',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
       idCiaEmpleado: idCiaEmpleado,
     },
     headers: {
@@ -117,13 +121,14 @@ function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
   })
 }
 
-function getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
+function getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/ia-vacaciones-por-semana',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
       idCiaEmpleado: idCiaEmpleado,
     },
     headers: {
@@ -133,13 +138,14 @@ function getIAVacacionesPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
   })
 }
 
-function getIAPermisosPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
+function getIAPermisosPorSemana(fechaInicio, fechaFin, idCiaEmpleado, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/ia-permisos-por-semana',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
       idCiaEmpleado: idCiaEmpleado,
     },
     headers: {
@@ -149,13 +155,14 @@ function getIAPermisosPorSemana(fechaInicio, fechaFin, idCiaEmpleado) {
   })
 }
 
-function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado) {
+function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/ia-rechazada',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
       idCiaEmpleado: idCiaEmpleado,
     },
     headers: {
@@ -165,11 +172,12 @@ function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado) {
   })
 }
 
-function saveIA(imputacionActividad, controlVista) {
+function saveIA(imputacionActividad, controlVista, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/save-ia',
     params: {
+      userLoggedSecure:userLogged,
       controlVista: controlVista
     },
     data: imputacionActividad,
@@ -180,11 +188,14 @@ function saveIA(imputacionActividad, controlVista) {
   })
 }
 
-function saveIALargoPlazo(imputacionLargoPlazo) {
+function saveIALargoPlazo(imputacionLargoPlazo, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/save-iaLargoPlazo',
     data: imputacionLargoPlazo,
+    params: {
+      userLoggedSecure:userLogged,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -192,7 +203,7 @@ function saveIALargoPlazo(imputacionLargoPlazo) {
   })
 }
 
-function getProductivityReports(consult) {
+function getProductivityReports(consult, userLogged) {
   return AXIOS({
   method: 'get',
   url: '/api/ia/informes-productividad',
@@ -204,6 +215,7 @@ function getProductivityReports(consult) {
     idsUnidadesEjecucion: consult.idsUnidadesEjecucion,
     lineasNegocio:consult.lineasNegocio,
     conActividad: consult.conActividad,
+    userLoggedSecure:userLogged,
     idsTiposActividad: consult.idsTiposActividad
   },
   headers: {
@@ -215,7 +227,7 @@ function getProductivityReports(consult) {
   })
 }
 
-function getActivityAllocationRequestQuery(originView, idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList){
+function getActivityAllocationRequestQuery(originView, idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList, userLogged){
   return AXIOS({
     method: 'get',
     url: '/api/ia/consultas/' + originView,
@@ -226,6 +238,7 @@ function getActivityAllocationRequestQuery(originView, idEmpleadoList, fechaInic
       idManagerList: idManagerList,
       idRTList: idRTList,
       idProyectoList: idProyectoList,
+      userLoggedSecure:userLogged,
       idUnidadEjecucionList: idUnidadEjecucionList,
     },
     headers: {
@@ -234,7 +247,7 @@ function getActivityAllocationRequestQuery(originView, idEmpleadoList, fechaInic
     }
   })
 }
-function exportIAsConsulta(originView, idEmpleadosList, fechaInicio, fechaFin, idManagerList, managersNames, idRTList, rTsNames, idProyectoList, idUnidadEjecucionList){
+function exportIAsConsulta(originView, idEmpleadosList, fechaInicio, fechaFin, idManagerList, managersNames, idRTList, rTsNames, idProyectoList, idUnidadEjecucionList, userLogged){
   return AXIOS({
     method: 'post',
     url: '/api/ia/consultas/'+ originView + '/exportarInforme',
@@ -245,6 +258,7 @@ function exportIAsConsulta(originView, idEmpleadosList, fechaInicio, fechaFin, i
       idManagerList: idManagerList,
       idRTList: idRTList,
       idProyectoList: idProyectoList,
+      userLoggedSecure:userLogged,
       idUnidadEjecucionList: idUnidadEjecucionList,
     },
     data: [
@@ -259,13 +273,14 @@ function exportIAsConsulta(originView, idEmpleadosList, fechaInicio, fechaFin, i
   })
 }
 
-function exportIAsConsultaEstadoValidaciones( fechaInicio, fechaFin, idManager, idRT) {
+function exportIAsConsultaEstadoValidaciones( fechaInicio, fechaFin, idManager, idRT, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/consultas/estadoValidaciones/exportarInforme',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
       idManagerList: idManager.toString(),
       idRTList: idRT.toString(),
     },
@@ -313,7 +328,7 @@ function exportIAsConsultaEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idsProy
   })
 }
 
-function exportIAsInformeProductividad(consult) {
+function exportIAsInformeProductividad(consult, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/informes-productividad-exportar',
@@ -323,6 +338,7 @@ function exportIAsInformeProductividad(consult) {
       idsCiaEmpleados: consult.idsCiaEmpleados,
       idsProyectos: consult.idsProyectos,
       idsUnidadesEjecucion: consult.idsUnidadesEjecucion,
+      userLoggedSecure:userLogged,
       lineasNegocio:consult.lineasNegocio, //Se añade el campo de Línea de Negocio.
       conActividad: consult.conActividad,
       idsTiposActividad: consult.idsTiposActividad
@@ -335,7 +351,7 @@ function exportIAsInformeProductividad(consult) {
   })
 }
 
-function exportIAsConsultaEstado(idEmpleados, nombreEmpleados, fechaInicio, fechaFin, estadosImputaciones, estado) {
+function exportIAsConsultaEstado(idEmpleados, nombreEmpleados, fechaInicio, fechaFin, estadosImputaciones, estado, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/consulta-estado-exportar',
@@ -346,6 +362,7 @@ function exportIAsConsultaEstado(idEmpleados, nombreEmpleados, fechaInicio, fech
       fechaFin: fechaFin,
       idEstado: estadosImputaciones,
       estado: estado,
+      userLoggedSecure:userLogged,
     },
     responseType: 'blob',
     headers: {
@@ -355,11 +372,14 @@ function exportIAsConsultaEstado(idEmpleados, nombreEmpleados, fechaInicio, fech
   })
 }
 
-function getEstadoIas() {
+function getEstadoIas(userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/getEstados',
     'Content-Type': 'application/json',
+    params: {
+      userLoggedSecure:userLogged,
+    },
     Authorization: sessionStorage.getItem('token')
   })
 }
@@ -380,7 +400,7 @@ function getIAsEmpleadosEstados(params) {
     }
   })
 }
-function allIAsEmployeesStateAdmin(params) {
+function allIAsEmployeesStateAdmin(params, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/AllIAsEmployeesStateAdmin',
@@ -388,6 +408,7 @@ function allIAsEmployeesStateAdmin(params) {
       fechaInicio: params.fechaInicio,
       fechaFin: params.fechaFin,
       estadosIAs: params.estadosIAs,
+      userLoggedSecure:userLogged,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -397,12 +418,13 @@ function allIAsEmployeesStateAdmin(params) {
 }
 
 
-function getAllIAsEmpleadosEstados(params) {
+function getAllIAsEmpleadosEstados(params, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/AllIAempleadosEstado',
     params: {
       estadosIAs: params.estadosIAs.toString(),
+      userLoggedSecure:userLogged,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -411,7 +433,7 @@ function getAllIAsEmpleadosEstados(params) {
   })
 }
 
-function getEstadosImputacionesEmpleados(empleados, fechaInicio, fechaFin, estado) {
+function getEstadosImputacionesEmpleados(empleados, fechaInicio, fechaFin, estado, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/estadosImputacionesEmpleados',
@@ -419,6 +441,7 @@ function getEstadosImputacionesEmpleados(empleados, fechaInicio, fechaFin, estad
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       estado: estado,
+      userLoggedSecure:userLogged,
     },
     data: empleados,
     headers: {
@@ -428,14 +451,15 @@ function getEstadosImputacionesEmpleados(empleados, fechaInicio, fechaFin, estad
   })
 }
 
-function getEstadosImputacionesEmpleadosManager(managers, fechaInicio, fechaFin, estado) {
+function getEstadosImputacionesEmpleadosManager(managers, fechaInicio, fechaFin, estado, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/estadosImputacionesManager',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
-      estado: estado
+      estado: estado,
+      userLoggedSecure:userLogged,
     },
     data: managers,
     headers: {
@@ -445,14 +469,15 @@ function getEstadosImputacionesEmpleadosManager(managers, fechaInicio, fechaFin,
   })
 }
 
-function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado) {
+function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/estadosImputacionesRt',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
-      estado: estado
+      estado: estado,
+      userLoggedSecure:userLogged,
     },
     data: rts,
     headers: {
@@ -462,7 +487,7 @@ function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado) {
   })
 }
 
-function getPeriodosIAsPendientes(fechaInicio, fechaFin, idEstadosImputacion, vistaOrigen) {
+function getPeriodosIAsPendientes(fechaInicio, fechaFin, idEstadosImputacion, vistaOrigen, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/periodosConImputaciones',
@@ -470,7 +495,8 @@ function getPeriodosIAsPendientes(fechaInicio, fechaFin, idEstadosImputacion, vi
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       idEstadosImputacion: idEstadosImputacion,
-      vistaOrigen: vistaOrigen
+      vistaOrigen: vistaOrigen,
+      userLoggedSecure:userLogged,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -479,7 +505,7 @@ function getPeriodosIAsPendientes(fechaInicio, fechaFin, idEstadosImputacion, vi
   })
 }
 
-function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen) {
+function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/validacionDeImputaciones',
@@ -487,6 +513,7 @@ function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion, vi
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       idEstadoImputacion: idEstadoImputacion,
+      userLoggedSecure:userLogged,
       vistaOrigen: vistaOrigen
     },
     headers: {
@@ -495,11 +522,12 @@ function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion, vi
     }
   })
 }
-function getIasPendientesValidacion(vistaOrigen) {
+function getIasPendientesValidacion(vistaOrigen, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/imputacionesPendientesManager',
     params: {
+      userLoggedSecure:userLogged,
       vistaOrigen: vistaOrigen
     },
     headers: {
@@ -509,13 +537,14 @@ function getIasPendientesValidacion(vistaOrigen) {
   })
 }
 
-function validateIA(ia, estado, comentario) {
+function validateIA(ia, estado, comentario, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/validarImputacion',
     params: {
       estado: estado,
       comentario: comentario,
+      userLoggedSecure:userLogged,
     },
     data: ia,
     headers: {
@@ -525,27 +554,13 @@ function validateIA(ia, estado, comentario) {
   })
 }
 
-function validateAllIAs(imputaciones) {
+function validateAllIAs(imputaciones, userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/validarTodasLasImputaciones',
     data:JSON.stringify(imputaciones),
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
-
-function getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/ia/empleadosSinImputacion',
     params: {
-      idProyecto: idProyecto,
-      fechaInicio: fechaInicio,
-      fechaFin: fechaFin,
-
+      userLoggedSecure:userLogged,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -554,7 +569,24 @@ function getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin) {
   })
 }
 
-function sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin) {
+function getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin, userLogged) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/empleadosSinImputacion',
+    params: {
+      idProyecto: idProyecto,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/enviarEmailRecordatorio',
@@ -562,6 +594,7 @@ function sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin) {
       idCiaEmpleado: idCiaEmpleado,
       idProyecto: idProyecto,
       fechaInicio: fechaInicio,
+      userLoggedSecure:userLogged,
       fechaFin: fechaFin
     },
     headers: {
@@ -571,7 +604,7 @@ function sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin) {
   })
 }
 
-function sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo) {
+function sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo, userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/enviarEmailAvisoRechazo',
@@ -580,6 +613,7 @@ function sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaF
       idProyecto: idProyecto,
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
       motivoRechazo: motivoRechazo
     },
     headers: {
@@ -589,7 +623,7 @@ function sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaF
   })
 }
 
-function sendRejectedWarningEmailManagerRT(idCiaManager, idsProyectos, fechaInicio, fechaFin) {
+function sendRejectedWarningEmailManagerRT(idCiaManager, idsProyectos, fechaInicio, fechaFin, userLogged) {
   return AXIOS({
     method: 'get',
     url: 'api/ia/enviarEmailAvisoIARechazadaEditada',
@@ -598,6 +632,7 @@ function sendRejectedWarningEmailManagerRT(idCiaManager, idsProyectos, fechaInic
       idsProyectos: idsProyectos.toString(),
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      userLoggedSecure:userLogged,
     },
     headers: {
       'Content-Type': 'application/json',

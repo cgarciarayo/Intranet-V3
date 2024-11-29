@@ -125,6 +125,7 @@ export default {
           this.$refs.modalDialog.popUp(): ''
     },
     searchIAs() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.dialogLoadSpinner = true
       this.message = this.$t("lPerformingSearch")
       this.getDatosFromCabecera()
@@ -136,7 +137,8 @@ export default {
         this.managerSelectedIds.toString(),
         this.rTSelectedIds.toString(),
         this.selectedProjectsIds.toString(),
-        this.executionUnitSelectedIds.toString() 
+        this.executionUnitSelectedIds.toString(),
+        userLogged
         )
         .then((response) => {
           this.empleadosImputaciones = []
@@ -181,6 +183,7 @@ export default {
           })
     },
     exportConsulta() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
         //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t("lProcessingExcel")
@@ -195,7 +198,8 @@ export default {
             this.rTSelectedIds.toString(),
             this.rTsIdsYNombres.toString(), 
             this.selectedProjectsIds.toString(),
-            this.executionUnitSelectedIds.toString() 
+            this.executionUnitSelectedIds.toString(),
+            userLogged
           )
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));

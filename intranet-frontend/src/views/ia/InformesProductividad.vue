@@ -164,7 +164,8 @@ export default {
       this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
       this.lineasNegocio = this.$refs.componenteCabecera.idLineaNegocio || [];
       this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
-      
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
       let consulta = {
         fechaInicio: this.fechaInicioAux,
         fechaFin: this.fechaFinAux,
@@ -177,7 +178,7 @@ export default {
       };
       if (typeof this.selectEstado === "undefined") this.selectEstado = "";
 
-      imputacionesActividadService.exportIAsInformeProductividad(consulta)
+      imputacionesActividadService.exportIAsInformeProductividad(consulta,userLogged)
         .then((response) => {
           this.dialogLoadSpinner = false;
           const url = window.URL.createObjectURL(new Blob([response.data]))
@@ -213,6 +214,7 @@ export default {
         this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
         this.lineasNegocio = this.$refs.componenteCabecera.idLineaNegocio || [];
         this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
         let consulta = {
           fechaInicio: this.$refs.componenteCabecera.filterStartMonth + '-01',
@@ -225,7 +227,7 @@ export default {
           idsTiposActividad: this.activitiesIdsSelected.toString(),
         };
 
-        imputacionesActividadService.getProductivityReports(consulta)
+        imputacionesActividadService.getProductivityReports(consulta,userLogged)
           .then((response) => {
             this.productivityReports = response.data
             if (response.data.length === 0) {

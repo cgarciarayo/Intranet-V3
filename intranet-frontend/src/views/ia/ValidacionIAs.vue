@@ -592,6 +592,7 @@ export default {
       this.message = this.$t('lOnlyLoading');
       this.activarSpinner();
 
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.iasPendientesValidar = false;
       this.showIAs = true;
       this.showLoading = true;
@@ -614,7 +615,7 @@ export default {
       }
 
       // Consultar periodos pendientes
-      imputacionesActividadService.getPeriodosIAsPendientes(this.$refs.componenteCabecera.periodOfValidation.first, this.$refs.componenteCabecera.periodOfValidation.last, 2, this.$route.params.originView)
+      imputacionesActividadService.getPeriodosIAsPendientes(this.$refs.componenteCabecera.periodOfValidation.first, this.$refs.componenteCabecera.periodOfValidation.last, 2, this.$route.params.originView,userLogged)
           .then((response) => {
               this.periodosIAsPendientes = response.data;
           })
@@ -623,7 +624,7 @@ export default {
           });
 
       // Promesas para consultar IAs por semana
-      let p1 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView)
+      let p1 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView,userLogged)
           .then((response) => {
               this.iasItems = response.data;
               this.mostrarIAs = Object.values(this.iasItems).length !== 0;
@@ -632,7 +633,7 @@ export default {
               this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
           });
 
-      let p2 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView)
+      let p2 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView,userLogged)
           .then((responseRejectedIAs) => {
               this.iasRechazadasItems = responseRejectedIAs.data;
               this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
@@ -646,7 +647,7 @@ export default {
           if (!this.mostrarIAs && !this.mostrarIAsRechazadas) {
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false);
           } else if (this.isManager && (this.mostrarIAs || this.mostrarIAsRechazadas)) {
-              imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView)
+              imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView,userLogged)
                   .then((response) => {
                       if (Object.keys(response.data).length !== 0) {
                           this.imputationsOtherProjects = response.data;
@@ -1277,7 +1278,8 @@ export default {
     },
    
     validateAllIAs(imputaciones){
-      imputacionesActividadService.validateAllIAs(imputaciones)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.validateAllIAs(imputaciones,userLogged)
           .then(()=>{
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lQueryAlertOk'), false, false)
 	          this.getIAs()
@@ -1290,7 +1292,7 @@ export default {
     },
     validateIA(ia, estado, comentario, comeFromIAsPasadas) {
 
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       let imputacion = null
       let periodo = ''
       let empleado = ''
@@ -1315,7 +1317,7 @@ export default {
       this.buttonAccpetOrReject = false
       this.flagTextArea = false
 
-      imputacionesActividadService.validateIA(ia, estado, comentario)
+      imputacionesActividadService.validateIA(ia, estado, comentario,userLogged)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lQueryAlertOk'), false, false)
             const p = new Promise(r => setTimeout(r, 2000));
@@ -1432,7 +1434,8 @@ export default {
     getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin) {
       this.activarSpinner()
       this.idProyectoSeleccionado = idProyecto;
-      imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin,userLogged)
           .then((response) => {
             this.employeesWithoutIAs = response.data
             if (this.employeesWithoutIAs.length !== 0) {
@@ -1455,7 +1458,8 @@ export default {
     ,
 
     enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin) {
-      imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin,userLogged).then(() => {
         this.flagTextArea = false
         this.buttonAccpetOrReject = false
         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEmailSent'), false, false)
@@ -1467,7 +1471,8 @@ export default {
     ,
 
     enviarCorreoRechazo(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo) {
-      imputacionesActividadService.sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo,userLogged)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEmailSent'), false, false)
           }).catch((error) => {
@@ -1486,7 +1491,8 @@ export default {
     ,
 //Método ejecutado en el caso de que se sea Mánager
     IAsPendienteValidacion() {
-      imputacionesActividadService.getIasPendientesValidacion(this.$route.params.originView)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.getIasPendientesValidacion(this.$route.params.originView,userLogged)
 
           .then((result) => {
             if (Object.values(result.data).length !== 0) {

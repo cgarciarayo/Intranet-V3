@@ -347,6 +347,7 @@ export default {
   name: "imputacionActividadSemanal",
 
   beforeRouteLeave(to, from, next) {
+    let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
     if (!this.iaRechazada) {
       if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
         this.gestionAvisos(
@@ -393,7 +394,7 @@ export default {
               this.message = this.$t("lOnlySaving");
               this.activaSpinner();
               imputacionesActividadService
-                .saveIA(this.imputacionActividad, 0)
+                .saveIA(this.imputacionActividad, 0,userLogged)
                 .then(() => {
                   this.gestionAvisos(
                     "success",
@@ -478,7 +479,7 @@ export default {
               this.remapeoPrevioAlEnvioDeDatos(true);
 
               imputacionesActividadService
-                .saveIA(this.imputacionActividad, 0)
+                .saveIA(this.imputacionActividad, 0,userLogged)
                 .then(() => {
                   this.rowsRechazadaBeginning = [];
                   this.rowsRechazada.forEach((row) => {
@@ -878,6 +879,7 @@ export default {
       });
     },
     saveIA() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.alertSaveIA = false;
       this.rows.forEach((row) => {
         if (row.actividad === null) {
@@ -904,7 +906,7 @@ export default {
       this.message = this.$t("lSaving");
       this.activaSpinner();
       imputacionesActividadService
-        .saveIA(this.imputacionActividad, 0)
+        .saveIA(this.imputacionActividad, 0,userLogged)
         .then(() => {
           this.gestionAvisos(
             "success",
@@ -941,6 +943,7 @@ export default {
     },
 
     saveIARechazadaLeave() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.alertSaveIARechazada = false;
       let resultado = false;
       this.rowsRechazada.forEach((row) => {
@@ -969,7 +972,7 @@ export default {
       this.activaSpinner();
       this.remapeoPrevioAlEnvioDeDatos(true);
       imputacionesActividadService
-        .saveIA(this.imputacionActividad, 0)
+        .saveIA(this.imputacionActividad, 0,userLogged)
         .then(() => {
           this.rowsRechazadaBeginning = [];
           this.rowsRechazada.forEach((row) => {
@@ -1013,8 +1016,9 @@ export default {
       fechaInicio = this.fechas[0], //Parametro por defecto fecha actual
       fechaFin = this.fechas[6]
     ) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       imputacionesActividadService
-        .getIAPermisosPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado)
+        .getIAPermisosPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado,userLogged)
         .then((resultIA) => {
           let groupedData = {};
 
@@ -1132,11 +1136,13 @@ export default {
       fechaInicio = this.fechas[0],
       fechaFin = this.fechas[6]
     ) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       imputacionesActividadService
         .getIAVacacionesPorSemana(
           fechaInicio,
           fechaFin,
-          this.user.idCiaEmpleado
+          this.user.idCiaEmpleado,
+          userLogged
         )
         .then((resultIA) => {
           resultIA.data.forEach((ia) => {
@@ -1343,7 +1349,7 @@ export default {
             this.activaSpinner();
             this.remapeoPrevioAlEnvioDeDatos(true);
             imputacionesActividadService
-              .saveIA(this.imputacionActividad, 0)
+              .saveIA(this.imputacionActividad, 0,userLogged)
               .then(() => {
                 this.rowsRechazadaBeginning = [];
                 this.rowsRechazada.forEach((row) => {
@@ -1402,6 +1408,7 @@ export default {
       this.currentWeek = true;
     },
     changeWeekIA(actual) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       if (actual) {
         this.$router.go(0);
         //window.location.reload(); //Genera el mismo efecto que this.$router.go(0), pero recarga toda la página
@@ -1558,7 +1565,7 @@ export default {
               this.remapeoPrevioAlEnvioDeDatos(false);
               this.activaSpinner();
               imputacionesActividadService
-                .saveIA(this.imputacionActividad, 0)
+                .saveIA(this.imputacionActividad, 0,userLogged)
                 .then(() => {
                   this.gestionAvisos(
                     "success",
@@ -1579,7 +1586,8 @@ export default {
                     .getIAPorSemana(
                       this.fechaInicio,
                       this.fechaFin,
-                      this.user.idCiaEmpleado
+                      this.user.idCiaEmpleado,
+                      userLogged
                     )
                     .then((resultIA) => {
                       this.desactivaSpinner();
@@ -1734,7 +1742,8 @@ export default {
                 .getIAPorSemana(
                   this.fechaInicio,
                   this.fechaFin,
-                  this.user.idCiaEmpleado
+                  this.user.idCiaEmpleado,
+                  userLogged
                 )
                 .then((resultIA) => {
                   this.desactivaSpinner();
@@ -1876,7 +1885,8 @@ export default {
             .getIAPorSemana(
               this.fechaInicio,
               this.fechaFin,
-              this.user.idCiaEmpleado
+              this.user.idCiaEmpleado,
+              userLogged
             )
             .then((resultIA) => {
               this.desactivaSpinner();
@@ -2689,16 +2699,18 @@ export default {
     },
 
     getEstado() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       imputacionesActividadService
-        .getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
+        .getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado,userLogged)
         .then((resultIA) => {
           this.estadoIA = resultIA.data.estadoImputacion.nombre;
         });
     },
     getIASemanaActual() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       //IA de la semana actual
       imputacionesActividadService
-        .getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
+        .getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado,userLogged)
         .then((resultIA) => {
           this.desactivaSpinner();
           
@@ -2882,11 +2894,13 @@ export default {
     },
     getIAsRechazadas() {
       //IA rechazada en el caso de que exista
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       imputacionesActividadService
         .getIARechazada(
           this.fechasAnterior[0],
           this.fechasAnterior[6],
-          this.user.idCiaEmpleado
+          this.user.idCiaEmpleado,
+          userLogged
         )
         .then((resultRechazada) => {
           if (resultRechazada.data.length === 0) {

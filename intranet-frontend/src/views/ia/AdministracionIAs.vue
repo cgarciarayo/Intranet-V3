@@ -150,7 +150,7 @@ export default {
       return date.split('-').reverse().join('/')
     },
     searchIAs() {
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.message = this.$t('lPerformingSearch')
       this.activarSpinner()
       this.buscar = true;
@@ -165,7 +165,7 @@ export default {
       };
 
 
-      imputacionesActividadService.allIAsEmployeesStateAdmin(params)
+      imputacionesActividadService.allIAsEmployeesStateAdmin(params,userLogged)
         .then((response) => {
           this.itemsIAs = response.data;
           if(response.data.length === 0){
@@ -316,7 +316,8 @@ export default {
     },
 
     getEstadosIAs() {
-      imputacionesActividadService.getEstadoIas()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.getEstadoIas(userLogged)
         .then((response) => {
           this.estadosNecesarios = response.data;
           const todos = {

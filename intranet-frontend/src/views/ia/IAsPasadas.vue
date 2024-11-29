@@ -130,6 +130,7 @@ export default {
       /*Aquí llamo al servicio de las IAs y mando como parametros
       El periodo del tiempo y el estado de las IAS
       */ 
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.itemsIAs = []
       let selectedEstadoIAsId = []
 
@@ -173,7 +174,7 @@ export default {
           });
       } else {
 
-        imputacionesActividadService.getAllIAsEmpleadosEstados(params)
+        imputacionesActividadService.getAllIAsEmpleadosEstados(params,userLogged)
           .then((response) => {
             this.itemsIAs = response.data;
             this.itemsIAs.forEach((item) => {
@@ -194,7 +195,8 @@ export default {
       }
     },
     getEstadosIAs() {
-      imputacionesActividadService.getEstadoIas()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.getEstadoIas(userLogged)
         .then((response) => {
           this.estadoIAs = response.data;
           this.estadosNecesarios.push({id: this.estadoIAs[0].idEstadoImputacion, nombre: this.estadoIAs[0].nombre});

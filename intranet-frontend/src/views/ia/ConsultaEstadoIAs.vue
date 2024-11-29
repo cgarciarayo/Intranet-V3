@@ -157,7 +157,7 @@ export default {
 
     },
     exportIAs() {
-
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
         this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.dialogLoadSpinner = true;
@@ -175,7 +175,7 @@ export default {
                 this.getPeriodoByDate(this.fechaInicio)[0],
                 this.getPeriodoByDate(this.fechaFin)[6],
                 this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected),
-                this.$refs.componenteCabecera.estadoSelected,
+                this.$refs.componenteCabecera.estadoSelected,userLogged
             )
             .then((response) => {
               this.dialogLoadSpinner = false;
@@ -202,7 +202,7 @@ export default {
 
     },
     searchIAs() {
-
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.empleadosImputaciones = []
       this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
@@ -219,7 +219,8 @@ export default {
                 this.$refs.componenteCabecera.selectedIdsEmployees,
                 this.getPeriodoByDate(this.fechaInicio)[0],
                 this.getPeriodoByDate(this.fechaFin)[6],
-                this.estadosImputaciones.indexOf(estados)
+                this.estadosImputaciones.indexOf(estados),
+                userLogged
             )
             .then((response) => {
               this.empleadosImputaciones = response.data;
@@ -243,7 +244,8 @@ export default {
                 this.$refs.componenteCabecera.managerSelectedIds,
                 this.getPeriodoByDate(this.fechaInicio)[0],
                 this.getPeriodoByDate(this.fechaFin)[6],
-                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
+                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected),
+                userLogged
             )
             .then((response) => {
               this.empleadosImputaciones = response.data;
@@ -267,7 +269,8 @@ export default {
                 this.$refs.componenteCabecera.rtsSelectedIds,
                 this.getPeriodoByDate(this.fechaInicio)[0],
                 this.getPeriodoByDate(this.fechaFin)[6],
-                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
+                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected),
+                userLogged
             )
             .then((response) => {
               this.empleadosImputaciones = response.data;
@@ -289,7 +292,8 @@ export default {
                 [],
                 this.getPeriodoByDate(this.fechaInicio)[0],
                 this.getPeriodoByDate(this.fechaFin)[6],
-                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
+                this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected),
+                userLogged
             )
             .then((response) => {
               this.empleadosImputaciones = response.data;
