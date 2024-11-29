@@ -1269,8 +1269,9 @@ export default {
       }
     },
     linkToDocument(tipoDocumento, oficinaId) {
+      let idOficina = JSON.parse(this.$store.getters.user).oficina.idOficina
       comunicacionService
-        .getUrlByNameAndIdOficina(oficinaId, tipoDocumento)
+        .getUrlByNameAndIdOficina(idOficina, tipoDocumento)
         .then((response) => {
           this.url = response.data;
           this.goTo(this.url);
