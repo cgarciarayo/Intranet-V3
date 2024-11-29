@@ -1268,7 +1268,7 @@ export default {
         if (i.nombre === "ROLE_MANAGER") this.isManager = true;
       }
     },
-    linkToDocument(tipoDocumento, oficinaId = null) {
+    linkToDocument(tipoDocumento, oficinaId) {
       comunicacionService
         .getUrlByNameAndIdOficina(oficinaId, tipoDocumento)
         .then((response) => {
