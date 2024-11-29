@@ -5,6 +5,7 @@ import es.futurespace.intranet.utils.constants.FichajesConstants;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -122,4 +123,58 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     AcFichajes obtenerUltimoFichaje();*/
     @Query("SELECT a FROM AcFichajes a WHERE a.acTipoProcedencia.idProcedencia != " + FichajesConstants.FICHAJE_ONLINE + " ORDER BY a.horaFichaje DESC")
     List<AcFichajes> obtenerUltimoFichaje(Pageable primerElemento);
+
+    /**
+     * Inserta una notificación en la tabla NOTIFICACIONES_OVERTIME.
+     *
+     * @param idEmpleado         El ID del empleado relacionado con la notificación.
+     * @param tipoNotificacion   El tipo de notificación (FIRST, SECOND, CUT_OFF).
+     * @param fechaFichaje       La fecha y hora del fichaje relacionado.
+     * @param fechaNotificacion  La fecha y hora en que se envió la notificación.
+     * @param estado             El estado de la notificación (ENVIADA, ERROR).
+     * @param mensajeError       El mensaje de error si hubo problemas al enviar la notificación.
+     */
+    @Modifying
+    @Query(value = """
+    INSERT INTO NOTIFICACIONES_OVERTIME 
+    (id_empleado, tipo_notificacion, fecha_fichaje, fecha_notificacion, estado, mensaje_error) 
+    VALUES (:idEmpleado, :tipoNotificacion, :fechaFichaje, :fechaNotificacion, :estado, :mensajeError)
+""", nativeQuery = true)
+    void saveNotification(
+            @Param("idEmpleado") long idEmpleado,
+            @Param("tipoNotificacion") String tipoNotificacion,
+            @Param("fechaFichaje") Date fechaFichaje,
+            @Param("fechaNotificacion") Date fechaNotificacion,
+            @Param("estado") String estado,
+            @Param("mensajeError") String mensajeError
+    );
+
+    /**
+     * Cuenta las notificaciones por tipo y empleado en la tabla NOTIFICACIONES_OVERTIME.
+     *
+     * @param idEmpleado        El ID del empleado relacionado.
+     * @param tipoNotificacion  El tipo de notificación (FIRST, SECOND, CUT_OFF).
+     * @return El número de notificaciones encontradas.
+     */
+    @Query(value = """
+        SELECT COUNT(*) 
+        FROM NOTIFICACIONES_OVERTIME 
+        WHERE id_empleado = :idEmpleado AND tipo_notificacion = :tipoNotificacion
+    """, nativeQuery = true)
+    int countNotificationsByTypeAndEmployee(
+            @Param("idEmpleado") long idEmpleado,
+            @Param("tipoNotificacion") String tipoNotificacion
+    );
+
+    /**
+     * Elimina las notificaciones en la tabla NOTIFICACIONES_OVERTIME mayores a 7 días.
+     *
+     * @return El número de registros eliminados.
+     */
+    @Modifying
+    @Query(value = """
+    DELETE FROM NOTIFICACIONES_OVERTIME
+    WHERE creado_en < NOW() - INTERVAL 7 DAY
+""", nativeQuery = true)
+    int deleteOldNotifications();
 }
