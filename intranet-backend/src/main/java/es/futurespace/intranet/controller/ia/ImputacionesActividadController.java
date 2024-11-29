@@ -81,12 +81,17 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IAPorSemanaDTO> getIAPorSemana(@RequestParam Date fechaInicio,
                                                          @RequestParam Date fechaFin,
-                                                         @RequestParam Integer idCiaEmpleado) throws IntranetException {
+                                                         @RequestParam Integer idCiaEmpleado,
+                                                         @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
 
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LOG_ERROR_CONSULTAIA, userLoggedIn,RequestMethod.GET,ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
@@ -118,11 +123,17 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVACACIONESIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public List <IAPorSemanaDTO> getIAVacacionesPorSemana(@RequestParam Date fechaInicio,
-                                                         @RequestParam Date fechaFin,
-                                                         @RequestParam Integer idCiaEmpleado) throws IntranetException {
+                                                          @RequestParam Date fechaFin,
+                                                          @RequestParam Integer idCiaEmpleado,
+                                                          @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
 
         if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
@@ -146,11 +157,17 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERMISOSIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public List <IAPorSemanaDTO> getIAPermisosPorSemana(@RequestParam Date fechaInicio,
-                                                          @RequestParam Date fechaFin,
-                                                          @RequestParam Integer idCiaEmpleado) throws IntranetException {
+                                                        @RequestParam Date fechaFin,
+                                                        @RequestParam Integer idCiaEmpleado,
+                                                        @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
 
         if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
@@ -175,8 +192,12 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASRECHAZADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<IAPorSemanaDTO> getIARechazada(@RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer idCiaEmpleado)
+    public ResponseEntity<IAPorSemanaDTO> getIARechazada(@RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer idCiaEmpleado,@RequestParam Integer userLoggedSecure)
             throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         IAPorSemanaDTO iaRechazada = imputacionesActividadService.getIARechazada(idCiaEmpleado, fechaInicio, fechaFin);
         return new ResponseEntity<>(iaRechazada, HttpStatus.OK);
     }
@@ -190,10 +211,13 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, @RequestParam Integer controlVista) throws IntranetException {
+    public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, @RequestParam Integer controlVista,@RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             log.info(LOG_SAVE_IA, userLoggedIn, RequestMethod.POST);
@@ -215,10 +239,13 @@ public class ImputacionesActividadController {
      */
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIALARGOPLAZO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Boolean> saveIALargoPlazo(@RequestBody ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
+    public ResponseEntity<Boolean> saveIALargoPlazo(@RequestBody ImputacionLargoPlazoDTO imputacionLargoPlazo,@RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             log.info(LOG_SAVE_IALARGOPLAZO, userLoggedIn, RequestMethod.POST);
@@ -246,10 +273,14 @@ public class ImputacionesActividadController {
     public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesEmpleados(@RequestParam Date fechaInicio,
                                                                                    @RequestParam Date fechaFin,
                                                                                    @RequestParam Integer estado,
-                                                                                   @RequestBody List<Integer> data) throws IntranetException {
+                                                                                   @RequestBody List<Integer> data,
+                                                                                   @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         log.info(LOG_INFO + GET_WEEKLY_IA_ON_DATE_RANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
@@ -274,10 +305,14 @@ public class ImputacionesActividadController {
     public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesManager(@RequestParam Date fechaInicio,
                                                                                  @RequestParam Date fechaFin,
                                                                                  @RequestParam Integer estado,
-                                                                                 @RequestBody List<Integer> data) throws IntranetException {
+                                                                                 @RequestBody List<Integer> data,
+                                                                                 @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             log.info(LOG_GET_WEEKLYIAONRANGE_STATUS, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
@@ -315,9 +350,14 @@ public class ImputacionesActividadController {
     public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesRt(@RequestParam Date fechaInicio,
                                                                             @RequestParam Date fechaFin,
                                                                             @RequestParam Integer estado,
-                                                                            @RequestBody List<Integer> data) throws IntranetException {
+                                                                            @RequestBody List<Integer> data,
+                                                                            @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             log.info(LOG_GET_WEEKLYIAONRANGE_STATUS, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
@@ -345,12 +385,17 @@ public class ImputacionesActividadController {
                                                                                   @RequestParam(required = false) List<Integer> idsUnidadesEjecucion,
                                                                                   @RequestParam(required = false) List<Integer> lineasNegocio,
                                                                                   @RequestParam boolean conActividad,
-                                                                                  @RequestParam(required = false) List<Integer> idsTiposActividad) throws IntranetException {
+                                                                                  @RequestParam(required = false) List<Integer> idsTiposActividad,
+                                                                                  @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         /*************************************************************
          * Modificación: se ha añadido el campo de Línea de Negocio. *
          *************************************************************/
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         log.info(LOG_GET_PRODUCTIVITYONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
         List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
@@ -368,12 +413,17 @@ public class ImputacionesActividadController {
                                                     @RequestParam(required = false) List<Integer> lineasNegocio,
                                                     @RequestParam boolean conActividad,
                                                     @RequestParam(required = false) List<Integer> idsTiposActividad,
-                                                    HttpServletResponse response) throws IntranetException {
+                                                    HttpServletResponse response,
+                                                    @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         /*************************************************************
          * Modificación: se ha añadido el campo de Línea de Negocio. *
          *************************************************************/
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         log.info(LOG_GET_PRODUCTIVITYONRANGE, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
 
@@ -390,9 +440,14 @@ public class ImputacionesActividadController {
                                              @RequestParam Date fechaFin,
                                              @RequestParam(required = false) Integer idEstado,
                                              @RequestParam(required = false) String estado,
-                                             HttpServletResponse response) throws IntranetException {
+                                             HttpServletResponse response,
+                                             @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             log.info(LOG_EXPORT_CONSULTAESTADO, userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
@@ -431,9 +486,14 @@ public class ImputacionesActividadController {
                                                                                                         @RequestParam(required = false) List<Integer> idManagerList,
                                                                                                         @RequestParam(required = false) List<Integer> idRTList,
                                                                                                         @RequestParam(required = false) List<Integer> idProyectoList,
-                                                                                                        @RequestParam(required = false) List<Integer> idUnidadEjecucionList) throws IntranetException {
+                                                                                                        @RequestParam(required = false) List<Integer> idUnidadEjecucionList,
+                                                                                                        @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             log.info(LOG_ACTIVITYALLOCATION_REQ, userLoggedIn, RequestMethod.GET);
@@ -472,9 +532,14 @@ public class ImputacionesActividadController {
                                             @RequestParam(required = false) List<Integer> idProyectoList,
                                             @RequestParam(required = false) List<Integer> idUnidadEjecucionList,
                                             @RequestBody(required = false) List<String> managerAndRTNames,
-                                            HttpServletResponse response) throws IntranetException {
+                                            HttpServletResponse response,
+                                            @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             log.info(LOG_ACTIVITYALLOCATION_EXCEL_REQ, userLoggedIn, RequestMethod.POST);
@@ -502,9 +567,14 @@ public class ImputacionesActividadController {
                                                               @RequestParam java.sql.Date fechaFin,
                                                               @RequestParam List<Integer> idManagerList,
                                                               @RequestParam List<Integer> idRTList,
-                                                              HttpServletResponse response) throws IntranetException {
+                                                              HttpServletResponse response,
+                                                              @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         try {
             log.info(LOG_ACTIVITYALLOCATION_EXCEL_REQ_ADMIN, userLogged, RequestMethod.POST);
@@ -520,8 +590,11 @@ public class ImputacionesActividadController {
      * Consulta Estado IAs
      **/
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOIAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtEstadosImputaciones>> getEstados() throws IntranetException {
-
+    public ResponseEntity<List<CtEstadosImputaciones>> getEstados(@RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
 
         return new ResponseEntity<>(ctEstadosImputacionesService.getAll(), HttpStatus.OK);
     }
@@ -554,7 +627,11 @@ public class ImputacionesActividadController {
      * /** Consulta IAs empleado con estado
      **/
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERTODASIASEMPLEADOESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<IaPeriodoImputaciones>> getAllIaEstados(@RequestParam List<Integer> estadosIAs) throws IntranetException {
+    public ResponseEntity<List<IaPeriodoImputaciones>> getAllIaEstados(@RequestParam List<Integer> estadosIAs,@RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(iaPeriodoImputacionesService.getDataWithOutDates(SecurityUtils.getCurrentUserUidCia(), estadosIAs));
     }
 
@@ -568,7 +645,12 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOVALIDACIONESMANAGERS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<EstadoValidacionManagerDTO>> getSatusManagers(@RequestParam Date fechaInicio,
                                                                       @RequestParam Date fechaFin,
-                                                                      @RequestParam List<Integer> idsManagers) throws IntranetException {
+                                                                      @RequestParam List<Integer> idsManagers,
+                                                                      @RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(imputacionesActividadService.getValidationsManagers(fechaInicio, fechaFin, idsManagers));
     }
 
@@ -588,7 +670,12 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOVALIDACIONRT_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<EstadoValidacionRTDTO>> getSatusRT(@RequestParam Date fechaInicio,
                                                            @RequestParam Date fechaFin,
-                                                           @RequestParam List<Integer> idsRT) throws IntranetException {
+                                                           @RequestParam List<Integer> idsRT,
+                                                           @RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(imputacionesActividadService.getValidationsRT(fechaInicio, fechaFin, idsRT));
     }
 
@@ -601,8 +688,12 @@ public class ImputacionesActividadController {
     public ResponseEntity<List<ImputacionesProyectoDTO>> allIAsEmployeesStateAdmin(
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,
-            @RequestParam(required = false) List<Integer> estadosIAs) throws IntranetException {
-
+            @RequestParam(required = false) List<Integer> estadosIAs,
+            @RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(iaPeriodoImputacionesService.getIaAdmin(fechaInicio, fechaFin, estadosIAs));
     }
 
@@ -612,7 +703,11 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIMPUTACIONESPENDIENTES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Map<String, Map<String, List<List<ValidacionIAsHorasDTO>>>>>> getAllIAsFromPastManager(
-            String vistaOrigen) throws IntranetException {
+            String vistaOrigen,@RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(iaPeriodoImputacionesService.getImputacionesPendientesValidar(vistaOrigen));
     }
 
@@ -627,7 +722,12 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIMPUTACIONESOTROSPROYECTOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getImputationOtherProjects(@RequestParam Date fechaInicio,
                                                                                                               @RequestParam Date fechaFin,
-                                                                                                              String vistaOrigen) throws IntranetException {
+                                                                                                              String vistaOrigen,
+                                                                                                              @RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(iaPeriodoImputacionesService.getImputationOtherProjectsInfo(fechaInicio, fechaFin, vistaOrigen));
     }
 
@@ -642,9 +742,14 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSCONIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<List<Date>>> getPeriodsWithIas(@RequestParam java.sql.Date fechaInicio,
-                                                                              @RequestParam java.sql.Date fechaFin,
-                                                                              @RequestParam List<Integer> idEstadosImputacion,
-                                                                              @RequestParam String vistaOrigen) throws IntranetException {
+                                                              @RequestParam java.sql.Date fechaFin,
+                                                              @RequestParam List<Integer> idEstadosImputacion,
+                                                              @RequestParam String vistaOrigen,
+                                                              @RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(iaPeriodoImputacionesService.getPeriodosWithImputaciones(fechaInicio, fechaFin, idEstadosImputacion, vistaOrigen));
     }
 
@@ -660,7 +765,12 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVALIDACIONIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getAllIAsForValidationByWeek(@RequestParam java.sql.Date fechaInicio,
                                                                                                                 @RequestParam java.sql.Date fechaFin,
-                                                                                                                @RequestParam Integer idEstadoImputacion, String vistaOrigen) throws IntranetException {
+                                                                                                                @RequestParam Integer idEstadoImputacion, String vistaOrigen,
+                                                                                                                @RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return ResponseEntity.ok(iaPeriodoImputacionesService.getImputacionesByPeriodAndState(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen));
     }
 
@@ -673,8 +783,12 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> validateIA(@RequestBody List<IaImputacionesHoras> ias, @RequestParam Boolean estado, @RequestParam String comentario)
+    public ResponseEntity<HttpStatus> validateIA(@RequestBody List<IaImputacionesHoras> ias, @RequestParam Boolean estado, @RequestParam String comentario,@RequestParam Integer userLoggedSecure)
             throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         List<Integer> listaIdImputacion = new ArrayList<>();
         for (IaImputacionesHoras ia : ias) {
             if (!listaIdImputacion.contains(ia.getIdImputacionProyecto())) {
@@ -695,8 +809,12 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> validateAllIAs(@RequestBody List<IaImputacionesHoras> imputaciones)
+    public ResponseEntity<HttpStatus> validateAllIAs(@RequestBody List<IaImputacionesHoras> imputaciones,@RequestParam Integer userLoggedSecure)
             throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         List<Integer> listaIdImputacion = new ArrayList<>();
 
         for (IaImputacionesHoras ia : imputaciones) {
@@ -705,7 +823,7 @@ public class ImputacionesActividadController {
             }
         }
 
-       iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, true, StringUtils.EMPTY);
+        iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, true, StringUtils.EMPTY);
         return ResponseEntity.ok().build();
     }
 
@@ -715,7 +833,8 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENEREMPLEADOSSINIMPUTACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosSinImputacion(@RequestParam Integer idProyecto,
                                                                        @RequestParam String fechaInicio,
-                                                                       @RequestParam String fechaFin) {
+                                                                       @RequestParam String fechaFin
+    ) {
         return ResponseEntity.ok(iaImputacionesHorasService.getEmpleadosSinImputacion(idProyecto, fechaInicio, fechaFin));
     }
 
@@ -726,8 +845,13 @@ public class ImputacionesActividadController {
     public ResponseEntity<HttpStatus> enviarEmailRecordatorio(@RequestParam Integer idCiaEmpleado,
                                                               @RequestParam Integer idProyecto,
                                                               @RequestParam String fechaInicio,
-                                                              @RequestParam String fechaFin) throws IntranetException {
+                                                              @RequestParam String fechaFin,
+                                                              @RequestParam Integer userLoggedSecure) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
@@ -748,8 +872,13 @@ public class ImputacionesActividadController {
                                                               @RequestParam Integer idProyecto,
                                                               @RequestParam String fechaInicio,
                                                               @RequestParam String fechaFin,
-                                                              @RequestParam String motivoRechazo) throws IntranetException {
+                                                              @RequestParam String motivoRechazo,
+                                                              @RequestParam Integer userLoggedSecure) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
@@ -769,10 +898,14 @@ public class ImputacionesActividadController {
     public ResponseEntity<HttpStatus> enviarEmailAvisoIARechazadaEditada(@RequestParam Integer idCiaManager,
                                                                          @RequestParam List<Integer> idsProyectos,
                                                                          @RequestParam String fechaInicio,
-                                                                         @RequestParam String fechaFin) throws IntranetException {
+                                                                         @RequestParam String fechaFin,
+                                                                         @RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(idCiaManager)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));

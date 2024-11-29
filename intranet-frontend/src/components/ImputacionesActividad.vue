@@ -580,6 +580,7 @@ export default {
       });
     },
     saveIA() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.rows.forEach((row) => {
         if (row.actividad === null) {
           this.alertSaveIA = true;
@@ -612,7 +613,7 @@ export default {
             if (result.isConfirmed) {
               this.setRowsList();
               imputacionesActividadService
-                .saveIA(this.imputacionActividad, this.selectedIA.controlVista)
+                .saveIA(this.imputacionActividad, this.selectedIA.controlVista,userLogged)
                 .then((result) => {
                   this.gestionAvisos(
                     "success",
@@ -1038,6 +1039,7 @@ export default {
   },
   watch: {
     selectedIA: function(periodoImputaciones) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.periodoImputaciones = periodoImputaciones;
       this.iaRechazada = periodoImputaciones.idEstadoImputacion === 4;
       Date.prototype.GetDaysOfWeek = function(actual) {
@@ -1172,7 +1174,8 @@ export default {
                     .getIAPorSemana(
                       periodoImputaciones.fechaInicio,
                       periodoImputaciones.fechaFin,
-                      periodoImputaciones.idCiaEmpleado
+                      periodoImputaciones.idCiaEmpleado,
+                      userLogged
                     )
                     .then((resultIA) => {
                       if (resultIA.data.length === 0) {

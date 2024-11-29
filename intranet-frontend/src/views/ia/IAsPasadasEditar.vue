@@ -545,6 +545,7 @@ export default {
       })
     },
     saveIA() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.messageSpinner = this.$t('lSaving')
       this.dialogLoadSpinner = true
       this.alertSaveIA = false
@@ -588,7 +589,7 @@ export default {
         this.imputacionActividad.idEstado = 5
       }
 
-      imputacionesActividadService.saveIA(this.imputacionActividad, this.selectedIA.controlVista)
+      imputacionesActividadService.saveIA(this.imputacionActividad, this.selectedIA.controlVista,userLogged)
         .then(result => {
           this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
           this.messageSpinner = this.$t('lReconecting')
@@ -612,6 +613,7 @@ export default {
     },
 
     saveIARechazada() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.alertSaveIARechazada = false
       this.rowsRechazada.forEach(row => {
         if (row.actividad === null) {
@@ -634,7 +636,7 @@ export default {
           .then((result) => {
             if (result.isConfirmed) {
               this.setRowsList(true)
-              imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
+              imputacionesActividadService.saveIA(this.imputacionActividad, 0,userLogged).then(result => {
                 this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
 
                 this.rowsRechazadaBeginning = []
@@ -664,6 +666,7 @@ export default {
       return true
     },
     saveIARechazadaLeave() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.alertSaveIARechazada = false
       this.rowsRechazada.forEach(row => {
         if (row.actividad === null) {
@@ -680,7 +683,7 @@ export default {
         return false
       }
       this.setRowsList(true)
-      imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
+      imputacionesActividadService.saveIA(this.imputacionActividad, 0,userLogged).then(result => {
         this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
         this.rowsRechazadaBeginning = []
         this.rowsRechazada.forEach(row => {
@@ -982,7 +985,8 @@ export default {
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
     getIAsPendientes() {
-      imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado,userLogged)
         .then((resultIA) => {
           if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
 
@@ -1050,7 +1054,8 @@ export default {
      ***************************************************************************************************************************/
 
     getIAsVacacionesPendientes() {
-      imputacionesActividadService.getIAVacacionesPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.getIAVacacionesPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado,userLogged)
         .then((resultIA) => {
           if (resultIA.data.length != 0) {
 
@@ -1181,8 +1186,8 @@ export default {
     },
 
     getIAsRechazadas() {
-
-      imputacionesActividadService.getIARechazada(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      imputacionesActividadService.getIARechazada(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado,userLogged)
         .then((resultRechazada) => {
             if (resultRechazada.data.length === 0||resultRechazada.data.imputacionesProyectos.length === 0) {
               this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))

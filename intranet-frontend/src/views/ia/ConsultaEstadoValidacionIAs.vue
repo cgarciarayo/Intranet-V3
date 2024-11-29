@@ -320,11 +320,12 @@ export default {
     exportFichajes() {
       this.message = this.$t('lProcessingExcel')
       this.activarSpinner()
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       //establecemos el valor de las variables accediendo al valor del componente hijo
       this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
 
-      imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds, this.rTSelectedIds)
+      imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds, this.rTSelectedIds,userLogged)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
@@ -400,8 +401,9 @@ export default {
     },
     //Método para obtener validaciones del Manager
     getManagerStatusValidations() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       return new Promise((resolve) => {
-        imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
+        imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds,userLogged)
           .then((response) => {
             this.desactivaSpinner()
             this.statusValidationsManagers = response.data
@@ -419,8 +421,9 @@ export default {
     },
     //Método para obtener validaciones del Responsable Técnico
     getRTStatusValidations() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       return new Promise((resolve) => {
-        imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
+        imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds,userLogged)
           .then((response) => {
             this.desactivaSpinner()
             this.statusValidationsRTs = response.data

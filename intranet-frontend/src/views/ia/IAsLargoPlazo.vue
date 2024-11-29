@@ -339,6 +339,7 @@ export default {
     },
 
     saveIALargoPlazo() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.rows.forEach((row) => {
         if (row.actividad === null) {
           this.gestionAvisos('warning', '', this.$t("e1106"), false, false)
@@ -352,7 +353,7 @@ export default {
       this.setRowsList();
       this.message = this.$t('lOnlySaving')
       this.activarSpinner()
-      imputacionesActividadService.saveIALargoPlazo(this.imputacionLargoPlazo)
+      imputacionesActividadService.saveIALargoPlazo(this.imputacionLargoPlazo,userLogged)
           .then(() => {
             this.gestionAvisos("success", this.$t("tSaveIA"), this.$t("lSaveIA"), false, false)
             this.rowsBeginning = [];
