@@ -219,6 +219,24 @@ public class ProyectosController {
         }
     }
 
+    /**
+     * Endpoint para el guardado previo necesario para conseguir el idProyecto para las pestañas de
+     * Planning y Seguimiento.
+     * @param proyectosDTO
+     * @param pasarActividad
+     * @param migrarImputaciones
+     * @return
+     * @throws IntranetException
+     * @throws MessagingException
+     */
+    @PostMapping(value = "/proyecto/transparentSave",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public Integer transparentSave (@RequestBody ProyectosDTO proyectosDTO, @RequestParam Boolean pasarActividad, @RequestParam Boolean migrarImputaciones) throws IntranetException, MessagingException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST, proyectosDTO.getProyecto().getNombre());
+        return proyectoService.transparentSave(proyectosDTO, pasarActividad, migrarImputaciones);
+    }
+
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<IaImputacionesProyectos>> getProyectoPadreActividadDesarrollo(Integer idProyectoPadre, @RequestParam Integer userLogged) throws IntranetException {
@@ -643,7 +661,7 @@ public class ProyectosController {
 
             proyectoService.deletevalidador(idCiaEmpleado, idProyecto);
 
-       } catch (IntranetException e) {
+        } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
