@@ -92,6 +92,13 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
         domicilio.setFechaAlta(new Date(System.currentTimeMillis()));
         domicilio.setIdCiaUsuarioAlta(userUidCia);
         domiciliosEmpleadoRepository.save(domicilio);
+
+        try {
+            EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
+            emailService.emailAvisoCambioDomicilio(String.valueOf(userUidCia), emp);
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 
