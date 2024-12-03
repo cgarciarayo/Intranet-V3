@@ -244,6 +244,45 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    /**
+     * Método que realiza un guardado previo en la tabla PR_PROYECTOS necesario para
+     * las pestañas de Planning y Seguimiento, para conseguir después el "idProyecto".
+     * @param proyectosDTO
+     * @param pasarActivdad
+     * @param migrarImputaciones
+     * @return
+     * @throws IntranetException
+     */
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class, isolation = Isolation.SERIALIZABLE)
+    @Override
+    public Integer transparentSave(ProyectosDTO proyectosDTO, Boolean pasarActivdad, Boolean migrarImputaciones) throws IntranetException {
+        if (proyectosDTO == null || proyectosDTO.getProyecto() == null) {
+            log.error("ProyectosDTO o su contenido proyecto está nulo");
+            //throw new IntranetException("ProyectoDTO o su proyecto contenido está nulo");
+        }
+
+        Integer currentUserId = SecurityUtils.getCurrentUserUidCia();
+        PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
+        proyecto.setIdCiaUsuarioAlta(currentUserId);
+
+        Integer idProyectoComprobacionExiste = 0;
+        Integer idProyecto;
+        Integer idP;
+        idProyectoComprobacionExiste = proyectoRepository.findIdsProyectoByNombre(proyectosDTO.getProyecto().getNombre());
+
+        if(idProyectoComprobacionExiste == null)
+        {
+            proyectoRepository.saveAndFlush(proyecto);
+            idProyecto = proyectoRepository.findIdsProyectoByNombre(proyectosDTO.getProyecto().getNombre());
+            idP = idProyecto;
+        }
+        else
+        {
+            idProyecto = idProyectoComprobacionExiste;
+        }
+
+        return idProyecto;
+    }
 
     /**
      * Crea un nuevo proyecto a partir de los datos proporcionados en el DTO de proyectos, aplicando
@@ -758,11 +797,11 @@ public class ProyectoServiceImpl implements ProyectoService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         // Validacion de posibles cambios de estado anterior y actual
         if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyecto.getIdEstadoProyecto())
-            &&!(
+                &&!(
                 //Cambio de propuesta a cierre, perdida, pedido o acuerdo
                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && Arrays.asList(CIERRE.getIdEstadoProyecto(),ACUERDO.getIdEstadoProyecto(), PEDIDO.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()) ||
-                // Cambio de Acuerdo a pedido o perdida
-                proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && Arrays.asList(PEDIDO.getIdEstadoProyecto(),PERDIDA.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()))) {
+                        // Cambio de Acuerdo a pedido o perdida
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && Arrays.asList(PEDIDO.getIdEstadoProyecto(),PERDIDA.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()))) {
             log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
             throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
         }
@@ -1117,13 +1156,13 @@ public class ProyectoServiceImpl implements ProyectoService {
         PrProyectos proyectoAux;
 
         if (idProyecto == null) {
-              // Check project not exist already
-                proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
-                if (proyectoAux != null) {
-                    log.error(LogConstants.LOG_NOMBRE_PROYECTO,
-                            SecurityUtils.getCurrentUserLogin(), proyectoAux.getNombre(), IntranetException.class.getSimpleName());
-                    throw new IntranetException(PROJECT_ALREADY_EXISTS);
-                }
+            // Check project not exist already
+            proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
+            if (proyectoAux != null) {
+                log.error(LogConstants.LOG_NOMBRE_PROYECTO,
+                        SecurityUtils.getCurrentUserLogin(), proyectoAux.getNombre(), IntranetException.class.getSimpleName());
+                throw new IntranetException(PROJECT_ALREADY_EXISTS);
+            }
 
         }
 
@@ -1344,7 +1383,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         try {
 
             PrEquiposTrabajo preq = equiposTrabajoRepository.findByIdCiaEmpleadoIdProyectoAndDate(idCiaEmpleado, fechaInicioOld,
-                                                                                                  fechaFinOld, idProyecto);
+                    fechaFinOld, idProyecto);
 
             preq.setFechaInicio(fechaInicioNew); //Tras conseguir el registro de la tabla, se actualiza...
             preq.setFechaFin(fechaFinNew);

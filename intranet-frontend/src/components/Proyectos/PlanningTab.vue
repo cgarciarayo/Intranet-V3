@@ -74,13 +74,14 @@
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled= "isMonthPast(header.value)"
+                      :disabled= "isMonthPast(header.value) || item.idRow == 20 || item.idRow == 22 || item.idRow == 23 || item.idRow == 24"
                       @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       flat
                       dense
                       :suffix="getSuffix(item, header)"
                       @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
                       @blur="item[header.value].isEditable ? (item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)) : item[header.value].cellValue = numberToString(item[header.value].cellValue)"
+                      @input="updateTable(item, header)"
                   >
                   </v-text-field>
                 </td>
@@ -117,6 +118,7 @@ export default {
   data() {
     return {
       //Avisos
+      idDelProyecto: 0,
       stringAviso: '',
       titleAviso: '',
       icon: '',
@@ -135,20 +137,28 @@ export default {
       itemsRentabilidad: [
         'Grado de avance',
         'Distribución de ingresos',
+        'Horas Technical Lead',
         'Horas PL',
-        'Horas Designer',
-        'Horas Developer',
-        'Horas Analista de Datos',
-        'Horas Analista Junior de Datos',
-        'Horas Analista de Inteligencia',
-        'Horas Analista Junior de Inteligencia',
-        'Horas Becario',
         'Horas otros',
-        'Horas total',
-        'Otros costes',
-        'Coste total',
+        'Horas Lead Developer',
+        'Horas Developer',
+        'Horas Designer',
+        'Horas Cybersecurity Technician',
+        'Horas Cybersecurity Technical Expert',
+        'Horas Cybersecurity Engineer',
+        'Horas Cybersecurity Analyst',
+        'Horas Becario',
+        'Horas Asistente de Marketing y Comunicación',
+        'Horas Analista Senior de Inteligencia',
+        'Horas Analista Junior de Datos',
+        'Horas Analista Junior de Inteligencia',
+        'Horas Analista de Inteligencia', 
+        'Horas Analista de Datos',   
+        'Horas total',        
+        'Otros costes'
+        /*'Coste total',
         'Margen bruto',
-        '% Rentabilidad',
+        '%Rentabilidad',*/
       ],
 
       headersEjecucion: [],
@@ -299,16 +309,16 @@ export default {
       if (
         header.value !== "name" &&
         item[header.value].cellValue !== "" &&
-        (item.name.cellValue === "Distribución de ingresos" ||
+        (item.name.cellValue === "Distribución de ingresos" /*||
           item.name.cellValue === "Otros costes" ||
           item.name.cellValue === "Coste total" ||
-          item.name.cellValue === "Margen bruto")
+          item.name.cellValue === "Margen bruto"*/)
       )
         return "€";
       else if (
         header.value !== "name" &&
         item[header.value].cellValue !== "" &&
-        (item.name.cellValue === "% Rentabilidad" ||
+        (/*item.name.cellValue === "% Rentabilidad" ||*/
           item.name.cellValue === "Grado de avance")
       )
         return "%";
@@ -359,24 +369,64 @@ export default {
           width: "140",
           align: "right",
         };
-        this.headersEjecucion.push(header);
+
+        /************************************************
+         * Modificación: para que se se muestre hasta   *
+         * la fecha de fin del proyecto, se compara     *
+         * con la fecha que tenga puesta dicho          *
+         * proyecto. Se convierten a formato Date       *
+         * para evitar errores en la comparación, ya    *
+         * que había proyectos que no mostraban todos   *
+         * los meses.                                   *                          
+         ************************************************/
+
+         
+        let month = header.value.split('-')[1];  // Se obtiene el mes.
+        let headerDate;
+
+        if(month == 0) //Para el caso concreto de enero, en el que trae un cero en el mes, se pone un uno...
+        {
+          month = 1
+          headerDate = new Date(header.value + "1");
+        }
+        else //...para el resto de casos, se concatena el primer día del mes para poder realizar la comparación posterior.
+        {
+          headerDate = new Date(header.value + "-01"); //Día uno de cada mes para que sea menor hasta el último mes incluido.
+        }
+        
+        let fechaFinDate = new Date(this.proyecto.proyecto.fechaFin);
+
+        if(headerDate <= fechaFinDate)
+        {
+          this.headersEjecucion.push(header);
+        }
       }
       this.headersEjecucion.push(headerTotales);
     },
+
+    /*******************************************************
+     * Modificación: se han incluido los "if" que          *
+     * comprueban si el tipo de cálculo es "Coste total",  *
+     * "Margen bruto" y "% Rentabilidad" para que no       *
+     * se muestren en Planning.                            *
+     *******************************************************/
+
     mapItemsEjecucion() {
       let items = [];
       const tipos = this.tiposRentabilidad
         .sort((a, b) => (a.prioridad > b.prioridad ? 1 : -1))
         .map((x) => x.descripcion);
       for (let tipo of tipos) {
-        items.push({
-          idRow: tipos.indexOf(tipo) + 1,
-          name: {
-            cellValue: tipo,
-            id: null,
-            isEditable: false,
-          },
-        });
+        if(tipo != "Coste total" && tipo != "Margen bruto" && tipo != "% Rentabilidad"){
+          items.push({
+            idRow: tipos.indexOf(tipo) + 1,
+            name: {
+              cellValue: tipo,
+              id: null,
+              isEditable: false,
+            },
+          });
+       }
       }
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
@@ -387,17 +437,19 @@ export default {
                 isEditable =
                   this.proyecto.proyecto.idEstadoProyecto === 7 ? false : true;
               }
-              const date = new Date(month);
-              items[items.indexOf(row)][
-                date.getFullYear() + "-" + date.getMonth()
-              ] = {
-                cellValue: cell.valor
-                  ? this.numberToString(this.roundDecimals(+cell.valor))
-                  : 0,
-                id: +cell.idEjecucion,
-                isEditable: isEditable,
-                idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad,
-              };
+              if(cell.descripcion != "Coste total" && cell.descripcion != "Margen bruto" && cell.descripcion != "% Rentabilidad"){
+                const date = new Date(month);
+                items[items.indexOf(row)][
+                  date.getFullYear() + "-" + date.getMonth()
+                ] = {
+                  cellValue: cell.valor
+                    ? this.numberToString(this.roundDecimals(+cell.valor))
+                    : 0,
+                  id: +cell.idEjecucion,
+                  isEditable: isEditable,
+                  idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad,
+                };
+             }
             }
           }
         }
@@ -405,11 +457,13 @@ export default {
       for (let tipo of tipos) {
         for (let row of items) {
           if (row.name.cellValue === tipo) {
-            items[items.indexOf(row)].total = {
-              cellValue: this.roundDecimals(+row.cellValue),
-              id: +row.idEjecucion,
-              isEditable: false,
-            };
+            if(tipo != "Coste total" && tipo != "Margen bruto" &&  tipo != "% Rentabilidad"){
+              items[items.indexOf(row)].total = {
+                cellValue: this.roundDecimals(+row.cellValue),
+                id: +row.idEjecucion,
+                isEditable: false,
+              };
+            }
           }
         }
       }
@@ -431,7 +485,7 @@ export default {
     updateTable(item, header) {
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
-          if (cell.idEjecucion === item[header.value].id && cell.editable)
+          if (cell.idEjecucion === item[header.value].id /*&& cell.editable*/)
             cell.valor = this.numberToString(item[header.value].cellValue);
         }
       }
@@ -440,13 +494,13 @@ export default {
       this.updateGradoAvance();
       this.updateDistribucion();
       this.updateHoras(header);
-      this.updateCostes(header);
-      this.updateMargenes(header);
-      this.updatePorcentajeRentabilidad(header);
+      //this.updateCostes(header);
+      //this.updateMargenes(header);
+      //this.updatePorcentajeRentabilidad(header);
       // ...para actualizar el último
       this.updateTotals();
     },
-    updatePorcentajeRentabilidad(header) {
+    /*updatePorcentajeRentabilidad(header) {
       if (this.itemsEjecucion.length > 0) {
         if (!isNaN(this.stringToNumber(this.itemsEjecucion[14][header.value].cellValue)) && this.itemsEjecucion[15][header.value].cellValue !== "") {
           if(this.stringToNumber(this.itemsEjecucion[1][header.value].cellValue) ===0 ){
@@ -457,9 +511,7 @@ export default {
           }
         }
       }
-   
-      
-    },
+    },*/
     updateDistribucion() {
       for (let month in this.ejecuciones) {
         if (month !== "Total Proyecto") {
@@ -496,11 +548,20 @@ export default {
         }
       }
     },
+
+    /***********************************************************
+     * Modificación: al incluir más tipos de horas,            *
+     * se han actualizado que celdas deben ser consideradas    *
+     * para la suma que se va haciendo (de la fila 3 a la 19), *
+     * y que celda debe mostrar el resultado de horas totales, *
+     * que es la fila 20.                                      *
+     ***********************************************************/
+
     updateHoras(header) {
       if (this.itemsEjecucion.length > 0) {
         let totalSum = 0;
         for (let item of this.itemsEjecucion) {
-          if (item.idRow >= 3 && item.idRow <= 11) {
+          if (item.idRow >= 3 && item.idRow <= 19) {
             let value = null;
             if (!isNaN(this.stringToNumber(item[header.value].cellValue))) {
               value = this.stringToNumber(item[header.value].cellValue);
@@ -509,11 +570,11 @@ export default {
           }
         }
         if (totalSum !== 0) {
-          this.itemsEjecucion[11][header.value].cellValue = this.roundDecimals(
+          this.itemsEjecucion[19][header.value].cellValue = this.roundDecimals(
             +totalSum
           );
-          this.itemsEjecucion[11][header.value].cellValue = this.numberToString(
-            this.itemsEjecucion[11][header.value].cellValue
+          this.itemsEjecucion[19][header.value].cellValue = this.numberToString(
+            this.itemsEjecucion[19][header.value].cellValue
           );
         }
       }
@@ -639,7 +700,7 @@ export default {
       }
     },
 
-    updateTotals() {
+  updateTotals() {
   if (this.itemsEjecucion.length > 0) {
     for (let item of this.itemsEjecucion) {
       let totalSum = 0;
@@ -878,6 +939,23 @@ export default {
 
       return comparar < today;
     },
+
+    /*******************************************************
+     * Modificación: este método devuelve el "idProyecto"  *
+     * necesario para que guarde la tabla inicial          *
+     * de la pestaña Planning.                             *
+     *******************************************************/
+
+    devuelveIdProyecto(){
+
+      return this.idDelProyecto 
+    },
+    transparentSave(){
+    proyectoService.transparentSave(this.proyecto, false, false)
+                    .then((response) => {
+                      this.idDelProyecto = response.data;
+                    })
+    },
   },
   mounted() {
     //this.loading = true;
@@ -886,7 +964,14 @@ export default {
     this.getLoggedInRoles();
     this.message = this.$t("lPlanningProgress");
     this.progressValue = 10;
+
+    if(this.idDelProyecto == 0)
+    {
+      this.transparentSave();
+    }
+    
     let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
     tipoRentabilidadService
       .getAllTiposRentabilidadProyectoPlanning(this.proyecto.proyecto.idProyecto)
       .then((response) => {
