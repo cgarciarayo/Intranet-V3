@@ -54,7 +54,6 @@
         @updateData="updatePage"
         @downloadOfferEvent="getLastOffer"
         @downloadOrderEvent="getLastOrder"
-        :optionsTable="optionsTable"
     ></componente-tabla-paginacion-back>
   </div>
 </template>
@@ -146,40 +145,6 @@ export default {
     }
   },
   methods: {
-
-    refreshTableData() {
-      this.getProjects(
-        this.filterActive,
-        this.UE,
-        this.code,
-        this.name,
-        this.originProject,
-        this.startDateInitial,
-        this.starDateFinal,
-        this.finalDateInitial,
-        this.finalDateFinal,
-        this.warantyDateInitial,
-        this.warantyDateFinal,
-        this.kickOffDate,
-        this.status,
-        this.clientesSelectedIds,
-        this.rtsSelectedIds,
-        this.rcsSelectedIds,
-        this.filterEquipoTrabajo,
-        this.filterOferta,
-        this.filterPedido,
-        this.optionsTable
-      );
-    },
-
-    sorting() {
-      if (this.optionsTable.sortBy.length === 1 && this.optionsTable.sortDesc.length === 1) {
-        this.optionsTable.sorting = this.optionsTable.sortBy[0] + ',' + (this.optionsTable.sortDesc[0] ? 'desc' : 'asc')
-      } else {
-        this.optionsTable.sorting = 'proyecto.id' + ',' + 'asc'
-      }
-    },
-
     getUserLoggedInRolesAndIdCia() {
       let user = JSON.parse(this.$store.getters.user)
       this.userLoggedInRoles = user.roles
@@ -266,6 +231,7 @@ export default {
           // );
         })
         .catch((error) => {
+          console.log(error);
           this.desactivarSpinner();
           this.gestionAvisos(
             "error",
@@ -317,6 +283,7 @@ export default {
           // );
         })
         .catch((error) => {
+          console.log(error);
           this.desactivarSpinner();
           this.gestionAvisos(
             "success",
@@ -361,29 +328,28 @@ export default {
       optionsAux.page = optionsAux.page-1
       if (!this.waitingForProjects){
         this.waitingForProjects=true
-
         let params = {
-          pagination: optionsAux,
+          pagination:optionsAux,
           activos: filterActive,
-          unidadesEjecucion: UE ? UE.toString() : "", // Asegura que no sea undefined
-          searchByCode: code || "", // Usa un valor por defecto si está vacío
-          searchByName: name || "",
-          proyectosPadreSelectedIds: originProject || [],
-          filterStartDateDesde: startDateInitial || null,
-          filterStartDateHasta: starDateFinal || null,
-          filterEndDateDesde: finalDateInitial || null,
-          filterEndDateHasta: finalDateFinal || null,
-          estados: status ? status.toString() : "", // Asegura que no sea undefined
-          clientesSelectedIds: clientesSelectedIds ? clientesSelectedIds.toString() : "", // Asegura que no sea undefined
-          rtsSelectedIds: rtsSelectedIds ? rtsSelectedIds.toString() : "", // Asegura que no sea undefined
-          rcsSelectedIds: rcsSelectedIds ? rcsSelectedIds.toString() : "", // Asegura que no sea undefined
-          filterWarrantyDateDesde: warantyDateInitial || null,
-          filterWarrantyDateHasta: warantyDateFinal || null,
-          filterKickOffDate: kickOffDate || null,
-          filterEquipoTrabajo: filterEquipoTrabajo || null,
-          filterOferta: filterOferta || null,
-          filterPedido: filterPedido || null,
-        };
+          unidadesEjecucion: UE.toString(),
+          searchByCode: code,
+          searchByName: name,
+          proyectosPadreSelectedIds:originProject,
+          filterStartDateDesde: startDateInitial,
+          filterStartDateHasta: starDateFinal,
+          filterEndDateDesde: finalDateInitial,
+          filterEndDateHasta: finalDateFinal,
+          estados: status.toString(),
+          clientesSelectedIds: clientesSelectedIds.toString(),
+          rtsSelectedIds: rtsSelectedIds.toString(),
+          rcsSelectedIds: rcsSelectedIds.toString(),
+          filterWarrantyDateDesde: warantyDateInitial,
+          filterWarrantyDateHasta: warantyDateFinal,
+          filterKickOffDate: kickOffDate,
+          filterEquipoTrabajo: filterEquipoTrabajo,
+          filterOferta: filterOferta,
+          filterPedido: filterPedido,
+        }
         /**
          * Modificacion: se quita el warning al no encontrar registros, ya que en la tabla ya aparece un mensaje indicando,
          * lo mismo y es menos invasivo para el usuario
@@ -406,7 +372,6 @@ export default {
               this.optionsTable.totalPages = response.data.totalPages
               this.optionsTable.page = response.data.number + 1
               this.$refs.componenteTabla.pageOptions.page = this.optionsTable.page
-              
             })
             .catch((error) => {
               this.waitingForProjects=false
@@ -601,9 +566,14 @@ export default {
                       this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
 
     },
- 
+    sorting() {
+      if (this.optionsTable.sortBy.length === 1 && this.optionsTable.sortDesc.length === 1) {
+        this.optionsTable.sorting = this.optionsTable.sortBy[0] + ',' + (this.optionsTable.sortDesc[0] ? 'desc' : 'asc')
+      } else {
+        this.optionsTable.sorting = 'proyecto.id' + ',' + 'asc'
+      }
+    }
   },
-
   computed: {
     pageTitle () {
       return this.$route.meta.title
@@ -612,15 +582,6 @@ export default {
       return this.projectsItems.length > 0;
     }
   },
-
-  watch: {
-
-    "optionsTable.sortDesc": function (newValue) {
-      this.refreshTableData();
-    },
-  
-  },
-
   mounted() {
     this.getEstadosProyecto()
     this.getProjects(this.filterActive,'', '','','','','','','' ,'',
