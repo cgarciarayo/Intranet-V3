@@ -16,8 +16,7 @@ export const proyectoService = {
     cancelWorkTeam,
     deleteValidator,
     addValidator,
-    getProjectIdByName,
-    transparentSave
+    getProjectIdByName
 }
 
 function getProjectIdByName (nombre,userLogged){
@@ -164,24 +163,7 @@ function saveNewProject (panelProyectoDTO, pasarActividad, migrarImputaciones,us
     })
 }
 
-function transparentSave (panelProyectoDTO, pasarActividad, migrarImputaciones) {
-    return AXIOS({
-        method: 'post',
-        url: '/api/proyecto/transparentSave',
-        data: JSON.stringify(panelProyectoDTO),
-        params: {
-            pasarActividad: pasarActividad,
-            migrarImputaciones: migrarImputaciones
-        },
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
 function exportWorkteam(workteam,userLogged){
-
     return AXIOS({
         method: "post",
         url: "/api/proyecto/exportarEquipoTrabajo",

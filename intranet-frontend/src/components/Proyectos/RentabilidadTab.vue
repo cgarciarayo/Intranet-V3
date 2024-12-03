@@ -46,7 +46,6 @@
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
               :readonly="!userRoles.includes('ROLE_ADMIN')"
-              :disabled = "this.proyecto.proyecto.idEstadoProyecto === 4"
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
           />
         </v-col>
@@ -66,7 +65,7 @@
         </v-col>
 
         <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
-          <v-text-field 
+          <v-text-field v-if="showRentFechaFin"
               type="number"
               :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
               v-model="estadosRentabilidadInit.rentabilidadFechaFin"
@@ -80,11 +79,11 @@
         </v-col>
 
         <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
-          <v-text-field v-if="proyecto.proyecto.fechaGarantia"
+          <v-text-field
               type="number"
-              :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
-              v-model="estadosRentabilidadInit.rentabilidadFechaFinGarantia"
-              :label="$t('lCostEffectivenessDateEndGaranty')"
+              :class="{ 'boldCell':true, [actualFinalStatus]:true, 'oversize': true}"
+              v-model="estadosRentabilidadInit.rentabilidadActualFinal"
+              :label="$t('lCostEffectivenessActual')"
               readonly
               outlined
               append-icon="mdi-percent"
@@ -130,7 +129,7 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                :value="setSeparatorToDatePickerDays(moreBudget.fechaGarantia)"
+                :value="setSeparatorToDatePickerDays(moreBudget.fechaFin)"
                 :label="$t('lEndDate')"
                 persistent-hint
                 append-icon="mdi-calendar-month-outline"
@@ -164,12 +163,6 @@
         
       </v-row>
       <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
-      
-      <v-col>            
-            <span>Cálculos actualizados diariamente a las 08:00h (con los valores de las IAs)
-                                     o cuando existan cambios en la planificación del proyecto (demora de unos 5 min).</span>
-      </v-col>
-
       <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
         <v-data-table
             :key="tablaEjecuciones"
@@ -247,7 +240,6 @@ export default {
   data() {
     return {
       //Avisos
-      idDelProyecto: 0,
       textFieldKey : 0,
       stringAviso: '',
       titleAviso: '',
@@ -267,24 +259,16 @@ export default {
       itemsRentabilidad: [
         'Grado de avance',
         'Distribución de ingresos',
-        'Horas Technical Lead',
         'Horas PL',
-        'Horas otros',
-        'Horas Lead Developer',
-        'Horas Developer',
         'Horas Designer',
-        'Horas Cybersecurity Technician',
-        'Horas Cybersecurity Technical Expert',
-        'Horas Cybersecurity Engineer',
-        'Horas Cybersecurity Analyst',
-        'Horas Becario',
-        'Horas Asistente de Marketing y Comunicación',
-        'Horas Analista Senior de Inteligencia',
+        'Horas Developer',
+        'Horas Analista de Datos',
         'Horas Analista Junior de Datos',
+        'Horas Analista de Inteligencia',
         'Horas Analista Junior de Inteligencia',
-        'Horas Analista de Inteligencia', 
-        'Horas Analista de Datos',   
-        'Horas total',        
+        'Horas Becario',
+        'Horas otros',
+        'Horas total',
         'Otros costes',
         'Coste total',
         'Margen bruto',
@@ -317,7 +301,6 @@ export default {
         rentabilidadMinimaObjetivo: 0,
         rentabilidadActualFinal: 0,
         rentabilidadFechaFin: 0,
-        rentabilidadFechaFinGarantia: 0
       },
 
       tablaEjecuciones: 0,
@@ -872,13 +855,13 @@ export default {
           this.rentabilidadFechaFin(response.data.proyecto.idEstadoProyecto);
         })
         .catch((error) => {
-          /*this.gestionAvisos(
+          this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          );*/
+          );
         });
     },
     rentabilidadFechaFin(idEstadoProyecto) {
@@ -1086,27 +1069,6 @@ export default {
 
       return comparar < today;
     },
-
-    /*******************************************************
-     * Modificación: este método devuelve el "idProyecto"  *
-     * necesario para que guarde la tabla inicial          *
-     * de la pestaña Seguimiento. El método                *
-     * "transparentSave" realiza un guardado               *
-     * previo para poder conseguir el "idProyecto"         *
-     * necesario para las pestañas de Planning y           *
-     * Seguimiento.                                        *
-     *******************************************************/
-
-    devuelveIdProyecto(){
-
-      return this.idDelProyecto 
-    },
-    transparentSave(){
-        proyectoService.transparentSave(this.proyecto, false, false)
-                        .then((response) => {
-                          this.idDelProyecto = response.data;
-                        })
-    },
   },
   mounted() {
     //this.loading = true;
@@ -1115,14 +1077,7 @@ export default {
     this.getLoggedInRoles();
     this.message = this.$t("lRentabilityProgress");
     this.progressValue = 10;
-
-    if(this.idDelProyecto == 0)
-    {
-      this.transparentSave();
-    }
-
     let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-
     tipoRentabilidadService
       .getAllTiposRentabilidadProyecto(this.proyecto.proyecto.idProyecto)
       .then((response) => {
@@ -1228,12 +1183,13 @@ export default {
               );
             } else {
               this.gestionAvisos(
-                "warning",
-                this.$t("tWarning"),
-                this.$t(this.$t("tErrorRentabiliad"),
+                "error",
+                this.$t("tErrorAlert"),
+                this.$t("e" + error.response.headers["errorKey"]) +
+                  this.$t("tErrorRentabiliad"),
                 false,
                 false
-              ));
+              );
             }});
   },
 };

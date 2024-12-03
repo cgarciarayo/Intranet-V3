@@ -24,12 +24,12 @@
                 <v-tooltip :disabled="(i === 0) || (i === 2) || ((i === 3 || i === 5) && disablePlanningAndRenting) || ((i === 1 || i === 4 ||i === 3 || i === 5) && !disablePlanningAndRenting && !isNewProject)"  content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
                     <div v-if="!disabledTabs[i]" v-on="on" style="height: 100%">
-                      <v-tab class="mr-8" style="height: 100%">
+                      <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 4)) ? disablePlanningAndRenting : disabledTabs[i]">
                         {{ n }}
                       </v-tab>
                     </div>
                     <div v-else v-on="on" style="height: 100%">
-                      <v-tab class="mr-8" style="height: 100%" :disabled="((i == 3) || (i == 5))">
+                      <v-tab class="mr-8" style="height: 100%" :disabled="disabledTabs[i]">
                         {{ n }}
                       </v-tab>
                     </div>
@@ -1023,6 +1023,7 @@ export default {
          * Modificación: se comprueba que el número no empiece por cero y   *
          * que esté entre 0 y 100.                                          *
          ********************************************************************/
+
         dedicationPorcentage: (value) => {
           if(/^(0\d+\d)$/.test(value))
           {
@@ -1039,6 +1040,7 @@ export default {
           if (/[.,]/.test(value)) {
             return this.$t('lNumeroEntero');
           }
+
         },
 
         //Valida que el texto no acabe en punto
@@ -1635,13 +1637,13 @@ export default {
        * añade a las comprobaciones el método "checkRC" para comprobar si es RC.       *
        *********************************************************************************/
 
-      const user = JSON.parse(this.$store.getters.user);
-      this.userLogging = user;
-      this.userLoggedInRoles = user.roles;
-      this.userLoggedInIdCia = user.idCiaEmpleado;
-      this.getUserRoles();
-      this.checkUserRoles();
-      this.checkAdmin();
+      let user = JSON.parse(this.$store.getters.user)
+      this.userLogging = user 
+      this.userLoggedInRoles = user.roles
+      this.userLoggedInIdCia = user.idCiaEmpleado
+      this.getUserRoles()
+      this.checkUserRoles()
+      this.checkAdmin()
       this.checkRC();
       this.checkPL();
     },
@@ -1870,6 +1872,7 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
+
     updateOfferList(){
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       return new Promise((resolve, reject) => {
@@ -1888,6 +1891,7 @@ export default {
           })
         })
 		},
+
     getEU() {
       this.unidadesEjecucion = [];
       let filteredActive = true;
@@ -1937,68 +1941,87 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    getAllResponsablesTecnicos() { 
-      this.responsablesTecnicos = [];
-      const userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+    getAllResponsablesTecnicos() {
+      this.responsablesTecnicos = []
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       empleadosService.getRts(userLogged)
         .then((response) => {
-           /*******************************************************************
+          //this.responsablesTecnicos = response.data
+
+          /*******************************************************************
            * Modificación: se comprueba si el usuario es RT y se registra su *
            * fecha fin junto al objeto para guardarlo en la lista de equipos *
            * de trabajo. En caso contrario, al no ser RC, el combo tendrá su *
            * funcionamiento habitual de pulsar y desplegar la lista.         *
            *******************************************************************/
-            if (this.menuPL) {
-                for (let i = 0; i < response.data.length; i++) {
-                    if (response.data[i].nombre === this.userLogging.nombre &&
-                        response.data[i].primerApellido === this.userLogging.primerApellido &&
-                        response.data[i].segundoApellido === this.userLogging.segundoApellido) {
 
-                        if (this.creatingProject) {
-                            this.responsablesTecnicos = response.data[i];
-                            this.proyectoDTO.proyecto.idCiaRT = response.data[i].idCiaEmpleado;
-                            this.proyectoDTO.proyecto.idCiaSegundoRT = response.data[i].idCiaEmpleado;
-                        } else {
-                            this.responsablesTecnicos = response.data;
-                        }
+          if((this.menuPL)) 
+          {
+            for(let i=0; i<response.data.length; i++)
+            {
+              if(response.data[i].nombre == this.userLogging.nombre
+                 && response.data[i].primerApellido == this.userLogging.primerApellido
+                 && response.data[i].segundoApellido == this.userLogging.segundoApellido)
+              {
 
-                        const date = new Date();
-                        const day = date.getDate();
-                        const month = date.getMonth() + 1;
-                        const year = date.getFullYear();
-
-                        const fechaFin = this.proyectoDTO.proyecto.fechaGarantia || this.proyectoDTO.proyecto.fechaFin;
-
-                        const empleadoEncontrado = {
-                            idCiaEmpleado: response.data[i].idCiaEmpleado,
-                            nombre: response.data[i].nombre,
-                            primerApellido: response.data[i].primerApellido,
-                            segundoApellido: response.data[i].segundoApellido,
-                            oficina: null,
-                            puesto: response.data[i].puesto,
-                            dedicacion: 10,
-                            fechaInicio: this.parseDate(`${year}-${month < 10 ? '0' : ''}${month}-${day < 10 ? '0' : ''}${day}`),
-                            fechaFin: this.parseDate(fechaFin),
-                            estado: 3
-                        };
-
-                        this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado);
-                    }
+                if(this.creatingProject)
+                {
+                  this.responsablesTecnicos = response.data[i]
+                  this.proyectoDTO.proyecto.idCiaRT = response.data[i].idCiaEmpleado
+                  this.proyectoDTO.proyecto.idCiaSegundoRT = response.data[i].idCiaEmpleado
                 }
-            } else {
-                this.responsablesTecnicos = response.data;
-            }
+                else
+                {
+                  this.responsablesTecnicos = response.data
+                }
 
-            if (this.editandoProyecto) {
-                this.cancelWorkTeam();
-            }
+                let date = new Date()
+                let day = date.getDate()
+                let month = date.getMonth() + 1
+                let year = date.getFullYear()
 
-            this.forceRerender();
+                let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+
+                if(this.proyectoDTO.proyecto.fechaGarantia == null)
+                {
+                    f = this.proyectoDTO.proyecto.fechaFin
+                }
+                else
+                {
+                    f = this.proyectoDTO.proyecto.fechaGarantia
+                }
+
+                let empleadoEncontrado = {
+                idCiaEmpleado: response.data[i].idCiaEmpleado,
+                nombre: response.data[i].nombre,
+                primerApellido: response.data[i].primerApellido,
+                segundoApellido: response.data[i].segundoApellido,
+                oficina: null,
+                puesto: response.data[i].puesto,
+                dedicacion: 10,
+                fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
+                fechaFin:  this.parseDate(f),
+                estado: 3
+              }
+
+              this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
+              }
+            }
+          }
+          else
+          {
+            this.responsablesTecnicos = response.data
+          }
+          if(this.editandoProyecto) // Para evitar que salga doble el RT en la tabla del Equipo de Trabajo.
+          {
+            this.cancelWorkTeam()
+          }
+          this.forceRerender()
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-          this.$t('e' + error.response.headers["errorKey"]), false, false)
-        });
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
 
     getProjectTypes() {
@@ -2364,7 +2387,9 @@ export default {
               })
             }
           })
+
       }
+
     },
     closeSaveEquipoTrabajo() {
       this.workTeamDialog = false
@@ -2373,7 +2398,9 @@ export default {
       this.fechaInicioEm = ''
       this.fechaFinEm = ''
       this.dedicationPorcentage = ''
-      this.$refs.formWorkTeam.reset();
+      this.$refs.formWorkTeam.reset()
+      this.$refs.componenteTablaSelecableWorkTeam.page = 1;
+      this.$refs.componenteTablaSelecableWorkTeam.itemsPerPage = 5;
       this.listaEquipoSeleccionado = []
     },
     closeEditEmpleadoEquipo() {
@@ -2420,6 +2447,7 @@ export default {
       this.desactivarSpinner()
       this.numeroRevision = null
       this.estadoOferta = null
+
     },
 
     createOffer() {
@@ -2559,6 +2587,7 @@ export default {
             this.desactivarSpinner()
           }
         })
+
       }
     },
     confirmDeleteOffer(item) {
@@ -2827,21 +2856,7 @@ export default {
     save() {
       this.message = this.$t("lSavingProject");
       this.activarSpinner()
-
-      if(!this.$refs.rentabilidad) //Si no se está en la pestaña de Seguimiento...
-      {
-        if(this.$refs.planning)
-        {
-          this.$route.params.id = this.$refs.planning.devuelveIdProyecto()
-        }
-      }
-      else //...se consigue el id del proyecto desde la pestaña actual.
-      {  
-        this.$route.params.id = this.$refs.rentabilidad.devuelveIdProyecto()
-      }
-
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-
       if (this.$route.params.id !== undefined) {
         /***************************************************************************************
         * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
@@ -2887,7 +2902,7 @@ export default {
          * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
          */
 
-        if (((typeof this.$refs.rentabilidad) != 'undefined') && ((typeof this.$refs.planning) == 'undefined')) {
+        if ((typeof this.$refs.rentabilidad) != 'undefined') {
           //Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
           if (typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined') {
             this.message = this.$t("lSavingProfitability");
@@ -2901,45 +2916,17 @@ export default {
 
               //Guardado de los grados de ejecución
               //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-              //if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
-                //this.desactivarSpinner()
-                //this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
-                //return //Corto el método
+              if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
+                this.desactivarSpinner()
+                this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
+                return //Corto el método
 
-             // } else {
+              } else {
                 this.message = this.$t("lSavingProfitability");
                 this.activarSpinner()
-                //this.$refs.rentabilidad.saveEjecuciones()
+                this.$refs.rentabilidad.saveEjecuciones()
 
-                /*********************************************************
-                 * Modificación: se realiza directamente la llamada sin  *
-                 * utilizar this.$refs.rentabilidad.saveEjecuciones()    *
-                 * debido a problemas con la llamada. También se han     *
-                 * comentado las líneas 2938 a 2944 porque ahora en      *
-                 * Seguimiento no es necesario que se compruebe el       *
-                 * grado de avance, solo tiene sentido en Planning.      *
-                 *********************************************************/
-
-                this.proyectoDTO.proyecto.idProyecto = this.$route.params.id 
-
-                let ProyectoEstadoRentabilidadDTO = {
-
-                  ejecuciones: this.$refs.rentabilidad.ejecuciones,
-                  estadoRentabilidad: this.$refs.rentabilidad.estadoRentabilidad,                  
-                }
-
-                consultasRentabilidadService.saveEjecuciones(this.proyectoDTO.proyecto.idProyecto, ProyectoEstadoRentabilidadDTO, userLogged)
-                .then((data) => {})
-                .catch((error) => {
-                  this.gestionAvisos(
-                    "error",
-                    this.$t("tErrorAlert"),
-                    this.$t("e" + error.response.headers["errorKey"]),
-                    false,
-                    false
-                  );
-                });
-              //}
+              }
             }
 
           }
@@ -2961,15 +2948,6 @@ export default {
           }
         }
 
-        /*****************************************************
-         * Modificación: se hace uso de un timer para evitar *
-         * que se obtenta la información del proyeto antes   *
-         * de haber guardado la información de Seguimiento   *
-         * y de Planning, y que por tanto, de error.         *
-         *****************************************************/
-
-        this.timer = setTimeout(() => { 
-       
         /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
           .then(() => {
@@ -3010,7 +2988,6 @@ export default {
           .finally(() => {
             this.desactivarSpinner()
           })
-        }, 2000)
       } else {
         proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre,userLogged)
           .then((result) => {
