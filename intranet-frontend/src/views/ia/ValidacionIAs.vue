@@ -926,7 +926,7 @@ export default {
         })
       })
 
-
+      
       this.validateAllIAs(imputaciones)
       this.iasPendientes = []
     },
@@ -1068,14 +1068,19 @@ export default {
 
     validateAllModificated(imputacionesProyectos) {
       //Valida todas las imputaciones modificadas de un proyecto
+      let imputacionesProyectosList = []
       let imputaciones = []
       for (let imputacionesEmpleado in imputacionesProyectos) {
          for(let imputacion in imputacionesProyectos[imputacionesEmpleado]){
           imputaciones.push(imputacionesProyectos[imputacionesEmpleado][imputacion])
-        }
-       
+        } 
       }
-      this.validateAllIAs(imputaciones[0])
+
+      for (let i=0;i<imputaciones.length; i++) {
+        for(let imputacion in imputaciones[i])
+        imputacionesProyectosList.push(imputaciones[i][imputacion])
+      }  
+      this.validateAllIAs(imputacionesProyectosList)
       this.getIAs()
     },
     //Metodos para obtener los headers y representarlos en la tabla al proyecto 0
