@@ -34,7 +34,12 @@ public class IaImputacionesHorasController {
                                                          @RequestParam Date fechaInicio,
                                                          @RequestParam Date fechaFin,
                                                          @RequestParam(required = false) List<Integer> idProyecto,
-                                                         @RequestParam(required = false) List<Integer> idUnidadEjecucion) throws IntranetException {
+                                                         @RequestParam(required = false) List<Integer> idUnidadEjecucion,@RequestParam Integer userLoggedSecure
+                                                         ) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         return new ResponseEntity<>(imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion), HttpStatus.OK);
     }
 
@@ -55,10 +60,13 @@ public class IaImputacionesHorasController {
                                                     @RequestParam Date fechaFin,
                                                     @RequestParam(required = false) List<Integer> idProyecto,
                                                     @RequestParam(required = false) List<Integer> idUnidadEjecucion,
-                                                    HttpServletResponse response) throws IntranetException {
+                                                    HttpServletResponse response,@RequestParam Integer userLoggedSecure) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             log.info(LogConstants.LOG_GET_MWIA,userLogged,RequestMethod.POST,fechaInicio.toLocalDate(),fechaFin.toLocalDate()
                     ,idCiaEmpleado);
@@ -70,7 +78,11 @@ public class IaImputacionesHorasController {
     }
 
     @GetMapping(value = "/totalHorasImputadas/{idProyectoPadre}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Double> getTotalHorasImputadasByProyectoPadre(@PathVariable Integer idProyectoPadre) throws IntranetException {
+    public ResponseEntity<Double> getTotalHorasImputadasByProyectoPadre(@PathVariable Integer idProyectoPadre,@RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
         try {
             double totalHoras = imputacionesHorasService.getTotalHorasImputadasByProyectoPadre(idProyectoPadre);
             return ResponseEntity.ok(totalHoras);
