@@ -3435,7 +3435,7 @@ export default {
     },
 
     fetchTotalHorasImputadas(idProyectoPadre) {
-      return imputacionesHorasService.getTotalHorasImputadas(idProyectoPadre)
+      return imputacionesHorasService.getTotalHorasImputadas(idProyectoPadre,userLogged)
         .then(response => {
           // Asume que la respuesta tiene el total directamente
           return response.data;

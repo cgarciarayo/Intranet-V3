@@ -47,7 +47,7 @@ public class IaImputacionesHorasControllerTest{
 
         try {
             Mockito.when(imputacionesHorasService.searchIasEmployee(Mockito.anyInt(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(imputacionesEmpleadoDTOS);
-            result=iaImputacionesHorasController.getAll(idCiaEmpleado, fecha1,fecha2,idProyecto,idunidad);
+            result=iaImputacionesHorasController.getAll(idCiaEmpleado, fecha1,fecha2,idProyecto,idunidad,0);
         } catch (Exception e){
             Assertions.fail();
         }
@@ -67,7 +67,7 @@ public class IaImputacionesHorasControllerTest{
 
         try{
             Mockito.when(imputacionesHorasService.getIAConsultaEmpleadoExcel(Mockito.anyInt(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(HttpServletResponse.class),Mockito.any())).thenReturn(result);
-            result = iaImputacionesHorasController.getConsultaIAsEmpleadoExcel(0,fecha1,fecha2,new ArrayList<>(),new ArrayList<>(),response);
+            result = iaImputacionesHorasController.getConsultaIAsEmpleadoExcel(0,fecha1,fecha2,new ArrayList<>(),new ArrayList<>(),response,0);
         } catch (IntranetException e){
             Assertions.fail();
         }

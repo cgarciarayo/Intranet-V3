@@ -292,7 +292,7 @@ function exportIAsConsultaEstadoValidaciones( fechaInicio, fechaFin, idManager, 
   })
 }
 
-function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion) {
+function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion,userLogged) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/informes/empleado',
@@ -301,14 +301,15 @@ function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsU
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       idProyecto: idsProyectos.toString(),
-      idUnidadEjecucion: idsUnidadesEjecucion.toString()
+      idUnidadEjecucion: idsUnidadesEjecucion.toString(),
+      userLoggedSecure:userLogged
     },
     'Content-Type': 'application/json',
     Authorization: sessionStorage.getItem('token')
   })
 }
 
-function exportIAsConsultaEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion) {
+function exportIAsConsultaEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion,userLogged) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/informes/empleado/exportarInforme',
@@ -317,7 +318,8 @@ function exportIAsConsultaEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idsProy
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       idProyecto: idsProyectos.toString(),
-      idUnidadEjecucion: idsUnidadesEjecucion.toString()
+      idUnidadEjecucion: idsUnidadesEjecucion.toString(),
+      userLoggedSecure:userLogged
     },
 
     responseType: 'blob',

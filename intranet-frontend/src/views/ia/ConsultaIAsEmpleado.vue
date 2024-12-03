@@ -148,8 +148,9 @@ export default {
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.projectSelectedIds = this.$refs.componenteCabecera.selectedProyectoId
         this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
-        imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
+        imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds,userLogged)
           .then((response) => {
             this.empleadoImputaciones = [];
             this.empleadoImputaciones = response.data;
@@ -267,8 +268,9 @@ export default {
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.projectSelectedIds = this.$refs.componenteCabecera.selectedProyectoId
         this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
-        
-        imputacionesActividadService.exportIAsConsultaEmpleado(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
+        imputacionesActividadService.exportIAsConsultaEmpleado(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds,userLogged)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
