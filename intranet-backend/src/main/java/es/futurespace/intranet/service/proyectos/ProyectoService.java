@@ -30,6 +30,8 @@ public interface ProyectoService {
 
     PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException;
 
+    Integer transparentSave(ProyectosDTO proyectosDTO, Boolean pasarActivdad, Boolean migrarImputaciones) throws IntranetException;
+
     ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO, Boolean pasaActividad, Boolean migrarImputaciones) throws IntranetException, MessagingException;
 
     List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException;
