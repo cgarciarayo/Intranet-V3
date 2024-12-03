@@ -92,10 +92,6 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     Page<PrProyectos> findAllProjectsByEmployee(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     //-------------------------------------------------------------------------//
-
-    @Query(value = "SELECT p.idProyecto FROM PrProyectos p WHERE p.nombre=:nombre")
-    Integer findIdsProyectoByNombre(@Param("nombre") String nombre);
-
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.nombre=:nombre")
     PrProyectos findProyectoByNombre(@Param("nombre") String nombre);
 
@@ -374,8 +370,8 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
              OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaGarantia >= :fechaFin)))\
             """)
     List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitIdLnNull(@Param("fechaInicio") Date fechaInicio,
-                                                                         @Param("fechaFin") Date fechaFin,
-                                                                         @Param("idsUnidadesEjecucion") List<Integer> idsUnidadesEjecucion);
+                                                                   @Param("fechaFin") Date fechaFin,
+                                                                   @Param("idsUnidadesEjecucion") List<Integer> idsUnidadesEjecucion);
 
 
 //////////////////////////////////////////////////GESTION DE PROYECTOS\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -620,3 +616,4 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     @Query("SELECT ip FROM IaImputacionesProyectos ip WHERE ip.proyecto.idProyecto = :idProyecto")
     List<IaImputacionesProyectos> findByProyectoId(@Param("idProyecto") Integer idProyecto);
 }
+

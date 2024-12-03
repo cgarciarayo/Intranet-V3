@@ -8,7 +8,6 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidadRent;
 import es.futurespace.intranet.excel.ConsultaCalidadExcelView;
 import es.futurespace.intranet.excel.ConsultasRentabilidadExcelView;
 import es.futurespace.intranet.excel.DistribucionMensualIngresosExcelView;
@@ -18,7 +17,6 @@ import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepositor
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
-import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRentRepository;
 import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
@@ -48,8 +46,6 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadService {
 
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
-
-    private final RtEstadosRentabilidadRentRepository rtEstadosRentabilidadRentRepository;
     private final ProyectoRepository proyectoRepository;
     private final EjecucionesRepository ejecucionesRepository;
     private final UnidadEjecucionRepository unidadEjecucionRepository;
@@ -71,7 +67,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     private static final String PRO_NAMES = RentabilidadConstants.PRO_NAMES;
 
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
-                                          RtEstadosRentabilidadRentRepository rtEstadosRentabilidadRentRepository,
                                           ProyectoRepository proyectoRepository,
                                           EjecucionesRepository ejecucionesRepository,
                                           UnidadEjecucionRepository unidadEjecucionRepository,
@@ -82,7 +77,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                                           EmpleadosRepository empleadosRepository) {
 
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
-        this.rtEstadosRentabilidadRentRepository = rtEstadosRentabilidadRentRepository;
         this.proyectoRepository = proyectoRepository;
         this.ejecucionesRepository = ejecucionesRepository;
         this.unidadEjecucionRepository = unidadEjecucionRepository;
@@ -414,47 +408,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             estadoRentabilidadDTO.setIdProyecto(estadosRentabilidad.getIdProyecto());
             estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue());
             estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().doubleValue());
-        }
-
-
-        return estadoRentabilidadDTO;
-    }
-
-    /**
-     * Método para obtener los estados de rentabilidad de un proyecto
-     *
-     * @param idProyecto el id del proyecto
-     * @return un RtEstadosRentabilidad con los datos
-     * @throws IntranetException si el empleado no tiene permisos para ver los datos
-     */
-    @Override
-    @Transactional(readOnly = true)
-    public EstadoRentabilidadDTO getEstadosRentabilidadByIDProyectoRent(Integer idProyecto) throws IntranetException {
-
-        Integer userPermissions = this.checkPermissions2ReadEstadosRentailidad(idProyecto);
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        if (userPermissions.equals(-1)) {
-            log.error(LogConstants.LOG_EMPLOYEE_NOT_ALLOWED_RENTABILITY, userLoggedIn,
-                    idProyecto);
-            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE);
-        }
-
-        RtEstadosRentabilidadRent estadosRentabilidadRent = rtEstadosRentabilidadRentRepository.getEstadosRentabilidadByIDProyectoRent(idProyecto);
-
-        EstadoRentabilidadDTO estadoRentabilidadDTO = new EstadoRentabilidadDTO();
-
-        if (estadosRentabilidadRent != null) {
-
-            if (estadosRentabilidadRent.getRentabilidadActualFinal() != null && estadosRentabilidadRent.getRentabilidadFechaFin() != null) {
-                estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidadRent.getRentabilidadActualFinal().doubleValue());
-                estadoRentabilidadDTO.setRentabilidadFechaFin(estadosRentabilidadRent.getRentabilidadFechaFin().doubleValue());
-
-            }
-            estadoRentabilidadDTO.setRentabilidadInicial(estadosRentabilidadRent.getRentabilidadInicial().doubleValue());
-            estadoRentabilidadDTO.setIdProyecto(estadosRentabilidadRent.getIdProyecto());
-            estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidadRent.getRentabilidadMinimaObjetivo().doubleValue());
-            estadoRentabilidadDTO.setValorOferta(estadosRentabilidadRent.getValorOferta().doubleValue());
         }
 
 
