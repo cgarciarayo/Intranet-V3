@@ -185,15 +185,6 @@
               <tr v-for="(item, idx) in items" :key="idx">
                 <td v-for="(header, key) in headers" :key="key" >
                   <div class="d-flex align-center" >
-                    <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=9) || idx==12) && key===0">
-                      <template v-slot:activator="{ on }">
-                        <v-btn tile fab small elevation="0" v-on="on" style="display: flex; background-color: transparent; align-items: center;">
-                          <v-icon small style="margin-right:4px">mdi-help-circle</v-icon>
-                        </v-btn>
-                      </template>
-                      <span v-if="idx !== 12">{{ costeHora(idx+2) }}</span>
-                      <span v-else>{{ 'Costes de infraestructura, mercadería, guardias ,etc.' }}</span>
-                    </v-tooltip>
                   </div>
                   <v-text-field
                       :rules="[ruleCell(item[header.value].cellValue)]"
