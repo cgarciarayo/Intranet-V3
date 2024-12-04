@@ -31,6 +31,7 @@
           :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
           :headers="headers"
           :items="elements"
+          :disable-sort="false"
           :search="dataSearched"
           :options.sync="pageOptions"
           :server-items-length="totalItems"
@@ -41,6 +42,8 @@
           hide-default-footer
           :loading-text="$t('lLoading')"
           @update:items-per-page="updateData"
+          :sort-by.sync="optionsTable.sortBy"
+          :sort-desc.sync="optionsTable.sortDesc"
       >
         <template v-slot:[`item.idCliente`]="{item}">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
@@ -492,6 +495,7 @@ export default {
     callDelete:{type:Function},
     loadingData:{type: Boolean},
     flagRechazoSobreesfuerzoManager:{Type:Boolean},
+    optionsTable: {type: Object},
   },
 
   data(){
