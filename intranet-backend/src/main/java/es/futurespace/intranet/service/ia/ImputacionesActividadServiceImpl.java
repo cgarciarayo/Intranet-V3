@@ -855,6 +855,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     }
                     pos++;
                 }
+
+                horas.add(0.0f);
+
                 ImputacionDTO impDTO = volcadoDatosIA(imp, horas, posHorasImputadas);
                 insertarIABBDD.add(impDTO);
             }
