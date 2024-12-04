@@ -368,7 +368,7 @@ export default {
       const action = (this.editedItem.idCliente !== null && this.editedItem.idCliente !== undefined && this.editedItem.idCliente !== -1) ? 'updateCliente' : 'createCliente';
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       clientesService[action](this.editedItem,userLogged)
-        .then(() => {
+        .then((response) => {
           this.retrieveClientes();
           this.resetearEditedItem();
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t(action === 'createCliente' ? 'lRegisterAlert' : 'lEditAlert'), false, false);
@@ -376,7 +376,13 @@ export default {
         .catch((error) => {
           this.retrieveClientes();
           this.resetearEditedItem();
-          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+          if(error.response.data.message == 'Client country is null' && error.response.data.errorKey == '1624'){
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('lCountryNotNull'), false, false)
+          }else if(error.response.data.message == 'Client region is null' && error.response.data.errorKey == '1625'){
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('lRegionNotNull'), false, false)
+          }else{
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+          }
         })
         .finally(() => {
           this.desactivaSpinner();

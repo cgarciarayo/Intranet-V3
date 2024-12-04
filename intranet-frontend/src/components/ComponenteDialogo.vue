@@ -220,6 +220,7 @@
                 <template v-slot:label>
                                 <div>
                                   {{ $t('lCountry') }} 
+                                  <span v-if="flagCliente" class="red-text">*</span>
                                 </div>
                 </template>
               </v-autocomplete>
@@ -1520,8 +1521,8 @@ export default {
   computed: {
     isValidForm(){
       if (this.flagCliente){
-          return !this.editedItem.nombre /*|| !this.editedItem.email ||
-           !this.editedItem.pais || !this.editedItem.codigoPostal || !this.editedItem.localidad || !this.editedItem.cif*/;
+          return !this.editedItem.nombre || !this.editedItem.pais
+          /*|| !this.editedItem.email || !this.editedItem.codigoPostal || !this.editedItem.localidad || !this.editedItem.cif*/;
         }
       else if(this.flagCompania || this.flagContacto /*|| this.flagCliente*/){
         if (!this.flagCompania && !this.flagContacto){
