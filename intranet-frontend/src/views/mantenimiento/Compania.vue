@@ -46,6 +46,7 @@
                                    :loading-data="loadingData"
                                    :search="userTextFilter"
                                    @updateData="actualizarTablaCompanias"
+                                   :optionsTable="optionsTable"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>

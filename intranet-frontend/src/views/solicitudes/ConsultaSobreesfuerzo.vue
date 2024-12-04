@@ -26,6 +26,7 @@
       :flag-rechazo-sobreesfuerzo-manager="true"
       :call-reject="confirmarRechazo"
       @updateData="(pageOptions) => fetchSolicitudesSobreesfuerzoValidacion(pageOptions, false)"
+      :optionsTable="optionsTable"
     ></ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
@@ -78,6 +79,7 @@ export default {
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
+      optionsTable: {},
 
     }
   },

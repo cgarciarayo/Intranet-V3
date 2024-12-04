@@ -40,7 +40,8 @@
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
-                                   @updateData="retrieveClientes">
+                                   @updateData="retrieveClientes"
+                                   :optionsTable="optionsTable">
     </ComponenteTablaPaginacionBack>
   </div>
 </template>
@@ -200,6 +201,7 @@ export default {
       selectedEmpleado: [{}],
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
+      optionsTable: {},
     }
   },
   methods: {
