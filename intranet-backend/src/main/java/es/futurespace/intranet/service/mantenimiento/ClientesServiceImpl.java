@@ -269,20 +269,14 @@ public class ClientesServiceImpl implements ClientesService {
         CtProvincias provincia = cliente.getProvincia();
         CtPaises pais = cliente.getPais();
 
-        /*******************************************************************************
-         * Modificación: se ha pedido que solo sea obligatorio el campo nombre, se     *
-         * deja comentado el código anterior por si se vuelve a solicitar hacer        *
-         * obligatorios los campos que antes lo eran.                                  *
-         *******************************************************************************/
-
         // Validación de país
-        /*if (pais == null) {
+        if (pais == null) {
             log.error(LogConstants.LOG_PAIS_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
         } else if (pais.getIdPais() == 79 && provincia == null) { // Simplificado
             log.error(LogConstants.LOG_PROVINCIA_NOT_NULL, SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
-        }*/
+        }
 
         // Validación de nombre
         if (nombre == null) {

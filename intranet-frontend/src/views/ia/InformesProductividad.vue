@@ -164,7 +164,6 @@ export default {
       this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
       this.lineasNegocio = this.$refs.componenteCabecera.idLineaNegocio || [];
       this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
-      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
       let consulta = {
         fechaInicio: this.fechaInicioAux,
@@ -214,7 +213,6 @@ export default {
         this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
         this.lineasNegocio = this.$refs.componenteCabecera.idLineaNegocio || [];
         this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
-        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
         let consulta = {
           fechaInicio: this.$refs.componenteCabecera.filterStartMonth + '-01',
