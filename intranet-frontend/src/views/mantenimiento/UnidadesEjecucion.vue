@@ -46,6 +46,7 @@
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    @updateData="getEU"
+                                   :optionsTable="optionsTable"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>

@@ -52,6 +52,7 @@
         :total-pages="optionsTable.totalPages"
         :total-items="optionsTable.totalItems"
         @updateData="actualizarTablaRoles"
+        :optionsTable="optionsTable"
     ></componente-tabla-paginacion-back>
 
   </div>
