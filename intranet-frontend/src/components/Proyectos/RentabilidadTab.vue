@@ -441,14 +441,14 @@ export default {
         item[header.value].cellValue !== "" &&
         (item.name.cellValue === "Distribución de ingresos" ||
           item.name.cellValue === "Otros costes" ||
-          item.name.cellValue === "Coste total" ||
-          item.name.cellValue === "Margen bruto")
+          item.name.cellValue === "Coste total" /*||
+          item.name.cellValue === "Margen bruto"*/)
       )
         return "€";
       else if (
         header.value !== "name" &&
         item[header.value].cellValue !== "" &&
-        (item.name.cellValue === "% Rentabilidad" ||
+        (/*item.name.cellValue === "% Rentabilidad" ||*/
           item.name.cellValue === "Grado de avance")
       )
         return "%";
@@ -509,14 +509,16 @@ export default {
         .sort((a, b) => (a.prioridad > b.prioridad ? 1 : -1))
         .map((x) => x.descripcion);
       for (let tipo of tipos) {
-        items.push({
-          idRow: tipos.indexOf(tipo) + 1,
-          name: {
-            cellValue: tipo,
-            id: null,
-            isEditable: false,
-          },
-        });
+        if(tipo != "Margen bruto" && tipo != "% Rentabilidad"){
+          items.push({
+            idRow: tipos.indexOf(tipo) + 1,
+            name: {
+              cellValue: tipo,
+              id: null,
+              isEditable: false,
+            },
+          });
+       }
       }
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
@@ -527,17 +529,19 @@ export default {
                 isEditable =
                   this.proyecto.proyecto.idEstadoProyecto === 7 ? false : true;
               }
-              const date = new Date(month);
-              items[items.indexOf(row)][
-                date.getFullYear() + "-" + date.getMonth()
-              ] = {
-                cellValue: cell.valor
-                  ? this.numberToString(this.roundDecimals(+cell.valor))
-                  : 0,
-                id: +cell.idEjecucion,
-                isEditable: isEditable,
-                idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad,
-              };
+              if(cell.descripcion != "Margen bruto" && cell.descripcion != "% Rentabilidad"){
+                const date = new Date(month);
+                items[items.indexOf(row)][
+                  date.getFullYear() + "-" + date.getMonth()
+                ] = {
+                  cellValue: cell.valor
+                    ? this.numberToString(this.roundDecimals(+cell.valor))
+                    : 0,
+                  id: +cell.idEjecucion,
+                  isEditable: isEditable,
+                  idTipoCalculoRentabilidad: cell.idTipoCalculoRentabilidad,
+                };
+              }
             }
           }
         }
@@ -545,11 +549,13 @@ export default {
       for (let tipo of tipos) {
         for (let row of items) {
           if (row.name.cellValue === tipo) {
-            items[items.indexOf(row)].total = {
-              cellValue: this.roundDecimals(+row.cellValue),
-              id: +row.idEjecucion,
-              isEditable: false,
-            };
+            if(tipo != "Margen bruto" &&  tipo != "% Rentabilidad"){
+              items[items.indexOf(row)].total = {
+                cellValue: this.roundDecimals(+row.cellValue),
+                id: +row.idEjecucion,
+                isEditable: false,
+              };
+           }
           }
         }
       }
