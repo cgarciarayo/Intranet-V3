@@ -405,7 +405,7 @@ const messages = {
     lMeetingsClientSuplier: 'Reuniones con cliente/proveedor',
     lMeetingsClientSuplierDescription: 'Horas dedicadas a reuniones con clientes o proveedores antes de la existencia de un proyecto y de un código asociado al mismo.',
     lMessageLongTerm: 'Se tendrán en cuenta los días Future y festivos',
-    lMessageRentabilidad: 'Se están usando las tarifas de venta por puesto vigentes en la fecha de arranque del proyecto.',
+    lMessageRentabilidad: 'Los cálculos de rentabilidad se realizan usando las tarifas de venta por puesto del año en el que se imputa la primera hora a la actividad “Desarrollo del Proyecto/Producto".',
     lMinLength2: 'Mínimo 2 caracteres',
     lMinLength4: 'Mínimo 4 caracteres',
     lMinLength10: 'Mínimo 10 caracteres',
