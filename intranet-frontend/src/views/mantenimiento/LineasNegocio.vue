@@ -44,6 +44,7 @@
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    @updateData="actualizarTablaLineasNegocio"
+                                   :optionsTable="optionsTable"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>

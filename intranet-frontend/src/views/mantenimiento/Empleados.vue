@@ -23,7 +23,7 @@
       :is-editable="isEditable">
     </componente-dialogo>  
     <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" 
-      :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
+      :optionsTable="optionsTable" :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
     </ComponenteTablaPaginacionBack>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
   </div>

@@ -45,6 +45,7 @@
                                    :loading-data="loadingData"
                                    :search="userTextFilter"
                                    @updateData="retrieveContacts"
+                                   :optionsTable="optionsTable"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>
