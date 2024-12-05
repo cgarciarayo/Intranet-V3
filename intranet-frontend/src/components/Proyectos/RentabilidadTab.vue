@@ -185,6 +185,14 @@
               <tr v-for="(item, idx) in items" :key="idx">
                 <td v-for="(header, key) in headers" :key="key" >
                   <div class="d-flex align-center" >
+                    <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=18)) && key===0">
+                      <template v-slot:activator="{ on }">
+                        <v-btn tile fab small elevation="0" v-on="on" style="display: flex; background-color: transparent; align-items: center;">
+                          <v-icon small style="vertical-align: margin-right:4px;">mdi-help-circle</v-icon>
+                        </v-btn>
+                      </template>
+                      <span v-if="idx >= 2">{{ costeHora(idx) }}</span>
+                    </v-tooltip>
                   </div>
                   <v-text-field
                       :rules="[ruleCell(item[header.value].cellValue)]"
@@ -251,6 +259,7 @@ export default {
       buttonAccpetOrReject: false,
 
       tiposRentabilidad: [],
+      costesHora: [],
       estadoRentabilidad: {},
       ejecuciones: null,
       showRentFechaFin: false,
@@ -271,8 +280,8 @@ export default {
         'Horas Becario',
         'Horas Asistente de Marketing y Comunicación',
         'Horas Analista Senior de Inteligencia',
-        'Horas Analista Junior de Datos',
         'Horas Analista Junior de Inteligencia',
+        'Horas Analista Junior de Datos',
         'Horas Analista de Inteligencia', 
         'Horas Analista de Datos',   
         'Horas total',        
@@ -508,6 +517,17 @@ export default {
       const tipos = this.tiposRentabilidad
         .sort((a, b) => (a.prioridad > b.prioridad ? 1 : -1))
         .map((x) => x.descripcion);
+
+      /*****************************************************************
+       * Modificación: se añade una ordenación para los                *
+       * costes por hora ordenados por su prioridad                    *
+       * igual que aparecen en la tabla CT_TIPOS_CALCULO_RENTABILIDAD. *
+       *****************************************************************/
+
+      const costesHoraOrdenados = this.tiposRentabilidad
+      .sort((c, d) => (c.prioridad > d.prioridad ? 1 : -1))
+      .map((y) => y.costeHora);
+      this.costesHora = costesHoraOrdenados;
       for (let tipo of tipos) {
         if(tipo != "Margen bruto" && tipo != "% Rentabilidad"){
           items.push({
@@ -780,7 +800,7 @@ export default {
     },
     costeHora(idx) {
       if (this.puestos[idx] && this.puestos[idx].idPuesto !== null) {
-        return `El coste por hora es de ${this.puestos[idx].costeHora}€`;
+        return `El coste por hora es de ${this.costesHora[idx]}€`;
       } else {
         return "No hay coste/hora";
       }
@@ -1213,6 +1233,17 @@ export default {
       .getAllTiposRentabilidadProyecto(this.proyecto.proyecto.idProyecto)
       .then((response) => {
         this.puestos = response.data;
+
+      /*****************************************************************
+       * Modificación: se añade una ordenación para los                *
+       * puestos ordenados por su prioridad                            *
+       * igual que aparecen en la tabla CT_TIPOS_CALCULO_RENTABILIDAD. *
+       *****************************************************************/
+
+      const puestosOrdenados = response.data
+      .sort((e, f) => (e.prioridad > f.prioridad ? 1 : -1))
+      .map((z) => z);
+      this.puestos = puestosOrdenados;
       }).catch((error) => {
             this.desactivarSpinner();
             if (typeof error.response == "undefined") {
