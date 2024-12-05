@@ -78,4 +78,19 @@ public interface LineasNegocioRepository extends JpaRepository<CtLineasNegocio, 
 
     @Query(value = "SELECT l FROM CtLineasNegocio l WHERE l.lineaNegocio = :nombre AND l.idUnidadEjecucion = :unidadEjecucion")
     List<CtLineasNegocio> findByNombreAndUnidadEjecucion(String nombre, Integer unidadEjecucion);
+
+    /**
+     * El método verifica si existe un registro en la tabla o entidad CtLineasNegocio que cumpla la condición de tener
+     * el mismo nombre pero que no tenga el mismo idLineaNegocio pasado por parámetro.
+     * @param nombre
+     * @param unidadEjecucion
+     * @param id
+     * @return true o false
+     */
+    @Query(value = """
+                SELECT count(l) > 0 FROM CtLineasNegocio l
+                WHERE l.lineaNegocio = :nombre AND l.idUnidadEjecucion = :unidadEjecucion AND l.idLineaNegocio != :id
+                """)
+    boolean existsByNombreAndUnidadEjecucionAndDifferentId
+            (@Param("nombre") String nombre, @Param("unidadEjecucion") Integer unidadEjecucion, @Param("id") Integer id);
 }
