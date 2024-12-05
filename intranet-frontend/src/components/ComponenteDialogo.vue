@@ -773,7 +773,19 @@
               >
               </v-text-field>
             </v-col>
-            
+            <v-col v-if="flagEmpleado" cols="12" sm="2" md="4">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                v-model="editedItem.diasVacacionesFuturo"
+                @keypress="onlyForCurrency($event, editedItem.diasVacacionesFuturo)"
+                :label="tituloDomicilioHabitual"
+                type="number"
+                min="0"
+                item-value="diasVacacionesFuturo"
+              >
+              </v-text-field>
+            </v-col>
               <v-col v-if="flagEmpleado" cols="12" sm="2" md="4">
                 <v-autocomplete
                   outlined
@@ -1241,7 +1253,7 @@ export default {
     diasVacacionesFuturo: {type: Number, default: null},
     isEditable: {type: Boolean,default: true},
     years: {type:Array},
-    decryptedActualBankAccount: String,
+    decryptedActualBankAccount: String, 
 
     // Flags
     flagAltaRoles: { type: Boolean },
@@ -1371,7 +1383,8 @@ export default {
       tituloDiasVacacionesPasadas: "",
       tituloDiasVacacionesFuturas: "",
       tituloDiasVacacionesSobreesfuerzo:"",
-
+      tituloDomicilioHabitual:"Domicilio Habitual",
+      tituloDomicilioProvisional:"Domicilio Provisional",
       //Avisos
       stringAviso: '',
       titleAviso: '',

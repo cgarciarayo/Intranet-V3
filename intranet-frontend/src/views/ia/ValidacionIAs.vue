@@ -113,7 +113,7 @@
         ></componente-tabla>
       </v-card>
       <v-card-actions v-if="mapProyectos.get([key, 0].toString())">
-        <v-btn color="primary" @click="validateAllModificated(iasRechazadasItems)">Validar todas</v-btn>
+        <v-btn color="primary" @click="validateAllModificated(iasRechazadasItems,key)">Validar todas</v-btn>
       </v-card-actions>
     </v-card>
 
@@ -1066,7 +1066,7 @@ export default {
       return newArray
     },
 
-    validateAllModificated(imputacionesProyectos) {
+    validateAllModificated(imputacionesProyectos,key) {
       //Valida todas las imputaciones modificadas de un proyecto
       let imputacionesProyectosList = []
       let imputaciones = []
@@ -1075,10 +1075,11 @@ export default {
           imputaciones.push(imputacionesProyectos[imputacionesEmpleado][imputacion])
         } 
       }
-
       for (let i=0;i<imputaciones.length; i++) {
         for(let imputacion in imputaciones[i])
-        imputacionesProyectosList.push(imputaciones[i][imputacion])
+          if(imputaciones[i][imputacion].imputacionProyecto.idProyecto == key){
+            imputacionesProyectosList.push(imputaciones[i][imputacion])
+          }   
       }  
       this.validateAllIAs(imputacionesProyectosList)
       this.getIAs()

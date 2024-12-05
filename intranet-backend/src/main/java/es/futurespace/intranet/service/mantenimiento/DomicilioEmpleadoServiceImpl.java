@@ -70,8 +70,15 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
         domiciliosEmpleadoRepository.save(updatedAdress);
 
         try {
-            EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
-            emailService.emailAvisoCambioDomicilio(String.valueOf(userUidCia), emp);
+            if(updatedAdress.getIdTipoDomicilio() == 1){
+                EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
+                emailService.emailAvisoCambioDomicilioHabitual(String.valueOf(userUidCia), emp,updatedAdress.getDireccion());
+            }
+            else{
+                EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
+                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,updatedAdress.getDireccion());
+            }
+
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         }
@@ -95,7 +102,12 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
 
         try {
             EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
-            emailService.emailAvisoCambioDomicilio(String.valueOf(userUidCia), emp);
+            if(domicilio.getIdTipoDomicilio() == 1){
+                emailService.emailAvisoCambioDomicilioHabitual(String.valueOf(userUidCia), emp,domicilio.getDireccion());
+            }
+            else{
+                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,domicilio.getDireccion());
+            }
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         }
