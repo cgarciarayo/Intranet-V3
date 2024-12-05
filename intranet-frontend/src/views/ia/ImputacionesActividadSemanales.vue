@@ -1146,7 +1146,7 @@ export default {
         )
         .then((resultIA) => {
           resultIA.data.forEach((ia) => {
-            this.estadoIA = ia.estadoImputacion.nombre;
+            //this.estadoIA = ia.estadoImputacion.nombre; //Comentado porque el estado de las vacaciones afectaba al estado de toda la imputación
 
             let proyecto = { ...ia.imputacionesProyectos[0].proyecto };
 
@@ -1312,6 +1312,7 @@ export default {
     },
 
     saveIARechazada() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
       this.alertSaveIARechazada = false;
       this.rowsRechazada.forEach((row) => {
         if (row.actividad === null) {
