@@ -137,7 +137,8 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
         }
 
         // Comprobar que no exista ya una con esos datos
-        if (lineasNegocioRepository.existsByNombreAndUnidadEjecucion(lineaNegocio.getLineaNegocio(), lineaNegocio.getIdUnidadEjecucion())) {
+        if (lineasNegocioRepository.existsByNombreAndUnidadEjecucionAndDifferentId
+                (lineaNegocio.getLineaNegocio(), lineaNegocio.getIdUnidadEjecucion(), lineaNegocio.getIdLineaNegocio())) {
             throw new IntranetException(ErroresEnum.LN_ALREADY_EXISTS);
         }
 
