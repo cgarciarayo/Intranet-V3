@@ -976,7 +976,7 @@
                                                 || flagInitialMonth && !filterStartMonth
                                                 || flagInitialDate && !filterInitialDate
                                                 || flagMonthlyBreakdown && selectedIdsEmployees.length === 0
-                                                || flagSelectorEmployee && !flagNotRequiredEmployee && selectedIdsEmployees.length === 0)"
+                                                || (flagSelectorEmployee && !flagNotRequiredEmployee && selectedIdsEmployees.length === 0) && !pageTitle == $t('tConsultaAdmin'))"
                class="mb-4 ml-3" right
                color="primary"
                @click="find">{{ $t('bSearch') }}
