@@ -34,12 +34,14 @@ public final class ProyectosFilesUtils {
             // Crear directorios si no existen
             if (!Files.exists(path)) {
                 Files.createDirectories(path.getParent());
+                log.info("-------------> CREACION DEL DIRECTORIO PORQUE NO EXISTIA: ",path.toString());
                 Files.createFile(path);
                 newFile = true;
                 log.info(LOG_NUEVO_FICHERO, userLoggedIn, path);
             }
 
             // Escribir el archivo
+            log.info("-------------> ESCRITURA EN EL ARCHIVO: ",multipartFile.getOriginalFilename());
             escribirSobreFichero(path, multipartFile, userLoggedIn);
 
         } catch (IntranetException e) {
@@ -65,6 +67,7 @@ public final class ProyectosFilesUtils {
      */
     public static void escribirSobreFichero(Path path, MultipartFile multipartFile, String userLoggedIn) throws IntranetException{
         try(FileOutputStream output = new FileOutputStream(path.toFile())){
+            log.info("-------------> BYTES A ESCRIBIR: ", multipartFile.getBytes());
             output.write(multipartFile.getBytes());
             log.info(LOG_FICHERO_EDITADO, userLoggedIn, path);
         }catch (Exception e){
