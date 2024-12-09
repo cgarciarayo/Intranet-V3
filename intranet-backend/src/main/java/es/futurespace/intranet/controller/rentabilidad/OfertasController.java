@@ -250,6 +250,8 @@ public class OfertasController {
             throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
 
+        log.info("-------------> TIPO DE ARCHIVO A DESCARGAR: ", mediaType.toString());
+
         // Se crean las cabeceras HTTP para que el front sepa de qué tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());

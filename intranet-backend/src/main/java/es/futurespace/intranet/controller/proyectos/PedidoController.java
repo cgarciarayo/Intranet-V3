@@ -169,6 +169,7 @@ public class PedidoController {
             throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
 
+        log.info("-------------> TIPO DE ARCHIVO A DESCARGAR: ", mediaType.toString());
 
         // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
