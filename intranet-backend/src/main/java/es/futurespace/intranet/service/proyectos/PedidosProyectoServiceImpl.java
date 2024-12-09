@@ -77,7 +77,9 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
             // Obtener la ruta relativa y absoluta  donde se almacenará el archivo
             Path path = parseUrl(nuevoPedido, file.getOriginalFilename());
+            log.info("-------------> PATH PEDIDO: ", path.toString());
             Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
+            log.info("-------------> PATH ABSOLUTO PEDIDO: ", pathAbsoluto.toString());
 
             // Obtener la ruta relativa donde se almacenará el archivo
             ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
@@ -122,9 +124,11 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         }
 
         try{
+            log.info("-------------> URL PARA DESCARGAR EL PEDIDO: ", pedido.get().getUri());
             Path uploadDirectory = Paths.get(rootDirectory, pedido.get().getUri());
 
             if (Files.exists(uploadDirectory)) {
+                log.info("-------------> URL RESOURCE PEDIDO: ", uploadDirectory.toString());
                 return new UrlResource(uploadDirectory.toUri());
             }else{
                 throw new IntranetException(FILE_NOT_FOUND);

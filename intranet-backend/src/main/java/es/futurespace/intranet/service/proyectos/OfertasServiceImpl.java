@@ -27,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -116,8 +117,11 @@ public class OfertasServiceImpl implements OfertasService {
         nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
         Path path = parseUrl(nuevaOferta,file.getOriginalFilename());
+        log.info("-------------> PATH OFERTA: ", path.toString());
         Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
+        log.info("-------------> PATH ABSOLUTO OFERTA: ", pathAbsoluto.toString());
         ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
+        log.info("-------------> URL DE LA OFERTA: ", path.toString());
         nuevaOferta.setUrl(path.toString());
 
 
@@ -142,8 +146,9 @@ public class OfertasServiceImpl implements OfertasService {
 
 
             nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            log.info("-------------> GUARDADO DE LA OFERTA: ", nuevaOferta.getUrl());
             PrOfertas ofertas = ofertasRepository.save(nuevaOferta);
-
+            log.info("-------------> GUARDADO DEL FILE OFERTA: ", file.getOriginalFilename());
             ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file, userLoggedIn);
 
             return ofertas;
@@ -335,9 +340,11 @@ public class OfertasServiceImpl implements OfertasService {
         }
 
         try{
+            log.info("-------------> URL PARA DESCARGAR LA OFERTA: ", oferta.get().getUrl());
             Path uploadDirectory = Paths.get(rootDirectory, oferta.get().getUrl());
 
             if (Files.exists(uploadDirectory)) {
+                log.info("-------------> URL RESOURCE OFERTA: ", uploadDirectory.toString());
                 return new UrlResource(uploadDirectory.toUri());
             }else{
                 throw new IntranetException(FILE_NOT_FOUND);
