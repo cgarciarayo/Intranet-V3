@@ -73,7 +73,7 @@
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled= "(isMonthPast(header.value) && ((!roles.includes('ROLE_ADMIN') && !roles.includes('ROLE_JEFE PROYECTO')) || ((roles.includes('ROLE_ADMIN') || roles.includes('ROLE_JEFE PROYECTO')) && item.idRow != 1))) || item.idRow == 20 || item.idRow == 22 || item.idRow == 23 || item.idRow == 24"
+                      :disabled= "(isMonthPast(header.value) && ((!roles.includes('ROLE_ADMIN') && !roles.includes('ROLE_JEFE_PROYECTO')) || ((roles.includes('ROLE_ADMIN') || roles.includes('ROLE_JEFE_PROYECTO')) && item.idRow != 1))) || item.idRow == 20 || item.idRow == 22 || item.idRow == 23 || item.idRow == 24"
                       @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       flat
                       dense
