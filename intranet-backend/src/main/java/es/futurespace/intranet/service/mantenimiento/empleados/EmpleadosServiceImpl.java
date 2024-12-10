@@ -452,7 +452,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
         // sincronización con Raspberry Pi
-        gestionTarjetasService.addCard2RaspBerry(
+        gestionTarjetasService.modifyCardFromRaspBerry(
                 empleado.getIdCiaEmpleado().toString(),
                 empleado.getTarjeta(),
                 procedenciaNombre,
