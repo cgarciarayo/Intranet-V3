@@ -1382,6 +1382,31 @@ public class ProyectoServiceImpl implements ProyectoService {
                                        Date fechaInicioNew, Date fechaFinNew, Integer dedicationPorcentageEdit, Integer idProyecto) throws IntranetException {
         try {
 
+            /***************************************************************************
+             * Modificación: por si ocurriera el caso particular de que alguna fecha   *
+             * del empleado estuviera a null, se recupera dicho empleado de BBDD y     *
+             * se actualiza la fecha en cuestión, y posteriormente, se realiza         *
+             * el funcionamiento normal para la edición (líneas 1410 - 1417).          *
+             ***************************************************************************/
+
+            if(fechaInicioOld == null || fechaFinOld == null)
+            {
+                PrEquiposTrabajo preq = equiposTrabajoRepository.findByIdCiaEmpleadoIdProyectoAndInitialDate(idCiaEmpleado, fechaInicioOld, idProyecto);
+
+                if(fechaInicioOld == null)
+                {
+                    fechaInicioOld = fechaInicioNew;
+                    preq.setFechaInicio(fechaInicioNew);
+                }
+                else if(fechaFinOld == null)
+                {
+                    fechaFinOld = fechaFinNew;
+                    preq.setFechaFin(fechaFinNew);
+                }
+
+                equiposTrabajoRepository.save(preq);
+            }
+
             PrEquiposTrabajo preq = equiposTrabajoRepository.findByIdCiaEmpleadoIdProyectoAndDate(idCiaEmpleado, fechaInicioOld,
                     fechaFinOld, idProyecto);
 
