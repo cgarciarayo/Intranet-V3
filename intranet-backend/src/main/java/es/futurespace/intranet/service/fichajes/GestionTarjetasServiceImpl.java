@@ -746,8 +746,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      *
      * @param idEmpleado  id del empleado que tiene asignada la tarjeta
      * @param numTarjeta  código de la tarjeta
-     * @param procedencia raspberry de la cual se quiere borrar la tarjeta
-     * @param usserLogged usuario que esta realizando la operación
+     * @param procedencia raspberry de la cual se quiere modificar la tarjeta
+     * @param usserLogged usuario que está realizando la operación
      * @return respuesta con solo el HttpStatus
      */
     @Override
