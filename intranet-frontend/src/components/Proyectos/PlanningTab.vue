@@ -73,7 +73,7 @@
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled= "isMonthPast(header.value) || item.idRow == 20 || item.idRow == 22 || item.idRow == 23 || item.idRow == 24"
+                      :disabled= "(isMonthPast(header.value) && (!roles.includes('ROLE_ADMIN') || (roles.includes('ROLE_ADMIN') && item.idRow != 1))) || item.idRow == 20 || item.idRow == 22 || item.idRow == 23 || item.idRow == 24"
                       @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       flat
                       dense
@@ -102,6 +102,7 @@ import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from "@/components/LoadSpinner";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import dateFormatting from "../../mixins/dateFormatting";
+import { rolesService } from "@/services/mantenimiento/roles.service";
 
 
 export default {
@@ -128,6 +129,8 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
+      roles: [],
+      userLoggedInRoles: [],
       tiposRentabilidad: [],
       costesHora: [],
       estadoRentabilidad: {},
@@ -913,6 +916,12 @@ export default {
       });
     },
 
+    getUserRoles() {
+      this.userLoggedInRoles.forEach((rol, index) => {
+        this.roles[index] = this.userLoggedInRoles[index].nombre;
+      });
+    },
+
     /*************************************************************************************************
      * Modificación: en planning, solo se pueden editar las columnas del mes actual en adelante.     *
      *************************************************************************************************/
@@ -973,6 +982,10 @@ export default {
     this.activarSpinner();
     this.getProjectInfo();
     this.getLoggedInRoles();
+    const user = JSON.parse(this.$store.getters.user);
+    this.userLoggedInRoles = user.roles;
+    this.getUserRoles();
+    console.log(this.roles);
     this.message = this.$t("lPlanningProgress");
     this.progressValue = 10;
 
