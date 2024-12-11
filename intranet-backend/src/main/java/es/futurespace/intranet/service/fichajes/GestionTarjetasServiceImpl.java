@@ -352,7 +352,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             acTarjetas.setAccesoAlmacen(false);
             acTarjetas.setAccesoCPD(false);
 
-            // Añade la tarjeta  a la raspberry indicada
+            // Añade la tarjeta a la raspberry indicada
             addCard2RaspBerry(Integer.toString(acTarjetas.getIdUsuario()), acTarjetas.getTarjeta(), acTarjetas.getProcedencia(), userLoggedIn);
             gestionTarjetasRepository.saveAndFlush(acTarjetas);
             return gestionTarjetasRepository.findByTarjetaLike(acTarjetas.getTarjeta());
@@ -597,7 +597,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     idCiaEmpleado, deleteTarjeta.getIdCiaUsuarioModi(), deleteTarjeta.getFechaModi());
             return deleteTarjeta;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -624,7 +624,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             return tarjeta;
         } catch (Exception e) {
             log.info(LogConstants.LOG_INFO_DELETE_EXTERNAL_USER_ERROR);
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -731,7 +731,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } catch (ResourceAccessException e) {
             log.error(LogConstants.ERROR_LOG_RASPBERRY_CONNECTION,
                     SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
-            throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
+            throw new IntranetException(ErroresEnum.ACCESS_CONTROL_CONNECTION_ERROR);
         } catch (Exception e) {
             log.info(LogConstants.LOG_FAILURE_CONNECT);
             log.error(LogConstants.LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
@@ -853,7 +853,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
-            log.info(LOG_COMMUNICATION, usserLogged, response.getStatusCode().value());
+            log.info(LogConstants.LOG_COMMUNICATION, usserLogged, response.getStatusCode().value());
             if (response.getStatusCode().value() == 200) {
                 log.info(LogConstants.LOG_OBTAINED, usserLogged);
                 listaTarjetas.addAll(this.parseJsonToAccessSigns(response.getBody()));
@@ -1072,7 +1072,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaDDBB.getIdCiaEmpleado())
                         .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
-                log.info(LOG_EMPLOYEE_DISCHARGED +
+                log.info(LogConstants.LOG_EMPLOYEE_DISCHARGED +
                                 LogConstants.LOG_INFO_CARD_DISABLE, userLogged, empleado.getIdCiaEmpleado(),
                         tarjetaDDBB.getTarjeta());
                 this.deleteCardForEmployee(tarjetaDDBB.getIdCiaEmpleado(), userLogged);
@@ -1450,7 +1450,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
     }
 
-
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
     /**
@@ -1517,9 +1516,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 throw new IntranetException(ErroresEnum.INVALID_DATES);
             }
         }
-
         validateParamsLength(acTarjetas);
-
     }
 
     /**
@@ -1551,7 +1548,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
 
         validateParamsLength(acTarjetas);
-
     }
 
     /**
@@ -1607,4 +1603,43 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         return tarjeta;
     }
 
+    /**
+     * Comprueba si una tarjeta está actualmente en uso.
+     *
+     * @param cardNumber Código de la tarjeta que se quiere verificar.
+     * @return true si la tarjeta está en uso, false en caso contrario.
+     */
+    @Override
+    public boolean isCardInUse(String cardNumber) throws IntranetException {
+        try {
+            // Comprueba si la tarjeta está asociada a algún empleado activo
+            List<EmEmpleados> empleados = empleadosRepository.findByCardNumber(cardNumber);
+            if (!empleados.isEmpty()) {
+                for (EmEmpleados empleado : empleados) {
+                    // Verifica si el empleado está activo
+                    if (empleado.getFechaBajaCia() == null || empleado.getFechaBajaCia().after(new Date())) {
+                        return true;
+                    }
+                }
+            }
+
+            // Comprueba si la tarjeta está registrada en la tabla de fichajes
+            List<AcFichajes> fichajes = fichajesRepository.findByCardNumber(cardNumber);
+            if (!fichajes.isEmpty()) {
+                return true;
+            }
+
+            // Otros chequeos adicionales, como tarjetas temporales, si aplica
+            AcTarjetas tarjeta = gestionTarjetasRepository.findByTarjetaLike(cardNumber);
+            if (tarjeta != null) {
+                // Comprueba si la tarjeta está activa
+                return tarjeta.getFechaBajaTarjeta() == null || tarjeta.getFechaBajaTarjeta().after(new Date());
+            }
+
+            return false;
+        } catch (Exception e) {
+            log.error("Error verificando si la tarjeta está en uso: {}", e.getMessage());
+        }
+        return false;
+    }
 }
