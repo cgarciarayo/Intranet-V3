@@ -901,6 +901,12 @@ export default {
       }
     },
 
+    /***************************************************
+     * Modificación: se añade la comprobación de roles *
+     * para poder modificar el Grado de Avance de      *
+     * meses anteriores al actual para Admin y PL.     *
+     ***************************************************/
+
     getLoggedInRoles() {
       this.user = JSON.parse(this.$store.getters.user);
       if (
@@ -925,6 +931,7 @@ export default {
     /*************************************************************************************************
      * Modificación: en planning, solo se pueden editar las columnas del mes actual en adelante.     *
      *************************************************************************************************/
+
     isMonthPast(month){
       const today = new Date();
       const currentDay = today.getDate();
@@ -985,7 +992,6 @@ export default {
     const user = JSON.parse(this.$store.getters.user);
     this.userLoggedInRoles = user.roles;
     this.getUserRoles();
-    console.log(this.roles);
     this.message = this.$t("lPlanningProgress");
     this.progressValue = 10;
 
