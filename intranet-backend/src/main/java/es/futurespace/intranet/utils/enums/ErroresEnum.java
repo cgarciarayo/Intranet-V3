@@ -254,6 +254,7 @@ public enum ErroresEnum {
     MANAGER_STACK_OVERFLOW("1649", "The managers above this employee are assigned in such a way that searching for the manager of each one enters an infinite loop."),
     EMPLOYEE_EQUALS_MANAGER("1650", "Employee can't be his own manager"),
     EMPLOYEE_IS_MANAGER_OF_HIS_MANAGER("1651", "Employee can't be the manager of his manager"),
+    CARD_SYNC_FAILED("1827", "Fallo en la sincronización de la tarjeta. Verifique los datos."),
 
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
@@ -381,6 +382,9 @@ public enum ErroresEnum {
     TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS("1829", "La tarjeta temporal del empleado ya existe"),
     DATABASE_ACCESS_UPDATE_CARD_ERROR("1830", "Error de acceso a la base de datos al actualizar la tarjeta"),
     CARD_UPDATE_NOT_FOUND("1831", "No se encontró la tarjeta actualizada con ID de usuario: %s"),
+    CARD_ALREADY_IN_USE("1823", "La tarjeta ya está en uso."),
+    EMPLOYEE_PREPARATION_FAILED("1828", "Error al preparar el empleado para su registro."),
+    INVALID_CARD_DATA("1832", "Datos de tarjeta inválidos"),
 
     //Modulo rentabilidad (1900- 1999)
     EXECUTION_DATA_SAVE_ERROR("1900", "Error when try to save or update an execution data register"),
