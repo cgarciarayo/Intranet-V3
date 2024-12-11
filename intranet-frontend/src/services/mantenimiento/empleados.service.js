@@ -207,8 +207,7 @@ function newEmployee (empleado,userLogged) {
       esManager: empleado.esManager,
       idCiaManager: empleado.idCiaManager}),
     headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
+      'Content-Type': 'application/json'
     }
   })
 }
@@ -257,8 +256,7 @@ function updateEmployee (empleado, userLogged) {
       esManager: empleado.esManager,
       idCiaManager: empleado.idCiaManager}),
     headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
+      'Content-Type': 'application/json'
     },
     params: {
       userLogged:userLogged,

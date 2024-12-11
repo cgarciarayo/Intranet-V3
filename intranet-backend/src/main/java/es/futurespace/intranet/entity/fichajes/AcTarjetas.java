@@ -15,7 +15,7 @@ public class AcTarjetas {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idTarjeta;
 
-    @Column(name = "tarjeta", nullable = false)
+    @Column(name = "tarjeta", nullable = false, unique = true)
     private String tarjeta;
 
     @Column(name = "idCiaEmpleado")
