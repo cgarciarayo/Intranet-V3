@@ -36,4 +36,5 @@ public interface GestionTarjetasService {
     void getSignsFromRaspberriesAndSaveInDataBase(int userLoggedIdCia, String userLogged) throws IntranetException, MessagingException;
     AcTarjetas findCardByEmployeeId(Integer idCiaEmpleado) throws IntranetException;
     AcTarjetas updateCard(AcTarjetas tarjeta) throws IntranetException;
+    boolean isCardInUse(String cardNumber) throws IntranetException;
 }

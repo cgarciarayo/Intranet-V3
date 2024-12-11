@@ -882,4 +882,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     @Query(value = "SELECT em FROM EmEmpleados em WHERE em.email = :email AND  em.fechaBajaCia = null")
     List<EmEmpleados> getEmpleadosActivosByEmail(@Param("email") String email);
+
+    @Query("SELECT e FROM EmEmpleados e WHERE e.tarjeta = :cardNumber")
+    List<EmEmpleados> findByCardNumber(@Param("cardNumber") String cardNumber);
 }

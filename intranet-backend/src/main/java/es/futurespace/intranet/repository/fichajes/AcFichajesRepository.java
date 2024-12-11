@@ -177,4 +177,13 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     WHERE creado_en < NOW() - INTERVAL 7 DAY
 """, nativeQuery = true)
     int deleteOldNotifications();
+
+    /**
+     * Método para buscar fichajes asociados a un número de tarjeta específico.
+     *
+     * @param cardNumber El número de tarjeta a buscar.
+     * @return Una lista de fichajes asociados con el número de tarjeta.
+     */
+    @Query("SELECT a FROM AcFichajes a WHERE a.tarjeta = :cardNumber")
+    List<AcFichajes> findByCardNumber(@Param("cardNumber") String cardNumber);
 }

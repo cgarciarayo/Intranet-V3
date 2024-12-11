@@ -43,6 +43,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.servlet.ModelAndView;
 
 import jakarta.mail.MessagingException;
@@ -59,8 +60,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.Constants.USER_LOGGED;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_EMPLEADO_IDCIA_NOT_FOUND;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
@@ -205,50 +204,143 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      * @param userUidCia   ID del usuario que realiza la operación.
      * @param userLoggedIn Nombre del usuario que realiza la operación.
      * @return El empleado creado, o `null` si ya existe un empleado con el mismo ID.
-     * @throws IntranetException Si ocurre algún error durante el proceso, como fallos en la sincronización de tarjetas
-     *                           o validaciones fallidas.
+     * @throws IntranetException Si ocurre algún error durante el proceso.
      */
     @Transactional
     public EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException {
         try {
-            Integer idCiaNuevoEmpleado = empleado.getIdCiaEmpleado();
+            // Validar y preparar el empleado
+            boolean isPrepared = validateAndPrepareEmployee(empleado, userUidCia, userLoggedIn);
 
-            // Validar si el empleado ya existe
-            if (empleadosRepository.existsByIdCiaEmpleado(idCiaNuevoEmpleado)) {
-                log.warn("El empleado con idCia {} ya existe. No se guardará.", idCiaNuevoEmpleado);
-                return null;
+            if (!isPrepared) {
+                String errorMessage = String.format("No se pudo preparar al empleado con ID: %s. Verifique los datos ingresados.", empleado.getIdCiaEmpleado());
+                log.warn(errorMessage);
+                throw new IntranetException(ErroresEnum.EMPLOYEE_PREPARATION_FAILED);
             }
 
-            // Validar y preparar los datos del empleado
-            prepareEmployeeForCreation(empleado, userUidCia, userLoggedIn);
+            // Manejar la sincronización de la tarjeta (si aplica)
+            boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
 
-            // Obtener nombre de procedencia
-            String procedenciaNombre = getProcedenciaNombre(empleado.getIdOficina());
-
-            // Configurar tarjeta y sincronizar con Raspberry Pi si aplica
-            if (empleado.getTarjeta() != null) {
-                synchronizeCardWithRaspberry(empleado, idCiaNuevoEmpleado, procedenciaNombre, userLoggedIn);
-            } else {
-                log.warn("El empleado no tiene una tarjeta asignada. Saltando creación de tarjeta.");
+            if (!isCardSynchronized) {
+                String errorMessage = String.format("No se realizó la sincronización de tarjeta para el empleado con ID: %s. Verifique los datos de la tarjeta.", empleado.getIdCiaEmpleado());
+                log.warn(errorMessage);
+                throw new IntranetException(ErroresEnum.CARD_SYNC_FAILED);
             }
 
-            // Calcular días de vacaciones totales
+            // Calcular los días de vacaciones totales
             calculateVacationDays(empleado);
 
-            // Guardar empleado en la base de datos
+            // Guardar el empleado en la base de datos
             empleadosRepository.save(empleado);
 
-            // Asignar rol por defecto al empleado
+            // Asignar el rol por defecto
             assignDefaultRoleToEmployee(empleado, userLoggedIn);
 
-            // Notificar si las vacaciones pasadas no caducan
-            notifyIfNonExpiringVacation(empleado, userLoggedIn);
+            // Notificar eventos relacionados con el empleado
+            notifyEmployeeEvents(empleado, userLoggedIn);
 
-            log.info(LogConstants.LOG_INFO_CREATE_EMPLOYEE, userLoggedIn);
+            log.info("Empleado creado exitosamente. ID: {}, Usuario: {}", empleado.getIdCiaEmpleado(), userLoggedIn);
             return empleado;
+
+        } catch (IntranetException e) {
+            // Relanzar excepciones controladas
+            log.error("Error controlado al crear empleado: {}", e.getMessage(), e);
+            throw e;
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(e);
+            // Capturar errores inesperados
+            log.error("Error inesperado al crear empleado: {}", e.getMessage(), e);
+            throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR);
+        }
+    }
+
+    /**
+     * Valida y prepara los datos del empleado para su creación.
+     */
+    private boolean validateAndPrepareEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException {
+        Integer idCiaNuevoEmpleado = empleado.getIdCiaEmpleado();
+
+        // Validar si el empleado ya existe
+        if (empleadosRepository.existsByIdCiaEmpleado(idCiaNuevoEmpleado)) {
+            log.warn("El empleado con idCia {} ya existe. No se guardará.", idCiaNuevoEmpleado);
+            throw new IntranetException(ErroresEnum.ID_CIA_ALREADY_EXISTS);
+        }
+
+        try {
+            // Validar y configurar los datos del empleado
+            prepareEmployeeForCreation(empleado, userUidCia, userLoggedIn);
+            log.info("Empleado validado y preparado exitosamente. ID: {}", idCiaNuevoEmpleado);
+            return true;
+        } catch (Exception e) {
+            log.error("Error al preparar empleado: {}", e.getMessage(), e);
+            throw new IntranetException(ErroresEnum.EMPLOYEE_PREPARATION_FAILED);
+        }
+    }
+
+    /**
+     * Maneja la sincronización de la tarjeta del empleado con Raspberry Pi (si aplica).
+     *
+     * @param empleado      Objeto empleado.
+     * @param userLoggedIn  Usuario que realiza la operación.
+     * @return `true` si la sincronización fue exitosa, `false` si no había tarjeta.
+     * @throws IntranetException Si ocurre un error durante el proceso.
+     */
+    private boolean handleCardSynchronization(EmEmpleados empleado, String userLoggedIn) throws IntranetException {
+        if (empleado.getTarjeta() == null) {
+            log.warn("El empleado no tiene una tarjeta asignada. Saltando sincronización. Empleado: {}", empleado.getIdCiaEmpleado());
+            return false;
+        }
+
+        if (gestionTarjetasService.isCardInUse(empleado.getTarjeta())) {
+            log.warn("La tarjeta {} ya está en uso. No se puede asignar al empleado {}", empleado.getTarjeta(), empleado.getIdCiaEmpleado());
+            throw new IntranetException(ErroresEnum.CARD_ALREADY_IN_USE);
+        }
+
+        String procedenciaNombre = getProcedenciaNombre(empleado.getIdOficina());
+        AcTarjetas tarjeta = getAcTarjetas(empleado, empleado.getIdCiaEmpleado(), procedenciaNombre, SecurityUtils.getCurrentUserUidCia());
+
+        try {
+            // Crear la tarjeta externa
+            AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(tarjeta);
+            if (externalUserCard == null || externalUserCard.getTarjeta() == null) {
+                log.error("Tarjeta externa inválida para sincronización: {}", externalUserCard);
+                throw new IntranetException(ErroresEnum.INVALID_CARD_DATA);
+            }
+            log.info("Tarjeta externa creada exitosamente: {}", externalUserCard);
+
+            // Sincronizar con Raspberry Pi
+            ResponseEntity<String> raspberryResponse = gestionTarjetasService.addCard2RaspBerry(
+                    empleado.getIdCiaEmpleado().toString(),
+                    externalUserCard.getTarjeta(),
+                    externalUserCard.getProcedencia(),
+                    userLoggedIn
+            );
+
+            if (!raspberryResponse.getStatusCode().is2xxSuccessful()) {
+                log.error("Error al sincronizar tarjeta con Raspberry Pi. Respuesta: {}", raspberryResponse);
+                throw new IntranetException(ErroresEnum.ACCESS_CONTROL_FAILED_REQUEST);
+            }
+
+            log.info("Sincronización con Raspberry Pi completada exitosamente para el empleado: {}", empleado.getIdCiaEmpleado());
+            return true;
+
+        } catch (HttpClientErrorException e) {
+            log.error("Error HTTP al sincronizar tarjeta con Raspberry Pi. Código: {}, Cuerpo: {}",
+                    e.getStatusCode(), e.getResponseBodyAsString(), e);
+            throw new IntranetException(ErroresEnum.ACCESS_CONTROL_FAILED_REQUEST);
+        } catch (Exception e) {
+            log.error("Error inesperado durante la sincronización de la tarjeta: {}", e.getMessage(), e);
+            throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR);
+        }
+    }
+
+    /**
+     * Notifica eventos relacionados con el empleado, como la asignación de roles o las vacaciones.
+     */
+    private void notifyEmployeeEvents(EmEmpleados empleado, String userLoggedIn) throws IntranetException, MessagingException {
+        if (empleado.isVacacionesPasadoNoCaducan()) {
+            EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+            emailService.avisoVacacionesNoCaducan(userLoggedIn, empleado, managerEmpleado);
         }
     }
 
@@ -261,26 +353,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         isValidMail(empleado);
     }
 
-    private void synchronizeCardWithRaspberry(EmEmpleados empleado, Integer idCiaNuevoEmpleado, String procedenciaNombre, String userLoggedIn) throws IntranetException {
-        AcTarjetas acTarjetas = getAcTarjetas(empleado, idCiaNuevoEmpleado, procedenciaNombre, SecurityUtils.getCurrentUserUidCia());
-        AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
-
-        if (externalUserCard == null) {
-            throw new IntranetException("Error al crear la tarjeta externa para el empleado.");
-        }
-
-        ResponseEntity<String> raspberryResponse = gestionTarjetasService.addCard2RaspBerry(
-                idCiaNuevoEmpleado.toString(),
-                externalUserCard.getTarjeta(),
-                externalUserCard.getProcedencia(),
-                userLoggedIn
-        );
-
-        if (!raspberryResponse.getStatusCode().is2xxSuccessful()) {
-            throw new IntranetException("Error al sincronizar la tarjeta con la Raspberry Pi.");
-        }
-    }
-
     private void calculateVacationDays(EmEmpleados empleado) {
         Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente() != null ? empleado.getDiasVacacionesPresente() : 0;
         Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado() != null ? empleado.getDiasVacacionesPasado() : 0;
@@ -291,14 +363,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         Integer idRoleRoleUser = 8;
         List<Integer> listaNuevoEmpleado = Collections.singletonList(empleado.getIdCiaEmpleado());
         rolesService.addRoleToEmpleados(idRoleRoleUser, listaNuevoEmpleado, userLoggedIn);
-    }
-
-    private void notifyIfNonExpiringVacation(EmEmpleados empleado, String userLoggedIn) throws IntranetException, MessagingException {
-        if (empleado.isVacacionesPasadoNoCaducan()) {
-            EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-            emailService.avisoVacacionesNoCaducan(userLoggedIn, empleado, managerEmpleado);
-        }
     }
 
     private static AcTarjetas getAcTarjetas(EmEmpleados empleado, Integer idCiaNuevoEmpleado, String procedenciaNombre, Integer idCiaUsuarioAlta) {
@@ -1231,7 +1295,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         return emEmpleados;
     }
 
-
     @Override
     public int[] calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado, java.sql.Date fechaBajaCia) throws IntranetException {
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado)
@@ -1264,7 +1327,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
         return empleadosPage;
     }
-
 
     public List<EmEmpleados> getEmpleadosQuePuedenSerManager(Integer idCiaManager, Boolean activos, String userTextFilter) throws IntranetException {
         List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers();
