@@ -597,7 +597,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     idCiaEmpleado, deleteTarjeta.getIdCiaUsuarioModi(), deleteTarjeta.getFechaModi());
             return deleteTarjeta;
         } catch (Exception e) {
-            log.error(LogConstants.LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
