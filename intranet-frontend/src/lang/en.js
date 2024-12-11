@@ -1172,6 +1172,8 @@ const messages = {
     },
   // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
+  e500: 'Server response error',
+
   //Errores generales (1000 - 1099)
   e1000: 'Incorrect dates',
   e1001: 'You don´t have the needed roles to see this project',
@@ -1180,9 +1182,11 @@ const messages = {
   e1006: 'Maximum length exceeded',
   e1009: 'Invalid Email',
   e1012: 'Error sending a notification email',
+  e1013: 'Null CIF',
+  e1014: 'Cannot contain special characters',
   e1018: 'A file with this name already exists, please replace it before uploading it',
   e1019: 'Error saving file',
-  e1016:'Invalid extension',
+  e1016: 'Invalid extension',
 
   // ====== Módulo IAs (1100 - 1199) ======
   e1101: 'Error selecting project',
@@ -1193,6 +1197,9 @@ const messages = {
   e1106: 'Activity field is required',
   e1107: 'The hours entered exceed the number of hours in a day',
   e1111: 'The validation period has finished.',
+  e1112: 'Project outside its end or guarantee date.',
+  e1113: 'Error retrieving the file',
+  e1114: 'Error saving, your AI has already been submitted before',
 
   // ====== Módulo Vacaciones (1200 - 1299) ======
   // Errores back de vacaciones
@@ -1221,11 +1228,11 @@ const messages = {
 
   // ====== Modulo Proyectos (1300 - 1399) ======
   e1320: 'Place can not be null',
-  e1321: 'Unidad de Ejecución no puede ser nulo',
-  e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
-  e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
+  e1321: 'Execution Unit cannot be null',
+  e1326: 'No project found where the user is the commercial manager',
+  e1327: 'No project found where the user is the technical manager',
   e1329: 'Initial date after final date',
-  e1330: ' Garantee date after final date',
+  e1330: 'Garantee date after final date',
   e1341: 'The project cannot be found if a code is not specified',
   e1342: 'The project data is empty',
   e1343: 'Project not found and can not get its validators',
@@ -1245,6 +1252,14 @@ const messages = {
   e1366: 'Project must has a RC',
   e1367: 'Unexpected error when getting list',
   e1368: 'Error when reading filter dates',
+  e1369: 'Error retrieving pagination data from the front end',
+  e1370: 'Project state cannot be agreement if the offer document is empty',
+  e1371: 'Parent project cannot be the same as the child project.',
+  e1372: 'You do not have permission to perform this action',
+  e1373: 'Action not allowed within the project lifecycle. Contact administration.',
+  e1374: 'Offer not found',
+  e1375: 'Order not found',
+  e1376: 'Error deactivating the offer',
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',
   e1402: 'Error al mostrar la cuenta del emplead',
@@ -1432,6 +1447,15 @@ const messages = {
   e1911: 'You do not have permission to view the project rentability estates',
   e1913: 'The current-final rentability is too low',
   e1914: 'The inicial rentability value cannot be null',
+
+  // Permits Module (2000 - 2099)
+  // Errors specific to user permissions and validation.
+  e2000: 'The permit already exists',
+  e2001: 'Permit type not found',
+  e2002: 'Permit name duplicated',
+  e2003: 'Permission request already canceled',
+  e2004: 'Permission request not found',
+  e2005: 'Permission request already exists',
 
   // ====== Lineas de negocio  ======
   e2100: 'The business line already exists',

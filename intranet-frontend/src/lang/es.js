@@ -1255,7 +1255,6 @@ const messages = {
                     costEffectiveness: "Rentabilidad",
                     monthlyIncomeDistribution: 'Distribución Mensual Ingresos',
                 },
-
             },
             administrationRrhh: {
                 title: 'RRHH & Administración',
@@ -1417,7 +1416,6 @@ const messages = {
         }
     },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
-
     //Errores generales (1000 - 1099)
     e500: 'Error en la respuesta del servidor',
     e1000: 'Fechas incorrectas',
@@ -1432,7 +1430,6 @@ const messages = {
     e1016: 'Extensión de fichero no válida',
     e1018: 'Ya existe un fichero con este nombre, reemplázalo antes de subirlo',
     e1019: 'Error al guardar el fichero',
-
     // ====== Módulo IAs (1100 - 1199) ======
     e1101: 'Error al seleccionar proyecto',
     e1102: 'No se encuentra entre los miembros del equipo de trabajo',
@@ -1445,7 +1442,6 @@ const messages = {
     e1112: 'Proyecto fuera de su fecha de fin o garantía.',
     e1113: 'Error al obtener el fichero',
     e1114: 'Error al guardar, su IA ya ha sido enviada con anterioridad',
-
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
     e1201: 'Ha habido un error en el flujo de la solicitud. Informe a administración del problema.',
@@ -1470,13 +1466,12 @@ const messages = {
         'Recarge la página y si el problema persiste contacte con administración',
     e1253: 'No quedan días disponibles y los que hay deben ser consumidos antes de la fecha de caducidad',
     // ====== Permisos ===========
-  e2000: "El permiso ya existe",
-  e2001: "Tipo de permiso no encontrado",
-  e2002: "Permiso con el nombre duplicado",
-  e2003: "Solicitud de permiso ya cancelada",
-  e2004: "Solicitud de permiso no encontrado",
-  e2005: "Solicitud de permiso ya existente",
-
+    e2000: "El permiso ya existe",
+    e2001: "Tipo de permiso no encontrado",
+    e2002: "Permiso con el nombre duplicado",
+    e2003: "Solicitud de permiso ya cancelada",
+    e2004: "Solicitud de permiso no encontrado",
+    e2005: "Solicitud de permiso ya existente",
     // ====== Modulo Proyectos (1300 - 1399) ======
     e1320: 'Lugar no puede ser nulo',
     e1321: 'Unidad de Ejecución no puede ser nulo',
@@ -1515,8 +1510,6 @@ const messages = {
     e1928: 'El estado del proyecto no puede ser pedido si no se adjuntan los documentos de oferta y de pedido.',
     e1929: 'Para el estado pedido, debe introducir la fecha Arranque Proyecto y la descripcion del proyecto',
     e1930: 'El estado del proyecto no puede ser pedido si el documento de pedido está vacío.',
-
-
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401: 'Error al actualizar la cuenta del empleado',
     e1402: 'Error al mostrar la cuenta del empleado',
@@ -1562,7 +1555,6 @@ const messages = {
     e1619: 'El periodo para actualizar las horas de la jornada ha expirado',
     e1622: 'Debes de tener un día de caducidad primero',
     e1629: 'Los días marcados no corresponden con el tipo seleccionado',
-
     // e1617: 'Debe seleccionar al menos un día en el calendario',
     // ====== Clientes (1620 - 1629) ======
     // EL 1629 ESTA EN CALENDARIO PORQUE NECESITABA 1 NUMERO MAS
@@ -1608,11 +1600,9 @@ const messages = {
     e1695: 'Id de probabilidad de venta no válido',
     e1696: 'Probabilidad de venta por encima del 100%',
     // ====== Selector empleados (1700 - 1709) ======
-
     e1700: "No se han encontrado empleados en su equipo de trabajo o puede que no esté asignado a un proyecto como responsable técnico",
     e1701: "No eres mánager de ningún empleado",
     e1702: "No existen empleados para esta consulta",
-
     // ====== Módulo CtPuestos (1710 - 1719) ======
     e1710: 'Puesto no encontrado',
     e1711: 'Ya existe un puesto para el nombre selecionado',
@@ -1697,7 +1687,6 @@ const messages = {
     e1825: 'Número de tarjeta para usuario externo no valido',
     e1826: 'La tarjeta de usuario externo ya existe',
     e1829: 'La tarjeta introducida pertenece a otro empleado',
-
     // ====== Módulo rentabilidad (1900 - 1999) ======
     e1900: 'Se ha producido un error al intentar guardar los datos de ejecución',
     e1901: 'No tienes permisos para ver los datos de ejecución del proyecto',
@@ -1713,7 +1702,6 @@ const messages = {
     e1911: 'No tienes autorización para ver los estados de rentabilidad',
     e1913: 'La rentabilidad actual-final es demasiado baja',
     e1914: 'El valor de la rentabilidad inicial no puede ser nulo',
-
     // ====== Compañía (1915 - 1919) ======
     e1915: 'Compañía no encontrada',
     e1916: 'La compañía ya existe',
@@ -1722,21 +1710,13 @@ const messages = {
     e1919: 'La provincia de la compañía es nula',
     e1920: 'El nombre de la compañía ya existe',
     e1921: 'El CIF de la compañía ya existe',
-
-
     // ====== Rentabilidad  ======
-
     e1927: 'El proyecto no tiene valor de oferta',
-
     // ====== Lineas de negocio  ======
     e2100: 'La línea de negocio ya existe',
-
-
     // ======= Ficheros ==========
     e8000: 'Fichero no encontrado',
     e8001: 'Ha habido un problema con el tamaño del fichero.',
-
-
     //Error genérico
     eundefined: 'Se ha producido un error',
     eUnknownError: 'Ha ocurrido un error desconocido. Por favor, inténtelo de nuevo más tarde.',
