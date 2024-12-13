@@ -1426,7 +1426,7 @@ const messages = {
   e1820: 'Connection failure with Access Control',
   e1821: 'User not found',
   e1822: 'The access control module can not complete the operation correctly',
-  e1823: 'This employee has a card assigned, delete its before give him another one',
+  e1823: 'This card is already assigned to an employee',
   e1824: 'External user card not found',
   e1825: 'Invalid external user card id',
   e1826: 'External user card already exists',
