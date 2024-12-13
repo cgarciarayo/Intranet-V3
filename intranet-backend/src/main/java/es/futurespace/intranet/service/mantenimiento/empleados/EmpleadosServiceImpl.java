@@ -218,13 +218,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 throw new IntranetException(ErroresEnum.EMPLOYEE_PREPARATION_FAILED);
             }
 
-            // Manejar la sincronización de la tarjeta (si aplica)
-            boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
+            if (empleado.getTarjeta() != null) {
+                // Manejar la sincronización de la tarjeta (si aplica)
+                boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
 
-            if (!isCardSynchronized) {
-                String errorMessage = String.format("No se realizó la sincronización de tarjeta para el empleado con ID: %s. Verifique los datos de la tarjeta.", empleado.getIdCiaEmpleado());
-                log.warn(errorMessage);
-                throw new IntranetException(ErroresEnum.CARD_SYNC_FAILED);
+                if (!isCardSynchronized) {
+                    String errorMessage = String.format("No se realizó la sincronización de tarjeta para el empleado con ID: %s. Verifique los datos de la tarjeta.", empleado.getIdCiaEmpleado());
+                    log.warn(errorMessage);
+                    throw new IntranetException(ErroresEnum.CARD_SYNC_FAILED);
+                }
             }
 
             // Calcular los días de vacaciones totales
@@ -285,11 +287,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      * @throws IntranetException Si ocurre un error durante el proceso.
      */
     private boolean handleCardSynchronization(EmEmpleados empleado, String userLoggedIn) throws IntranetException {
-        if (empleado.getTarjeta() == null) {
-            log.warn("El empleado no tiene una tarjeta asignada. Saltando sincronización. Empleado: {}", empleado.getIdCiaEmpleado());
-            return false;
-        }
-
         if (gestionTarjetasService.isCardInUse(empleado.getTarjeta())) {
             log.warn("La tarjeta {} ya está en uso. No se puede asignar al empleado {}", empleado.getTarjeta(), empleado.getIdCiaEmpleado());
             throw new IntranetException(ErroresEnum.CARD_ALREADY_IN_USE);
