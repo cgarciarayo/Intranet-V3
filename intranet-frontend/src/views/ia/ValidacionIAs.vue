@@ -210,7 +210,7 @@
     <v-row class="ma-5 pb-2" v-if="imputationsOtherProjects != null ">
       <div><h2>{{ $t('tImputationOtherProjects') }}</h2></div>
     </v-row>
-    <v-card elevation="0" color="background3" v-show="Object.keys(imputationsOtherProjects) !== 0 "
+    <v-card elevation="0" color="background3" v-show="Object.keys(imputationsOtherProjects) !== 0"
             class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile v-for="(item,i) in imputationsOtherProjects" :key="i">
       <v-row class="d-flex flex-row justify-space-between">
@@ -303,6 +303,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
+      mostrarPopUpIAsPendientes: false,
 
       //current day
       today: new Date(),
@@ -593,6 +594,8 @@ export default {
       this.activarSpinner();
 
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      let idEstados = [2, 5];
+
       this.iasPendientesValidar = false;
       this.showIAs = true;
       this.showLoading = true;
@@ -615,7 +618,7 @@ export default {
       }
 
       // Consultar periodos pendientes
-      imputacionesActividadService.getPeriodosIAsPendientes(this.$refs.componenteCabecera.periodOfValidation.first, this.$refs.componenteCabecera.periodOfValidation.last, 2, this.$route.params.originView,userLogged)
+      imputacionesActividadService.getPeriodosIAsPendientes(this.$refs.componenteCabecera.periodOfValidation.first, this.$refs.componenteCabecera.periodOfValidation.last, idEstados, this.$route.params.originView,userLogged)
           .then((response) => {
               this.periodosIAsPendientes = response.data;
           })
@@ -624,33 +627,41 @@ export default {
           });
 
       // Promesas para consultar IAs por semana
-      let p1 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView,userLogged)
+      let p1 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], idEstados[0], this.$route.params.originView,userLogged)
           .then((response) => {
-              this.iasItems = response.data;
-              this.mostrarIAs = Object.values(this.iasItems).length !== 0;
+            this.iasItems = response.data;
+            this.mostrarIAs = Object.values(this.iasItems).length !== 0;
           })
           .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
           });
 
-      let p2 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView,userLogged)
+      let p2 = imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], idEstados[1], this.$route.params.originView,userLogged)
           .then((responseRejectedIAs) => {
-              this.iasRechazadasItems = responseRejectedIAs.data;
-              this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
+            this.iasRechazadasItems = responseRejectedIAs.data;
+            this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
           })
           .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
           });
+
+      //Limpia las imputaciones a otros proyectos al cambiar de periodo en el calendario
+      this.imputationsOtherProjects = null;
 
       // Esperar a ambas promesas
       Promise.all([p1, p2]).then((values) => {
           if (!this.mostrarIAs && !this.mostrarIAsRechazadas) {
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false);
+            if(this.mostrarPopUpIAsPendientes) {
+              this.IAsPendienteValidacion(this.$route.params.originView);
+              this.mostrarPopUpIAsPendientes = false;
+            }
           } else if (this.isManager && (this.mostrarIAs || this.mostrarIAsRechazadas)) {
               imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView,userLogged)
                   .then((response) => {
                       if (Object.keys(response.data).length !== 0) {
                           this.imputationsOtherProjects = response.data;
+                          this.mostrarPopUpIAsPendientes = true;
                       }
                   })
                   .catch((error) => {
@@ -661,7 +672,7 @@ export default {
           this.loadDaysOnTable();
       }).finally(() => {
           this.desactivarSpinner();
-          if (!this.mostrarIAs && !this.mostrarIAsRechazadas) {
+          if (this.mostrarPopUpIAsPendientes) {
               this.IAsPendienteValidacion(this.$route.params.originView);
           }
       });
@@ -1546,7 +1557,6 @@ export default {
 				  break
 		  }
 			let text = ''
-
 			periods.forEach((fechas) => text = text + new Date(fechas[0]).toLocaleDateString(language, {day: '2-digit',month:"long"})
 					+ ' - ' + new Date(fechas[1]).toLocaleDateString(language, {day: '2-digit',month:"long"}) + ', ')
 		  
