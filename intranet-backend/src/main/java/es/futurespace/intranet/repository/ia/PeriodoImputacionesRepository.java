@@ -424,6 +424,24 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                                            @Param("fechaFin") Date fechaFin,
                                                                            @Param("estadosImputacion") List<Integer> estadosImputacion,
                                                                            @Param("proyectos") List<Integer> proyectos);
+    /**
+    * Consulta de las fechas de los periodos de imputación a proyectos de los empleados pasados por parámetro
+    * @param fechaInicio fecha donde comienza la búsqueda
+    * @param fechaFin    fecha donde termina la búsqueda
+    * @param estadosImputacion lista de ids de los estados de imputación a proyectos
+    * @param proyectos lista de ids de proyectos
+    * @param listaIdCiaEmpleados lista de los ids de empleados asociados a los demás parámetros
+     * */
+    @Query("""
+            SELECT DISTINCT ip.periodoImputacion.fechaInicio, ip.periodoImputacion.fechaFin FROM IaImputacionesProyectos ip WHERE ip.periodoImputacion.fechaInicio >= :fechaInicio AND \
+            ip.periodoImputacion.fechaFin <= :fechaFin AND ip.idProyecto IN (:proyectos) AND ip.idEstadoImputacion IN (:estadosImputacion) \
+            AND ip.periodoImputacion.idCiaEmpleado IN (:empleados) ORDER BY ip.periodoImputacion.fechaInicio\
+            """)
+    List<List<java.sql.Date>> findPeriodosImputacionByFechaAndEstadoAndProyectoByEmpleadosList(@Param("fechaInicio") Date fechaInicio,
+                                                                                @Param("fechaFin") Date fechaFin,
+                                                                                @Param("estadosImputacion") List<Integer> estadosImputacion,
+                                                                                @Param("proyectos") List<Integer> proyectos,
+                                                                                @Param("empleados") List<Integer> listaIdCiaEmpleados);
 
 
 }

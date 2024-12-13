@@ -738,6 +738,14 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             """)
     List<EmEmpleados> findEmpleadoByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
+    /**
+     * Consulta que devuelve los empleados asociados a un mánager
+     * @param idCiaManagers id del mánager al que se asocian los empleados
+     * */
+    @Query("""
+            SELECT e from EmEmpleados e WHERE e.idCiaManager = :idCiaManagers AND (e.fechaBajaCia is NULL)
+            """)
+    List<EmEmpleados> findEmpleadosByIdCiaManager(@Param("idCiaManagers") Integer idCiaManagers);
 
     @Query("""
             SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, e.email) \
