@@ -1682,7 +1682,7 @@ const messages = {
     e1820: 'La conexión con el modulo de control de acceso ha fallado',
     e1821: 'Usuario no encontrado',
     e1822: 'El módulo de control de acceso no ha podido completar la operación correctamente',
-    e1823: 'Este empleado ya tiene una tarjeta asignada, bórrala antes de asignar una nueva',
+    e1823: 'Esta tarjeta ya tiene un empleado asignado.',
     e1824: 'Tarjeta de usuario externo no encontrada',
     e1825: 'Número de tarjeta para usuario externo no valido',
     e1826: 'La tarjeta de usuario externo ya existe',
