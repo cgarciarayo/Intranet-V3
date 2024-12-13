@@ -1686,6 +1686,7 @@ const messages = {
     e1824: 'Tarjeta de usuario externo no encontrada',
     e1825: 'Número de tarjeta para usuario externo no valido',
     e1826: 'La tarjeta de usuario externo ya existe',
+    e1827: 'Fallo en la sincronización de la tarjeta. Verifique los datos.',
     e1829: 'La tarjeta introducida pertenece a otro empleado',
     // ====== Módulo rentabilidad (1900 - 1999) ======
     e1900: 'Se ha producido un error al intentar guardar los datos de ejecución',
