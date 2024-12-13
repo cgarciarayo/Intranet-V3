@@ -218,13 +218,25 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 throw new IntranetException(ErroresEnum.EMPLOYEE_PREPARATION_FAILED);
             }
 
-            // Manejar la sincronización de la tarjeta (si aplica)
-            boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
+            if (empleado.getTarjeta() != null) {
+                // Manejar la sincronización de la tarjeta (si aplica)
+                boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
 
-            if (!isCardSynchronized) {
-                String errorMessage = String.format("No se realizó la sincronización de tarjeta para el empleado con ID: %s. Verifique los datos de la tarjeta.", empleado.getIdCiaEmpleado());
-                log.warn(errorMessage);
-                throw new IntranetException(ErroresEnum.CARD_SYNC_FAILED);
+                if (!isCardSynchronized) {
+                    String errorMessage = String.format("No se realizó la sincronización de tarjeta para el empleado con ID: %s. Verifique los datos de la tarjeta.", empleado.getIdCiaEmpleado());
+                    log.warn(errorMessage);
+                    throw new IntranetException(ErroresEnum.CARD_SYNC_FAILED);
+                }
+            } else {
+                try {
+                    AcTarjetas tarjeta = gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                    if (tarjeta != null) {
+                        gestionTarjetasRepository.delete(tarjeta);
+                        log.info("Registro de tarjeta eliminado para el empleado con ID: {}", empleado.getIdCiaEmpleado());
+                    }
+                } catch (Exception e) {
+                    log.error("Error al eliminar el registro de la tarjeta para el empleado con ID: {}", empleado.getIdCiaEmpleado(), e);
+                }
             }
 
             // Calcular los días de vacaciones totales
