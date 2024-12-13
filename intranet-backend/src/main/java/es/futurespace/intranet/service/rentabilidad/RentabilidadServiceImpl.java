@@ -501,7 +501,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone();
         // generar ejecuciones que faltan
         LocalDate fechaFin;
-        LocalDate fechaArranque = proyecto.getFechaArranqueProyecto() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaArranqueProyecto().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1) ;
+
+        /*************************************************************************************************************
+         * Modificación: se ha modificado que siempre se coja la fecha de inicio del proyecto y no la de arranque    *
+         * por problemas al mostrar las tablas.                                                                      *
+         *************************************************************************************************************/
+        //LocalDate fechaArranque = proyecto.getFechaArranqueProyecto() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaArranqueProyecto().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1) ;
+        LocalDate fechaArranque = DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1) ;
         if (proyecto.getFechaGarantia() != null){
             fechaFin = proyecto.getFechaGarantia() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1);
 
@@ -551,7 +557,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone();
         // generar ejecuciones que faltan
         LocalDate fechaFin;
-        LocalDate fechaArranque = proyecto.getFechaArranqueProyecto() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaArranqueProyecto().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1) ;
+
+        /*************************************************************************************************************
+         * Modificación: se ha modificado que siempre se coja la fecha de inicio del proyecto y no la de arranque    *
+         * por problemas al mostrar las tablas.                                                                      *
+         *************************************************************************************************************/
+        //LocalDate fechaArranque = proyecto.getFechaArranqueProyecto() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaArranqueProyecto().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1) ;
+        LocalDate fechaArranque = DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1) ;
         if (proyecto.getFechaGarantia() != null){
             fechaFin = proyecto.getFechaGarantia() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1);
 
@@ -608,7 +620,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         List<CtTipoCalculoRentabilidad> tiposRentabilidad = tipoCalculoRentabilidadRepository.findAllExceptNone();
         // generar ejecuciones que faltan
         LocalDate fechaFin;
-        LocalDate fechaArranque = proyecto.getFechaArranqueProyecto() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaArranqueProyecto().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1);
+
+        /*************************************************************************************************************
+         * Modificación: se ha modificado que siempre se coja la fecha de inicio del proyecto y no la de arranque    *
+         * por problemas al mostrar las tablas.                                                                      *
+         *************************************************************************************************************/
+        //LocalDate fechaArranque = proyecto.getFechaArranqueProyecto() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaArranqueProyecto().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1);
+        LocalDate fechaArranque = DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaInicio().getTime())).withDayOfMonth(1);
         if (proyecto.getFechaGarantia() != null) {
             fechaFin = proyecto.getFechaGarantia() != null ? DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1) : DateUtil.convertToLocalDate(new java.sql.Date(proyecto.getFechaGarantia().getTime())).withDayOfMonth(1);
 
