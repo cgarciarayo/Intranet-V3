@@ -362,6 +362,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      * @return lista de pares fechaInicio fechaFin
      */
     public List<List<Date>> getPeriodosWithImputaciones(Date fechaInicio, Date fechaFin, List<Integer> estadosImputacion, String vistaOrigen) throws IntranetException{
+
         List<String> nombreRoles = SecurityUtils.getCurrentUser().getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
