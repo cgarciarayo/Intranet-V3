@@ -217,14 +217,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 log.warn(errorMessage);
                 throw new IntranetException(ErroresEnum.EMPLOYEE_PREPARATION_FAILED);
             }
+            if (empleado.getTarjeta() != null) {
+                // Manejar la sincronización de la tarjeta (si aplica)
+                boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
 
-            // Manejar la sincronización de la tarjeta (si aplica)
-            boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
-
-            if (!isCardSynchronized) {
-                String errorMessage = String.format("No se realizó la sincronización de tarjeta para el empleado con ID: %s. Verifique los datos de la tarjeta.", empleado.getIdCiaEmpleado());
-                log.warn(errorMessage);
-                throw new IntranetException(ErroresEnum.CARD_SYNC_FAILED);
+                if (!isCardSynchronized) {
+                    String errorMessage = String.format("No se realizó la sincronización de tarjeta para el empleado con ID: %s. Verifique los datos de la tarjeta.", empleado.getIdCiaEmpleado());
+                    log.warn(errorMessage);
+                    throw new IntranetException(ErroresEnum.CARD_SYNC_FAILED);
+                }
             } else {
                 // Eliminar el registro de la tabla ac_tarjeta si no hay tarjeta
                 try {
