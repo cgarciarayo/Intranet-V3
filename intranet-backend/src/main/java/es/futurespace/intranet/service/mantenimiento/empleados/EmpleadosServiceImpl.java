@@ -217,17 +217,19 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 log.warn(errorMessage);
                 throw new IntranetException(ErroresEnum.EMPLOYEE_PREPARATION_FAILED);
             }
-            if (empleado.getTarjeta() != null) {
-                // Manejar la sincronización de la tarjeta (si aplica)
-                boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
 
-                if (!isCardSynchronized) {
-                    String errorMessage = String.format("No se realizó la sincronización de tarjeta para el empleado con ID: %s. Verifique los datos de la tarjeta.", empleado.getIdCiaEmpleado());
-                    log.warn(errorMessage);
-                    throw new IntranetException(ErroresEnum.CARD_SYNC_FAILED);
+            if (empleado.getTarjeta() != null) {
+                try {
+                    // Manejar la sincronización de la tarjeta (si aplica)
+                    boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
+
+                    if (!isCardSynchronized) {
+                        log.warn("Sincronización de tarjeta fallida para el empleado con ID: {}. Continuando con el registro del empleado.", empleado.getIdCiaEmpleado());
+                    }
+                } catch (Exception e) {
+                    log.error("Error al sincronizar con Raspberry Pi para el empleado con ID: {}. Detalles: {}", empleado.getIdCiaEmpleado(), e.getMessage());
                 }
             } else {
-                // Eliminar el registro de la tabla ac_tarjeta si no hay tarjeta
                 try {
                     AcTarjetas tarjeta = gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(empleado.getIdCiaEmpleado());
                     if (tarjeta != null) {
@@ -236,7 +238,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
                 } catch (Exception e) {
                     log.error("Error al eliminar el registro de la tarjeta para el empleado con ID: {}", empleado.getIdCiaEmpleado(), e);
-                    throw new IntranetException("Error al eliminar la tarjeta de acceso.");
                 }
             }
 
@@ -517,24 +518,29 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private void updateCard(EmEmpleados empleado, String procedenciaNombre, String userLoggedIn, Integer userUidCia) throws IntranetException {
         AcTarjetas tarjetaExistente = gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
-        if (tarjetaExistente == null) {
+        if (tarjetaExistente == null && (empleado.getTarjeta() == null || empleado.getTarjeta().trim().isEmpty())) {
             AcTarjetas nuevaTarjeta = getAcTarjetas(empleado, empleado.getIdCiaEmpleado(), procedenciaNombre, userUidCia);
             gestionTarjetasRepository.save(nuevaTarjeta);
         } else {
+            assert tarjetaExistente != null;
             tarjetaExistente.setTarjeta(empleado.getTarjeta());
             tarjetaExistente.setProcedencia(procedenciaNombre);
             tarjetaExistente.setAccesoCPD(empleado.isAccesoCPD());
             tarjetaExistente.setAccesoAlmacen(empleado.isAccesoAlmacen());
             gestionTarjetasRepository.save(tarjetaExistente);
-        }
 
-        // sincronización con Raspberry Pi
-        gestionTarjetasService.modifyCardFromRaspBerry(
-                empleado.getIdCiaEmpleado().toString(),
-                empleado.getTarjeta(),
-                procedenciaNombre,
-                userLoggedIn
-        );
+            try {
+                // Intentar sincronizar con Raspberry Pi
+                gestionTarjetasService.modifyCardFromRaspBerry(
+                        empleado.getIdCiaEmpleado().toString(),
+                        empleado.getTarjeta(),
+                        procedenciaNombre,
+                        userLoggedIn
+                );
+            } catch (Exception e) {
+                log.error("No se pudo conectar con el servidor Raspberry Pi. Continuando con la actualización del empleado. Error: {}", e.getMessage());
+            }
+        }
     }
 
     private void sendNotificationsIfNeeded(EmEmpleados empleado, EmEmpleados empleadoSinActualizar, String userLoggedIn) throws IntranetException, MessagingException {
