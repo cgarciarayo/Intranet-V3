@@ -2096,7 +2096,7 @@ export default {
 	    let firsDayOfWeek = new Date(now.setDate(diff))
 	    now = new Date()
 	    day = now.getDay()
-	    diff = now.getDate() - day + 5 -7; // cambiar fecha al viernes de la semana anterior
+	    diff = now.getDate() - day + 5 -5; // cambiar fecha al Domingo de la semana anterior
 	    let lastDayOfWeek = new Date(now.setDate(diff))
 	    
       return {first: firsDayOfWeek.toISOString().substring(0, 10), last: lastDayOfWeek.toISOString().substring(0, 10)}
