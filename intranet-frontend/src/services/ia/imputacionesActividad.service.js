@@ -496,7 +496,7 @@ function getPeriodosIAsPendientes(fechaInicio, fechaFin, idEstadosImputacion, vi
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
-      idEstadosImputacion: idEstadosImputacion,
+      idEstadosImputacion: idEstadosImputacion.toString(),
       vistaOrigen: vistaOrigen,
       userLoggedSecure:userLogged,
     },
