@@ -11,7 +11,7 @@ import java.io.Serializable;
 public class CtOficinas implements Serializable {
 
     @Id
-    @Column(name = "IdOficina", length = 2, nullable = false)
+    @Column(name = "idOficina", length = 2, nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idOficina;
 
