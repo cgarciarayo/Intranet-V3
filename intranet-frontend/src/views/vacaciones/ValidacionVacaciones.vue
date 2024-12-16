@@ -531,7 +531,7 @@ export default {
       vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,true,null,userLogged).
       then(() => {
         this.dialogLoadSpinner=false
-        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'), false, false)
+        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lVacationValidated'), false, false)
         this.recargarVistaSolicitudes()
       })
       .catch((error) => {
