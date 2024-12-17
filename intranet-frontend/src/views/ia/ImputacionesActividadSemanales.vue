@@ -1132,6 +1132,68 @@ export default {
         });
     },
 
+    getIAsFestivosPendientes(
+      fechaInicio,
+      fechaFin
+    ) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+
+      imputacionesActividadService
+        .getIAPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado, userLogged)
+        .then((resultIA) => {
+            resultIA.data.imputacionesProyectos.forEach((ia) => {
+                // Comprobamos si son Fiestas Oficiales
+                if (ia.actividad.idTipoActividad === 2 || ia.actividad.idTipoActividad === 13) { 
+
+                    let proyecto = { ...ia.proyecto };
+                    
+                    proyecto.activities = this.proyecto0.activities;
+                    
+                    proyecto = this.addDefaultDayTime(proyecto, true, true, false); // Crear proyecto base para Fiestas Oficiales
+                    proyecto.actividad = ia.actividad;
+
+                    // Asignar horas a los días de la semana
+                    proyecto.dias[0].L.hora = ia.horas[6]?.toString()?.replace(".", ",") || "0";
+                    proyecto.dias[0].M.hora = ia.horas[5]?.toString()?.replace(".", ",") || "0";
+                    proyecto.dias[0].X.hora = ia.horas[4]?.toString()?.replace(".", ",") || "0";
+                    proyecto.dias[0].J.hora = ia.horas[3]?.toString()?.replace(".", ",") || "0";
+                    proyecto.dias[0].V.hora = ia.horas[2]?.toString()?.replace(".", ",") || "0";
+                    proyecto.dias[0].S.hora = ia.horas[1]?.toString()?.replace(".", ",") || "0";
+                    proyecto.dias[0].D.hora = ia.horas[0]?.toString()?.replace(".", ",") || "0";
+
+                    // Calcular la suma de la fila
+                    proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
+
+                    // Deshabilitar edición para los festivos
+                    proyecto.dias[0].L.deshabilitado = true;
+                    proyecto.dias[0].M.deshabilitado = true;
+                    proyecto.dias[0].X.deshabilitado = true;
+                    proyecto.dias[0].J.deshabilitado = true;
+                    proyecto.dias[0].V.deshabilitado = true;
+                    proyecto.dias[0].S.deshabilitado = true;
+                    proyecto.dias[0].D.deshabilitado = true;
+                    proyecto.desplegableDeshabilitado = true;
+
+                    // Añadir proyecto a las filas
+                    this.rows.push(JSON.parse(JSON.stringify(proyecto)));
+                    this.rowsBeginning.push(JSON.parse(JSON.stringify(proyecto)));
+
+                    if (this.rows.length >= 2) {
+                        this.deleteEnabled = true;
+                    }
+                }
+            });
+
+            this.$forceUpdate();
+        })
+        .catch((error) => {
+            console.error("Error al obtener los datos de la semana:", error);
+            // Manejar errores según sea necesario
+        });
+    },
+
+
+
     getIAsVacacionesPendientes(
       fechaInicio = this.fechas[0],
       fechaFin = this.fechas[6]
@@ -1882,6 +1944,7 @@ export default {
           this.rows = [];
           this.message = this.$t("lOnlyLoading");
           this.activaSpinner();
+          
           imputacionesActividadService
             .getIAPorSemana(
               this.fechaInicio,
@@ -1891,7 +1954,14 @@ export default {
             )
             .then((resultIA) => {
               this.desactivaSpinner();
+
+              /*if(resultIA.data.length === undefined){
+                this.rows.splice(0, 1);
+                this.getIAsFestivosPendientes(this.fechaInicio, this.fechaFin);
+                
+              }*/
               if (resultIA.data.length === 0) {
+                
                 this.rows.push(
                   this.addDefaultDayTime(
                     { ...this.proyecto0 },
@@ -1907,6 +1977,7 @@ export default {
                   this.fechaInicio,
                   this.fechaFin
                 );
+                
                 this.getIAsPermisosPendientes(this.fechaInicio, this.fechaFin);
               } else {
                 resultIA.data.imputacionesProyectos.forEach((ia) => {
@@ -1960,6 +2031,14 @@ export default {
                     proyecto.dias[0],
                     false
                   );
+
+                  if(ia.actividad.idTipoActividad == 2 || ia.actividad.idTipoActividad == 13){
+                    ['L', 'M', 'X', 'J', 'V', 'S', 'D'].forEach(dia => {
+                      proyecto.dias[0][dia].deshabilitado = true;
+                    });
+                    proyecto.desplegableDeshabilitado = true;
+                  }
+
                   proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
 
                   proyecto = this.deshabilitarEdicion(proyecto);
@@ -2719,6 +2798,9 @@ export default {
             this.getIAsVacacionesPendientes();
           }, 50);
           
+          this.getIAsFestivosPendientes(this.fechas[0], this.fechas[6]);
+
+          
           if (
             resultIA.data.length === 0 ||
             resultIA.data.imputacionesProyectos.length === 0
@@ -2742,7 +2824,7 @@ export default {
               let proyecto = { ...ia.proyecto };
               if (proyecto.idProyecto == 0) {
                 if (
-                  ia.actividad.nombre === "Vacaciones"
+                  ia.actividad.nombre === "Vacaciones" || ia.actividad.idTipoActividad == 2 || ia.actividad.idTipoActividad == 13
                 ) {
                   proyecto.activities = this.proyecto0.activities;
                 } else {
@@ -2753,123 +2835,130 @@ export default {
               } else {
                 proyecto.activities = ["Desarrollo del Proyecto/Producto"];
               }
+              
 
-              proyecto = this.addDefaultDayTime(proyecto, true, true, false);
-              this.resetDiasFestivos();
-              proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-              proyecto.actividad = ia.actividad;
+              if(ia.actividad.idTipoActividad != 2 && ia.actividad.idTipoActividad != 13){
+                proyecto = this.addDefaultDayTime(proyecto, true, true, false);
+                this.resetDiasFestivos();
+                proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
+                proyecto.actividad = ia.actividad;
 
-              proyecto.dias[0].L.hora = ia.horas[6]
-                .toString()
-                .replace(".", ",");
-              proyecto.dias[0].M.hora = ia.horas[5]
-                .toString()
-                .replace(".", ",");
-              proyecto.dias[0].X.hora = ia.horas[4]
-                .toString()
-                .replace(".", ",");
-              proyecto.dias[0].J.hora = ia.horas[3]
-                .toString()
-                .replace(".", ",");
-              proyecto.dias[0].V.hora = ia.horas[2]
-                .toString()
-                .replace(".", ",");
-              proyecto.dias[0].S.hora = ia.horas[1]
-                .toString()
-                .replace(".", ",");
-              proyecto.dias[0].D.hora = ia.horas[0]
-                .toString()
-                .replace(".", ",");
-              proyecto.dias[0].sumaFila = this.sumaFila(
-                proyecto.dias[0],
-                false
-              );
+                proyecto.dias[0].L.hora = ia.horas[6]
+                  .toString()
+                  .replace(".", ",");
+                proyecto.dias[0].M.hora = ia.horas[5]
+                  .toString()
+                  .replace(".", ",");
+                proyecto.dias[0].X.hora = ia.horas[4]
+                  .toString()
+                  .replace(".", ",");
+                proyecto.dias[0].J.hora = ia.horas[3]
+                  .toString()
+                  .replace(".", ",");
+                proyecto.dias[0].V.hora = ia.horas[2]
+                  .toString()
+                  .replace(".", ",");
+                proyecto.dias[0].S.hora = ia.horas[1]
+                  .toString()
+                  .replace(".", ",");
+                proyecto.dias[0].D.hora = ia.horas[0]
+                  .toString()
+                  .replace(".", ",");
+                proyecto.dias[0].sumaFila = this.sumaFila(
+                  proyecto.dias[0],
+                  false
+                );
 
-              // Hacemos un bucle para recorrer los días de la semana y deshabilitar
-              // aquellos dias cuyos fechas sean menor a la fechaAltaCia del empleado
+              
 
-              for (let i = 0; i < this.fechasActual.length; i++) {
-                if (this.fechasActual[i] < this.empleado.fechaAltaCia) {
-                  if (i == 0) {
-                    proyecto.dias[0].L.deshabilitado = true;
-                    continue;
+                // Hacemos un bucle para recorrer los días de la semana y deshabilitar
+                // aquellos dias cuyos fechas sean menor a la fechaAltaCia del empleado
+
+                for (let i = 0; i < this.fechasActual.length; i++) {
+                  if (this.fechasActual[i] < this.empleado.fechaAltaCia) {
+                    if (i == 0) {
+                      proyecto.dias[0].L.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 1) {
+                      proyecto.dias[0].M.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 2) {
+                      proyecto.dias[0].X.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 3) {
+                      proyecto.dias[0].J.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 4) {
+                      proyecto.dias[0].V.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 5) {
+                      proyecto.dias[0].S.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 6) {
+                      proyecto.dias[0].D.deshabilitado = true;
+                      continue;
+                    }
                   }
-                  if (i == 1) {
-                    proyecto.dias[0].M.deshabilitado = true;
-                    continue;
+                }
+
+                // Hacemos un bucle para recorrer los días de la semana y deshabilitar
+                // aquellos dias cuyos fechas sean mayores a la fechaBajaCia del empleado
+
+                for (let i = 0; i < this.fechasActual.length; i++) {
+                  if (this.fechasActual[i] > this.empleado.fechaBajaCia) {
+                    if (i == 0) {
+                      proyecto.dias[0].L.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 1) {
+                      proyecto.dias[0].M.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 2) {
+                      proyecto.dias[0].X.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 3) {
+                      proyecto.dias[0].J.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 4) {
+                      proyecto.dias[0].V.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 5) {
+                      proyecto.dias[0].S.deshabilitado = true;
+                      continue;
+                    }
+                    if (i == 6) {
+                      proyecto.dias[0].D.deshabilitado = true;
+                      continue;
+                    }
                   }
-                  if (i == 2) {
-                    proyecto.dias[0].X.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 3) {
-                    proyecto.dias[0].J.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 4) {
-                    proyecto.dias[0].V.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 5) {
-                    proyecto.dias[0].S.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 6) {
-                    proyecto.dias[0].D.deshabilitado = true;
-                    continue;
-                  }
+                }
+
+                proyecto = this.cargaDiasFestivos(proyecto);
+                // Bloquea aquellos registros que pertenezcan a vacaciones o permisos
+
+                proyecto = this.deshabilitarEdicion(proyecto);
+
+                this.rows.push(JSON.parse(JSON.stringify({ ...proyecto })));
+                this.rowsBeginning.push(
+                  JSON.parse(JSON.stringify({ ...proyecto }))
+                );
+
+                if (this.rows.length >= 2) {
+                  this.deleteEnabled = true;
                 }
               }
 
-              // Hacemos un bucle para recorrer los días de la semana y deshabilitar
-              // aquellos dias cuyos fechas sean mayores a la fechaBajaCia del empleado
-
-              for (let i = 0; i < this.fechasActual.length; i++) {
-                if (this.fechasActual[i] > this.empleado.fechaBajaCia) {
-                  if (i == 0) {
-                    proyecto.dias[0].L.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 1) {
-                    proyecto.dias[0].M.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 2) {
-                    proyecto.dias[0].X.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 3) {
-                    proyecto.dias[0].J.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 4) {
-                    proyecto.dias[0].V.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 5) {
-                    proyecto.dias[0].S.deshabilitado = true;
-                    continue;
-                  }
-                  if (i == 6) {
-                    proyecto.dias[0].D.deshabilitado = true;
-                    continue;
-                  }
-                }
-              }
-
-              proyecto = this.cargaDiasFestivos(proyecto);
-              // Bloquea aquellos registros que pertenezcan a vacaciones o permisos
-
-              proyecto = this.deshabilitarEdicion(proyecto);
-
-              this.rows.push(JSON.parse(JSON.stringify({ ...proyecto })));
-              this.rowsBeginning.push(
-                JSON.parse(JSON.stringify({ ...proyecto }))
-              );
-
-              if (this.rows.length >= 2) {
-                this.deleteEnabled = true;
-              }
+              
               this.$forceUpdate();
             });
           }

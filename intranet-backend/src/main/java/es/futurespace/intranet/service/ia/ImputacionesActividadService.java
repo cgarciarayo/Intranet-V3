@@ -20,7 +20,7 @@ public interface ImputacionesActividadService {
                                                                     boolean conActividad,
                                                                     List<Integer> idsTiposActividad);
 
-    IAPorSemanaDTO getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado);
+    IAPorSemanaDTO getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado) throws IntranetException;
 
     IAPorSemanaDTO getIARechazada(Integer idsCiaEmpleado, Date fechaFin, Date fechaInicio);
 
