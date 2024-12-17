@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
@@ -341,6 +342,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      * Notifica eventos relacionados con el empleado, como la asignación de roles o las vacaciones.
      */
     private void notifyEmployeeEvents(EmEmpleados empleado, String userLoggedIn) throws IntranetException, MessagingException {
+        // Enviar notificación si las vacaciones pasadas no caducan
         if (empleado.isVacacionesPasadoNoCaducan()) {
             EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
@@ -449,8 +451,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             // Obtener datos de procedencia
             String procedenciaNombre = getProcedenciaNombre(empleado.getIdOficina());
 
+            List<PrEquiposTrabajo> equiposTrabajo = equiposTrabajoRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            for(PrEquiposTrabajo e: equiposTrabajo){
+                e.setFechaFin(empleado.getFechaBajaCia());
+            }
+
             // Actualizar datos principales del empleado
-            updateEmployeeMainData(empleado, empleadoSinActualizar, userUidCia);
+            updateEmployeeMainData(empleado, userUidCia);
 
             updateCard(empleado, procedenciaNombre, userLoggedIn, userUidCia);
 
@@ -472,10 +479,31 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         return procedenciaEntity.getNombre();
     }
 
-    private void updateEmployeeMainData(EmEmpleados empleado, EmEmpleados empleadoSinActualizar, Integer userUidCia) {
-        Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente() != null ? empleado.getDiasVacacionesPresente() : 0;
+    private void updateEmployeeMainData(EmEmpleados empleado, Integer userUidCia) throws IntranetException {
+
+        //Obtener el empleado sin actualizar para después conseguir el valor que tienen los días de vacaciones presentes
+        EmEmpleados empleadoAntesDeActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
+                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+
+        Integer oldDiasVacionesPresentes = empleadoAntesDeActualizar.getDiasVacacionesPresente() != null ?
+                                                                empleadoAntesDeActualizar.getDiasVacacionesPresente() : 0;
+
+        Integer oldDiasVacacionesTotales = empleadoAntesDeActualizar.getDiasVacacionesTotal() != null ?
+                                                                empleadoAntesDeActualizar.getDiasVacacionesTotal() : 0;
+
+        Integer diasVacacionesTotales;
         Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado() != null ? empleado.getDiasVacacionesPasado() : 0;
-        empleado.setDiasVacacionesTotal(diasVacacionesPresente + diasVacacionesPasado);
+        Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente() != null ? empleado.getDiasVacacionesPresente() : 0;
+        Integer diasSobreesfuerzo = empleado.getDiasSobreesfuerzo() != null ? empleado.getDiasSobreesfuerzo() : 0;
+        Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo() != null ? empleado.getDiasVacacionesFuturo() : 0;
+
+        if(oldDiasVacionesPresentes.equals(diasVacacionesPresente)){
+//            diasVacacionesTotales  = 22;
+            diasVacacionesTotales  = oldDiasVacacionesTotales;
+        }
+        else {
+            diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
+        }
 
         empleadosRepository.updateEmployeeEsManager(
                 empleado.getIdCiaEmpleado(),
@@ -498,9 +526,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 diasVacacionesPasado,
                 empleado.isVacacionesPasadoNoCaducan(),
                 diasVacacionesPresente,
-                empleado.getDiasSobreesfuerzo() != null ? empleado.getDiasSobreesfuerzo() : 0,
-                empleado.getDiasVacacionesFuturo() != null ? empleado.getDiasVacacionesFuturo() : 0,
-                empleado.getDiasVacacionesTotal(),
+                diasSobreesfuerzo,
+                diasVacacionesFuturo,
+                diasVacacionesTotales,
                 userUidCia
         );
     }
@@ -534,17 +562,26 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     }
 
     private void sendNotificationsIfNeeded(EmEmpleados empleado, EmEmpleados empleadoSinActualizar, String userLoggedIn) throws IntranetException, MessagingException {
+
+        EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
+        Integer diasVacacionesPasado =empleado.getDiasVacacionesPasado();
+        boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
+        Integer oldDiasVacacionesPasado = empleadoSinActualizar.getDiasVacacionesPasado();
+
+        //Se comprueba que se haya modificado el manager
         if (!empleadoSinActualizar.getIdCiaManager().equals(empleado.getIdCiaManager())) {
-            EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+            //Enviar correo a Empleado y Mánager
             emailService.avisoManager(userLoggedIn, empleado, managerEmpleado);
         }
 
-        if (empleado.isVacacionesPasadoNoCaducan() && empleado.getDiasVacacionesPasado() > 0) {
-            EmEmpleados managerEmpleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+        //Enviar mail si se modifican las vaciones del año anterior y estaban a 0
+        if (oldDiasVacacionesPasado == 0 && diasVacacionesPasado > 0 && vacacionesPasadoNoCaducan){
+            //Enviar correo a Empleado y Mánager
             emailService.avisoVacacionesNoCaducan(userLoggedIn, empleado, managerEmpleado);
         }
+
     }
 
     private int[] calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado,Date fechaBajaCia) throws MessagingException, IntranetException {
