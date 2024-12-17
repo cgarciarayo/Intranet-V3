@@ -322,14 +322,19 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             EmEmpleados empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
-            if (empleadoAValidar.getFechaBajaCia() != null && empleadoAValidar.getFechaBajaCia().getTime() < currentDate.getTime()) {
+            /******************************************************************************************************
+             * Modificación: ahora se requiere que se permita guardar el proyecto con empleados que ya no están   *
+             * en la empresa, pero estuvieron en dicho proyecto.                                                  *
+             ******************************************************************************************************/
+
+            /*if (empleadoAValidar.getFechaBajaCia() != null && empleadoAValidar.getFechaBajaCia().getTime() < currentDate.getTime()) {
                 log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO3,
                         userLogged, empleadoAValidar.getIdCiaEmpleado(), proyecto.getIdProyecto());
 
                 log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO4, userLogged,
                         proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
-            }
+            }*/
         }
         if (!encontrado) {
             log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO5,

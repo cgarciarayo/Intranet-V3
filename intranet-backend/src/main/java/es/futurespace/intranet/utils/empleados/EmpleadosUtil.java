@@ -61,7 +61,8 @@ public class EmpleadosUtil {
         empleadoEquipoDTO.setOficina(prEquiposTrabajo.getEmpleado().getOficina());
         empleadoEquipoDTO.setPuesto(prEquiposTrabajo.getEmpleado().getPuesto());
         empleadoEquipoDTO.setFechaInicio(prEquiposTrabajo.getFechaInicio() != null ? DateUtil.formatDate(prEquiposTrabajo.getFechaInicio()) : "");
-        empleadoEquipoDTO.setFechaFin(prEquiposTrabajo.getFechaFin() != null ? DateUtil.formatDate(prEquiposTrabajo.getFechaFin()) : "");
+        //Modificación: si el empleado está dado de baja en la empresa se pondrá dicha fecha como "fecha fin", si no es así, se pondrá la de fin.
+        empleadoEquipoDTO.setFechaFin(prEquiposTrabajo.getEmpleado().getFechaBajaCia() != null ? DateUtil.formatDate(prEquiposTrabajo.getEmpleado().getFechaBajaCia()) : DateUtil.formatDate(prEquiposTrabajo.getFechaFin()));
         empleadoEquipoDTO.setDedicacion(prEquiposTrabajo.getDedicacion());
         empleadoEquipoDTO.setEstado(prEquiposTrabajo.getEstado());
 
