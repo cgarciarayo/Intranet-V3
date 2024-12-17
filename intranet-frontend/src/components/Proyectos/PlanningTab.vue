@@ -243,6 +243,9 @@ export default {
     },
   },
   methods: {
+    /*forceRerender() {
+      this.tablaEjecuciones += 1;  
+    },*/
 	  moreBudgetBtn(){
 		  this.showMoreBudgetOptions = !this.showMoreBudgetOptions
 		  if(this.showMoreBudgetOptions===true){
@@ -1062,6 +1065,7 @@ export default {
             }
             this.desactivarSpinner();
             this.updateTotals();
+            //this.forceRerender();
           })
           .catch((error) => {
             this.desactivarSpinner();
