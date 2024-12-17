@@ -651,6 +651,7 @@ const messages = {
     lVacationTotalDays: 'Días totales',
     lValidado: 'Validado',
     lValidated: 'Validadas',
+    lVacationValidated: 'El periodo de vacaciones seleccionado se ha validado correctamente',
     lValidationAlert: 'Operación de validación realizada correctamente',
     lQueryAlertOk: 'Operación realizada correctamente',
     lValidation2Review: 'Validaciones a revisar',
