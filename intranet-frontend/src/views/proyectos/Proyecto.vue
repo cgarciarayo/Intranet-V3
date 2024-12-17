@@ -1599,16 +1599,52 @@ export default {
       !this.buttonYesOrNo ?
         this.$refs.modalDialog.popUp() : ''
     },
-    proveProgressDegree(ejecuciones) {
 
-      let sumGradoAvance = 0
-      for (let month in ejecuciones) {
-        for (let cell of ejecuciones[month]) {
+    /**************************************************************************************************************************
+     * Modificación: para solventar el bug encontrado en el Grado de Avance (aviso de mayor que 100% cuando no es así),       *
+     * se detectó que el problema era debido a que cada tipo de cálculo estaba dos veces por mes, por lo que se ha            *
+     * optado por un filtro para limpiar los repetidos y posteriormente, se busca el 1, que corresponde al Grado de Avance.   *
+     **************************************************************************************************************************/
+
+    proveProgressDegree(ejecuciones) {
+      let sumGradoAvance = 0;
+      let listaEjecuciones = [];
+
+      //Eliminar duplicados de ejecuciones por mes, se utiliza un Set o un objeto para almacenar solo un valor único por mes y tipo.
+      for (let month in ejecuciones) 
+      {
+        let monthData = ejecuciones[month];
+        
+        //Se filtran las celdas para evitar duplicados para el tipo de cálculo.
+        let uniqueMonthData = monthData.filter((cell, index, self) => 
+          index === self.findIndex((t) => (
+            t.idTipoCalculoRentabilidad === cell.idTipoCalculoRentabilidad
+          ))
+        );
+
+        //Reemplazar el duplicado.
+        listaEjecuciones[month] = uniqueMonthData;
+      }
+
+      for (let month in listaEjecuciones) {
+        for (let cell of listaEjecuciones[month]) {
           if (cell.idTipoCalculoRentabilidad === 1) {
-            sumGradoAvance += +cell.valor
+            sumGradoAvance += +cell.valor;
           }
         }
       }
+      /*let sumGradoAvance = 0
+      let gradoAvance = 0
+      //let totalEjecuciones = Object.keys(ejecuciones).length;
+      for (let month in ejecuciones) {
+        gradoAvance = 0
+        for (let cell of ejecuciones[month]) {
+          if (cell.idTipoCalculoRentabilidad === 1 && gradoAvance === 0) {
+            sumGradoAvance += +cell.valor
+            gradoAvance = 1
+          }
+        }
+      }*/
 
       return sumGradoAvance === 100
     },
