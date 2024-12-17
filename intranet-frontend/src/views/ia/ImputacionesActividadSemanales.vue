@@ -1195,18 +1195,16 @@ export default {
 
 
 
-    getIAsVacacionesPendientes(
-      fechaInicio = this.fechas[0],
-      fechaFin = this.fechas[6]
-    ) {
-      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-      imputacionesActividadService
-        .getIAVacacionesPorSemana(
-          fechaInicio,
-          fechaFin,
-          this.user.idCiaEmpleado,
-          userLogged
-        )
+
+/**
+ * Método encargado de recuperar los periodos de vacaciones solicitados por un empleado y convertirlos en una fila de 
+ * imputación semanal.
+ * @param fechaInicio Fecha en el que se inicializa el periodo a imputar.
+ * @param fechaFin Fecha en el que finaliza el periodo a imputar.
+ */
+ getIAsVacacionesPendientes(fechaInicio = this.fechas[0], fechaFin = this.fechas[6]) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+      imputacionesActividadService.getIAVacacionesPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado, userLogged)
         .then((resultIA) => {
 
           let vacacionesFila = null; // Objeto contendrá todos los días de vacaciones (sueltos y periodos)
