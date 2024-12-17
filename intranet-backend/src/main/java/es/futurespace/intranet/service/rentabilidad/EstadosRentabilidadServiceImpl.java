@@ -115,31 +115,36 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                                                                                              List<Integer> idsProjects,
                                                                                              List<Integer> idsUnits, List<Integer> idsRT,
                                                                                              List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
-        List<RtEstadosRentabilidad> lista;
+        /***************************************************************
+         * Modificación: se ha actualizado el método para que se lean  *
+         * los valores de la tabla RTEstadosRentabilidadRent.          *
+         ***************************************************************/
+
+        List<RtEstadosRentabilidadRent> lista;
         switch (originView) {
             case ADMINISTRACION:
                 //Se comprueba que se tiene el rol de administración
                 this.checkDirectorOrAdminPermissions();
-                lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
+                lista = rtEstadosRentabilidadRentRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
                         idsUnits, idsRT, idsRC, idsCliente);
-                return this.builderRentList(lista);
+                return this.builderRentListRent(lista);
             case DIRECTOR:
                 //Se comprueba que se tiene el rol de director
                 this.checkDirectorOrAdminPermissions();
                 if (idsUnits.isEmpty()) {
                     idsUnits = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(SecurityUtils.getCurrentUserUidCia());
                 }
-                lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
+                lista = rtEstadosRentabilidadRentRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
                         idsUnits, idsRT, idsRC, idsCliente);
-                return this.builderRentList(lista);
+                return this.builderRentListRent(lista);
             case RT:
                 Integer userLogidCia = SecurityUtils.getCurrentUserUidCia();
                 // Se comprueba que se tiene el rol responsable tecnico
                 this.checkRTPermissions();
-                lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idsProjects,
+                lista = rtEstadosRentabilidadRentRepository.getRentByRT(fechaInicio, fechaFin, idsProjects,
                         idsUnits, idsRT, idsRC, idsCliente);
-                List<RtEstadosRentabilidad> listaFiltradaRT = new ArrayList<>();
-                for (RtEstadosRentabilidad rtEstadosRentabilidad : lista) {
+                List<RtEstadosRentabilidadRent> listaFiltradaRT = new ArrayList<>();
+                for (RtEstadosRentabilidadRent rtEstadosRentabilidad : lista) {
                     Optional<List<PrProyectos>> listaProyectos = proyectoRepository.getProjectsByRT(userLogidCia);
                     if (listaProyectos.isPresent()) {
                         for (PrProyectos prProyecto : listaProyectos.get()) {
@@ -150,15 +155,15 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                         }
                     }
                 }
-                return this.builderRentList(listaFiltradaRT);
+                return this.builderRentListRent(listaFiltradaRT);
             case RC:
                 Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
                 // Se comprueba que se tiene el rol responsable comercial
                 this.checkRCPermissions();
-                lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idsProjects,
+                lista = rtEstadosRentabilidadRentRepository.getRentByRC(fechaInicio, fechaFin, idsProjects,
                         idsUnits, idsRT, idsRC, idsCliente);
-                List<RtEstadosRentabilidad> listaFiltradaRC = new ArrayList<>();
-                for (RtEstadosRentabilidad rtEstadosRentabilidad : lista) {
+                List<RtEstadosRentabilidadRent> listaFiltradaRC = new ArrayList<>();
+                for (RtEstadosRentabilidadRent rtEstadosRentabilidad : lista) {
                     Optional<List<PrProyectos>> listaProyectos = proyectoRepository.getProjectsByRC(userUidCia);
                     if (listaProyectos.isPresent()) {
                         for (PrProyectos prProyecto : listaProyectos.get()) {
@@ -169,7 +174,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                         }
                     }
                 }
-                return this.builderRentList(listaFiltradaRC);
+                return this.builderRentListRent(listaFiltradaRC);
             default:
                 return null;
         }
@@ -346,6 +351,46 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         List<RentabilidadProyectoDTO> listSinRentabilidad = new ArrayList<>();
 
         for (RtEstadosRentabilidad element : listaRent) {
+            RentabilidadProyectoDTO project = new RentabilidadProyectoDTO();
+            project.setCodigo(element.getIdProyecto());
+            project.setNombre(element.getProyecto().getNombre());
+            project.setUnidadEjecucion(element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : null);
+            project.setLineaNegocio(element.getProyecto().getLineasNegocio() != null ? element.getProyecto().getLineasNegocio().getLineaNegocio() : null);
+            project.setFechaInicio(DateUtil.formatDate(element.getProyecto().getFechaInicio()));
+            project.setFechaFin(DateUtil.formatDate(element.getProyecto().getFechaFin()));
+            project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia()));
+            project.setCodigoPadre(element.getProyecto().getIdProyectoPadre());
+            project.setCliente(element.getProyecto().getCliente().getNombre());
+
+            project.setValorOferta(element.getValorOferta() != null ? element.getValorOferta().floatValue() : 0);
+            project.setRentabilidadMinimaObjetivo(element.getRentabilidadMinimaObjetivo() != null ? element.getRentabilidadMinimaObjetivo().floatValue() : 0);
+            project.setRentabilidadInicial(element.getRentabilidadInicial() != null ? element.getRentabilidadInicial().floatValue() : 0);
+            project.setRentabilidadActualFinal(element.getRentabilidadActualFinal() != null ? element.getRentabilidadActualFinal().floatValue() : 0);
+            project.setRentabilidadFechaFin(element.getRentabilidadFechaFin() != null ? element.getRentabilidadFechaFin().floatValue() : 0);
+            project.setEstado(element.getProyecto().getEstadoProyecto().getNombre());
+            project.setRentabilidad(this.stateRent(project.getRentabilidadInicial(), project.getRentabilidadActualFinal()));
+
+            if (project.getValorOferta() == 0 && project.getRentabilidadInicial() == 0 && project.getRentabilidadActualFinal() == 0 && project.getRentabilidadMinimaObjetivo() == 0) {
+                listSinRentabilidad.add(project);
+
+            } else {
+                listaRentabilidad.add(project);
+            }
+
+        }
+
+        return Pair.of(listaRentabilidad, listSinRentabilidad);
+    }
+
+    /**
+     * Método para construir la lista de rentabilidad de proyectos con "RtEstadosRentabilidadRent"
+     **/
+    private Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> builderRentListRent(List<RtEstadosRentabilidadRent> listaRent) {
+
+        List<RentabilidadProyectoDTO> listaRentabilidad = new ArrayList<>();
+        List<RentabilidadProyectoDTO> listSinRentabilidad = new ArrayList<>();
+
+        for (RtEstadosRentabilidadRent element : listaRent) {
             RentabilidadProyectoDTO project = new RentabilidadProyectoDTO();
             project.setCodigo(element.getIdProyecto());
             project.setNombre(element.getProyecto().getNombre());

@@ -64,7 +64,7 @@ public class ImputacionesActividadControllerTest {
     private final Date fechaFin = new Date(System.currentTimeMillis());
 
     @Test
-    public void testGetIAPorSemana() {
+    public void testGetIAPorSemana() throws IntranetException {
         MockSecurityTest.mockSecurity();
 
         IAPorSemanaDTO iaPorSemanaDTO = new IAPorSemanaDTO();
