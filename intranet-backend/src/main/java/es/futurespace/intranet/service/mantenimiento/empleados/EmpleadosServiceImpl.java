@@ -498,8 +498,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo() != null ? empleado.getDiasVacacionesFuturo() : 0;
 
         if(oldDiasVacionesPresentes.equals(diasVacacionesPresente)){
-//            diasVacacionesTotales  = 22;
-            diasVacacionesTotales  = oldDiasVacacionesTotales;
+            diasVacacionesTotales  = 22;
+//            diasVacacionesTotales  = oldDiasVacacionesTotales;
         }
         else {
             diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
