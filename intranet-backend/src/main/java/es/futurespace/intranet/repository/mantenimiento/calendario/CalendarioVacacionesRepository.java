@@ -12,6 +12,12 @@ import java.sql.Date;
 @Transactional
 public interface CalendarioVacacionesRepository extends JpaRepository<CaCalendariosVacaciones, Integer> {
 
+    @Query("SELECT MAX(c.periodoAplicacion) FROM CaCalendariosVacaciones c")
+    Integer getPeriodoAplicacionWithFechaCaducidadNull();
+
+    @Query("SELECT MAX(c.periodoAplicacion) FROM CaCalendariosVacaciones c WHERE c.fechaCaducidad != null")
+    Integer getPeriodoAplicacion();
+
     @Modifying
     @Query("""
             UPDATE CaCalendariosVacaciones vc \
@@ -20,6 +26,15 @@ public interface CalendarioVacacionesRepository extends JpaRepository<CaCalendar
             """)
     void updateVacationDaysByYear(@Param("periodoAplicacion") Integer periodoAplicacion,
                                   @Param("diasVacaciones") Integer diasVacaciones);
+
+    @Modifying
+    @Query("""
+            UPDATE CaCalendariosVacaciones vc \
+            SET vc.activo = true \
+            WHERE vc.periodoAplicacion = :periodoAplicacion \
+            """)
+    void updateActivarCalendarioVacaciones(@Param("periodoAplicacion") Integer periodoAplicacion);
+
 
     @Modifying
     @Query("""

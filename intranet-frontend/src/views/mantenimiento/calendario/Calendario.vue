@@ -121,15 +121,19 @@
                 :placeholder="$t('lType')" :label="$t('lTypeOfDay')" required append-icon="mdi-calendar"
                 @change="changeTypeOfDay">
               </v-autocomplete>
-              <v-btn class="ma-3" color="primary" @click="activateCalendar">
+              <v-btn :disabled="!hayFechaDeCaducidad" v-if="!(this.jornadaIntensivaActivo && this.jornadaNormalActivo)" class="ma-3" color="primary" @click="activateCalendar(selectedOffice.id,selectedYear)">
                   {{ $t('bActivateCalendar') }}
-          </v-btn>
+              </v-btn>
+              <v-btn v-if="(this.jornadaIntensivaActivo && this.jornadaNormalActivo) && selectedYear <= (new Date().getFullYear()+1)" class="ma-3" color="primary" @click="deactivateCalendar(selectedOffice.id,selectedYear)">
+                  {{ $t('bDeactivateCalendar') }}
+              </v-btn>
             </v-form>
           </v-col>
         </v-row>
 
         <!-- Calendario -->
         <v-row justify="center">
+          <span v-if="!hayFechaDeCaducidad" class="red-text">NOTA: El botón de activar calendario no se habilitará hasta que no se haya puesto una fecha de caducidad</span>
           <v-col md="auto">
             <calendario class="mt-3" :limit-dates="false" id="calendarRRHHLight" v-show="isCalendarLoaded && !isDark"
               :calendar-key="calendarKey" :data-source-calendar="fetchedCalendarItemsList"
@@ -193,7 +197,11 @@ export default {
       buttonAccpetOrReject: false,
       diasYaseleccionados: [],
       alertSave: false,
-
+      jornadaNormalActivo:false,
+      jornadaIntensivaActivo:false,
+      calendarioVacacionesPeriodoActivo:false,
+      calendarioActivo:true,
+      hayFechaDeCaducidad:false,
       calendarKey: 0,
       selectedOffice: null,
       selectedTypeOfDay: {
@@ -203,6 +211,7 @@ export default {
       selectedYear: new Date().getFullYear(),
       year: 0,
       nextYear: new Date().getFullYear(),
+      maxYear:0,
       selectedCalendarItemsList: [],
       fetchedCalendarItemsList: [],
       isCalendarLoaded: false,
@@ -284,10 +293,12 @@ export default {
 
       this.fetchedCalendarItemsList = []
       this.selectedCalendarItemsList = []
-
+      this.fetchMaxAplicacionPeriodo(office.id)
       this.fetchCalendar(office.id, year)
       this.fetchWorkdayHours(office.id, year)
       this.fetchVacationData(office.id, year)
+      
+      
 
       let options = { duration: 2000 }
       this.$vuetify.goTo(450, options)
@@ -318,6 +329,8 @@ export default {
           this.horasJornadaNormal.defaultValue = this.horasJornadaNormal.currentValue
           this.horasJornadaEspecial.defaultValue = this.horasJornadaEspecial.currentValue
 
+          this.jornadaNormalActivo = jornadaNormal.activo
+          this.jornadaIntensivaActivo = jornadaIntensiva.activo
           this.$refs.form.resetValidation()
         })
         .catch((error) => {
@@ -332,7 +345,13 @@ export default {
           this.fechaCaducidad.currentValue = response.data.fechaCaducidad
           this.diasVacaciones.defaultValue = response.data.diasVacaciones
           this.fechaCaducidad.defaultValue = response.data.fechaCaducidad
-
+          this.calendarioVacacionesPeriodoActivo = response.data.activo
+          if(response.data.fechaCaducidad != null){
+            this.hayFechaDeCaducidad = true
+          }
+          else{
+            this.hayFechaDeCaducidad = false
+          }
           this.calendarKey = this.calendarKey + 1
           this.$refs.formVacationsDays.resetValidation()
         })
@@ -467,7 +486,8 @@ export default {
                 if(fechaCaducidad.toString() == seleccionada.toString()){
                   await this.deleteFechaCaducidad(this.selectedYear);
                   this.selectedCalendarItemsList = []             
-                  this.fechaCaducidad.defaultValue = null            
+                  this.fechaCaducidad.defaultValue = null
+                  this.hayFechaDeCaducidad = false            
                   this.calendarKey = this.calendarKey + 1
                   this.$refs.formDaySelector.reset()
                 } else {
@@ -492,15 +512,37 @@ export default {
      * seleccionado (ambos inclusive).                           *
      *************************************************************/
 
-    activateCalendar()
-    {
-      this.year = this.year + 1
-      this.nextYear = new Date().getFullYear() + this.year; //El año máximo es el actual más las veces que se ha pulsado el botón.
+    activateCalendar(idOficina, periodo){
 
-      this.gestionAvisos('success', this.$t('tInfoAlert'), 
-        this.$t('lChangeYearCalendar').toString().replace('%1', this.nextYear), false, false)
+      calendarioService.activarCalendario(idOficina,periodo)
+        .then((response) => {
+          this.$refs.form.resetValidation();
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lCalendarioActivado').toString().replace('%1', response.data), false, false)
+          this.jornadaIntensivaActivo=false
+          this.jornadaNormalActivo=false
+        })
+
+        .catch((error) => {
+          this.cancelForm()
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
+    deactivateCalendar(idOficina, periodo){
+      calendarioService.desactivarCalendario(idOficina,periodo)
+        .then((response) => {
+          this.$refs.form.resetValidation();
+          this.jornadaIntensivaActivo=true
+          this.jornadaNormalActivo=true
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lCalendarioDesactivado').toString().replace('%1', response.data), false, false)
+        })
 
+        .catch((error) => {
+          this.cancelForm()
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
     validateSaveCalendar() {
 
       if (this.selectedTypeOfDay.currentValue === "Día Festivo" || this.selectedTypeOfDay.currentValue === "Días Future") {
@@ -524,6 +566,7 @@ export default {
                   periodoAplicacion: this.selectedYear,
                   fechaCaducidad: this.fechaCaducidad.currentValue,
                 })
+                this.hayFechaDeCaducidad = true
               } 
 
               /******************************************************************************************************
@@ -559,6 +602,7 @@ export default {
             periodoAplicacion: this.selectedYear,
             fechaCaducidad: this.fechaCaducidad.currentValue,
           })
+          this.hayFechaDeCaducidad = true
         } else {
           this.saveCalendar(this.selectedCalendarItemsList)
         }
@@ -762,6 +806,25 @@ export default {
     isVacationDaysModified() {
       return this.diasVacaciones.currentValue !== this.diasVacaciones.defaultValue
     },
+    fetchMaxAplicacionPeriodo(idOffice) {
+      calendarioService.getMaxAplicacionPeriodo(idOffice)
+        .then(response => {
+          this.maxYear = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
+    comprobarCalendario(){
+      if(this.calendarioVacacionesPeriodoActivo && this.jornadaIntensivaActivo && this.jornadaNormalActivo){
+        this.calendarioActivo = true
+        
+      }
+      else{
+        this.calendarioActivo = false
+      }
+    },
     customDayRendererLight: function (element, date) {
       let isDateWeekend = date.getDay() === 0 || date.getDay() === 6
       let isExpirationDate = this.fechaCaducidad.defaultValue
@@ -827,7 +890,7 @@ export default {
 
        if(this.selectedYear > new Date().getFullYear())
       {
-        if(!(this.nextYear > new Date().getFullYear() && this.selectedYear >= new Date().getFullYear() && this.selectedYear <= this.nextYear))
+        if(!(this.selectedYear >= new Date().getFullYear() && this.selectedYear <= this.maxYear))
         {
           element.parentElement.className = 'day disabled'
         }
@@ -919,7 +982,7 @@ export default {
 
       if(this.selectedYear > new Date().getFullYear())
       {
-        if(!(this.nextYear > new Date().getFullYear() && this.selectedYear >= new Date().getFullYear() && this.selectedYear <= this.nextYear))
+        if(!(this.selectedYear >= new Date().getFullYear() && this.selectedYear <= this.maxYear))
         {
           element.parentElement.className = 'day disabled'
         }

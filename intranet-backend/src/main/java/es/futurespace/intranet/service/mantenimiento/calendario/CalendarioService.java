@@ -51,10 +51,17 @@ public interface CalendarioService {
     // Obtiene los calendarios de un empleado en un rango de fechas
     List<CaCalendarios> getCalendarsByEmployeeAndDates(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException;
 
+    // Devuelve el año más reciente según el tipo de oficina
+    public Integer getMaxAplicacionPeriodo(Integer idOficina);
 
     //Elimina una fecha de caducidad con un año en numero
 
     void  deleteCalendariosVacacionesPorAnio(Integer periodoAplicacion) throws IntranetException;
 
+    //Activa el calendario del año y oficina correspondiente
+    Integer activarCalendario(Integer idOficina, Integer periodoAplicacion);
+
+    //Desactiva el calendario del año y oficina correspondiente
+    Integer desactivarCalendario(Integer idOficina, Integer periodoAplicacion);
 
 }
