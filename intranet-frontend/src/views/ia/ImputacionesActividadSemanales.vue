@@ -1279,7 +1279,7 @@ export default {
           }
         })
         .catch((error) => {
-          this.rows.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, false));
+          //this.rows.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, false));
           this.rowsBeginning.push(JSON.parse(JSON.stringify({ ...this.proyecto0 })));
           this.rowsRechazada.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, true));
           this.rowsRechazadaBeginning = JSON.parse(JSON.stringify({ ...this.proyecto0 }));
