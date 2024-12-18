@@ -23,4 +23,7 @@ public class CaCalendariosVacaciones {
 
     @Column(name = "fechaCaducidad")
     private Date fechaCaducidad;
+
+    @Column(name = "activo")
+    private Boolean activo;
 }

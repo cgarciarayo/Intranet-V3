@@ -10,7 +10,10 @@ export const calendarioService = {
     deleteCalendar,
     deleteFechaCaducidad,
     updateWorkdayHoursAndVacationDays,
-    getCalendarsByEmployeeAndDates
+    getCalendarsByEmployeeAndDates,
+    getMaxAplicacionPeriodo,
+    activarCalendario,
+    desactivarCalendario
 }
 
 function getCalendarsByEmployeeAndDates(idCiaEmpleado, fechaInicio, fechaFin){
@@ -65,7 +68,28 @@ function getVacationDataByIdOfficeAndYear (idOficina, periodo) {
         }
     })
 }
-
+function activarCalendario(idOficina, periodo) {
+    return AXIOS({
+        method: 'put',
+        url: 'api/calendario/activarCalendario',
+        params: { idOficina: idOficina, periodoAplicacion: periodo },
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function desactivarCalendario(idOficina, periodo) {
+    return AXIOS({
+        method: 'put',
+        url: 'api/calendario/desactivarCalendario',
+        params: { idOficina: idOficina, periodoAplicacion: periodo },
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
 function updateWorkdayTypesHours (tiposJornadasList) {
     return AXIOS({
         method: 'put',
@@ -131,6 +155,17 @@ function deleteFechaCaducidad (year) {
         method: 'delete',
         url: `/api/${year}`, 
         data: year,       
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getMaxAplicacionPeriodo (idOficina) {
+    return AXIOS({
+        method: 'get',
+        url: `/api/calendario/getPeriodoAplicacion`, 
+        params: {idOficina: idOficina,},       
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

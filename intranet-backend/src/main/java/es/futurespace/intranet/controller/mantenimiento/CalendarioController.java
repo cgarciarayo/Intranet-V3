@@ -114,6 +114,24 @@ public class CalendarioController {
     }
 
     /**
+     * GET  /calendario/getPeriodoAplicacion
+     * Devuelve un Integer con el año más reciente correspondiente a la oficina
+     *
+     * @return - ResponseEntity con status 200 (OK) y body con Integer,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el integer
+     */
+    @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERPERIODOAPLICACION_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> getMaxAplicacionPeriodo(@RequestParam Integer idOficina) throws IntranetException {
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        log.info(LogConstants.LOG_GET_EXPIRATIONBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
+        Integer result = calendarioService.getMaxAplicacionPeriodo(idOficina);
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    /**
      * PUT  /calendario/tipoJornada
      * Actualiza los tipos de jornada existentes con los correspondientes a la lista de entrada
      *
@@ -180,6 +198,38 @@ public class CalendarioController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+    }
+
+    /**
+     * PUT /calendario/activarCalendario
+     * Devuelve un Integer con el año más reciente correspondiente a la oficina
+     *
+     * @return - ResponseEntity con status 200 (OK) y body con Integer,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el integer
+     */
+    @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTIVARCALENDARIO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> activarCalendario(@RequestParam Integer idOficina,@RequestParam Integer periodoAplicacion) throws IntranetException {
+
+        Integer result = calendarioService.activarCalendario(idOficina,periodoAplicacion);
+        return new ResponseEntity<>(result, HttpStatus.OK);
+    }
+
+    /**
+     * PUT /calendario/desactivarCalendario
+     * Devuelve un Integer con el año más reciente correspondiente a la oficina
+     *
+     * @return - ResponseEntity con status 200 (OK) y body con Integer,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el integer
+     */
+    @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_DESACTIVARCALENDARIO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> desactivarCalendario(@RequestParam Integer idOficina,@RequestParam Integer periodoAplicacion) throws IntranetException {
+        Integer result = calendarioService.desactivarCalendario(idOficina,periodoAplicacion);
+        return new ResponseEntity<>(result, HttpStatus.OK);
+
     }
 
     /**

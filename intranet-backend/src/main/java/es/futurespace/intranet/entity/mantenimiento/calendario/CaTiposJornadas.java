@@ -44,4 +44,7 @@ public class CaTiposJornadas {
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
+
+    @Column(name = "activo")
+    private Boolean activo;
 }

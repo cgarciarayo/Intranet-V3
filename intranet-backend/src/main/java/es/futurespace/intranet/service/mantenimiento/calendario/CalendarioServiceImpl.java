@@ -75,6 +75,42 @@ public class CalendarioServiceImpl implements CalendarioService {
     }
 
     /**
+     * Devuelve el año más reciente según el tipo de oficina
+     *
+     * @param idOficina identificador de la oficina
+     * @return Integer año más reciente
+     */
+
+    public Integer getMaxAplicacionPeriodo(Integer idOficina) {
+        return tiposJornadasRepository.getPeriodoAplicacion(idOficina);
+    }
+
+    /**
+     * Activa el calendario del año y oficina correspondiente
+     *
+     * @param idOficina identificador de la oficina
+     * @param periodoAplicacion año seleccionado
+     */
+
+    public Integer activarCalendario(Integer idOficina, Integer periodoAplicacion) {
+        calendarioVacacionesRepository.updateActivarCalendarioVacaciones(periodoAplicacion);
+        tiposJornadasRepository.updateActivarTiposJornadasByIdOficinaAndPeriodoAplicacion(idOficina,periodoAplicacion);
+        return periodoAplicacion;
+    }
+
+    /**
+     * Desactiva el calendario del año y oficina correspondiente
+     *
+     * @param idOficina identificador de la oficina
+     * @param periodoAplicacion año seleccionado
+     */
+
+    public Integer desactivarCalendario(Integer idOficina, Integer periodoAplicacion) {
+        tiposJornadasRepository.updateDesactivarTiposJornadasByIdOficinaAndPeriodoAplicacion(idOficina,periodoAplicacion);
+        return periodoAplicacion;
+    }
+
+    /**
      * Devuelve una lista con los tipos de jornada correspondientes a la oficina y el periodo de su aplicacion
      *
      * @param idOffice identificador de la oficina

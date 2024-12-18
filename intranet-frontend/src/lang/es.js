@@ -81,6 +81,8 @@ const messages = {
     lCompensationDays: 'Días de compensación',
     lCompletada: 'Completada',
     lCompletado: 'Completado',
+    lCalendarioActivado: 'El calendario del año "%1" ha sido activado',
+    lCalendarioDesactivado: 'El calendario del año "%1" ha sido desactivado',
     lCommercialActivityPresale: 'Actividad comercial/preventa',
     lCommercialActivityPresaleDescription0: 'Horas dedicadas a la actividad comercial o preventa antes de existir un código de proyecto (fases anteriores a propuesta).',
     lCommercialActivityPresaleDescription: 'Horas dedicadas a la actividad comercial o preventa desde la fase de elaboración de propuesta, cuando ya existe un código de proyecto creado.',
@@ -360,6 +362,7 @@ const messages = {
     lNotEndPoint: 'No puede acabar en punto',
     lNoSpecialCharactersSimple: 'No puede contener caracteres especiales',
     lNoSpecialCharacters: 'No puede contener caracteres especiales, empezar con espacio, ni finalizar con espacio o punto',
+    lNotConsecutiveYear: 'No se ha podido activar el calendario del año "%1". Primero debes activar el del año anterior',
     lNotEmptyNeitherSpecialCharacters: 'No puede estar vacío o contener caracteres especiales',
     lNoReservedNames: 'No puede tener un nombre reservado',
     lNoProjects: 'No existen proyectos para los filtros indicados.',
@@ -1021,7 +1024,7 @@ const messages = {
 
     // ====== BUTTONS ======
     bAccept: 'Aceptar',
-    bActivateCalendar: 'Activar Calendarios Años Sucesivos',
+    bActivateCalendar: 'Activar Calendario Seleccionado',
     bReset: 'Resetear',
     bConsult: 'Consultar',
     bAdd: 'Alta',
@@ -1042,6 +1045,7 @@ const messages = {
     bConfirm: 'Confirmar',
     bConnect: 'Conexión',
     bDeactivate: 'Dar de baja',
+    bDeactivateCalendar: 'Desactivar Calendario Seleccionado',
     bDelete: 'Eliminar',
     bDisconnect: 'Desconexión',
     bEdit: 'Editar',
