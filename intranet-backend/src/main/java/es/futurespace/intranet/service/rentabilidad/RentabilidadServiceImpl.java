@@ -319,7 +319,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
             if(estadosRentabilidad != null){
                 if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getValorOferta(), estadosRentabilidad.getValorOferta().doubleValue())) {
-                    estadosRentabilidad.setValorOferta(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getValorOferta()));
+                    BigDecimal valorDeOfertaBD = new BigDecimal(rentabilidad.getEstadoRentabilidad().getValorOferta());
+                    BigDecimal valorDeOfertaRound = valorDeOfertaBD.setScale(2, RoundingMode.HALF_UP);
+                    estadosRentabilidad.setValorOferta(valorDeOfertaRound);
                 }
                 if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial(), estadosRentabilidad.getRentabilidadInicial().doubleValue())) {
                     estadosRentabilidad.setRentabilidadInicial(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial()));

@@ -844,8 +844,15 @@ export default {
 
   
     },
-    actualizarRentabilidadMinimaObjetivo(val) {
-      this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75;
+
+    /***********************************************************************
+     * Modificación: se utiliza "toFixed" para redondear a dos decimales,  *
+     * y como este método devuelve una cadena, se vuelve a convertir a     *
+     * formato double que es el formato que espera el endpoint del back.   *
+     ***********************************************************************/
+
+    actualizarRentabilidadMinimaObjetivo(val) {      
+      this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = parseFloat((val * 0.75).toFixed(2));
     },
     saveEjecuciones() {
       let rentabilidadProyectoDTO = {};
