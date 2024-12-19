@@ -2964,6 +2964,22 @@ export default {
                   estadoRentabilidad: this.$refs.rentabilidad.estadoRentabilidad,                  
                 }
 
+                /****************************************************************************
+                 * Modificación: para el Valor de la Oferta se modifica el número quitando  *
+                 * el punto por vacío y se cambia la coma por punto, una vez hecho esto,    *
+                 * se vuelve a transformar a formato double que es el formato que           *
+                 * espera el endpoint para luego guardar el valor en BBDD.                  *
+                 ****************************************************************************/
+
+                //Convertir el valor a String.
+                let valorDeOfertaString = ProyectoEstadoRentabilidadDTO.estadoRentabilidad.valorOferta.toString();
+                //Reemplazar puntos por "" y comas por punto.
+                let valorDeOfertaDecimal = valorDeOfertaString.replace(/\./g, "").replace(",", ".");
+                //Convertir String a número de tipo double.
+                let valorDeOfertaDouble = parseFloat(valorDeOfertaDecimal);
+
+                ProyectoEstadoRentabilidadDTO.estadoRentabilidad.valorOferta = valorDeOfertaDouble                
+              
                 consultasRentabilidadService.saveEjecuciones(this.proyectoDTO.proyecto.idProyecto, ProyectoEstadoRentabilidadDTO, userLogged)
                 .then((data) => {})
                 .catch((error) => {
