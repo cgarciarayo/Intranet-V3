@@ -619,6 +619,123 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressNormal.direccion"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lEmployeeNormalAdress') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius-outline"
+                :disabled = true
+                v-model.trim="employeeAdressTemp.direccion"
+                type="text"
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lEmployeeTempAdress') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
+              <v-menu
+                class="px-4 ma-4"
+                v-model="calendarioFechaInicio"
+                :close-on-content-click="false"
+                transition="scale-transition"
+                offset-y
+                min-width="350px"
+               
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                    outlined
+                    class="text-field-class"
+                    append-icon="mdi-calendar-multiselect"
+                    @click:append="on.click"
+                    :disabled = true
+                    :value="
+                      setSeparatorToDatePickerDays(employeeAdressTemp.fechaInicio)
+                    "
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
+                  >
+                  <template v-slot:label>
+                    <div>
+                      {{ $t('lEmployeeTempAdressInitialDate') }} 
+                    </div>
+                  </template>
+                  </v-text-field>
+                </template>
+                <v-date-picker
+                  @input="calendarioFechaInicio = false"
+                  v-if="calendarioFechaInicio"
+                  v-model="employeeAdressTemp.fechaInicio"
+                  :disabled = true
+                  :max="employeeAdressTemp.fechaFin"
+                  width="350px"
+                  locale="es-ES"
+                  first-day-of-week="1"
+                  @change="emitFechaAltaCia"
+                >
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
+              <v-menu
+                class="px-4 ma-4"
+                v-model="calendarioFechaFin"
+                :close-on-content-click="false"
+                transition="scale-transition"
+                offset-y
+                min-width="350px"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                    outlined
+                    class="text-field-class"
+                    append-icon="mdi-calendar-remove"
+                    :value="
+                      setSeparatorToDatePickerDays(employeeAdressTemp.fechaFin)
+                    "
+                    @click:append="on.click"
+                    :disabled = true
+                    readonly
+                    :label="$t('lEmployeeTempAdressEndDate')"
+                    v-bind="attrs"
+                    v-on="on"
+                    clearable
+                  >
+                  </v-text-field>
+                </template>
+                <v-date-picker
+                  @input="calendarioFechaFin = false"
+                  v-if="calendarioFechaFin"
+                  v-model="employeeAdressTemp.fechaFin"
+                  :disabled = true
+                  :min="employeeAdressTemp.fechaInicio"
+                  width="350px"
+                  locale="es-ES"
+                  first-day-of-week="1"
+                >
+                </v-date-picker>
+              </v-menu>
+            </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="4" md="3">
               <v-text-field
                 outlined
@@ -767,19 +884,6 @@
                 v-model="editedItem.diasVacacionesFuturo"
                 @keypress="onlyForCurrency($event, editedItem.diasVacacionesFuturo)"
                 :label="tituloDiasVacacionesFuturas"
-                type="number"
-                min="0"
-                item-value="diasVacacionesFuturo"
-              >
-              </v-text-field>
-            </v-col>
-            <v-col v-if="flagEmpleado" cols="12" sm="2" md="4">
-              <v-text-field
-                outlined
-                class="text-field-class"
-                v-model="editedItem.diasVacacionesFuturo"
-                @keypress="onlyForCurrency($event, editedItem.diasVacacionesFuturo)"
-                :label="tituloDomicilioHabitual"
                 type="number"
                 min="0"
                 item-value="diasVacacionesFuturo"
@@ -1287,6 +1391,8 @@ export default {
       dialogListaClientes: false,
       dialogEmpleadoByPuestoSelector: false,
       editedItem: this.flagPuestos ? {conRentabilidad: false} : {},
+      employeeAdressTemp:{},
+      employeeAdressNormal:{},
       editedIndex: -1,
       elementos: [],
       fechaPublicacionFormateada: "",

@@ -35,6 +35,7 @@ import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/sol
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
 import { puestosService } from '@/services/mantenimiento/puestos.service'
 import { oficinasService } from '@/services/oficinas/oficinas.service'
+import {solicitudCambioDomicilio} from "@/services/solicitudes/solicitudCambioDomicilio";
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
@@ -96,6 +97,8 @@ export default {
       dialog: false,
       editedIndex: -1,
       editedItem: {},
+      employeeAdressTemp:{},
+      employeeAdressNormal:{},
       employees: [],
       isEditable: true,
       encryptedActualBankAccount: '',
@@ -347,6 +350,7 @@ export default {
     },
     
     editItem (item) {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       if (!this.nuevo) {
         this.editedIndex = this.employees.indexOf(item);
         this.editedItem = Object.assign({}, item);
@@ -362,7 +366,25 @@ export default {
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem;
       this.$refs.componenteDialogo.editedIndex = this.editedIndex;
-      this.dialog = true;
+      solicitudCambioDomicilio.retrieveDomicilioHabitual(this.editedItem.idCiaEmpleado, userLogged).then((response) => {
+          this.employeeAdressNormal = response.data
+      })
+      .catch((error) => {
+              console.log(error)
+            })
+      console.log(this.employeeAdressNormal)
+      solicitudCambioDomicilio.retrieveDomicilioProvisional(this.editedItem.idCiaEmpleado, userLogged).then((response) => {
+          this.employeeAdressTemp = response.data
+          this.$refs.componenteDialogo.employeeAdressNormal = this.employeeAdressNormal
+      this.$refs.componenteDialogo.employeeAdressTemp = this.employeeAdressTemp
+          this.dialog = true;
+      })
+      .catch((error) => {
+              console.log(error)
+            })
+      console.log(this.employeeAdressTemp)
+      
+      //this.dialog = true;
       this.revisarCPDAlmacenDesactivado();
       this.getActualAccount(item.idCiaEmpleado);
       this.$refs.componenteDialogo.idCiaEditable = false;
