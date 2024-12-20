@@ -47,9 +47,7 @@ public class DomiciliosEmpleadoController {
     public ResponseEntity<DomicilioDTO> getHabitual(@Param("idCiaEmpleado") Integer idCiaEmpleado,@RequestParam Integer userLogged) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
+
         try {
             log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin, RequestMethod.GET, idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
             DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
@@ -68,9 +66,6 @@ public class DomiciliosEmpleadoController {
     public ResponseEntity<DomicilioDTO> getProvisional(@Param("idCiaEmpleado") Integer idCiaEmpleado,@RequestParam Integer userLogged) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
-            throw new IntranetException("Acceso no autorizado");
-        }
 
         try {
             DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
