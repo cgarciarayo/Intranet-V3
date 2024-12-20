@@ -228,7 +228,9 @@
     </v-card>
 
     <!-- Pendiente de afinar. Sacar Ias pendientes de validar que están en estado modificadas-->
-
+    <!-- Se ha eliminado la modal que aparece al pasar de un periodo con imputaciones pendientes de validar a otro porque ya se informa en la 
+        vista del componente de los periodos pendientes de validar. El código se queda comentado por si hubiera que traerlo de nuevo, 
+        está tabla pertence al código comentado 19/12/2024 -->
     <v-row class="ma-5 pb-2" v-show="iasPendientesValidar">
       <div><h2>{{ $t('lValidatorProject') }}</h2></div>
     </v-row>
@@ -303,7 +305,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
-      mostrarPopUpIAsPendientes: false,
+      // mostrarPopUpIAsPendientes: false,
 
       //current day
       today: new Date(),
@@ -651,17 +653,17 @@ export default {
       // Esperar a ambas promesas
       Promise.all([p1, p2]).then((values) => {
           if (!this.mostrarIAs && !this.mostrarIAsRechazadas) {
-              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false);
-            if(this.mostrarPopUpIAsPendientes) {
-              this.IAsPendienteValidacion(this.$route.params.originView);
-              this.mostrarPopUpIAsPendientes = false;
-            }
+            // if(this.mostrarPopUpIAsPendientes) {
+            //   this.IAsPendienteValidacion(this.$route.params.originView);
+            // }
+            this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false);
+          // this.mostrarPopUpIAsPendientes = false;
           } else if (this.isManager && (this.mostrarIAs || this.mostrarIAsRechazadas)) {
               imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView,userLogged)
                   .then((response) => {
                       if (Object.keys(response.data).length !== 0) {
-                          this.imputationsOtherProjects = response.data;
-                          this.mostrarPopUpIAsPendientes = true;
+                        this.imputationsOtherProjects = response.data;
+                        // this.mostrarPopUpIAsPendientes = true;
                       }
                   })
                   .catch((error) => {
@@ -672,9 +674,9 @@ export default {
           this.loadDaysOnTable();
       }).finally(() => {
           this.desactivarSpinner();
-          if (this.mostrarPopUpIAsPendientes) {
-              this.IAsPendienteValidacion(this.$route.params.originView);
-          }
+          // if (this.mostrarPopUpIAsPendientes) {
+          //     this.IAsPendienteValidacion(this.$route.params.originView);
+          // }
       });
     },
     loadHeaders(object) {
@@ -1299,6 +1301,7 @@ export default {
       imputacionesActividadService.validateAllIAs(imputaciones,userLogged)
           .then(()=>{
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lQueryAlertOk'), false, false)
+            // this.mostrarPopUpIAsPendientes = false;
 	          this.getIAs()
           })
           .catch((error)=>{
@@ -1506,42 +1509,42 @@ export default {
       });
     }
     ,
+/*Se elimina la modal que aparece al pasar de un periodo con imputaciones pendientes de validar a otro porque ya se informa en la 
+  vista del componente de los periodos pendientes de validar. El código se queda comentado por si hubiera que traerlo de nuevo 19/12/2024*/
 //Método ejecutado en el caso de que se sea Mánager
-    IAsPendienteValidacion() {
-      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-      imputacionesActividadService.getIasPendientesValidacion(this.$route.params.originView,userLogged)
+    // IAsPendienteValidacion() {
+    //   let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+    //   imputacionesActividadService.getIasPendientesValidacion(this.$route.params.originView,userLogged)
 
-          .then((result) => {
-            if (Object.values(result.data).length !== 0) {
-              this.iasPendientesValidar = true
-              this.gestionAvisos('warning', 'IAs pendientes de validar', 'Tiene imputaciones de periodos pasados pendientes de validar,' +
-                  '¿Desea validar ahora?', true, true)
-              this.$refs.modalDialog.popUpPromise()
-                  .then((response) => {
-                    if (response.isConfirmed) {
-                      this.buttonYesOrNo = false
-                      this.iasPendientesValidar = true
-                      this.isOpen = true
-                      //Acceso a la primera posición del objeto
-                      this.iasPendientes = result.data
-
-                    } else {
-                      this.buttonYesOrNo = false
-                      this.iasPendientesValidar = false
-                    }
-                  })
-            } else {
-              this.iasPendientesValidar = false
-            }
-          })
-          .catch((error) => {
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
-          })
-          .finally(() => {
-            this.desactivarSpinner()
-          })
-    }
-    ,
+    //       .then((result) => {
+    //         if (Object.values(result.data).length !== 0) {
+    //           this.iasPendientesValidar = true
+    //           this.gestionAvisos('warning', 'IAs pendientes de validar', 'Tiene imputaciones de periodos pasados pendientes de validar,' +
+    //               '¿Desea validar ahora?', true, true)
+    //           this.$refs.modalDialog.popUpPromise()
+    //               .then((response) => {
+    //                 if (response.isConfirmed) {
+    //                   this.buttonYesOrNo = false
+    //                   this.iasPendientesValidar = true
+    //                   this.isOpen = true
+    //                   //Acceso a la primera posición del objeto
+    //                   this.iasPendientes = result.data
+    //                 } else {
+    //                   this.buttonYesOrNo = false
+    //                   this.iasPendientesValidar = false
+    //                 }
+    //               })
+    //         } else {
+    //           this.iasPendientesValidar = false
+    //         }
+    //       })
+    //       .catch((error) => {
+    //         this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+    //       })
+    //       .finally(() => {
+    //         this.desactivarSpinner()
+    //       })
+    // },
 	  
 	  formatPendingPeriods(periods){
 			let language
