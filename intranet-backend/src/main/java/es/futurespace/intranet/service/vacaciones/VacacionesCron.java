@@ -12,7 +12,7 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
+import es.futurespace.intranet.utils.constants.VacacionesConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -198,7 +198,6 @@ class VacacionesCron {
             List<EmEmpleados> todayDischargedEmployeesList = empleadosRepository.getDischargedEmployeesBetweenDates(today, today);
 
             if (!todayDischargedEmployeesList.isEmpty()) {
-
                 List<VcPeriodosVacaciones> vacationRequestList;
                 for (EmEmpleados dischargedEmployee : todayDischargedEmployeesList) {
                     vacationRequestList = periodosVacacionesRepository.findPendingVacationRequestOfEmployee(dischargedEmployee.getIdCiaEmpleado());
@@ -222,28 +221,39 @@ class VacacionesCron {
         }
     }
 
-
     /**
-     * Busca todas las solicitudes de vacaciones en estado "Validada" cuya fecha fin es
-     * estrictamente menor a la fecha actual y cambia su estado a "Disfrutada"
+     * Tarea programada para cambiar el estado de las solicitudes de vacaciones a "Disfrutada".
+     *
+     * Este método busca todas las solicitudes de vacaciones en estado pendiente
+     * 10 - Pendiente Validación PL
+     * 11 - Pendiente Validación Manager
+     * 12 - Pendiente Validación RRHH
+     *
+     * cuya fecha de fin es estrictamente menor o igual a la fecha actual.
+     * Si se encuentran solicitudes que cumplan estas condiciones, su estado es actualizado a "Disfrutada"
+     * (estado 18) de forma automática.
+     *
      */
     @Scheduled(cron = "${vacaciones.comprobar.disfrutadas}")
     private void changeVacationRequestStateToEnjoyed() {
-        log.info(LogConstants.LOG_CRON_ESTADO_VACACIONES_DISFRUTADA, Constants.USER_LOGGED);
-
         try {
-            List<VcPeriodosVacaciones> validatedVacationRequestList =
-                    periodosVacacionesRepository.findValidatedVacationRequestBeforeDate(new java.sql.Date(System.currentTimeMillis()));
+            java.sql.Date fechaLimite = new java.sql.Date(System.currentTimeMillis());
 
-            if (!validatedVacationRequestList.isEmpty()) {
+            // Consultar solicitudes en estado pendiente (10, 11, 12) con fechaFin < fecha actual
+            List<Object[]> result = periodosVacacionesRepository.findPendingVacationRequestsBeforeDate(
+                    fechaLimite, List.of(10, 11, 12));
 
-                for (VcPeriodosVacaciones validatedVacationRequest : validatedVacationRequestList) {
-                    log.info(LogConstants.LOG_CAMBIO_ESTADO_VACACIONES_DISFRUTADA,
-                            Constants.USER_LOGGED,
-                            validatedVacationRequest.getIdSolicitudVacaciones(),
-                            EstadoVacacionesEnum.DISFRUTADA);
+            if (!result.isEmpty()) {
+                for (Object[] row : result) {
+                    // Desglose de los datos obtenidos
+                    Integer idSolicitudVacaciones = (Integer) row[0];
 
-                    vacacionesService.enjoyVacationPeriod(validatedVacationRequest.getIdSolicitudVacaciones(), Constants.USER_UIDCIA);
+                    // Actualizar el estado a "Disfrutada"
+                    solicitudesVacacionesRepository.updateEstadoVacaciones(
+                            idSolicitudVacaciones,
+                            VacacionesConstants.ESTADO_DISFRUTADA,
+                            Constants.USER_UIDCIA,
+                            "Actualizado a Disfrutada por proceso automático");
                 }
             }
         } catch (Exception e) {
