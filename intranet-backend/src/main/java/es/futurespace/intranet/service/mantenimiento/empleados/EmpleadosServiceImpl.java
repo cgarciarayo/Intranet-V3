@@ -230,6 +230,16 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 } catch (Exception e) {
                     log.error("Error al sincronizar con Raspberry Pi para el empleado con ID: {}. Detalles: {}", empleado.getIdCiaEmpleado(), e.getMessage());
                 }
+            } else {
+                try {
+                    AcTarjetas tarjeta = gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                    if (tarjeta != null) {
+                        gestionTarjetasRepository.delete(tarjeta);
+                        log.info("Registro de tarjeta eliminado para el empleado con ID: {}", empleado.getIdCiaEmpleado());
+                    }
+                } catch (Exception e) {
+                    log.error("Error al eliminar el registro de la tarjeta para el empleado con ID: {}", empleado.getIdCiaEmpleado(), e);
+                }
             }
 
             // Calcular los días de vacaciones totales

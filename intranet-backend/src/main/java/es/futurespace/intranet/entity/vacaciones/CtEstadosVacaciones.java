@@ -1,7 +1,6 @@
 package es.futurespace.intranet.entity.vacaciones;
 
 import lombok.Data;
-import org.hibernate.annotations.Type;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
