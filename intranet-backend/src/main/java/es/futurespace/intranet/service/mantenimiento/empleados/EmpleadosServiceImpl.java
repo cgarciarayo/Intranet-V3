@@ -488,8 +488,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         Integer oldDiasVacionesPresentes = empleadoAntesDeActualizar.getDiasVacacionesPresente() != null ?
                                                                 empleadoAntesDeActualizar.getDiasVacacionesPresente() : 0;
 
-        Integer oldDiasVacacionesTotales = empleadoAntesDeActualizar.getDiasVacacionesTotal() != null ?
-                                                                empleadoAntesDeActualizar.getDiasVacacionesTotal() : 0;
+//        Integer oldDiasVacacionesTotales = empleadoAntesDeActualizar.getDiasVacacionesTotal() != null ?
+//                                                                empleadoAntesDeActualizar.getDiasVacacionesTotal() : 0;
 
         Integer diasVacacionesTotales;
         Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado() != null ? empleado.getDiasVacacionesPasado() : 0;
