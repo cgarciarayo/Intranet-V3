@@ -31,7 +31,8 @@ def checkValueIsNotEmpty(variable){
 /**
  * Define constants
  */
-def SRC_URL_PROJECT = "gitlab.futurespace.es/4011-INTRANET/intranetv3.git"
+def SRC_URL_PROJECT = "futurespace-es@dev.azure.com/futurespace-es/f004011-Intranetv3/_git/Intranet-V3"
+//def SRC_URL_PROJECT = "gitlab.futurespace.es/4011-INTRANET/intranetv3.git"
 
 /* image tab name must have the prefix with unit number, and project id */
 def IMAGE_TAG_NAME="bu00/p4011/intranet-v3"
