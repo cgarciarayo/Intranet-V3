@@ -668,7 +668,7 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
 
-      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() + 1, idCiaEmpleado,userLogged)
+      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() - 1, idCiaEmpleado,userLogged)
         .then((response) => {
           let datesInfo = response.data
           datesInfo.forEach(element => this.globalCalendarItemsList.push(element))
