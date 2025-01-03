@@ -11,7 +11,8 @@ public class CorreoConstants {
     public static final String ENV_MAIL_RRHH = "mail.rrhh";
     //Cambiar en producción
     public static final String ENV_MAIL_ASESORIA = "mail.asesoria";
-
+    public static final String ENV_MAIL_ASESORIA_CUENCA1 ="mail.asesoria.cuenca1";
+    public static final String ENV_MAIL_ASESORIA_CUENCA2 ="mail.asesoria.cuenca2";
     ///////////////////////UTILS////////////////////////////
     ////////////////////Mail>SmtpMailSender/////////////////////////
     public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
