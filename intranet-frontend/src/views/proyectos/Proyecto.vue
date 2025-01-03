@@ -1866,6 +1866,48 @@ export default {
           this.proyectoDTO.empleadosEquipo[0].fechaFin = f
           this.proyectoDTO.empleadosEquipo[0].fechaInicio = this.proyectoDTO.proyecto.fechaInicio
 
+          /*******************************************************************************************************************************
+           * Modificación: Puesta automática del estado de Garantía cuando la fecha actual ha superado a la fecha de fin del proyecto,   *
+           * o, en el caso de tener fecha de garantía, que esta sea menor que la fecha actual.                                           *
+           *******************************************************************************************************************************/
+          
+          if(this.proyectoDTO.proyecto.idEstadoProyecto != 352)
+          {
+            const today = new Date();
+            const currentDay = today.getDate();
+            let diaActual;
+            if(currentDay <= 9)
+            {
+              diaActual = '0' + currentDay;
+            }
+            else
+            {
+              diaActual = currentDay;
+            }
+            const currentMonth = today.getMonth() + 1; //Nota: enero es el mes cero.
+            let mesActual;
+            if(currentMonth >= 1 && currentMonth <= 9)
+            {
+              mesActual = '0' + currentMonth;
+            }
+            else
+            {
+              mesActual = currentMonth;
+            }
+            const currentYear = today.getFullYear();
+            const currentDate = currentYear+ '-'+mesActual+'-'+ diaActual;
+
+            if(currentDate > this.proyectoDTO.proyecto.fechaFin) //1- Caso de Fecha Actual > Fecha Fin.
+            {
+              this.proyectoDTO.proyecto.idEstadoProyecto = 352;
+            }
+            if(this.proyectoDTO.proyecto.fechaGarantia != null && //2- Caso de Fecha de Garantia < Fecha Actual.
+                    this.proyectoDTO.proyecto.fechaGarantia < currentDate)
+            {
+              this.proyectoDTO.proyecto.idEstadoProyecto = 352;
+            }
+          }
+
           this.workTeamSelected = this.proyectoDTO.empleadosEquipo
 
           // ---> Nota: para el equipo de trabajo se crea una copia de seguridad para el caso de cancelar edición, así 
