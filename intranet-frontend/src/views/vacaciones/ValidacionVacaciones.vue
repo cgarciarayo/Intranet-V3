@@ -853,25 +853,36 @@ export default {
         return ""
       }
     },
-    elementsTable(){
-      let elements = []
 
-      this.validacion.forEach(function(item){
+ /**
+ *  Calcula el total de días de los periodos de vacaciones solicitados. 
+ *  @return Devuelve una lista de objetos con los datos de los empleados y de los periodos de vacaciones han solicitado.
+ */
+ elementsTable() {
+      let elements = []
+      this.validacion.forEach(function (item) {
         let object = {empleado: item.empleado}
         let solicitudes = []
-        item.validacionesVacacionesDTOList.forEach(function(solicitud){
-          solicitud['diasTotalesConsumidos'] =
-              solicitud.solicitudesVacaciones.diasPasadoConsumidos +
-              solicitud.solicitudesVacaciones.diasPresenteConsumidos +
-              solicitud.solicitudesVacaciones.diasSobreEsfuerzoConsumidos
+        
+        item.validacionesVacacionesDTOList.forEach(function (solicitud) {
+          let diasPeriodo = 0
+          
+          for (let j = 0; j < solicitud.periodosVacaciones.length; j++) {
+            let fechaInicio = new Date(solicitud.periodosVacaciones[j].fechaInicio)
+            let fechaFin = new Date(solicitud.periodosVacaciones[j].fechaFin)
+            let diferenciaTiempo = fechaFin - fechaInicio
+            let diferenciaDias = diferenciaTiempo / (1000 * 60 * 60 * 24) + 1
+            diasPeriodo += diferenciaDias
+          }
+          solicitud['diasTotalesConsumidos'] = diasPeriodo
           solicitudes.push(solicitud)
         })
-        object['validacionesVacacionesDTOList']=solicitudes
+        object['validacionesVacacionesDTOList'] = solicitudes
         elements.push(object)
-      }
-      )
+      })
       return elements
     },
+
     elementsOverflow(){
       let elements = []
       this.solapesList.forEach(function (item){
