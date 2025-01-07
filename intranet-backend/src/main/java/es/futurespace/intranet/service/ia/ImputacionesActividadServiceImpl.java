@@ -527,7 +527,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         LocalDate fechaFestivo = c.getFechaCalendario().toLocalDate();
                         int dia = fechaFestivo.getDayOfWeek().getValue();
 
-                        if(horasDiarias == 5.0f){
+                        if(horasDiarias < 7.5f){
                             horasFestivos.set(dia-1, horasDiarias);
                         }else{
                             horasFestivos.set(dia-1, Float.parseFloat(c.getTipoJornada().getHoras().toString()));
