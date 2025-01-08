@@ -555,7 +555,7 @@
                       setSeparatorToDatePickerDays(editedItem.fechaAltaCia)
                     "
                     readonly
-
+                    :rules="[rules.validations.required]"
                     v-bind="attrs"
                     v-on="on"
                     @click:clear="editedItem.fechaAltaCia = ''"
@@ -563,7 +563,7 @@
                   <template v-slot:label>
                     <div>
                       {{ $t('lEmployeeJoiningDate') }} 
-
+                      <span class="red-text">*</span>
                     </div>
                   </template>
                   </v-text-field>
@@ -655,7 +655,7 @@
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
               <v-menu
                 class="px-4 ma-4"
-                v-model="calendarioFechaInicio"
+                v-model="calendarioFechaInicioDomicilio"
                 :close-on-content-click="false"
                 transition="scale-transition"
                 offset-y
@@ -684,8 +684,8 @@
                   </v-text-field>
                 </template>
                 <v-date-picker
-                  @input="calendarioFechaInicio = false"
-                  v-if="calendarioFechaInicio"
+                  @input="calendarioFechaInicioDomicilio = false"
+                  v-if="calendarioFechaInicioDomicilio"
                   v-model="employeeAdressTemp.fechaInicio"
                   :disabled = true
                   :max="employeeAdressTemp.fechaFin"
@@ -700,7 +700,7 @@
             <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
               <v-menu
                 class="px-4 ma-4"
-                v-model="calendarioFechaFin"
+                v-model="calendarioFechaFinDomicilio"
                 :close-on-content-click="false"
                 transition="scale-transition"
                 offset-y
@@ -725,8 +725,8 @@
                   </v-text-field>
                 </template>
                 <v-date-picker
-                  @input="calendarioFechaFin = false"
-                  v-if="calendarioFechaFin"
+                  @input="calendarioFechaFinDomicilio = false"
+                  v-if="calendarioFechaFinDomicilio"
                   v-model="employeeAdressTemp.fechaFin"
                   :disabled = true
                   :min="employeeAdressTemp.fechaInicio"

@@ -1009,10 +1009,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw new IntranetException(ErroresEnum.HOURS_PER_WEEK_NULL);
         }
 
-        /*if (fechaAltaCia == null) {
+        if (fechaAltaCia == null) {
             log.error(LogConstants.LOG_JOIN_DATE_NULL, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EMPLOYEE_JOINING_DATE_NULL);
-        }*/
+        }
 
         if (fechaBajaCia != null) {
             LocalDate fechaBaja = fechaBajaCia.toLocalDate();
