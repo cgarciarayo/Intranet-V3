@@ -230,8 +230,15 @@ export default {
 
             jornadas.forEach(function(jornada) {
                 if (tieneJornadaAplicada[0] === jornada.fechaCalendario) {
-                  suma[head.value] = jornada.tipoJornada.horas;
-                  suma["total"] = suma["total"] + jornada.tipoJornada.horas;
+                  if(horasSemanales < 40){
+                    console.log(horasSemanales)
+                    suma[head.value] = horasSemanales/5;
+                    suma["total"] = suma["total"] + horasSemanales/5;
+                  }else{
+                    suma[head.value] = jornada.tipoJornada.horas;
+                    suma["total"] = suma["total"] + jornada.tipoJornada.horas;
+                  }
+                  
                 }
             });
 
