@@ -555,7 +555,7 @@
                       setSeparatorToDatePickerDays(editedItem.fechaAltaCia)
                     "
                     readonly
-                    :rules="[rules.validations.required]"
+
                     v-bind="attrs"
                     v-on="on"
                     @click:clear="editedItem.fechaAltaCia = ''"
@@ -563,7 +563,7 @@
                   <template v-slot:label>
                     <div>
                       {{ $t('lEmployeeJoiningDate') }} 
-                      <span class="red-text">*</span>
+
                     </div>
                   </template>
                   </v-text-field>
