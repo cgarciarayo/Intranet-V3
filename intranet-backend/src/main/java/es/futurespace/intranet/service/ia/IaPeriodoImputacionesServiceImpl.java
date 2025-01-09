@@ -417,10 +417,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 .collect(Collectors.toList());
         List<Integer> idProyectos = new ArrayList<>();
         List<Integer> idImputacionesProyectos = new ArrayList<>();
-        Date newFechaInicio = null;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<Integer> idPeriodosImputacionesManager = new ArrayList<>();
-        List<Integer> idPeriodosImputacionesManagerFreeDays = new ArrayList<>();
         int validDay;
 
         if (nombreRoles.contains(EmpleadoConstants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) {
@@ -449,27 +447,14 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             validDay = getDayNumberOld(nowDate);
 
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getUid());
-
-            /**
-             * new Fecha Inicio guardará la fecha inicio nueva de las imputaciones en caso de que existan días festivos, vacaciones o días future.
-             * Esto lo que busca es actualizar la fecha de inicio en caso de que si haya habido días festivos y por tanto permita
-             *llevar al front las ias que estan permitidas validar
-             */
-            newFechaInicio = getFechaInicioByLastHolidaysOrFreeDays(fechaInicio, fechaFin);
-
             try {
-                //Revisar si en el periodo de imputación el mánager ha tenido vacaciones o ha habido dias festivos o future
-                if (newFechaInicio != null) {
-                    idPeriodosImputacionesManagerFreeDays = periodoImputacionesRepository.getIdPeriodoImputacionByFIniAndStateAndEmpleado(newFechaInicio, idEstadoImputacion, 0, idEmpleadosManager);
-                } else {
                     if (validDay > 5 || validDay < 2) {
                         //Fuera de periodo de validación
                         log.error(LogConstants.LOG_ERROR_IA_PERIOD_END,userLoggedIn);
                         throw new IntranetException(OUT_OF_TIME_VALIDATION);
                     } else {
-                        log.error(LogConstants.LOG_ERROR_IA_VALIDACION,userLoggedIn);
+                        log.info(LogConstants.LOG_ERROR_IA_VALIDACION,userLoggedIn);
                     }
-                }
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                 throw e;
@@ -477,9 +462,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
             List<Integer> idPeriodosImputacionesManagerLastWeek = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado(fechaInicio, fechaFin, idEstadoImputacion, 0, idEmpleadosManager);
             idPeriodosImputacionesManager.addAll(idPeriodosImputacionesManagerLastWeek);
-            if (!idPeriodosImputacionesManagerFreeDays.isEmpty()) {
-                idPeriodosImputacionesManager.addAll(idPeriodosImputacionesManagerFreeDays);
-            }
+
             List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputacionesManager, Collections.singletonList(0), idEstadoImputacion);
             idImputacionesProyectos.addAll(idImputacionesProyectosManager);
             idProyectos.add(0);
@@ -556,129 +539,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         return cal.get(Calendar.DAY_OF_WEEK);
     }
 
-    /**
-     * Método comprobador de si entre dos fechas ha habido días festivos o días future
-     *
-     * @param fechaInicio
-     * @param fechaFin
-     * @return
-     */
-    private AtomicInteger verifyIfLastPeriodThereWasFreeDays(Date fechaInicio, Date fechaFin) throws IntranetException {
-
-        AtomicInteger contador = new AtomicInteger();
-        List<CaCalendarios> calendariosList = new ArrayList<>();
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            calendariosList = calendarioService.getCalendarsByEmployeeAndDates(SecurityUtils.getCurrentUser().getUid(), fechaInicio, fechaFin);
-
-            if (!calendariosList.isEmpty()) {
-                calendariosList.forEach(item -> {
-                    if (item.getTipoDia() != null) {
-                        if (item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FUTURE) || item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FESTIVO)) {
-                            contador.getAndIncrement();
-                        } else {
-                            log.error(LogConstants.LOG_ERROR_NOT_FESTIVE,userLoggedIn);
-                        }
-                    } else {
-                        log.error(LogConstants.LOG_ERROR_NOT_EXIST,userLoggedIn);
-                    }
-                });
-            } else {
-                contador.set(0);
-            }
-
-        } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new RuntimeException(e);
-        }
-
-        return contador;
-    }
-
-    /**
-     * Método para meter la lógica necesaria para saber si entre el rango de fechas
-     * el empleago loggeado ha estado de vacaciones o ha habido algún dia festivo
-     *
-     * @param fechaInicio
-     * @param fechaFin
-     * @return
-     */
-    private Date getFechaInicioByLastHolidaysOrFreeDays(Date fechaInicio, Date fechaFin) throws IntranetException {
-
-        //Empleado logueado
-        Integer idCiaEmpleado = SecurityUtils.getCurrentUser().getUid();
-
-        //Variables
-        java.util.Date oneMoreWeekAgo;
-        AtomicInteger diasFestivos;
-
-        //Calendario
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.MONTH, -1);
-        java.util.Date result = cal.getTime();
-        java.sql.Date monthAgo = new Date(result.getTime());
-
-        Date today = new java.sql.Date(System.currentTimeMillis());
-        cal.setTime(today);
-        int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK) - 1;
-
-        AtomicInteger contadorDias = new AtomicInteger(0);
-
-        //Consulta a los periodos de vacaciones del último mes
-        List<VcPeriodosVacaciones> periodosVacaciones =
-                periodosVacacionesRepository.findPeriodosVacacionesByEmpleadoFrom(idCiaEmpleado, monthAgo, fechaFin, IasConstants.SOLICITUD_VACACIONES_VALIDADA);
-
-        if (!periodosVacaciones.isEmpty()) {
-            validateFechaInicioByLastHolidaysOrFreeDays(periodosVacaciones, fechaInicio, fechaFin, contadorDias);
-        }
-
-        //Una vez se tienen los días de vacaciones del periodo de validación se obtienen los días festivos o future
-        diasFestivos = verifyIfLastPeriodThereWasFreeDays(fechaInicio, fechaFin);
-        contadorDias.getAndAdd(diasFestivos.get());
-
-        /*
-        En el caso de que el día de la semana sea menor al número de días 'libres', se permitirá validar el periodo pasado
-        TODO: En el caso de que se quiera hacer con más periodos de validación. Habrá que evaluar la semana anterior también
-        y en el caso de las siguientes lineas compararlo con los días del mes.
-         */
-        if (dayOfWeek <= contadorDias.get()) {
-            //Seteo de la fecha inicio
-            cal.setTime(fechaInicio);
-
-            //Resto una semana
-            cal.add(Calendar.DAY_OF_YEAR, -7);
-
-            //Creo la nueva fecha Inicio que retornará la funcion
-            java.util.Date newFechaInicio = cal.getTime();
-            oneMoreWeekAgo = new Date(newFechaInicio.getTime());
-        } else {
-            oneMoreWeekAgo = null;
-        }
-
-        return (Date) oneMoreWeekAgo;
-    }
-
-    private void validateFechaInicioByLastHolidaysOrFreeDays(List<VcPeriodosVacaciones> periodosVacaciones, Date fechaInicio, Date fechaFin,
-                                                             AtomicInteger contadorDias) {
-        periodosVacaciones.forEach(item -> {
-            //Evaluaciones para la semana anterior
-            //Caso en el que el usuario ha estado toda la semana de vacaciones
-            if (((item.getFechaInicio().before(fechaInicio) || item.getFechaInicio().equals(fechaInicio)) &&
-                    (item.getFechaFin().after(fechaFin) || item.getFechaFin().equals(fechaFin))) ||
-                    //Caso en el que termina vacaciones en el periodo de imputacion
-                    (item.getFechaInicio().before(fechaInicio) && item.getFechaFin().before(fechaFin)) ||
-                    //Caso en el que empieza vacaciones durante el periodo de imputacion
-                    (item.getFechaInicio().after(fechaInicio) && item.getFechaInicio().before(fechaFin)) ||
-                    //Caso en el que empieza y termina vacaciones en el mismo periodo
-                    (item.getFechaInicio().after(fechaInicio) && item.getFechaFin().before(fechaFin)) ||
-                    //Caso en el que iniciase las vacaciones la semana del periodo
-                    (item.getFechaInicio().equals(fechaInicio) && item.getFechaFin().before(fechaFin))
-            ) {
-                contadorDias.addAndGet(diffDays(item.getFechaInicio(), item.getFechaFin()) + 1);
-            }
-        });
-    }
     /**
      * Función para calcular la diferencia de días entre dos fechas
      *
