@@ -3,6 +3,8 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
 import es.futurespace.intranet.exception.IntranetException;
 
+import java.util.List;
+
 public interface UbicacionesService {
 
     /**
@@ -13,5 +15,6 @@ public interface UbicacionesService {
      */
     UbicacionesDTO getUbicaciones() throws IntranetException;
 
+    List<String> getPaisAndProvincia(Integer idPais, Integer idProvincia);
 
 }

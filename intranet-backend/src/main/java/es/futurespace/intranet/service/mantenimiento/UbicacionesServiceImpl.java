@@ -12,6 +12,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -57,4 +58,11 @@ public class UbicacionesServiceImpl implements UbicacionesService {
         }
     }
 
+    @Override
+    public List<String> getPaisAndProvincia(Integer idPais, Integer idProvincia) {
+        return new ArrayList<>(){{
+            add(paisRepository.getNombrePaisByIdPais(idPais));
+            add(provinciaRepository.getNombreProvinciaByIdProvincia(idProvincia));
+        }};
+    }
 }

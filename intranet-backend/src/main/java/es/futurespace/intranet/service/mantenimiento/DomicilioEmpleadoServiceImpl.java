@@ -1,10 +1,13 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.dto.mantenimiento.DomicilioEmpleadoEmailDTO;
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
+import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
 import es.futurespace.intranet.service.email.EmailService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -23,11 +26,17 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
 
     private final EmpleadosRepository empleadosRepository;
 
+    private final PaisRepository paisRepository;
 
-    public DomicilioEmpleadoServiceImpl(DomiciliosEmpleadoRepository domiciliosEmpleadoRepository, EmailService emailService, EmpleadosRepository empleadosRepository) {
+    private final ProvinciaRepository provinciaRepository;
+
+
+    public DomicilioEmpleadoServiceImpl(DomiciliosEmpleadoRepository domiciliosEmpleadoRepository, EmailService emailService, EmpleadosRepository empleadosRepository,PaisRepository paisRepository,ProvinciaRepository provinciaRepository) {
         this.domiciliosEmpleadoRepository = domiciliosEmpleadoRepository;
         this.emailService = emailService;
         this.empleadosRepository = empleadosRepository;
+        this.paisRepository = paisRepository;
+        this.provinciaRepository=provinciaRepository;
     }
 
     /**
@@ -70,13 +79,19 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
         domiciliosEmpleadoRepository.save(updatedAdress);
 
         try {
+            DomicilioEmpleadoEmailDTO direccionCompleta = new DomicilioEmpleadoEmailDTO();
+            direccionCompleta.setDireccion(updatedAdress.getDireccion());
+            direccionCompleta.setCodigoPostal(updatedAdress.getCodigoPostal());
+            direccionCompleta.setLocalidad(updatedAdress.getLocalidad());
+            direccionCompleta.setProvincia(provinciaRepository.getNombreProvinciaByIdProvincia(updatedAdress.getIdProvincia()));
+            direccionCompleta.setPais(paisRepository.getNombrePaisByIdPais(updatedAdress.getIdPais()));
             if(updatedAdress.getIdTipoDomicilio() == 1){
                 EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
-                emailService.emailAvisoCambioDomicilioHabitual(String.valueOf(userUidCia), emp,updatedAdress.getDireccion());
+                emailService.emailAvisoCambioDomicilioHabitual(String.valueOf(userUidCia), emp,direccionCompleta);
             }
             else{
                 EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
-                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,updatedAdress.getDireccion());
+                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,direccionCompleta);
             }
 
         } catch (MessagingException e) {
@@ -101,12 +116,18 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
         domiciliosEmpleadoRepository.save(domicilio);
 
         try {
+            DomicilioEmpleadoEmailDTO direccionCompleta = new DomicilioEmpleadoEmailDTO();
+            direccionCompleta.setDireccion(domicilio.getDireccion());
+            direccionCompleta.setCodigoPostal(domicilio.getCodigoPostal());
+            direccionCompleta.setLocalidad(domicilio.getLocalidad());
+            direccionCompleta.setProvincia(provinciaRepository.getNombreProvinciaByIdProvincia(domicilio.getIdProvincia()));
+            direccionCompleta.setPais(paisRepository.getNombrePaisByIdPais(domicilio.getIdPais()));
             EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
             if(domicilio.getIdTipoDomicilio() == 1){
-                emailService.emailAvisoCambioDomicilioHabitual(String.valueOf(userUidCia), emp,domicilio.getDireccion());
+                emailService.emailAvisoCambioDomicilioHabitual(String.valueOf(userUidCia), emp,direccionCompleta);
             }
             else{
-                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,domicilio.getDireccion());
+                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,direccionCompleta);
             }
         } catch (MessagingException e) {
             throw new RuntimeException(e);

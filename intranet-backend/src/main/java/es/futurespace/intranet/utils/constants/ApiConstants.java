@@ -1231,6 +1231,10 @@ public class ApiConstants {
      */
     public static final String UBICACIONESCONTROLLER_OBTENERUBICACIONES_PATH = PATH + "ubicaciones";
 
+    /**
+     * The constant UBICACIONESCONTROLLER_OBTENERPAISYPROVINCIA_PATH.
+     */
+    public static final String UBICACIONESCONTROLLER_OBTENERPAISYPROVINCIA_PATH = PATH + "getPaisAndProvincia";
     /////////////////////////////TIPOS PROYECTO CONTROLLER///////////////////////////////
     /**
      * The constant TIPOSPROYECTOCONTROLLER_PATH.

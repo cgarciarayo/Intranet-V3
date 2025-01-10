@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.email;
 
+import es.futurespace.intranet.dto.mantenimiento.DomicilioEmpleadoEmailDTO;
 import es.futurespace.intranet.email.templates.MailBean;
 import es.futurespace.intranet.email.templates.MailTemplateLoader;
 import es.futurespace.intranet.email.templates.tags.*;
@@ -496,10 +497,10 @@ public class EmailService {
             to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA_CUENCA1), env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA_CUENCA2), emp.getEmail());
         }
         else {
-            to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), emp.getEmail());
+            to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH),env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA), emp.getEmail());
         }
         log.debug(LogConstants.LOG_MAIL_BANK_ACCOUNT_CHANGED, trId, to.get(0));
-        enviarCorreo(to, null, null, trId, new TagSolicitudCambioCuentaBancaria(empleado));
+        enviarCorreo(to, null, null, trId, new TagSolicitudCambioCuentaBancaria(empleado,emp.getCuentaBancaria()));
     }
 
     /**
@@ -944,7 +945,7 @@ public class EmailService {
                 new TagIAValidadaEditadaEmpRRHH(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
     }
 
-    public void emailAvisoCambioDomicilioHabitual(String trId, EmEmpleados emp, String direccion) throws MessagingException {
+    public void emailAvisoCambioDomicilioHabitual(String trId, EmEmpleados emp, DomicilioEmpleadoEmailDTO direccion) throws MessagingException {
         List<String> to;
         if(emp.getIdOficina()==2){
             to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA_CUENCA1),env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA_CUENCA2), emp.getEmail());
@@ -956,7 +957,7 @@ public class EmailService {
         enviarCorreo(to, null, null, trId,
                 new TagSolicitudCambioDomicilio(emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido(),direccion));
     }
-    public void emailAvisoCambioDomicilioProvisional(String trId, EmEmpleados emp, String direccion) throws MessagingException {
+    public void emailAvisoCambioDomicilioProvisional(String trId, EmEmpleados emp, DomicilioEmpleadoEmailDTO direccion) throws MessagingException {
         List<String> to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_RESICENSE_UPDATE, trId, to);
         enviarCorreo(to, null, null, trId,
