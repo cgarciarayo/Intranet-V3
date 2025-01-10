@@ -640,6 +640,54 @@
               <v-text-field
                 outlined
                 class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressNormal.localidad"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lEmployeeNormalAdressCity') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressNormal.pais"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lEmployeeNormalAdressCountry') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressNormal.codigoPostal"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lEmployeeNormalAdressCP') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
                 append-icon="mdi-map-marker-radius-outline"
                 :disabled = true
                 v-model.trim="employeeAdressTemp.direccion"
@@ -648,6 +696,54 @@
               <template v-slot:label>
                 <div>
                   {{ $t('lEmployeeTempAdress') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressTemp.localidad"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lEmployeeNormalAdressCity') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressTemp.pais"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lEmployeeNormalAdressCountry') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressTemp.codigoPostal"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lEmployeeNormalAdressCP') }}
                 </div>
               </template>
             </v-text-field>

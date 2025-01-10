@@ -73,6 +73,11 @@ public enum MailTags {
 
     SHOW_ACTIONS("%SHOW_ACTIONS%"),
     DIRECCION("%DIRECCION%"),
+    CP("%CP%"),
+    PROVINCIA("%PROVINCIA%"),
+    LOCALIDAD("%LOCALIDAD%"),
+    PAIS("%PAIS%"),
+    CUENTABANCARIA("%CUENTABANCARIA%")
     ;
 
     private final String value;

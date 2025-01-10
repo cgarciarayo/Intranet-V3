@@ -1,14 +1,19 @@
 package es.futurespace.intranet.email.templates.tags;
 
+import es.futurespace.intranet.dto.mantenimiento.DomicilioEmpleadoEmailDTO;
 import es.futurespace.intranet.email.templates.MailTags;
 import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 
 public class TagSolicitudCambioDomicilio extends MailTagBuilder {
     private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.SOLICITUD_CAMBIO_DOMICILIO_HABITUAL;
 
-    public TagSolicitudCambioDomicilio(String empleado,String direccion) {
+    public TagSolicitudCambioDomicilio(String empleado, DomicilioEmpleadoEmailDTO direccion) {
         super(HTML_FILE_ENUM);
         tags.put(MailTags.EMPLEADO.getValue(), empleado);
-        tags.put(MailTags.DIRECCION.getValue(), direccion);
+        tags.put(MailTags.DIRECCION.getValue(), direccion.getDireccion());
+        tags.put(MailTags.CP.getValue(), direccion.getCodigoPostal());
+        tags.put(MailTags.LOCALIDAD.getValue(), direccion.getProvincia());
+        tags.put(MailTags.PROVINCIA.getValue(), direccion.getProvincia());
+        tags.put(MailTags.PAIS.getValue(), direccion.getPais());
     }
 }

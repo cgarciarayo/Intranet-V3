@@ -515,12 +515,15 @@ export default {
   methods: {
     cambiarFormatoFecha(fecha) {
       // Divide la fecha en partes (Año, Mes, Día)
-      let partes = fecha.split("-");
+      if(fecha != null){
+        let partes = fecha.split("-");
       
       // Reorganiza las partes en el formato DD-MM-AAAA
       let nuevaFecha = `${partes[2]}-${partes[1]}-${partes[0]}`;
       
       return nuevaFecha;
+      }
+      
     },
 
     getPais(idPais) {

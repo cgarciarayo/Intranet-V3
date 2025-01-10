@@ -8,12 +8,15 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+
+import java.util.List;
 
 @Controller
 @RequestMapping(ApiConstants.API_PATH)
@@ -50,5 +53,17 @@ public class UbicacionesController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+    }
+
+    /**
+     * GET  /getPaisAndProvincia: Devuelve una lista con el nombre del pais y provincia.
+     *
+     * @return - ResponseEntity con status 201 (Created) y body con DTO de paises y provincias,
+     */
+    @GetMapping(value = ApiConstants.UBICACIONESCONTROLLER_OBTENERPAISYPROVINCIA_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<String>> getPaisAndProvincia(Integer idPais, Integer idProvincia){
+        List<String> paisAndProvincia = ubicacionesService.getPaisAndProvincia(idPais,idProvincia);
+        return new ResponseEntity<>(paisAndProvincia, HttpStatus.OK);
     }
 }

@@ -33,6 +33,7 @@
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
+import { ubicacionesService } from '@/services/mantenimiento/ubicaciones.service'
 import { puestosService } from '@/services/mantenimiento/puestos.service'
 import { oficinasService } from '@/services/oficinas/oficinas.service'
 import {solicitudCambioDomicilio} from "@/services/solicitudes/solicitudCambioDomicilio";
@@ -99,6 +100,8 @@ export default {
       editedItem: {},
       employeeAdressTemp:{},
       employeeAdressNormal:{},
+      employeeAdressTempWithCountry:{},
+      employeeAdressNormalWithCountry:{},
       employees: [],
       isEditable: true,
       encryptedActualBankAccount: '',
@@ -366,28 +369,42 @@ export default {
       this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem;
       this.$refs.componenteDialogo.editedIndex = this.editedIndex;
+
       solicitudCambioDomicilio.retrieveDomicilioHabitual(this.editedItem.idCiaEmpleado, userLogged).then((response) => {
           this.employeeAdressNormal = response.data
+          ubicacionesService.getPaisAndProvincia(response.data.idPais,response.data.idProvincia).then((response) => {
+          this.employeeAdressNormal.pais = response.data[0]
+          this.employeeAdressNormal.localidad = this.employeeAdressNormal.localidad + " (" + response.data[1] + ")"
       })
       .catch((error) => {
               console.log(error)
             })
-      console.log(this.employeeAdressNormal)
+      })
+      .catch((error) => {
+              console.log(error)
+            })
       solicitudCambioDomicilio.retrieveDomicilioProvisional(this.editedItem.idCiaEmpleado, userLogged).then((response) => {
           this.employeeAdressTemp = response.data
-          this.$refs.componenteDialogo.employeeAdressNormal = this.employeeAdressNormal
-      this.$refs.componenteDialogo.employeeAdressTemp = this.employeeAdressTemp
-          this.dialog = true;
+          ubicacionesService.getPaisAndProvincia(response.data.idPais,response.data.idProvincia).then((response) => {
+        this.employeeAdressTemp.pais = response.data[0]
+        this.employeeAdressTemp.localidad = this.employeeAdressTemp.localidad + " (" + response.data[1] + ")"
+        this.$refs.componenteDialogo.employeeAdressNormal = this.employeeAdressNormal
+        this.$refs.componenteDialogo.employeeAdressTemp = this.employeeAdressTemp
       })
       .catch((error) => {
               console.log(error)
             })
-      console.log(this.employeeAdressTemp)
+      })
+      .catch((error) => {
+              console.log(error)
+            })
+
       
       //this.dialog = true;
       this.revisarCPDAlmacenDesactivado();
       this.getActualAccount(item.idCiaEmpleado);
       this.$refs.componenteDialogo.idCiaEditable = false;
+      this.dialog = true;
     },
 
 
