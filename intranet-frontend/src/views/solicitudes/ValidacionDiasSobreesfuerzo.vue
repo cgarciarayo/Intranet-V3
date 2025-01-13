@@ -170,6 +170,13 @@ export default {
           class: "headerTableColor",
         },
         {
+          text: this.$t("lDateRequest"),
+          value: "fechaAlta",
+          align: "left",
+          sortable: true,
+          class: "headerTableColor",
+        },
+        {
           text: this.$t("tValidate"),
           value: "validarSobreesfuerzo",
           align: "left",
@@ -217,6 +224,13 @@ export default {
         {
           text: this.$t("hJustification"),
           value: "justificacion",
+          align: "left",
+          sortable: true,
+          class: "headerTableColor",
+        },
+        {
+          text: this.$t("lDateRequest"),
+          value: "fechaAlta",
           align: "left",
           sortable: true,
           class: "headerTableColor",

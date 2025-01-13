@@ -1028,10 +1028,15 @@
         </template>
         <!--  Pendiente de ordenar  -->
         <!--Validacion Sobreesfuerzo-->
+
+        <template #[`item.fechaAlta`]="{ item }">
+          {{ formatDateFechaSolicitud(item.fechaAlta) }}
+        </template>
+        
         <template #[`item.justificacion`]="{ item }">
           <tooltip-tabla
             :tooltipText="item.justificacion"
-            textMaxLength="25"
+            textMaxLength="10"
           ></tooltip-tabla>
         </template>
 
@@ -2344,6 +2349,53 @@ export default {
           break;
       }
       fecha = day + " de " + month + " " + year;
+      return fecha;
+    },
+    formatDateFechaSolicitud(date) {
+      let fecha = new Date(date);
+      let numMonth = fecha.getMonth();
+      let year = fecha.getFullYear();
+      let month = null;
+      let day = fecha.getDate();
+      switch (numMonth) {
+        case 0:
+          month = ".01.";
+          break;
+        case 1:
+          month = ".02.";
+          break;
+        case 2:
+          month = ".03.";
+          break;
+        case 3:
+          month = ".04.";
+          break;
+        case 4:
+          month = ".05.";
+          break;
+        case 5:
+          month = ".06.";
+          break;
+        case 6:
+          month = ".07.";
+          break;
+        case 7:
+          month = ".08.";
+          break;
+        case 8:
+          month = ".09.";
+          break;
+        case 9:
+          month = ".10.";
+          break;
+        case 10:
+          month = ".11.";
+          break;
+        case 11:
+          month = ".12.";
+          break;
+      }
+      fecha = day + month + year;
       return fecha;
     },
     calculateDays(item) {
