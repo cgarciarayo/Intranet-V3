@@ -1608,6 +1608,7 @@ export default {
 
     proveProgressDegree(ejecuciones) {
       let sumGradoAvance = 0;
+      let sumGradoAvanceRed = 0;
       let listaEjecuciones = [];
 
       //Eliminar duplicados de ejecuciones por mes, se utiliza un Set o un objeto para almacenar solo un valor único por mes y tipo.
@@ -1645,8 +1646,8 @@ export default {
           }
         }
       }*/
-
-      return sumGradoAvance === 100
+      sumGradoAvanceRed = Math.round(sumGradoAvance) //Se realiza el redondeo para que aproxime a 100 % y no se muestre el error al sumar. 
+      return sumGradoAvanceRed === 100
     },
     deshabilitarPaginacion(pageCount) {
       return pageCount !== 1
@@ -1740,7 +1741,7 @@ export default {
         3: [4, 6, 7],     // PROPUESTA -> ACUERDO, PEDIDO, CIERRE
         4: [6, 5],        // ACUERDO -> PEDIDO, PERDIDA
         6: [352, 351],    // PEDIDO -> GARANTIA, FINALIZADO
-        352: [351]        // GARANTIA -> FINALIZADO
+        352: [3, 4, 6, 351]        // GARANTIA -> FINALIZADO
       };
 
       //Verificar si el usuario es Administración y/o RRHH solo
@@ -1863,8 +1864,13 @@ export default {
               f = this.proyectoDTO.proyecto.fechaGarantia
           }
 
-          this.proyectoDTO.empleadosEquipo[0].fechaFin = f
-          this.proyectoDTO.empleadosEquipo[0].fechaInicio = this.proyectoDTO.proyecto.fechaInicio
+          //Si no hay RT, no es necesario asignar las fechas para dicho RT en el Equipo de Trabajo. Así... 
+          //...se evita el error con el Proyecto Padre que no muestra su valor en el combo.
+          if(this.proyectoDTO.empleadosEquipo[0] != null)
+          {
+            this.proyectoDTO.empleadosEquipo[0].fechaFin = f
+            this.proyectoDTO.empleadosEquipo[0].fechaInicio = this.proyectoDTO.proyecto.fechaInicio
+          }
 
           /*******************************************************************************************************************************
            * Modificación: Puesta automática del estado de Garantía cuando la fecha actual ha superado a la fecha de fin del proyecto,   *
