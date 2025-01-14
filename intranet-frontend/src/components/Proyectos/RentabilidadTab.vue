@@ -25,7 +25,7 @@
               class="boldCell"
               v-model="estadosRentabilidadInit.valorOferta"
               outlined
-              :disabled="proyecto.proyecto.idEstadoProyecto == 6 && !userRoles.includes('ROLE_ADMIN')"
+              :disabled="proyecto.proyecto.idEstadoProyecto != 3 && !userRoles.includes('ROLE_ADMIN')"
               :label="$t('lOfferValue')"
               :readonly="!['ROLE_ADMIN', 'ROLE_JEFE_PROYECTO', 'ROLE_RESP_COMERCIAL', 'ROLE_DIRECTOR'].some(role => userRoles.includes(role))"
               @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
@@ -46,8 +46,10 @@
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
               :readonly="!userRoles.includes('ROLE_ADMIN')"
-              :disabled = "this.proyecto.proyecto.idEstadoProyecto === 4"
+              :disabled = "this.proyecto.proyecto.idEstadoProyecto != 3"
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
+              filled
+              flat
           />
         </v-col>
 
@@ -1195,7 +1197,9 @@ export default {
               this.estadosRentabilidadInit.rentabilidadActualFinal =
                 this.estadoRentabilidad.rentabilidadActualFinal;
               this.estadosRentabilidadInit.rentabilidadFechaFin =
-                this.estadoRentabilidad.rentabilidadFechaFin;
+                this.estadoRentabilidad.rentabilidadActualFinal;
+              this.estadosRentabilidadInit.rentabilidadFechaFinGarantia = 
+                this.estadoRentabilidad.rentabilidadFechaFin
 
               this.progressValue = 90;
 
