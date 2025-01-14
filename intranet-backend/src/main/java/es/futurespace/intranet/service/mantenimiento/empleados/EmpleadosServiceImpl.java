@@ -460,12 +460,24 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             // Obtener datos de procedencia
             String procedenciaNombre = getProcedenciaNombre(empleado.getIdOficina());
-
+            /***************************************************************************
+             * Modificación: la fecha fin del empleado en todos los equipos de trabajo *
+             * se reseteaba a null porque  se estaba asignando la fecha de baja,       *
+             * que en caso de ser null, hacía también null a la fecha fin.             *
+             * Esto sucedía tanto al modificar como al no modificar campos             *
+             * en el formulario del empleado.                                          *
+             ***************************************************************************/
             List<PrEquiposTrabajo> equiposTrabajo = equiposTrabajoRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
             for(PrEquiposTrabajo e: equiposTrabajo){
-                e.setFechaFin(empleado.getFechaBajaCia());
+                //NOTA:
+                //Si la fecha de baja no es null, y es anterior a la fecha de fin, que la edite. En el resto de casos, no,
+                //porque no queremos que la fecha de fin del equipo de trabajo se actualice a la fecha de baja, debe
+                //mantenerse la que estuviera puesta como fecha fin.
+                if((empleado.getFechaBajaCia() != null) && (empleado.getFechaBajaCia().before(e.getFechaFin())))
+                {
+                    e.setFechaFin(empleado.getFechaBajaCia());
+                }
             }
-
             // Actualizar datos principales del empleado
             updateEmployeeMainData(empleado, userUidCia);
 
@@ -548,14 +560,26 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         if (tarjetaExistente == null && (empleado.getTarjeta() == null || empleado.getTarjeta().trim().isEmpty())) {
             AcTarjetas nuevaTarjeta = getAcTarjetas(empleado, empleado.getIdCiaEmpleado(), procedenciaNombre, userUidCia);
-            gestionTarjetasRepository.save(nuevaTarjeta);
+
+            /**************************************************************************************************************
+             * Modificación: se comprueba que la tarjeta no sea null, de ser así, no se hará el guardado y así se         *
+             * evita el error genérico que se estaba mostrando al intentar guardar el formulario de edición del empleado. *
+             **************************************************************************************************************/
+
+            if(nuevaTarjeta.getTarjeta() != null)
+            {
+                gestionTarjetasRepository.save(nuevaTarjeta);
+            }
         } else {
-            assert tarjetaExistente != null;
-            tarjetaExistente.setTarjeta(empleado.getTarjeta());
-            tarjetaExistente.setProcedencia(procedenciaNombre);
-            tarjetaExistente.setAccesoCPD(empleado.isAccesoCPD());
-            tarjetaExistente.setAccesoAlmacen(empleado.isAccesoAlmacen());
-            gestionTarjetasRepository.save(tarjetaExistente);
+            AcTarjetas tarjetaEditada = new AcTarjetas();
+            tarjetaEditada.setTarjeta(empleado.getTarjeta());
+            tarjetaEditada.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            tarjetaEditada.setTipoTarjeta(1);
+            tarjetaEditada.setProcedencia(procedenciaNombre);
+            tarjetaEditada.setAccesoCPD(empleado.isAccesoCPD());
+            tarjetaEditada.setAccesoAlmacen(empleado.isAccesoAlmacen());
+            tarjetaEditada.setIdCiaUsuarioAlta(userUidCia);
+            gestionTarjetasRepository.save(tarjetaEditada);
 
             try {
                 // Intentar sincronizar con Raspberry Pi
