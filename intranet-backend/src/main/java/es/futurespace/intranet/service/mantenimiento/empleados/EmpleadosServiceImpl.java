@@ -460,12 +460,24 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             // Obtener datos de procedencia
             String procedenciaNombre = getProcedenciaNombre(empleado.getIdOficina());
-
+            /***************************************************************************
+             * Modificación: la fecha fin del empleado en todos los equipos de trabajo *
+             * se reseteaba a null porque  se estaba asignando la fecha de baja,       *
+             * que en caso de ser null, hacía también null a la fecha fin.             *
+             * Esto sucedía tanto al modificar como al no modificar campos             *
+             * en el formulario del empleado.                                          *
+             ***************************************************************************/
             List<PrEquiposTrabajo> equiposTrabajo = equiposTrabajoRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
             for(PrEquiposTrabajo e: equiposTrabajo){
-                e.setFechaFin(empleado.getFechaBajaCia());
+                //NOTA:
+                //Si la fecha de baja no es null, y es anterior a la fecha de fin, que la edite. En el resto de casos, no,
+                //porque no queremos que la fecha de fin del equipo de trabajo se actualice a la fecha de baja, debe
+                //mantenerse la que estuviera puesta como fecha fin.
+                if((empleado.getFechaBajaCia() != null) && (empleado.getFechaBajaCia().before(e.getFechaFin())))
+                {
+                    e.setFechaFin(empleado.getFechaBajaCia());
+                }
             }
-
             // Actualizar datos principales del empleado
             updateEmployeeMainData(empleado, userUidCia);
 
