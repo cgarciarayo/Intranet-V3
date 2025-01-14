@@ -560,14 +560,26 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         if (tarjetaExistente == null && (empleado.getTarjeta() == null || empleado.getTarjeta().trim().isEmpty())) {
             AcTarjetas nuevaTarjeta = getAcTarjetas(empleado, empleado.getIdCiaEmpleado(), procedenciaNombre, userUidCia);
-            gestionTarjetasRepository.save(nuevaTarjeta);
+
+            /**************************************************************************************************************
+             * Modificación: se comprueba que la tarjeta no sea null, de ser así, no se hará el guardado y así se         *
+             * evita el error genérico que se estaba mostrando al intentar guardar el formulario de edición del empleado. *
+             **************************************************************************************************************/
+
+            if(nuevaTarjeta.getTarjeta() != null)
+            {
+                gestionTarjetasRepository.save(nuevaTarjeta);
+            }
         } else {
-            assert tarjetaExistente != null;
-            tarjetaExistente.setTarjeta(empleado.getTarjeta());
-            tarjetaExistente.setProcedencia(procedenciaNombre);
-            tarjetaExistente.setAccesoCPD(empleado.isAccesoCPD());
-            tarjetaExistente.setAccesoAlmacen(empleado.isAccesoAlmacen());
-            gestionTarjetasRepository.save(tarjetaExistente);
+            AcTarjetas tarjetaEditada = new AcTarjetas();
+            tarjetaEditada.setTarjeta(empleado.getTarjeta());
+            tarjetaEditada.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            tarjetaEditada.setTipoTarjeta(1);
+            tarjetaEditada.setProcedencia(procedenciaNombre);
+            tarjetaEditada.setAccesoCPD(empleado.isAccesoCPD());
+            tarjetaEditada.setAccesoAlmacen(empleado.isAccesoAlmacen());
+            tarjetaEditada.setIdCiaUsuarioAlta(userUidCia);
+            gestionTarjetasRepository.save(tarjetaEditada);
 
             try {
                 // Intentar sincronizar con Raspberry Pi
