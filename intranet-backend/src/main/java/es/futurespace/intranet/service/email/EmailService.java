@@ -736,10 +736,19 @@ public class EmailService {
         enviarCorreo(to, toManager, null, trId, new TagEmpleadoAsignacionManager(man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
 
     }
-    public void avisoVacacionesNoCaducan(String trId, EmEmpleados emp, EmEmpleados man) throws MessagingException {
-        List<String> to = Collections.singletonList(emp.getEmail());
 
-        List<String> carbonCopy = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), man.getEmail());
+    /**
+     * El objetivo de este método es enviar un correo electrónico para notificar que las vacaciones de un empleado no
+     * caducan. Se construye y envía el correo electrónico con una plantilla que incluye información del empleado.
+     * @param trId El ID de transacción para el seguimiento
+     * @param emp Representa al empleado al que se notifica.
+     * @param man Representa al mánager del empleado que recibe una copia del correo.
+     **/
+    public void avisoVacacionesNoCaducan(String trId, EmEmpleados emp, EmEmpleados man) throws MessagingException {
+        // Lista de destinatarios principales.
+        List<String> to = Collections.singletonList(emp.getEmail());
+        // Lista de destinatarios en copia.
+        List<String> carbonCopy = Collections.singletonList(man.getEmail());
 
         log.debug(LogConstants.LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to, carbonCopy);
         enviarCorreo(to, carbonCopy, null, trId, new TagEmpleadoManagerVacacionesNoCaducan(emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
