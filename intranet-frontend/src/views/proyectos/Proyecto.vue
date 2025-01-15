@@ -198,6 +198,12 @@
                         </template>
                       </v-autocomplete>
                     </v-col>
+                    <v-col cols="12" md="3">
+                      <v-checkbox v-model="enabledFechaGarantia" :label="$t('Tiene Garantía')" @change="toggleFilterCheckbox"
+                        :disabled="((flagFinalMonth && !filterFinalMonth) || (flagFinalDate && !filterFinalDate))"
+                        class="pt-0 mt-0 ml-0">
+                      </v-checkbox>
+                    </v-col>
                   </v-row>
                   <v-row>
                     <!--id padre-->
@@ -272,6 +278,7 @@
                             :label="$t('lWarrantyDate')" persistent-hint append-icon="mdi-calendar-month-outline"
                             @click:append="on.click" readonly clearable v-bind="attrs" v-on="on"
                             :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ? [rules.val.required] : []"
+                            :disabled="!enabledFechaGarantia"
                             @click:clear="clearFechaGarantia"></v-text-field>
                         </template>
                         <v-date-picker v-model="proyectoDTO.proyecto.fechaGarantia" locale="es-ES"
@@ -947,6 +954,7 @@ export default {
   },
   data() {
     return {
+      enabledFechaGarantia: false,
       estadoAnterior: '',
       accedePrimeraVez: true,
       seHaGuardado: false,

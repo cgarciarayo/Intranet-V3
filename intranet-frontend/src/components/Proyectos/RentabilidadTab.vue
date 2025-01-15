@@ -949,11 +949,13 @@ export default {
           );
 
           //Se guarda la fecha inicio y la fecha de garantía
+
+          /******************************************************************************************
+           * Modificación: si el proyecto no tiene fecha de garantía, no será obligatorio añadirla. *
+           ******************************************************************************************/
+
           if (this.moreBudget.fechaFin != null) {
             const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin);
-            const fechaGarantiaInicial = new Date(
-              this.proyecto.proyecto.fechaGarantia
-            );
 
             /****************************************************************************************
              * Modificación: al intentar modificar la fecha de fin cuando se añade presupuesto en   *
@@ -965,42 +967,75 @@ export default {
              * el presupuesto para conservar dicha diferencia.                                      *
              ****************************************************************************************/
 
-            const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial;
-            let fechaProyectoActualizada = '';
-
-            for(let i=0; i<this.proyecto.empleadosEquipo.length; i++)
+            if(this.proyecto.proyecto.fechaGarantia != null)
             {
-              let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
-              let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
+              const fechaGarantiaInicial = new Date(this.proyecto.proyecto.fechaGarantia);            
 
-              if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
-              {
-                fechaProyectoActualizada = fechaEquipo;
-              }     
-              else if(this.moreBudget.fechaFin > fechaEquipo) //...en caso contrario se cogerá la propia fecha del presupuesto.
-              {
-                fechaProyectoActualizada = this.moreBudget.fechaFin
-              }     
-            }
+              const diferenciaDiasMs = fechaGarantiaInicial - fechaFinInicial;
+              let fechaProyectoActualizada = '';
 
-            if(fechaProyectoActualizada != '') //Si la fecha del presupuesto no es anterior a la fecha fin que tuviera algun empleado,
-            {                                 //se coge la del presupuesto.
-              this.proyecto.proyecto.fechaFin = fechaProyectoActualizada
+              for(let i=0; i<this.proyecto.empleadosEquipo.length; i++)
+              {
+                let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
+                let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
+
+                if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
+                {
+                  fechaProyectoActualizada = fechaEquipo;
+                }     
+                else if(this.moreBudget.fechaFin > fechaEquipo) //...en caso contrario se cogerá la propia fecha del presupuesto.
+                {
+                  fechaProyectoActualizada = this.moreBudget.fechaFin
+                }     
+              }
+
+              if(fechaProyectoActualizada != '') //Si la fecha del presupuesto no es anterior a la fecha fin que tuviera algun empleado,
+              {                                 //se coge la del presupuesto.
+                this.proyecto.proyecto.fechaFin = fechaProyectoActualizada
+              }
+              else
+              {
+                this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+              }
+
+              const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin);
+              const fechaGarantiaActualizada = new Date(
+                fechaFinFinal.getTime() + diferenciaDiasMs //Se suma la diferencia de días para la fecha de garantía.
+              );
+
+              let fechaGarantiaActualizadaProyecto = fechaGarantiaActualizada.toISOString();
+              let fGAP = fechaGarantiaActualizadaProyecto.split('T'); //Se coge solo la parte de la cadena correspondiente a la fecha
+                                                                    //para mostrarla en el combo.
+              this.proyecto.proyecto.fechaGarantia = fGAP[0]
             }
-            else
+            else //Si no tiene fecha de garantía, se hará lo mismo pero sin actualizar dicha fecha porque no existe.
             {
-              this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+              let fechaProyectoActualizada = '';
+
+              for(let i=0; i<this.proyecto.empleadosEquipo.length; i++)
+              {
+                let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
+                let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
+
+                if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
+                {
+                  fechaProyectoActualizada = fechaEquipo;
+                }     
+                else if(this.moreBudget.fechaFin > fechaEquipo) //...en caso contrario se cogerá la propia fecha del presupuesto.
+                {
+                  fechaProyectoActualizada = this.moreBudget.fechaFin
+                }     
+              }
+
+              if(fechaProyectoActualizada != '') //Si la fecha del presupuesto no es anterior a la fecha fin que tuviera algun empleado,
+              {                                 //se coge la del presupuesto.
+                this.proyecto.proyecto.fechaFin = fechaProyectoActualizada
+              }
+              else
+              {
+                this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+              } 
             }
-
-            const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin);
-            const fechaGarantiaActualizada = new Date(
-              fechaFinFinal.getTime() + diferenciaDiasMs //Se suma la diferencia de días para la fecha de garantía.
-            );
-
-            let fechaGarantiaActualizadaProyecto = fechaGarantiaActualizada.toISOString();
-            let fGAP = fechaGarantiaActualizadaProyecto.split('T'); //Se coge solo la parte de la cadena correspondiente a la fecha
-                                                                   //para mostrarla en el combo.
-             this.proyecto.proyecto.fechaGarantia = fGAP[0]
           }
 
           this.gestionAvisos(
