@@ -32,6 +32,7 @@ import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 import java.sql.Date;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * REST controller for managing VC_SOLICITUDES_VACACIONES.
@@ -68,14 +69,17 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el CalendarioDTO
      */
-    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCALENDARIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCALENDARIO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<Date, String>>> getVacationCalendar(@Param("year") Integer year,
                                                                         @Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                                        @RequestParam Integer userLogged) throws IntranetException {
+                                                                        @RequestParam Integer userLogged)
+            throws IntranetException {
+
         String userLogin;
         Integer userIdOffice;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        if (!userUidCia.equals(userLogged)){
+        if (!userUidCia.equals(userLogged)) {
             throw new IntranetException("Acceso no autorizado");
         }
         if (idCiaEmpleado == -1) {
@@ -89,30 +93,54 @@ public class VacacionesController {
         }
 
         try {
-            log.info(LogConstants.LOG_GET_CALENDARIOVACACIONES, userLogin, RequestMethod.GET,year,idCiaEmpleado);
+            log.info(LogConstants.LOG_GET_CALENDARIOVACACIONES, userLogin, RequestMethod.GET, year, idCiaEmpleado);
 
+            // Obtenemos los registros de calendario y los datos de vacaciones
             List<CaCalendarios> calendario = calendarioService.getCalendarByIdOfficeAndYear(userIdOffice, year);
-            CaCalendariosVacaciones datosVacaciones = calendarioService.getVacationDataByIdOfficeAndYear(userIdOffice,
-                    year);
+            CaCalendariosVacaciones datosVacaciones =
+                    calendarioService.getVacationDataByIdOfficeAndYear(userIdOffice, year);
 
-            List<Pair<Date, String>> result = new ArrayList<>();
+            // Map para priorizar los días
+            Map<Date, String> prioritizedDays = new HashMap<>();
+
             for (CaCalendarios item : calendario) {
+                Date fecha = item.getFechaCalendario();
+
                 if (item.getTipoDia() != null) {
-                    if (item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FUTURE)) {
-                        result.add(Pair.of(item.getFechaCalendario(), Constants.NOMBRE_DIA_FUTURE));
-                    }
-                    if (item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FESTIVO)) {
-                        result.add(Pair.of(item.getFechaCalendario(), Constants.NOMBRE_DIA_FESTIVO));
+                    if (Constants.NOMBRE_DIA_FESTIVO.equals(item.getTipoDia().getNombre())) {
+                        prioritizedDays.put(fecha, Constants.NOMBRE_DIA_FESTIVO);
+                    } else if (Constants.NOMBRE_DIA_FUTURE.equals(item.getTipoDia().getNombre())
+                            && !prioritizedDays.containsKey(fecha)) {
+                        prioritizedDays.put(fecha, Constants.NOMBRE_DIA_FUTURE);
                     }
                 }
-            }
-            if (datosVacaciones != null) {
-                result.add(Pair.of(datosVacaciones.getFechaCaducidad(), VacacionesConstants.NOMBRE_DIA_CADUCIDAD));
+
+                if (item.getTipoJornada() != null
+                        && "Jornada Especial".equals(item.getTipoJornada().getNombre())
+                        && !prioritizedDays.containsKey(fecha)) {
+                    prioritizedDays.put(fecha, "Jornada Especial");
+                }
             }
 
-            return ResponseEntity.ok().headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES)).body(result);
+            // Añadimos la caducidad, si existe, con menor prioridad
+            if (datosVacaciones != null && datosVacaciones.getFechaCaducidad() != null) {
+                prioritizedDays.putIfAbsent(datosVacaciones.getFechaCaducidad(), VacacionesConstants.NOMBRE_DIA_CADUCIDAD);
+            }
+
+            // Convertimos el mapa a una lista de pares
+            List<Pair<Date, String>> result = prioritizedDays.entrySet().stream()
+                    .map(entry -> Pair.of(entry.getKey(), entry.getValue()))
+                    .collect(Collectors.toList());
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(VacacionesConstants.ENTITY_NAME_SOLICITUDES))
+                    .body(result);
+
         } catch (IntranetException e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE,
+                    SecurityUtils.getCurrentUserLogin(),
+                    e.getClass().getSimpleName(),
+                    e.getMessage());
             throw e;
         }
     }
