@@ -63,6 +63,7 @@ const ESTADO_VALIDADA = "Validada"
 const ESTADO_CANCELADA = "Cancelada"
 const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
+const JORNADA_ESPECIAL = "Jornada Especial"
 
 
 export default {
@@ -395,7 +396,7 @@ export default {
     customDayRendererLight: function (element, date) {
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
-      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
+      //let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
 
       let eventsList = this.dataSourceCalendar.filter(item =>
@@ -404,12 +405,29 @@ export default {
 
       element.style.color = '#000000';
 
+      eventsList.forEach(item => {
+        if (item.name === "Jornada Especial") {
+          element.parentElement.style.backgroundColor = '#F3F7FB'
+        }
+      });
+
+      /**************
+      Comportamiento para intensiveWorkingDay comentado, ya que todas 
+      las jornadas especiales se tratan en el for que recorre eventsList
+
       if (intensiveWorkingDay) {
         element.parentElement.style.backgroundColor = '#F3F7FB'
       }
+      ***************/
+      
 
       for (let i = 0; i < eventsList.length; i++) {
         let dataSourceItem = eventsList[i]
+
+        if (dataSourceItem.name === JORNADA_ESPECIAL) {
+          element.parentElement.style.backgroundColor = '#F3F7FB'
+        }
+
         if (dataSourceItem.name === ESTADO_PENDIENTE) {
           element.parentElement.style.backgroundColor = 'rgb(255, 241, 118, 0.1)'
           element.style.color = '#FAE743'
@@ -437,8 +455,8 @@ export default {
         }
         if (dataSourceItem.name === DIA_CADUCIDAD) {
           element.parentElement.style.backgroundColor = '#001021'
-          element.style.color = '#FFFFFF'
-          element.className = 'bold'
+          //element.style.color = '#FFFFFF'
+          //element.className = 'bold'
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
 
@@ -475,7 +493,7 @@ export default {
     customDayRendererDark: function (element, date) {
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
-      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
+      //let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
 
       let eventsList = this.dataSourceCalendar.filter(item =>
@@ -484,13 +502,29 @@ export default {
 
       element.style.color = '#ffffff';
 
+
+      /*eventsList.forEach(item => {
+        if (item.name === "Jornada Especial") {
+          element.parentElement.style.backgroundColor = '#123142'
+        }
+      });*/
+      
+      /**************
+      Comportamiento para intensiveWorkingDay comentado, ya que todas 
+      las jornadas especiales se tratan en el for que recorre eventsList
+
       if (intensiveWorkingDay) {
         element.parentElement.style.backgroundColor = '#123142'
       }
+      ***************/
 
 
       for (let i = 0; i < eventsList.length; i++) {
         let dataSourceItem = eventsList[i]
+
+        if (dataSourceItem.name === JORNADA_ESPECIAL) {
+          element.parentElement.style.backgroundColor = '#123142'
+        }
 
         if (dataSourceItem.name === ESTADO_PENDIENTE) {
           element.parentElement.style.backgroundColor = 'rgb(255, 241, 118, 0.1)'
@@ -520,8 +554,8 @@ export default {
         }
         if (dataSourceItem.name === DIA_CADUCIDAD) {
           element.parentElement.style.backgroundColor = '#001021'
-          element.style.color = '#FFFFFF'
-          element.className = 'semibold'
+          //element.style.color = '#FFFFFF'
+          //element.className = 'semibold'
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
 
