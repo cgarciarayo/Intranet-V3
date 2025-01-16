@@ -198,12 +198,6 @@
                         </template>
                       </v-autocomplete>
                     </v-col>
-                    <v-col cols="12" md="3">
-                      <v-checkbox v-model="enabledFechaGarantia" :label="$t('Tiene Garantía')" @change="toggleFilterCheckbox"
-                        :disabled="((flagFinalMonth && !filterFinalMonth) || (flagFinalDate && !filterFinalDate))"
-                        class="pt-0 mt-0 ml-0">
-                      </v-checkbox>
-                    </v-col>
                   </v-row>
                   <v-row>
                     <!--id padre-->
@@ -267,6 +261,15 @@
                           @input="fechaFinDialog = false" width="350px" first-day-of-week="1"></v-date-picker>
                       </v-menu>
                     </v-col>
+                  </v-row>
+                  <v-row>
+                    <!--Checkbox fecha garantia-->
+                    <v-col cols="12" md="3">
+                      <v-checkbox v-model="enabledFechaGarantia" :label="$t('Existe Garantía')" @change="toggleFilterCheckbox"
+                        :disabled="((flagFinalMonth && !filterFinalMonth) || (flagFinalDate && !filterFinalDate))"
+                        class="pt-0 mt-0 ml-0">
+                      </v-checkbox>
+                    </v-col>
                     <!--fecha garantia-->
                     <v-col cols="12" md="3">
                       <v-menu class="px-4 ma-4" ref="fechaGarantia" v-model="fechaGarantiaDialog"
@@ -282,7 +285,7 @@
                             @click:clear="clearFechaGarantia"></v-text-field>
                         </template>
                         <v-date-picker v-model="proyectoDTO.proyecto.fechaGarantia" locale="es-ES"
-                          :min="proyectoDTO.proyecto.fechaFin" @input="fechaGarantiaDialog = false" width="350px"
+                          :min="fechaMinima" @input="fechaGarantiaDialog = false" width="350px"
                           first-day-of-week="1"></v-date-picker>
                       </v-menu>
                     </v-col>
@@ -3562,6 +3565,13 @@ export default {
   },
 
   computed: {
+    //Propiedad computada para que el calendario del combo de la fecha de garantía se muestre habilitado 
+    //a partir de la fecha de fin del proyecto más uno.
+    fechaMinima() {
+      const fechaFin = new Date(this.proyectoDTO.proyecto.fechaFin);
+      fechaFin.setDate(fechaFin.getDate() + 1); 
+      return fechaFin.toISOString().split('T')[0];  // Se convierte la fecha a formato YYYY-MM-DD.
+    },
     //Propiedad computada para asegurarse de tener un proyecto y un estado antes de obtener la lista de estado permitidos 
     // y así evitar realizar llamadas innecesarias al método.
     estadosFiltrados() {
