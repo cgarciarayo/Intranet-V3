@@ -824,12 +824,15 @@ public class EmailService {
     public void emailRecordatorioRellenarIA(String trId, EmEmpleados emp, PrProyectos proyecto,
                                             String fechaInicio, String fechaFin) throws MessagingException {
 
-        String urlEntorno = env.getProperty(url);
-        String path = urlEntorno + RouterEnum.iaSemanal;
-        List<String> to = Collections.singletonList(emp.getEmail());
-        log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
-        enviarCorreo(to, null, null, trId,
-                new TagRecordatorioIAPL(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " "));
+        if(emp!=null && !emp.isExcluidoNotificaciones()){
+            String urlEntorno = env.getProperty(url);
+            String path = urlEntorno + RouterEnum.iaSemanal;
+            List<String> to = Collections.singletonList(emp.getEmail());
+            log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
+            enviarCorreo(to, null, null, trId,
+                    new TagRecordatorioIAPL(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, path, emp.getNombre() + " " + emp.getPrimerApellido() + " "));
+
+        }
     }
 
     /**
@@ -1036,11 +1039,13 @@ public class EmailService {
      * @throws MessagingException Si falla el envio de correos
      */
     public void cronRecordatorioRellenarIA(String trId, EmEmpleados emp) throws MessagingException {
-        List<String> to = Collections.singletonList(emp.getEmail());
-        log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
-        String urlEntorno = env.getProperty(url);
-        String path = urlEntorno + RouterEnum.iaSemanal;
-        enviarCorreo(to, null, null, trId, new TagRecordatorioIAViernes(path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+        if(emp!=null && !emp.isExcluidoNotificaciones()) {
+            List<String> to = Collections.singletonList(emp.getEmail());
+            log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
+            String urlEntorno = env.getProperty(url);
+            String path = urlEntorno + RouterEnum.iaSemanal;
+            enviarCorreo(to, null, null, trId, new TagRecordatorioIAViernes(path, emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido()));
+        }
     }
 
     public void solicitudPermisos(String trId, EmEmpleados destinatario, EmEmpleados copia,
