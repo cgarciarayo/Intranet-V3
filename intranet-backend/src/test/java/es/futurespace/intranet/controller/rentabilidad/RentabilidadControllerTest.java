@@ -76,7 +76,7 @@ public class RentabilidadControllerTest {
         } catch (IntranetException e) {
             Assertions.fail();
         }
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assertions.assertEquals(OK, response.getStatusCode());
     }
 
     @Test
@@ -229,9 +229,11 @@ public class RentabilidadControllerTest {
                     Mockito.any(),
                     Mockito.any(),
                     Mockito.any(),
+                    Mockito.any(),
                     Mockito.any()
             )).thenReturn(result);
             result.setStatus(OK);
+            String rolEmpleado = null;
             response = rentabilidadController.getAllDistributionExcel(
                     fechaInicioSql,
                     fechaFinSql,
@@ -239,7 +241,7 @@ public class RentabilidadControllerTest {
                     new ArrayList<Integer>(),
                     new ArrayList<Integer>(),
                     Boolean.TRUE,
-                    httpServletResponse,0
+                    rolEmpleado, httpServletResponse, 0
             );
         } catch (IntranetException e) {
             Assertions.fail();

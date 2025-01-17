@@ -250,15 +250,13 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                                                            List<Integer> idsUnit,
                                                            List<Integer> idsCostumers,
                                                            HttpServletResponse response,
+                                                           String rolEmpleado,
                                                            Boolean filterActive) throws IntranetException {
-
 
         //Se comprueba que se tienen los roles necesarios de director o administrador
         this.checkDirectorOrAdminPermissions();
-        if (idsUnit.isEmpty()) {
-            idsUnit = unidadEjecucionRepository.searchIdUnidadesEjecucion();
-        }
-        List<DistribucionRentabilidadDTO> result = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, filterActive);
+
+        List<DistribucionRentabilidadDTO> result = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, filterActive, rolEmpleado);
 
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO, result);

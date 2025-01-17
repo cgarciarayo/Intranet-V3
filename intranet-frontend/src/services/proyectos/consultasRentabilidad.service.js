@@ -56,7 +56,7 @@ function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT, userLogg
   })
 }
 
-function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive,userLogged){
+function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive, rolEmpleado, userLogged){
   return AXIOS({
     method: 'get',
     url:'/api/rentabilidad/distribucion',
@@ -67,6 +67,7 @@ function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsU
       idsUnit: idsUnits.toString(),
       idsCostumers: idsCliente.toString(),
       filterActive: filterActive,
+      rolEmpleado: rolEmpleado,
       userLogged:userLogged,
     },
     headers: {
@@ -273,7 +274,7 @@ function getRentabilidadProyecto(userLogged){
   })
 }
 
-function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive,userLogged){
+function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente, filterActive, rolEmpleado, userLogged){
   return AXIOS({
     method: 'post',
     url:'/api/rentabilidad/distribucion/exportarInforme',
@@ -284,6 +285,7 @@ function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, i
       idsUnit: idsUnits.toString(),
       idsCostumers: idsCliente.toString(),
       filterActive: filterActive,
+      rolEmpleado: rolEmpleado,
       userLogged:userLogged,
     },
     responseType: 'blob',

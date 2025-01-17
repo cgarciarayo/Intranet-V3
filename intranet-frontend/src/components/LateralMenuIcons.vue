@@ -489,8 +489,9 @@
             {{ $t("menu.others.projectLeader.consults.title") }}
           </v-list-item-title>
         </template>
-        
-        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
+
+        <!-- MENÚ LATERAL -> Project Leader/Consultas/DistribucionMensualIngresos -->
+        <v-list-item @click="saveAndRedirectConsultaDistMenIngr('responsableTecnico')">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.projectLeader.consults.monthlyIncomeDistribution") }}
           </v-list-item-title>
@@ -608,13 +609,13 @@
           }}</v-list-item-title>
         </template>
 
-        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
+        <!-- MENÚ LATERAL -> Responsable Comercial/Consultas/DistribucionMensualIngresos -->
+        <v-list-item @click = "saveAndRedirectConsultaDistMenIngr('responsableComercial')">
           <v-list-item-title style="color: white">{{
-            $t(
-              "menu.others.comercialResponsable.consults.monthlyIncomeDistribution"
-            )
+            $t("menu.others.comercialResponsable.consults.monthlyIncomeDistribution")
           }}</v-list-item-title>
         </v-list-item>
+
         <v-list-item link to="/intranet/ia/consulta/responsableComercial">
           <v-list-item-title style="color: white">{{
             $t("menu.others.comercialResponsable.consults.IAs")
@@ -735,11 +736,14 @@
             {{ $t("menu.others.directors.consults.title") }}
           </v-list-item-title>
         </template>
-        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
+
+        <!-- MENÚ LATERAL -> Directores/Consultas/DistribucionMensualIngresos -->
+        <v-list-item @click = "saveAndRedirectConsultaDistMenIngr('director')">
           <v-list-item-title style="color: white">{{
             $t("menu.others.directors.consults.monthlyIncomeDistribution")
           }}</v-list-item-title>
         </v-list-item>
+
         <v-list-item link to="/intranet/ia/consulta/director">
           <v-list-item-title style="color: white">
             {{ $t("menu.others.directors.consults.IAs") }}
@@ -916,11 +920,14 @@
           {{ $t("menu.others.administrationRrhh.consults.title") }}
           </v-list-item-title>
         </template>
-        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
+
+        <!-- MENÚ LATERAL -> RRHH & Administración/Consultas/DistribucionMensualIngresos -->
+        <v-list-item @click = "saveAndRedirectConsultaDistMenIngr('admin')">
           <v-list-item-title style="color:white">
             {{ $t( "menu.others.administrationRrhh.consults.monthlyIncomeDistribution" ) }}
           </v-list-item-title>
         </v-list-item>
+
          <v-list-item link to="/intranet/ia/consulta/administraciónRRHH">
           <v-list-item-title style="color:white">
             {{ $t("menu.others.administrationRrhh.consults.IAs") }}
@@ -1213,6 +1220,22 @@ export default {
         sessionStorage.setItem('admin', true)
         sessionStorage.setItem('director', true)
         this.$router.push('/intranet/gestionProyectos/director/proyectos');        
+    },
+
+    /**
+     * Método que recibe como parámetro el rol que vamos a guardar en el almacenamiento de sesión. Elimina las variables de sesión existente 
+     * y redirige al usuario a la página correspondiente. 
+     * @param {*} rol rol del empleado que corresponde con la sección del menú lateral por la que ha accedido a Distribución Mensual Ingresos
+     */
+    saveAndRedirectConsultaDistMenIngr(rol) {
+      this.limpiarVariablesSesion(); // Limpia variables anteriores
+      sessionStorage.setItem(rol, true); // Guarda el nuevo rol en la sessionStorage
+      this.$router.push('/intranet/gestionProyectos/consulta/consultaRentabilidad')
+        .catch(err => {
+          if (err.name !== 'NavigationDuplicated') {
+            console.error(err); // Solo registra errores distintos a NavigationDuplicated
+          }
+      });        
     },
 
     saveAndRedirectMantenimientoClientesRC() {
