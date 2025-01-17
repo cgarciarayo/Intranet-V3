@@ -293,13 +293,14 @@ public class RentabilidadController {
                                                                                 @RequestParam(required = false) List<Integer> idsUnit,
                                                                                 @RequestParam(required = false) List<Integer> idsCostumers,
                                                                                 @RequestParam Boolean filterActive,
+                                                                                @RequestParam String rolEmpleado,
                                                                                 @RequestParam Integer userLogged) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         if (!userUidCia.equals(userLogged)){
             throw new IntranetException("Acceso no autorizado");
         }
-        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, filterActive);
+        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, filterActive, rolEmpleado);
         return new ResponseEntity<>(results, HttpStatus.OK);
     }
 
@@ -311,7 +312,12 @@ public class RentabilidadController {
      * @param idsProjects  ids de los proyectos sobre los que se quiere hacer la consulta
      * @param idsUnit      ids de las unidades de ejecución sobre las que se quiere hacer la consulta
      * @param idsCostumers ids de los clientes sobre las que se quiere hacer la consulta
+     * @param filterActive variable que indica si el filtro "ver activas" está activado (true) o desactivado (false)
+     * @param rolEmpleado  variable establecida desde el front para distinguir desde que sección del menú lateral se
+     *                     realiza la consulta
      * @param response     El response entity
+     * @param userLogged   id usuario logado
+     *
      * @return The modelAndView of the Excel
      */
     @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARDISTRIBUCION_PATH,
@@ -322,6 +328,7 @@ public class RentabilidadController {
                                                 @RequestParam(required = false) List<Integer> idsUnit,
                                                 @RequestParam(required = false) List<Integer> idsCostumers,
                                                 @RequestParam Boolean filterActive,
+                                                @RequestParam String rolEmpleado,
                                                 HttpServletResponse response,
                                                 @RequestParam Integer userLogged) throws IntranetException {
 
@@ -332,7 +339,8 @@ public class RentabilidadController {
         }
         try {
             log.info(LogConstants.LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL, userLoggedIn, RequestMethod.POST);
-            return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response, filterActive);
+            return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects,
+                                                                idsUnit, idsCostumers, response, rolEmpleado, filterActive);
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

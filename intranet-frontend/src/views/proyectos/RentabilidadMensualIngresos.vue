@@ -93,6 +93,11 @@ export default {
       search: "",
       // Listas de proyectos
       itemsProjects: [],
+      //Variable sessionStorage
+      rolEmpleado: null,
+      userLogged: null,
+      userRoles: null,
+      roles: [],
       //headers
       headers: [
         {text: this.$t("lCode"), value: "code", align: "left", sortable: false, filterable: true, width: "10%",class: "headerTableColor"},
@@ -150,7 +155,7 @@ export default {
       this.filterActive = this.$refs.componenteCabecera.filterOnlyActive
 
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive,userLogged)
+      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive, this.rolEmpleado, userLogged)
         .then((response) => {
           this.itemsProjects = [];
           this.itemsProjects = response.data;
@@ -198,7 +203,7 @@ export default {
         this.selectedClientsIds = this.$refs.componenteCabecera.clientesSelectedFilter
         this.filterActive = this.$refs.componenteCabecera.filterOnlyActive
         let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-        consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive,userLogged)
+        consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds, this.filterActive, this.rolEmpleado, userLogged)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
@@ -218,7 +223,28 @@ export default {
 
     },
 
+    /**
+     * Obtiene la información del usuario logueado desde el estado global (almacenado this.$store) 
+     * y actualiza las propiedades locales userLogged, userRoles, y los roles específicos del usuario.
+     */
+    getUserLogged(){
+      const user = JSON.parse(this.$store.getters.user);
+      this.userLogged = user
+      this.userRoles = user.roles;
+      this.getUserRoles();
+    },
+
+    /**
+     * Procesa la lista de roles del usuario (userRoles) y guarda los nombres de los roles en la propiedad local roles.
+     */
+    getUserRoles(){
+      this.userRoles.forEach((rol, index) => {
+        this.roles[index] = this.userRoles[index].nombre;
+      })
+    },
+    
   },
+
   computed: {
     getFlagExport(){
       return this.itemsProjects.length > 0
@@ -228,5 +254,105 @@ export default {
     },
   },
   
+  mounted() {
+    this.getUserLogged();
+
+    /**
+     * El siquiente bloque de código evalua los roles que tiene un empleado y por la sección que entra en el menú lateral
+     * a consulta/Distribucion Mensual Ingresos. Su finalidad es establecer el valor de la variable rolEmpleado para 
+     * posteriormente enviarla al back. Así poder diferenciar desde que sección se va a realizar la consulta.
+     */
+  
+    // Si el usuario no tiene ninguno de estos roles, entra desde sección "Directores", rolEmpleado se establece en 'A'
+    // Rol "Director"
+    if(!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+
+      this.rolEmpleado = 'A'
+
+    // Si el usuario es jefe de proyecto pero no admin ni RC, si no entraría a la sección desde "directores"
+    // Rol "Jefe Proyecto" y/o "Director"
+    } else if (!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+      if(sessionStorage.getItem('responsableTecnico')) {
+          this.rolEmpleado = 'P';
+
+        }else {
+          this.rolEmpleado = 'A';
+        }    
+        
+    // Si el usuario es Responsable Comercial pero no admin ni PL, si no entraría a la sección desde "directores"
+    // Rol "Responsable Comercial" y/o "Director" 
+    } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        if(sessionStorage.getItem('responsableComercial')) {
+          this.rolEmpleado = 'R';
+
+        } else {
+          this.rolEmpleado = 'A';
+        }    
+        
+    // Si el usuario es comercial y jefe de proyecto pero no admin, si no entraría a la sección desde "directores"
+    // Rol "Responsable Comercial", "Jefe Proyecto" y/o "Director" 
+    } else if (!this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        if(sessionStorage.getItem('responsableComercial')) {       
+          this.rolEmpleado = 'R';
+        } 
+
+        if(sessionStorage.getItem('responsableTecnico')) {
+          this.rolEmpleado = 'P';
+
+        }else {
+          this.rolEmpleado = 'A';
+        }    
+        
+    // Si el usuario es admin o director pero no tiene roles comerciales ni de jefe de proyecto,
+    // Rol "RRHH y Administración" y/o "Director"
+    } else if((this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) 
+               || (this.roles.includes('ROLE_DIRECTOR') && (this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')))) {
+          this.rolEmpleado = 'A';
+
+    // Si el usuario es admin y jefe de proyecto, si no entraría a la sección desde "directores"
+    // Rol "RRHH y Administración", "Jefe Proyecto" y/o "Director"
+    } else if (this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {      
+        if(sessionStorage.getItem('admin')){ 
+          this.rolEmpleado = 'A';
+
+        } else if(sessionStorage.getItem('responsableTecnico')) {
+          this.rolEmpleado = 'P';
+
+        } else {
+          this.rolEmpleado = 'A';
+
+        }    
+        
+    // Si el usuario es admin y Responsable Comercial, si no entraría a la sección desde "directores"
+    // Rol "RRHH y Administración", "Responsable Comercial" y/o "Director"    
+    } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        if(sessionStorage.getItem('admin')){ 
+          this.rolEmpleado = 'A';
+
+        } else if(sessionStorage.getItem('responsableComercial')) {
+          this.rolEmpleado = 'R';
+
+        } else {
+          this.rolEmpleado = 'A';
+        }  
+
+    // Si el usuario tiene todos los roles
+    } else if (this.roles.includes('ROLE_ADMIN') && this.roles.includes('ROLE_RESP_COMERCIAL') && this.roles.includes('ROLE_JEFE_PROYECTO')) {
+        if(sessionStorage.getItem('admin')) {     
+          this.rolEmpleado = 'A'
+
+        } else if(sessionStorage.getItem('responsableComercial')) { 
+          this.rolEmpleado = 'R'
+        
+        } else if(sessionStorage.getItem('responsableTecnico')) { 
+          this.rolEmpleado = 'P'
+
+        } else {
+          this.rolEmpleado = 'A'
+        } 
+    }
+ 
+  }
+
 };
 </script>

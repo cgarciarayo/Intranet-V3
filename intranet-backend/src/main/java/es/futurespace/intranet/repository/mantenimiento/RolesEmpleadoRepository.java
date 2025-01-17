@@ -39,4 +39,14 @@ public interface RolesEmpleadoRepository extends JpaRepository<EmRolesEmpleado, 
 
     @Query(value ="SELECT COUNT(er) from EmRolesEmpleado er WHERE er.idCiaEmpleado = :idCiaEmpleado and er.idRol = 1")
     Integer isAdmin(@Param("idCiaEmpleado")Integer idCiaEmpleado);
+
+    /**
+     * Query que recupera una lista de los nombre de los roles que tiene un empleado.
+     * @param idCiaEmpleado id del empleado.
+     **/
+    @Query(value = """
+                    SELECT ro.nombre FROM EmRolesEmpleado re JOIN CtRoles ro ON re.idRol = ro.idRol \
+                    WHERE re.idCiaEmpleado = :idCiaEmpleado\
+                    """)
+    List<String> findNombreRolesByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 }

@@ -3,16 +3,21 @@ package es.futurespace.intranet.service.rentabilidad;
 import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.MesEjecucionDTO;
 import es.futurespace.intranet.dto.rentabilidad.ProyectoEjecucionDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.TipoCalculoRentabilidadRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.DateUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -21,6 +26,7 @@ import java.util.Comparator;
 import java.text.ParseException;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 
 @Service
@@ -34,6 +40,8 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
     private final EjecucionesRepository ejecucionesRepository;
 
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
+
     private final ProyectoRepository proyectoRepository;
 
     private final RtEstadosRentabilidadRepository estadosRentabilidadRepository;
@@ -46,7 +54,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     private final TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository;
 
 
-    public EjecucionesServiceImpl(EjecucionesRepository ejecucionesRepository,
+    public EjecucionesServiceImpl(EjecucionesRepository ejecucionesRepository, RolesEmpleadoRepository rolesEmpleadoRepository,
                                   ProyectoRepository proyectoRepository,
                                   RtEstadosRentabilidadRepository estadosRentabilidadRepository,
                                   IaImputacionesHorasRepository iaImputacionesHorasRepository,
@@ -55,6 +63,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                                   AuthenticationFacade principal,
                                   TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository) {
         this.ejecucionesRepository = ejecucionesRepository;
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
         this.proyectoRepository = proyectoRepository;
         this.estadosRentabilidadRepository = estadosRentabilidadRepository;
         this.iaImputacionesHorasRepository = iaImputacionesHorasRepository;
@@ -88,23 +97,72 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param idsProjects  lista de ids de los Proyectos
      * @param idsUnit      lista de ids de las Unidades de Ejecución
      * @param idsCostumers lista de ids de los clientes
+     * @param filterActive variable que indica si el filtro "ver activas" está activado (true) o desactivado (false)
+     * @param rolEmpleado  variable establecida desde el front para distinguir desde que sección del menú lateral se
+     *                     realiza la consulta
      * @return una lista de DTO de la distribución de mensual de ingresos
      **/
     @Override
     public List<DistribucionRentabilidadDTO> getAllProjectsExecution(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
-                                                                     List<Integer> idsUnit, List<Integer> idsCostumers, Boolean filterActive) {
+                                                                     List<Integer> idsUnit, List<Integer> idsCostumers, Boolean filterActive, String rolEmpleado) {
+        Integer idCiaEmpleado;
+        try {
+            idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+        } catch (IntranetException e) {
+            throw new RuntimeException("No se pudo obtener el ID de la compañía del empleado", e);
+        }
+
+        List<String> listRoles = rolesEmpleadoRepository.findNombreRolesByIdCiaEmpleado(idCiaEmpleado);
 
         List<DistribucionRentabilidadDTO> result = new ArrayList<>();
+        List<RtEjecuciones> projects = new ArrayList<>();
+        List<RtEjecuciones> allExecutions = new ArrayList<>();
 
-        // Obtener todos los proyectos de una sola vez
-        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()),
-                new java.sql.Date(fechaFin.getTime()),
-                idsProjects, idsUnit, idsCostumers, filterActive);
+        /* Comprobaciones que evaluan los proyectos y las ejecuciones de proyectos según el rol que tiene el empleado
+           y desde la sección que se realiza la consulta (rolEmpleado) */
 
-        // Obtener todas las ejecuciones de proyectos en una consulta
-        List<RtEjecuciones> allExecutions = ejecucionesRepository.getAllExecutionProjects(new java.sql.Date(fechaInicio.getTime()),
-                new java.sql.Date(fechaFin.getTime()),
-                idsProjects, idsUnit, idsCostumers, filterActive);
+        //Rol Admin y sección RRHH o DIRECTORES --> rolEmpleado = A
+        if (listRoles.contains(ROLE_ADMIN.getNombre()) && Objects.equals(rolEmpleado, "A")){
+
+            projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()),
+                    new java.sql.Date(fechaFin.getTime()),
+                    idsProjects, idsUnit, idsCostumers, filterActive);
+
+            allExecutions = ejecucionesRepository.getAllExecutionProjects(new java.sql.Date(fechaInicio.getTime()),
+                    new java.sql.Date(fechaFin.getTime()),
+                    idsProjects, idsUnit, idsCostumers, filterActive);
+        } else {
+            //Rol PL y sección PROJECT LEADER --> rolEmpleado = P
+            if(listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && Objects.equals(rolEmpleado, "P")){
+                projects = ejecucionesRepository.getAllEjecucionesRT(new java.sql.Date(fechaInicio.getTime()),
+                        new java.sql.Date(fechaFin.getTime()), idCiaEmpleado,
+                        idsProjects, idsUnit, idsCostumers, filterActive);
+
+                allExecutions = ejecucionesRepository.getAllExecutionProjectsRT(new java.sql.Date(fechaInicio.getTime()),
+                        new java.sql.Date(fechaFin.getTime()), idCiaEmpleado,
+                        idsProjects, idsUnit, idsCostumers, filterActive);
+
+            //Rol RC y sección RESPONSABLE COMERCIAL --> rolEmpleado = A
+            } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && Objects.equals(rolEmpleado, "R")) {
+                projects = ejecucionesRepository.getAllEjecucionesRC(new java.sql.Date(fechaInicio.getTime()),
+                        new java.sql.Date(fechaFin.getTime()), idCiaEmpleado,
+                        idsProjects, idsUnit, idsCostumers, filterActive);
+
+                allExecutions = ejecucionesRepository.getAllExecutionProjectsRC(new java.sql.Date(fechaInicio.getTime()),
+                        new java.sql.Date(fechaFin.getTime()), idCiaEmpleado,
+                        idsProjects, idsUnit, idsCostumers, filterActive);
+            } else {
+                // Si no entra en ninguna de las condiciones se evaluan como la primera
+                projects = ejecucionesRepository.getAllEjecuciones(new java.sql.Date(fechaInicio.getTime()),
+                        new java.sql.Date(fechaFin.getTime()),
+                        idsProjects, idsUnit, idsCostumers, filterActive);
+
+                allExecutions = ejecucionesRepository.getAllExecutionProjects(new java.sql.Date(fechaInicio.getTime()),
+                        new java.sql.Date(fechaFin.getTime()),
+                        idsProjects, idsUnit, idsCostumers, filterActive);
+            }
+        }
+
 
         // Agrupar ejecuciones por proyecto y mes
         Map<Integer, Map<String, MesEjecucionDTO>> executionsByProjectAndMonth = new HashMap<>();
