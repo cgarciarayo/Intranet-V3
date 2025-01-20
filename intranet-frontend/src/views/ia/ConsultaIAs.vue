@@ -156,7 +156,7 @@ export default {
     horasTotales() {
       let pro = {}
       let header = this.headersFinal
-      header = header.slice(5, header.length)
+      header = header.slice(6, header.length)
       Object.values(this.empleadosImputaciones).forEach(function(emp, index) {
         if (emp.length !== 0) {
           let suma = []
@@ -242,11 +242,13 @@ export default {
             empleados: array[i][j].empleados.nombre + " " +
                        array[i][j].empleados.primerApellido + " " +
                        array[i][j].empleados.segundoApellido,
+            puesto: array[i][j].empleados.puesto,
             actividad: array[i][j].empleados.actividad,
             total: array[i][j].empleados.horasTotales,
             key: j
           }
-          let headerFechas = this.headersFinal.slice(4)
+
+          let headerFechas = this.headersFinal.slice(5)
           headerFechas.forEach( function (fecha){
             if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
               const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
@@ -335,6 +337,16 @@ export default {
         sortable: false,
       };
       header.push(q)
+      
+      let x = {
+        text: this.$t("lProfile"),
+        value: "puesto",
+        width: "220",
+        align: "left",
+        class: "headerTableColor",
+        sortable: false,
+      };
+      header.push(x)
 
       let a = {
         text: this.$t("lActivity"),
@@ -406,6 +418,15 @@ export default {
         sortable: false,
       };
       header.push(q)
+      let x = {
+        text: this.$t("lProfile"),
+        value: "puesto",
+        width: "220",
+        align: "left",
+        class: "headerTableColor",
+        sortable: false,
+      };
+      header.push(x)
       let a = {
         text: this.$t("lActivity"),
         value: "actividad",
@@ -425,7 +446,6 @@ export default {
       };
       header.push(s)
       // Se recorre desde fecha inicio hasta fecha fin poniendo 1 y 0
-     
       return header
     },
 

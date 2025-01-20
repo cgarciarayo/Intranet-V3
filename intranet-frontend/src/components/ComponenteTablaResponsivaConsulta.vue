@@ -153,6 +153,13 @@
             </span>
           </template>
 
+          <!-- puesto -->
+          <template v-slot:[`item.empleado.puesto`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.puesto}}
+            </span>
+          </template>
+
           <template v-slot:[`item.data-table-expand`]="{ item, expand, isExpanded }">
             <td v-if="item.actividad !==  'Total horas calculadas'" class="text-start">
               <v-btn icon
@@ -347,7 +354,7 @@ export default {
       return this.$vuetify.theme.dark
     },
     headers(){
-      let headers = this.headersFinal.slice(0,4)
+      let headers = this.headersFinal.slice(0,5)
       headers.push({text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"})
       return headers
     },
