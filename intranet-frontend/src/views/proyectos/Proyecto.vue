@@ -2983,7 +2983,19 @@ export default {
          */
 
         if (((typeof this.$refs.rentabilidad) != 'undefined') && ((typeof this.$refs.planning) == 'undefined')) {
-          //Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+
+          //Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back. En el caso de que el usuario...
+         //...no introduzca valores en las cajas de Seguimiento, estas se guardarán a cero en vez de "undefined", lo que... 
+        //...consigue que se pueda guardar el proyecto tanto si se rellenan las cajas como si no.
+          if(typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta == 'undefined')
+          {
+            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadActualFinal = 0
+            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadFechaFin = 0
+            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadFechaFinGarantia = 0
+            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadInicial = 0
+            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadMinimaObjetivo = 0
+            this.$refs.rentabilidad.estadoRentabilidad.valorOferta = 0
+          }
           if (typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined') {
             this.message = this.$t("lSavingProfitability");
 
@@ -3114,11 +3126,24 @@ export default {
               this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                 this.$t('tLackOfData3CreateAProject'), false, false)
             }
+            //Si el usuario entra en Seguimiento, no introduce datos en las cajas e intenta guardar, se guardará con éxito y solo...
+           //...se mostrará un warning indicando que no se introdujeron valores en las cajas.
+            else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+            }
             else {
               this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
             }
           })
           .finally(() => {
+            /****************************************************************************************************
+             * Modificación: para el caso de dar de alta un nuevo proyecto, para cuando se recargue la página,  *
+             * se habilitan todas las pestañas y que se muestre el estado del proyecto (será Propuesta).        *
+             ****************************************************************************************************/
+            this.disableEstadoProyecto = true
+            this.proyectoDTO.proyecto.idEstadoProyecto = 3
+            this.creatingProject = false
+            this.disabledTabs = [false, false, false, false, false, false]
             this.desactivarSpinner()
           })
         }, 2000)

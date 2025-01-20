@@ -781,6 +781,7 @@ const messages = {
     tErrorCamposFormulario: "Por favor, debe cumplimentar los campos del formulario debidamente",
     tErrorValores: 'El campo valor no puede tener diez o más dígitos.',
     tErrorRentabiliad: 'Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos.',
+    tErrorPlanning: '. Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos para que se muestre la tabla.',
     tErrorFatherProject: 'No se puede asignar el mismo proyecto como proyecto padre',
     tWarningCompania: 'Ya existe una compañia con ese Nombre o Cif',
     tExport: 'Exportar',
