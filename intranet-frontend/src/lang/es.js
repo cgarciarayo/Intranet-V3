@@ -268,6 +268,7 @@ const messages = {
     lNoPermissionValidation: "No existen solicitudes de permisos para validar",
     lNombreEmpleado:"Nombre",
     lApellidoEmpleado: "Apellidos",
+    lProfile: "Perfil",
     //lPastDays:"Días pasados",
     lPastDays:"Días pendientes año pasado",
     //lPresentDays: "Días pendientes",
