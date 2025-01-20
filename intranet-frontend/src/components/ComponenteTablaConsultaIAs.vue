@@ -77,7 +77,15 @@
                 textMaxLength="17"
               ></tooltip-tabla>
 
+            <!-- Puesto -->
             </div>
+            <div v-else-if="header.value === 'puesto'" class="px-4" style="width: 260px !important;">
+              <tooltip-tabla
+                :tooltipText= "item.puesto"
+                textMaxLength="17">
+              </tooltip-tabla>
+            </div>
+
             <div v-else-if="header.value === 'unidadEjecucion'" class="px-4" style="width: 260px !important;">
               <tooltip-tabla
                 :tooltipText= "item.unidadEjecucion"
@@ -126,6 +134,15 @@
                 textMaxLength= "17"
               ></tooltip-tabla>
             </div>
+
+            <!-- Puesto -->
+            <div v-else-if="header.value === 'puesto'" class="px-4" style="width: 260px !important;">
+              <tooltip-tabla
+                :tooltipText= "item.puesto"
+                textMaxLength= "17"
+              ></tooltip-tabla>
+            </div>
+
             <div v-else-if="header.value === 'unidadEjecucion'" class="px-4" style="width: 260px !important;">
               <tooltip-tabla
                 :tooltipText= "item.unidadEjecucion"
@@ -245,7 +262,7 @@ export default {
     horasTotales() {
       let pro = {};
       let header = this.headersFinal;
-      header = header.slice(5, header.length);
+      header = header.slice(6, header.length);
       Object.values(this.injectedItems).forEach(function(emp, index) {
         if (emp.length !== 0) {
           let suma = [];
