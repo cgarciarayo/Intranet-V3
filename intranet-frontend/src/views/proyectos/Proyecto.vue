@@ -1875,6 +1875,20 @@ export default {
               f = this.proyectoDTO.proyecto.fechaGarantia
           }
 
+          //Se busca al RT y se le coloca en la primera posición del array porque en la tabla a mostrar, es el primer empleado.
+          let idCiaRT = this.proyectoDTO.proyecto.idCiaRT;
+          for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++)
+          {
+            if(this.proyectoDTO.empleadosEquipo[i].idCiaEmpleado == idCiaRT)
+            {
+              //Se extrae el RT...
+              const empleado = this.proyectoDTO.empleadosEquipo.splice(i, 1)[0];
+              
+              //...y se inserta en la primera posición
+              this.proyectoDTO.empleadosEquipo.unshift(empleado);
+            }
+          }
+
           //Si no hay RT, no es necesario asignar las fechas para dicho RT en el Equipo de Trabajo. Así... 
           //...se evita el error con el Proyecto Padre que no muestra su valor en el combo.
           if(this.proyectoDTO.empleadosEquipo[0] != null)
