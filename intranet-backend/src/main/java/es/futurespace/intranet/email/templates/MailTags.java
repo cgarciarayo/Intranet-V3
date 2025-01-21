@@ -72,7 +72,14 @@ public enum MailTags {
     FECHA_SOLICITUD("%FECHA_SOLICITUD%"),
 
     SHOW_ACTIONS("%SHOW_ACTIONS%"),
-    DIRECCION("%DIRECCION%"),
+    TIPOVIA("%TIPOVIA%"),
+    NOMBREVIA("%NOMBREVIA%"),
+    BLOQUE("%BLOQUE%"),
+    ESCALERA("%ESCALERA%"),
+    PISO("%PISO%"),
+    PUERTA("%PUERTA%"),
+
+
     CP("%CP%"),
     PROVINCIA("%PROVINCIA%"),
     LOCALIDAD("%LOCALIDAD%"),

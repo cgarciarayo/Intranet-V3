@@ -10,7 +10,12 @@ public class TagSolicitudCambioDomicilio extends MailTagBuilder {
     public TagSolicitudCambioDomicilio(String empleado, DomicilioEmpleadoEmailDTO direccion) {
         super(HTML_FILE_ENUM);
         tags.put(MailTags.EMPLEADO.getValue(), empleado);
-        tags.put(MailTags.DIRECCION.getValue(), direccion.getDireccion());
+        tags.put(MailTags.NOMBREVIA.getValue(), direccion.getNombreVia());
+        tags.put(MailTags.TIPOVIA.getValue(), direccion.getTipoVia());
+        tags.put(MailTags.BLOQUE.getValue(), direccion.getBloque());
+        tags.put(MailTags.PISO.getValue(), direccion.getPiso());
+        tags.put(MailTags.PUERTA.getValue(), direccion.getPuerta());
+        tags.put(MailTags.ESCALERA.getValue(), direccion.getEscalera());
         tags.put(MailTags.CP.getValue(), direccion.getCodigoPostal());
         tags.put(MailTags.LOCALIDAD.getValue(), direccion.getProvincia());
         tags.put(MailTags.PROVINCIA.getValue(), direccion.getProvincia());

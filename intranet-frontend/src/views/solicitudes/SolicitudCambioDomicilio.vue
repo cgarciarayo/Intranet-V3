@@ -13,13 +13,37 @@
     >
     </dialog-avisos>
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle"
-            v-if="(domProvisional.direccion !== null && this.tabs === 1) || (domHabitual.direccion !== null && this.tabs !== 1)">
+            v-if="(domProvisional.nombreVia !== null && this.tabs === 1) || (domHabitual.nombreVia !== null && this.tabs !== 1)">
       <v-row class="mt-5 mb-5 ml-0">
         <div v-if="pageTitle"><h2>{{ this.tabs === 1 ? 'Domicilio Provisional' : 'Domicilio Habitual' }}</h2></div>
       </v-row>
       <v-row class="mt-5 mb-5 ml-0">
-        <span class="font-weight-bold mr-3">{{ $t('lAddress') }}:</span>
-        <span>{{ this.tabs === 1 ? domProvisional.direccion : domHabitual.direccion }}</span>
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">{{ $t('lAddressType') }}:</span>
+          <span>{{ this.tabs === 1 ? domProvisional.tipoVia : domHabitual.tipoVia }}</span>
+        </v-col>
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">{{ $t('lAddressName') }}:</span>
+          <span>{{ this.tabs === 1 ? domProvisional.nombreVia : domHabitual.nombreVia }}</span>
+        </v-col>
+      </v-row>
+      <v-row class="mt-5 mb-5 ml-0">
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">{{ $t('lAddressBlock') }}:</span>
+          <span>{{ this.tabs === 1 ? domProvisional.bloque : domHabitual.bloque }}</span>
+        </v-col>
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">{{ $t('lAddressStair') }}:</span>
+          <span>{{ this.tabs === 1 ? domProvisional.escalera : domHabitual.escalera }}</span>
+        </v-col>
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">{{ $t('lAddressFloor') }}:</span>
+          <span>{{ this.tabs === 1 ? domProvisional.piso : domHabitual.piso }}</span>
+        </v-col>
+        <v-col cols="3">
+          <span class="font-weight-bold mr-3">{{ $t('lAddressDoor') }}:</span>
+          <span>{{ this.tabs === 1 ? domProvisional.puerta : domHabitual.puerta }}</span>
+        </v-col>
       </v-row>
       <v-row class="mt-5" :class="this.tabs === 1 ? 'mb-5' : ''">
         <v-col cols="3">
@@ -87,32 +111,131 @@
             <v-card flat elevation="0" color="background3" class="rounded-xl">
               <v-card-text class="px-0 pb-0">
                 <v-row class="mt-1">
-                  <!-- Direccion -->
-                  <v-col>
+                  <!-- Tipo via -->
+                  <v-col cols="12" md="3" sm="6">
                     <v-text-field
                         outlined
                         class="text-field-class"
-                        v-model.trim="editedHabitual.direccion"
-                        :rules="[rules.validations.required, rules.length100ValidationMax]"
+                        v-model.trim="editedHabitual.tipoVia"
+                        :rules="[rules.validations.required]"
                         :placeholder="$t('lRequiredPlaceholder')"
-                        counter="100"
-                        :maxlength="100"
+                        counter="20"
+                        :maxlength="20"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
                     <template v-slot:label>
                       <div>
-                        {{ $t('lAddress') }}
+                        {{ $t('lAddressType') }}
+                        <span class="red-text">*</span>
+                      </div>
+                    </template>
+                  </v-text-field>
+                  </v-col>
+                  <!-- Nombre vía -->
+                  <v-col cols="12" md="9" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedHabitual.nombreVia"
+                        :rules="[rules.validations.required]"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        counter="70"
+                        :maxlength="70"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressName') }}
                         <span class="red-text">*</span>
                       </div>
                     </template>
                   </v-text-field>
                   </v-col>
                 </v-row>
-
                 <v-row>
+                  <!-- Bloque -->
+                  <v-col cols="12" md="2" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedHabitual.bloque"
+                        counter="2"
+                        :maxlength="2"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressBlock') }}
+                      </div>
+                    </template>
+                  </v-text-field>
+                  </v-col>
+                  <!-- Escalera -->
+                  <v-col cols="12" md="2" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedHabitual.escalera"
+                        :rules="[rules.validations.numeric]"
+                        counter="2"
+                        :maxlength="2"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressStair') }}
+                      </div>
+                    </template>
+                  </v-text-field>
+
+                  </v-col>
+                  <!-- Piso -->
+                  <v-col cols="12" md="2" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedHabitual.piso"
+                        :rules="[rules.validations.numeric]"
+                        :placeholder="$t('lAddressFloorNumber')"
+                        counter="2"
+                        :maxlength="2"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressFloor') }}
+                      </div>
+                    </template>
+                  </v-text-field>
+                  </v-col>
+                  
+                  <!-- Puerta -->
+                  <v-col cols="12" md="2" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedHabitual.puerta"
+                        :placeholder="$t('lAddressDoorLetter')"
+                        counter="1"
+                        :maxlength="1"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressDoor') }}
+                      </div>
+                    </template>
+                  </v-text-field>
+                  </v-col>
+                
                   <!-- Codigo Postal -->
-                  <v-col cols="12" md="3" sm="6">
+                  <v-col cols="12" md="4" sm="6">
                     <v-text-field
                         outlined
                         class="text-field-class"
@@ -132,8 +255,11 @@
                       </template>
                     </v-text-field>
                   </v-col>
+                </v-row>
+                
+                <v-row>
                   <!-- Pais -->
-                  <v-col cols="12" md="3" sm="6">
+                  <v-col cols="12" md="4" sm="6">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -154,7 +280,7 @@
                     </v-autocomplete>
                   </v-col>
                   <!-- Provincia -->
-                  <v-col cols="12" md="3" sm="6">
+                  <v-col cols="12" md="4" sm="6">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -175,7 +301,7 @@
                     </v-autocomplete>
                   </v-col>
                   <!-- Localidad -->
-                  <v-col cols="12" md="3" sm="6">
+                  <v-col cols="12" md="4" sm="6">
                     <v-text-field
                         outlined
                         class="text-field-class"
@@ -207,31 +333,130 @@
             <v-card flat elevation="0" color="background3" class="rounded-xl">
               <v-card-text class="px-0 pb-0">
                 <v-row class="mt-1">
-                  <!-- Direccion -->
-                  <v-col cols="12">
+                  <!-- Tipo via -->
+                  <v-col cols="12" md="3" sm="6">
                     <v-text-field
                         outlined
                         class="text-field-class"
-                        v-model.trim="editedProvisonal.direccion"
-                        :rules="[rules.validations.required, rules.length100ValidationMax]"
-                        counter="100"
-                        :maxlength="100"
+                        v-model.trim="editedProvisonal.tipoVia"
+                        :rules="[rules.validations.required]"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        counter="20"
+                        :maxlength="20"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
-                      <template v-slot:label>
-                        <div>
-                          {{ $t('lAddress') }}
-                          <span class="red-text">*</span>
-                        </div>
-                      </template>
-                    </v-text-field>
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressType') }}
+                        <span class="red-text">*</span>
+                      </div>
+                    </template>
+                  </v-text-field>
+                  </v-col>
+                  <!-- Nombre vía -->
+                  <v-col cols="12" md="9" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedProvisonal.nombreVia"
+                        :rules="[rules.validations.required]"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        counter="70"
+                        :maxlength="70"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressName') }}
+                        <span class="red-text">*</span>
+                      </div>
+                    </template>
+                  </v-text-field>
                   </v-col>
                 </v-row>
-
                 <v-row>
+                  <!-- Bloque -->
+                  <v-col cols="12" md="2" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedProvisonal.bloque"
+                        counter="2"
+                        :maxlength="2"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressBlock') }}
+                      </div>
+                    </template>
+                  </v-text-field>
+                  </v-col>
+                  <!-- Escalera -->
+                  <v-col cols="12" md="2" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedProvisonal.escalera"
+                        :rules="[rules.validations.numeric]"
+                        counter="2"
+                        :maxlength="2"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressStair') }}
+                      </div>
+                    </template>
+                  </v-text-field>
+
+                  </v-col>
+                  <!-- Piso -->
+                  <v-col cols="12" md="2" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedProvisonal.piso"
+                        :rules="[rules.validations.numeric]"
+                        :placeholder="$t('lAddressFloorNumber')"
+                        counter="2"
+                        :maxlength="2"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressFloor') }}
+                      </div>
+                    </template>
+                  </v-text-field>
+                  </v-col>
+                  
+                  <!-- Puerta -->
+                  <v-col cols="12" md="2" sm="6">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model.trim="editedProvisonal.puerta"
+                        :placeholder="$t('lAddressDoorLetter')"
+                        counter="1"
+                        :maxlength="1"
+                        append-icon="mdi-map-marker-outline"
+                        type="text"
+                    >
+                    <template v-slot:label>
+                      <div>
+                        {{ $t('lAddressDoor') }}
+                      </div>
+                    </template>
+                  </v-text-field>
+                  </v-col>
                   <!-- Codigo Postal -->
-                  <v-col cols="12" md="3" sm="6">
+                  <v-col cols="12" md="4" sm="6">
                     <v-text-field
                         outlined
                         class="text-field-class"
@@ -250,8 +475,10 @@
                       </template>
                     </v-text-field>
                   </v-col>
+                </v-row>
+                <v-row>
                   <!-- Pais -->
-                  <v-col cols="12" md="3" sm="6">
+                  <v-col cols="12" md="4" sm="6">
                     <v-autocomplete
                         outlined
                         class="text-field-class "
@@ -272,7 +499,7 @@
                     </v-autocomplete>
                   </v-col>
                   <!-- Provincia -->
-                  <v-col cols="12" md="3" sm="6">
+                  <v-col cols="12" md="4" sm="6">
                     <v-autocomplete
                         outlined
                         class="text-field-class"
@@ -292,7 +519,7 @@
                     </v-autocomplete>
                   </v-col>
                   <!-- Localidad -->
-                  <v-col cols="12" md="3" sm="6">
+                  <v-col cols="12" md="4" sm="6">
                     <v-text-field
                         outlined
                         class="text-field-class"
@@ -402,9 +629,9 @@
 
       <v-row class="mt-1 justificacion-botonera">
         <v-btn class="mr-2" color="primary" @click="resetAmbos">{{ $t('bReset') }}</v-btn>
-        <v-btn class="mr-2" color="primary" :disabled="tabs == 1 ? !editedProvisonal.direccion || !editedProvisonal.codigoPostal || 
+        <v-btn class="mr-2" color="primary" :disabled="tabs == 1 ? !editedProvisonal.tipoVia || !editedProvisonal.nombreVia || !editedProvisonal.codigoPostal || 
         !editedProvisonal.idPais || !editedProvisonal.localidad || !editedProvisonal.fechaInicio
-        : !editedHabitual.direccion || !editedHabitual.codigoPostal || 
+        : !editedHabitual.tipoVia || !editedHabitual.nombreVia || !editedHabitual.codigoPostal || 
         !editedHabitual.idPais || !editedHabitual.localidad" @click="validateForm">{{ $t('bSave') }}</v-btn>
       </v-row>
     </v-card>
@@ -461,7 +688,12 @@ export default {
       editedHabitual: {
         idDomicilio: null,
         idCiaEmpleado: null,
-        direccion: null,
+        tipoVia:null,
+        nombreVia:null,
+        bloque:null,
+        escalera:null,
+        piso:null,
+        puerta:null,
         codigoPostal: null,
         fechaInicio: null,
         fechaFin: null,
@@ -473,7 +705,12 @@ export default {
       domHabitual: {
         idDomicilio: null,
         idCiaEmpleado: null,
-        direccion: null,
+        tipoVia:null,
+        nombreVia:null,
+        bloque:null,
+        escalera:null,
+        piso:null,
+        puerta:null,
         codigoPostal: null,
         fechaInicio: null,
         fechaFin: null,
@@ -486,7 +723,12 @@ export default {
       editedProvisonal: {
         idDomicilio: null,
         idCiaEmpleado: null,
-        direccion: null,
+        tipoVia:null,
+        nombreVia:null,
+        bloque:null,
+        escalera:null,
+        piso:null,
+        puerta:null,
         codigoPostal: null,
         fechaInicio: null,
         fechaFin: null,
@@ -498,7 +740,12 @@ export default {
       domProvisional: {
         idDomicilio: null,
         idCiaEmpleado: null,
-        direccion: null,
+        tipoVia:null,
+        nombreVia:null,
+        bloque:null,
+        escalera:null,
+        piso:null,
+        puerta:null,
         codigoPostal: null,
         fechaInicio: null,
         fechaFin: null,
@@ -706,7 +953,7 @@ export default {
       this.editedHabitual.idDomicilio = this.domHabitual.idDomicilio
       this.editedHabitual.idTipoDomicilio = this.domHabitual.idTipoDomicilio
       
-      if(this.domHabitual.direccion === null){
+      if(this.domHabitual.nombreVia === null){
         this.editedHabitual.idCiaEmpleado = null
       }
       this.$refs.formDomHabitual.reset()
@@ -718,7 +965,7 @@ export default {
       this.editedProvisonal.idDomicilio = this.domProvisional.idDomicilio
       this.editedProvisonal.idTipoDomicilio = this.domProvisional.idTipoDomicilio
       
-      if(this.domProvisional.direccion === null){
+      if(this.domProvisional.nombreVia === null){
         this.editedProvisonal.idCiaEmpleado = null
       }
 
