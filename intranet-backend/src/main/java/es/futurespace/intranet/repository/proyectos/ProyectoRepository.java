@@ -173,7 +173,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     List<Integer> findIdsProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
-     * Método para obtener los proyectos por RC
+     * Método para obtener los proyectos por RC con fecha de garantía o de fin mayor al dia que haces la consulta
      *
      * @param idCiaRC id cia del responsable.
      * @return lista de proyectos
@@ -188,7 +188,16 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     Optional<List<PrProyectos>> getProjectsByRC(@Param("idCiaRC") Integer idCiaRC);
 
     /**
-     * Método para obtener los proyectos por RT
+     * Método para obtener los proyectos por RC
+     *
+     * @param idCiaRC id cia del responsable.
+     * @return lista de proyectos
+     */
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idCiaRC = :idCiaRC")
+    Optional<List<PrProyectos>> getAllProjectsByRC(@Param("idCiaRC") Integer idCiaRC);
+
+    /**
+     * Método para obtener los proyectos por RT con fecha de garantía o de fin mayor al dia que haces la consulta
      *
      * @param idCiaRT id cia del responsable.
      * @return lista de proyectos
@@ -201,6 +210,15 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             or (p.fechaGarantia is null and p.fechaFin>= current_date))\
             """)
     Optional<List<PrProyectos>> getProjectsByRT(@Param("idCiaRT") Integer idCiaRT);
+
+    /**
+     * Método para obtener los proyectos por RT
+     *
+     * @param idCiaRT id cia del responsable.
+     * @return lista de proyectos
+     */
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idCiaRT = :idCiaRT")
+    Optional<List<PrProyectos>> getAllProjectsByRT(@Param("idCiaRT") Integer idCiaRT);
 
     @Modifying
     @Query(value = """
