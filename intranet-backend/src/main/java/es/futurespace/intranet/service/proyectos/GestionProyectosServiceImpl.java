@@ -1250,8 +1250,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
          * Se evaluará por roles y por procedencia de la petición para saber a qué query llamar
          */
         //En el caso de que se sea admin o se solicite desde la ia para imputar a algún proyecto
-        if (listRoles.contains(ROLE_ADMIN.getNombre()) && Arrays.asList(SEMANAL_IA,CONSULTA_VACACIONES,CONSULTA_RENTABILIDAD,CONSULTA_IAS).contains(originView) ||
-                (originView.equals(CONSULTA_IAS) && listRoles.contains(ROLE_MANAGER.getNombre()))) {
+        if (listRoles.contains(ROLE_ADMIN.getNombre()) && Arrays.asList(SEMANAL_IA,CONSULTA_VACACIONES,CONSULTA_RENTABILIDAD,CONSULTA_IAS).contains(originView)
+                || (originView.equals(CONSULTA_IAS) || originView.equals("administraciónRRHH") &&  listRoles.contains(ROLE_MANAGER.getNombre()))) {
             if (Boolean.TRUE.equals(activos)) {
                 if (!userTextFilter.isEmpty()) {
                     projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
@@ -1267,8 +1267,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             }
         } else {
             //Entra desde una de RT y además tiene rol de RT
-            if ((originView.equals(CONSULTA_VACACIONES) || originView.equals(CONSULTA_RENTABILIDAD) || originView.equals(CONSULTA_IAS)) &&
-                    listRoles.contains(ROLE_JEFE_PROYECTO.getNombre())) {
+            if ((originView.equals(CONSULTA_VACACIONES) || originView.equals(CONSULTA_RENTABILIDAD) || originView.equals("responsableTécnico") || originView.equals(CONSULTA_IAS))
+                         && listRoles.contains(ROLE_JEFE_PROYECTO.getNombre())) {
 
                 if (Boolean.TRUE.equals(activos)) {
                     if (!userTextFilter.isEmpty()) {
@@ -1284,8 +1284,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     }
                 }
 
-            } else if ((originView.equals(CONSULTA_RENTABILIDAD) || originView.equals(CONSULTA_IAS))
-                    && listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
+            } else if ((originView.equals("responsableComercial") || originView.equals(CONSULTA_IAS) || originView.equals(CONSULTA_RENTABILIDAD))
+                            &&  listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
 
                 if (Boolean.TRUE.equals(activos)) {
                     if (!userTextFilter.isEmpty()) {

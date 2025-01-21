@@ -145,7 +145,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                         idsUnits, idsRT, idsRC, idsCliente);
                 List<RtEstadosRentabilidadRent> listaFiltradaRT = new ArrayList<>();
                 for (RtEstadosRentabilidadRent rtEstadosRentabilidad : lista) {
-                    Optional<List<PrProyectos>> listaProyectos = proyectoRepository.getProjectsByRT(userLogidCia);
+                    Optional<List<PrProyectos>> listaProyectos = proyectoRepository.getAllProjectsByRT(userLogidCia);
                     if (listaProyectos.isPresent()) {
                         for (PrProyectos prProyecto : listaProyectos.get()) {
                             if (rtEstadosRentabilidad.getIdProyecto().equals(prProyecto.getIdProyecto())) {
@@ -164,7 +164,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                         idsUnits, idsRT, idsRC, idsCliente);
                 List<RtEstadosRentabilidadRent> listaFiltradaRC = new ArrayList<>();
                 for (RtEstadosRentabilidadRent rtEstadosRentabilidad : lista) {
-                    Optional<List<PrProyectos>> listaProyectos = proyectoRepository.getProjectsByRC(userUidCia);
+                    Optional<List<PrProyectos>> listaProyectos = proyectoRepository.getAllProjectsByRC(userUidCia);
                     if (listaProyectos.isPresent()) {
                         for (PrProyectos prProyecto : listaProyectos.get()) {
                             if (rtEstadosRentabilidad.getIdProyecto().equals(prProyecto.getIdProyecto())) {

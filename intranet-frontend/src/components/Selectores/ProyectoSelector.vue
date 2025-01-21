@@ -221,7 +221,7 @@ export default {
         pageOptions: optionsAux,
         userTextFilter: this.search.toString(),
         filterActive: this.filterActive,
-        originView: this.$route.name
+        originView: this.$route.name == 'consultaRentabilidad' ? this.$route.params.originView : this.$route.name
       }
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       gestionProyectosService.getSelectorProjects(params,userLogged)
@@ -304,7 +304,7 @@ export default {
           pageOptions: optionsAux,
           userTextFilter: this.search.toString(),
           filterActive: this.filterActive,
-          originView: this.$route.name,
+          originView: this.$route.name == 'consultaRentabilidad' ? this.$route.params.originView : this.$route.name,
           idCiaEmpleadoSeleccionado: null
         }
       }
