@@ -8,18 +8,26 @@ import lombok.Setter;
 @Getter
 @Data
 public class DomicilioEmpleadoEmailDTO {
-    String direccion;
-    String pais;
-    String codigoPostal;
-    String provincia;
-    String localidad;
 
-    public DomicilioEmpleadoEmailDTO(String direccion, String pais, String codigoPostal, String provincia, String localidad) {
-        this.direccion = direccion;
-        this.pais = pais;
-        this.codigoPostal = codigoPostal;
-        this.provincia = provincia;
-        this.localidad = localidad;
-    }
+    private String pais;
+
+    private String codigoPostal;
+
+    private String provincia;
+
+    private String localidad;
+
+    private String nombreVia;
+
+    private String tipoVia;
+
+    private String escalera;
+
+    private String piso;
+
+    private String puerta;
+
+    private String bloque;
+
     public DomicilioEmpleadoEmailDTO(){};
 }

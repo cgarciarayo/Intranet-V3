@@ -44,8 +44,23 @@ public class EmDomiciliosEmpleado {
     @Column(name = "codigoPostal", length = 32, nullable = false)
     private String codigoPostal;
 
-    @Column(name = "direccion", nullable = false)
-    private String direccion;
+    @Column(name = "nombreVia",length = 70, nullable = false)
+    private String nombreVia;
+
+    @Column(name = "tipoVia", length = 20, nullable = false)
+    private String tipoVia;
+
+    @Column(name = "escalera", nullable = false)
+    private Integer escalera;
+
+    @Column(name = "piso", nullable = false)
+    private Integer piso;
+
+    @Column(name = "puerta", length = 1,  nullable = false)
+    private String puerta;
+
+    @Column(name = "bloque", length = 2,  nullable = false)
+    private String bloque;
 
     @Column(name = "fechaInicio")
     private Date fechaInicio;

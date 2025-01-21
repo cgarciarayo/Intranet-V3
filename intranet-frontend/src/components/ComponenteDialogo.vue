@@ -641,6 +641,54 @@
                 outlined
                 class="text-field-class"
                 append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressNormal.bloque"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressBlock') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressNormal.escalera"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressStair') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressNormal.pisoPuerta"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressFloorAndDoor') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressNormal.localidad"
                 type="text"
                 :disabled = true
@@ -696,6 +744,54 @@
               <template v-slot:label>
                 <div>
                   {{ $t('lEmployeeTempAdress') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressTemp.bloque"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressBlock') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressTemp.escalera"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressStair') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressTemp.pisoPuerta"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressFloorAndDoor') }}
                 </div>
               </template>
             </v-text-field>
