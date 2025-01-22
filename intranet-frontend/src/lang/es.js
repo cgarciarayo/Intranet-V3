@@ -706,6 +706,7 @@ const messages = {
     tActualBankAccount: 'Cuenta Bancaria Actual',
     tActivitiesDescription: 'Descripción de las Actividades',
     tAdministracion: 'Administración',
+    tAddress: 'Domicilios',
     tAddressChange: 'Cambio de Domicilio',
     tAssign: 'Asignar',
     tAssignEmployees: 'Asignar Empleados',
