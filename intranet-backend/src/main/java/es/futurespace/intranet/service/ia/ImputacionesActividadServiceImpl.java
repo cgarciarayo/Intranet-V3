@@ -1209,12 +1209,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
         double horasSemana = horas;
 
-        Integer conteoJornadasEspeciales = 0;
+        int conteoJornadasEspeciales = 0;
         try {
             List<CaCalendarios> calendarios = calendarioService.getCalendarsByEmployeeAndDates(empleado.getIdCiaEmpleado(), periodoImputaciones.getFechaInicio(), periodoImputaciones.getFechaFin());
 
             for(CaCalendarios calendario : calendarios){
-                if(calendario.getIdTipoJornada()==41){
+                if(calendario.getTipoJornada().getNombre().equals("Jornada Especial")){
                     conteoJornadasEspeciales++;
                 }
             }
@@ -1222,7 +1222,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             throw new RuntimeException(e);
         }
 
-        System.out.println(conteoJornadasEspeciales);
 
         BigDecimal horasSemanalesEmpleado = empleado.getHorasSemanales();
         //si el valor de las horas es null en bbdd seteamos 40 por defecto, y no salte null pointer
