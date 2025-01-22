@@ -45,7 +45,7 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
     @Override
     public DomicilioDTO getHabitual(Integer idCiaEmpleado) {
         EmDomiciliosEmpleado dom = domiciliosEmpleadoRepository.getHabitualAdress(idCiaEmpleado);
-        return dom != null ? new DomicilioDTO(dom.getIdDomicilio(), dom.getIdCiaEmpleado(), dom.getDireccion(), dom.getCodigoPostal(), dom.getFechaInicio(), dom.getFechaFin(), dom.getIdPais(), dom.getIdProvincia(), dom.getIdTipoDomicilio(), dom.getLocalidad()) : null;
+        return dom != null ? new DomicilioDTO(dom.getIdDomicilio(), dom.getIdCiaEmpleado(),dom.getNombreVia(),dom.getTipoVia(),dom.getEscalera(),dom.getPiso(),dom.getPuerta(),dom.getBloque(), dom.getCodigoPostal(), dom.getFechaInicio(), dom.getFechaFin(), dom.getIdPais(), dom.getIdProvincia(), dom.getIdTipoDomicilio(), dom.getLocalidad()) : null;
     }
 
     /**
@@ -54,7 +54,7 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
     @Override
     public DomicilioDTO getProvisional(Integer idCiaEmpleado) {
         EmDomiciliosEmpleado dom = domiciliosEmpleadoRepository.getProvisionalAdress(idCiaEmpleado);
-        return dom != null ? new DomicilioDTO(dom.getIdDomicilio(), dom.getIdCiaEmpleado(), dom.getDireccion(), dom.getCodigoPostal(), dom.getFechaInicio(), dom.getFechaFin(), dom.getIdPais(), dom.getIdProvincia(), dom.getIdTipoDomicilio(), dom.getLocalidad()) : null;
+        return dom != null ? new DomicilioDTO(dom.getIdDomicilio(), dom.getIdCiaEmpleado(),dom.getNombreVia(),dom.getTipoVia(),dom.getEscalera(),dom.getPiso(),dom.getPuerta(),dom.getBloque(), dom.getCodigoPostal(), dom.getFechaInicio(), dom.getFechaFin(), dom.getIdPais(), dom.getIdProvincia(), dom.getIdTipoDomicilio(), dom.getLocalidad()) : null;
     }
 
     /**
@@ -70,17 +70,48 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
         updatedAdress.setIdProvincia(domicilio.getIdProvincia());
         updatedAdress.setLocalidad(domicilio.getLocalidad());
         updatedAdress.setCodigoPostal(domicilio.getCodigoPostal());
-        updatedAdress.setDireccion(domicilio.getDireccion());
         updatedAdress.setFechaInicio(domicilio.getFechaInicio());
         updatedAdress.setFechaFin(domicilio.getFechaFin());
         updatedAdress.setFechaModi(new Date(System.currentTimeMillis()));
         updatedAdress.setIdCiaUsuarioModi(userUidCia);
+        updatedAdress.setBloque(domicilio.getBloque());
+        updatedAdress.setEscalera(domicilio.getEscalera());
+        updatedAdress.setPuerta(domicilio.getPuerta());
+        updatedAdress.setTipoVia(domicilio.getTipoVia());
+        updatedAdress.setNombreVia(domicilio.getNombreVia());
+        updatedAdress.setPiso(domicilio.getPiso());
 
         domiciliosEmpleadoRepository.save(updatedAdress);
 
         try {
             DomicilioEmpleadoEmailDTO direccionCompleta = new DomicilioEmpleadoEmailDTO();
-            direccionCompleta.setDireccion(updatedAdress.getDireccion());
+            if(updatedAdress.getBloque()==null){
+                direccionCompleta.setBloque("");
+            }
+            else {
+                direccionCompleta.setBloque(updatedAdress.getBloque());
+            }
+
+            if(updatedAdress.getEscalera()==null){
+                direccionCompleta.setEscalera("");
+            }
+            else{
+                direccionCompleta.setEscalera(updatedAdress.getEscalera().toString());
+            }
+            if(updatedAdress.getPuerta()==null){
+                direccionCompleta.setPuerta("");
+            }
+            else{
+                direccionCompleta.setPuerta(updatedAdress.getPuerta());
+            }
+            direccionCompleta.setTipoVia(updatedAdress.getTipoVia());
+            direccionCompleta.setNombreVia(updatedAdress.getNombreVia());
+            if(updatedAdress.getPiso()==null){
+                direccionCompleta.setPiso("");
+            }
+            else {
+                direccionCompleta.setPiso(updatedAdress.getPiso().toString());
+            }
             direccionCompleta.setCodigoPostal(updatedAdress.getCodigoPostal());
             direccionCompleta.setLocalidad(updatedAdress.getLocalidad());
             direccionCompleta.setProvincia(provinciaRepository.getNombreProvinciaByIdProvincia(updatedAdress.getIdProvincia()));
@@ -107,7 +138,12 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
         domicilio.setIdProvincia(dom.getIdProvincia());
         domicilio.setLocalidad(dom.getLocalidad());
         domicilio.setCodigoPostal(dom.getCodigoPostal());
-        domicilio.setDireccion(dom.getDireccion());
+        domicilio.setBloque(dom.getBloque());
+        domicilio.setEscalera(dom.getEscalera());
+        domicilio.setPuerta(dom.getPuerta());
+        domicilio.setTipoVia(dom.getTipoVia());
+        domicilio.setNombreVia(dom.getNombreVia());
+        domicilio.setPiso(dom.getPiso());
         domicilio.setFechaInicio(dom.getFechaInicio());
         domicilio.setFechaFin(dom.getFechaFin());
         domicilio.setIdTipoDomicilio(dom.getIdTipoDomicilio());
@@ -117,9 +153,34 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
 
         try {
             DomicilioEmpleadoEmailDTO direccionCompleta = new DomicilioEmpleadoEmailDTO();
-            direccionCompleta.setDireccion(domicilio.getDireccion());
             direccionCompleta.setCodigoPostal(domicilio.getCodigoPostal());
-            direccionCompleta.setLocalidad(domicilio.getLocalidad());
+            if(domicilio.getBloque()==null){
+                direccionCompleta.setBloque("");
+            }
+            else {
+                direccionCompleta.setBloque(domicilio.getBloque());
+            }
+
+            if(domicilio.getEscalera()==null){
+                direccionCompleta.setEscalera("");
+            }
+            else{
+                direccionCompleta.setEscalera(domicilio.getEscalera().toString());
+            }
+            if(domicilio.getPuerta()==null){
+                direccionCompleta.setPuerta("");
+            }
+            else{
+                direccionCompleta.setPuerta(domicilio.getPuerta());
+            }
+            direccionCompleta.setTipoVia(domicilio.getTipoVia());
+            direccionCompleta.setNombreVia(domicilio.getNombreVia());
+            if(domicilio.getPiso()==null){
+                direccionCompleta.setPiso("");
+            }
+            else {
+                direccionCompleta.setPiso(domicilio.getPiso().toString());
+            }
             direccionCompleta.setProvincia(provinciaRepository.getNombreProvinciaByIdProvincia(domicilio.getIdProvincia()));
             direccionCompleta.setPais(paisRepository.getNombrePaisByIdPais(domicilio.getIdPais()));
             EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();

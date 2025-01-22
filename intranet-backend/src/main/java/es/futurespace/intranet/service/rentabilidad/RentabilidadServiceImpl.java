@@ -747,8 +747,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         generarEjecucionesVaciasPlanning(idProyecto);
         // calcular la lista de ejecuciones de distribución de ingresos
         calcularDistribucionIngresosPlanning(idProyecto);
-        // obtener horas imputadas
-        obtenerHorasImputadasPorPuestoPlanning(idProyecto);
+        // obtener horas imputadas --> EN LA PLANNING NO HACE FALTA SUMAR LAS HORAS DE LOS EMPLEADOS, ES SOLO EN SEGUIMIENTO.
+        //obtenerHorasImputadasPorPuestoPlanning(idProyecto);
         // calcular total de horas por mes
         calcularTotalHorasPlanning(idProyecto);
         // obtener coste total por mes

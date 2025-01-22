@@ -800,13 +800,21 @@ export default {
           this.rentabilidadFechaFin(response.data.proyecto.idEstadoProyecto);
         })
         .catch((error) => {
-          this.gestionAvisos(
+          /*this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
             this.$t("e" + error.response.headers["errorKey"]),
             false,
             false
-          );
+          );*/
+          this.gestionAvisos(
+            "warning",
+            this.$t("tWarning"),
+            this.$t("e" + error.response.headers["errorKey"]) + " " +
+              this.$t("tErrorPlanning"),
+            false,
+            false
+            );
         });
     },
     saveMoreBudget() {
@@ -1078,14 +1086,14 @@ export default {
                 false
               );
             } else {
-              this.gestionAvisos(
+              /*this.gestionAvisos(
                 "error",
                 this.$t("tErrorAlert"),
                 this.$t("e" + error.response.headers["errorKey"]) +
                   this.$t("tErrorRentabiliad"),
                 false,
                 false
-              );
+              );*/
             }
             //this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
           })
@@ -1121,14 +1129,14 @@ export default {
                 false
               );
             } else {
-              this.gestionAvisos(
+              /*this.gestionAvisos(
                 "error",
                 this.$t("tErrorAlert"),
                 this.$t("e" + error.response.headers["errorKey"]) +
                   this.$t("tErrorRentabiliad"),
                 false,
                 false
-              );
+              );*/
             }});
   },
 };
