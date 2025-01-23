@@ -1209,11 +1209,34 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
         double horasSemana = horas;
 
+        int conteoJornadasEspeciales = 0;
+        try {
+            List<CaCalendarios> calendarios = calendarioService.getCalendarsByEmployeeAndDates(empleado.getIdCiaEmpleado(), periodoImputaciones.getFechaInicio(), periodoImputaciones.getFechaFin());
+
+            for(CaCalendarios calendario : calendarios){
+                if(calendario.getTipoJornada().getNombre().equals("Jornada Especial")){
+                    conteoJornadasEspeciales++;
+                }
+            }
+        } catch (IntranetException e) {
+            throw new RuntimeException(e);
+        }
+
+
         BigDecimal horasSemanalesEmpleado = empleado.getHorasSemanales();
         //si el valor de las horas es null en bbdd seteamos 40 por defecto, y no salte null pointer
         if (horasSemanalesEmpleado == null) {
             horasSemanalesEmpleado = BigDecimal.valueOf(40);
         }
+
+        double diferenciaEntreJornadas = 0.5;
+
+        if(horasSemanalesEmpleado.compareTo(BigDecimal.valueOf(40.00)) == 0){
+            String horasSemanales = String.valueOf(horasSemanalesEmpleado);
+            double horasSemanalesDouble = Double.parseDouble(horasSemanales) - (diferenciaEntreJornadas*conteoJornadasEspeciales);
+            horasSemanalesEmpleado = BigDecimal.valueOf(horasSemanalesDouble);
+        }
+
         CtEstadosImputaciones estadosImputaciones = new CtEstadosImputaciones();
         if (horasSemana < horasSemanalesEmpleado.doubleValue()) {
             estadosImputaciones.setIdEstadoImputacion(IasConstants.IA_PENDIENTE);
