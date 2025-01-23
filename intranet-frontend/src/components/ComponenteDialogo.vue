@@ -620,6 +620,14 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
+
+            <v-col v-if="flagEmpleado" cols="12">
+              <h3>{{ $t("tAddress") }}</h3>
+            </v-col>
+
+            <v-col v-if="flagEmpleado" cols="12">
+              <h4>Habitual</h4>
+            </v-col>
             <v-col v-if="flagEmpleado" cols="3">
               <v-text-field
                 outlined
@@ -640,7 +648,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressNormal.bloque"
                 type="text"
                 :disabled = true
@@ -656,7 +663,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressNormal.escalera"
                 type="text"
                 :disabled = true
@@ -672,7 +678,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressNormal.pisoPuerta"
                 type="text"
                 :disabled = true
@@ -688,7 +693,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressNormal.localidad"
                 type="text"
                 :disabled = true
@@ -704,7 +708,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressNormal.pais"
                 type="text"
                 :disabled = true
@@ -720,7 +723,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressNormal.codigoPostal"
                 type="text"
                 :disabled = true
@@ -731,6 +733,9 @@
                 </div>
               </template>
             </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12">
+              <h4>Provisional</h4>
             </v-col>
             <v-col v-if="flagEmpleado" cols="3">
               <v-text-field
@@ -752,7 +757,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressTemp.bloque"
                 type="text"
                 :disabled = true
@@ -768,7 +772,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressTemp.escalera"
                 type="text"
                 :disabled = true
@@ -784,7 +787,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressTemp.pisoPuerta"
                 type="text"
                 :disabled = true
@@ -800,7 +802,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressTemp.localidad"
                 type="text"
                 :disabled = true
@@ -816,7 +817,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressTemp.pais"
                 type="text"
                 :disabled = true
@@ -832,7 +832,6 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius"
                 v-model.trim="employeeAdressTemp.codigoPostal"
                 type="text"
                 :disabled = true
