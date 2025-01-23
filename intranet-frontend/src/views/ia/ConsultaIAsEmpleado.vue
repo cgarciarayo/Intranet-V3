@@ -33,7 +33,7 @@
 
     <ComponenteTablaConsultaIAs v-if="dateSelected && listaFinal.length !== 0" :headersFinal="headersFinal" :injected-items="listaFinal"
                                 :total="{total:0}" :flag-consulta-empleado="true" :flag-filtro="flagFiltro"
-                                class="mx-3 class_tables_consultaIAs mt-10">
+                                class="mx-3 class_tables_consultaIAsEmpleado mt-10">
     </ComponenteTablaConsultaIAs>
 
     <ComponenteTablaResponsivaConsultaIAs v-if="dateSelected && listaFinal.length !== 0" :data-table="listaFinal" :headers-final="headersFinal"

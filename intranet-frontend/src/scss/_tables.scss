@@ -98,7 +98,15 @@
   }
 }
 
-//Tabla responsiva de consulta IAS
+//Tabla web de consultaIAsEmpleado
+.class_tables_consultaIAsEmpleado {
+
+  @media (max-width: 1380px) {
+    display: none;
+  }
+}
+
+//Tabla responsiva de consultaIAs y ConsultaIAsEmpleado
 .class_tables_responsive {
   display: none;
   @media (max-width: 1380px) {
@@ -106,40 +114,78 @@
   }
 }
 
-
-.fluid-table table  thead tr th:nth-of-type(1){
+/* Estilo específico para la clase class_tables_consultaIAsEmpleado */
+.class_tables_consultaIAsEmpleado .fluid-table table thead tr th:nth-of-type(1) {
   position: sticky !important;
   left: 0;
-  span{
+  span {
     display: flex;
     justify-content: start !important;
   }
 }
-.fluid-table table thead tr th:nth-of-type(2) {
+.class_tables_consultaIAsEmpleado .fluid-table table thead tr th:nth-of-type(2) {
   position: sticky !important;
   left: 100px;
-  span{
+  span {
     display: flex;
     justify-content: start !important;
   }
 }
-.fluid-table table thead tr th:nth-of-type(3) {
+.class_tables_consultaIAsEmpleado .fluid-table table thead tr th:nth-of-type(3) {
   position: sticky !important;
   left: 360px;
-  span{
+  span {
     display: flex;
     justify-content: start !important;
   }
 }
-.fluid-table table thead tr th:nth-of-type(4) {
+.class_tables_consultaIAsEmpleado .fluid-table table thead tr th:nth-of-type(4) {
   position: sticky !important;
   left: 620px;
-  span{
+  span {
     display: flex;
     justify-content: start !important;
   }
 }
-.fluid-table table thead tr th:nth-of-type(5) {
+
+/* Estilo específico para la clase class_tables_consultaIAsEmpleado */
+.class_tables_consultaIAs .fluid-table table thead tr th:nth-of-type(1) {
+  position: sticky !important;
+  left: 0;
+  span {
+    display: flex;
+    justify-content: start !important;
+  }
+}
+
+.class_tables_consultaIAs .fluid-table table thead tr th:nth-of-type(2) {
+  position: sticky !important;
+  left: 100px;
+  span {
+    display: flex;
+    justify-content: start !important;
+  }
+}
+
+.class_tables_consultaIAs .fluid-table table thead tr th:nth-of-type(3) {
+  position: sticky !important;
+  left: 360px;
+  span {
+    display: flex;
+    justify-content: start !important;
+  }
+}
+
+.class_tables_consultaIAs .fluid-table table thead tr th:nth-of-type(4) {
+  position: sticky !important;
+  left: 620px;
+  span {
+    display: flex;
+    justify-content: start !important;
+  }
+}
+
+.class_tables_consultaIAs .fluid-table table thead tr th:nth-of-type(5) {
   position: sticky !important;
   left: 940px; /* Ajusta el valor de left según el ancho de tus columnas */
   span {
@@ -187,10 +233,15 @@
    position: sticky;
    left: 620px;
  }
-.fluid_table_dark td.headcol:nth-of-type(5) {
-   background-color: #0A1A26 !important;
-   position: sticky;
-   left: 940px;
+.class_tables_consultaIAsEmpleado .fluid_table_dark td.headcol:nth-of-type(4) {
+background-color: #0A1A26 !important;
+position: sticky;
+  left: 620px;
+ }
+.class_tables_consultaIAs .fluid_table_dark td.headcol:nth-of-type(5) {
+background-color: #0A1A26 !important;
+position: sticky;
+left: 940px;
  }
 
 
@@ -226,11 +277,17 @@
   position: sticky;
   left: 620px;
 }
-.fluid_table_light td.headcol:nth-of-type(5) {
+
+.class_tables_consultaIAsEmpleado .fluid_table_light td.headcol:nth-of-type(4) {
+  background-color: #F3F7FB !important;
+  position: sticky;
+    left: 620px;
+   }
+  .class_tables_consultaIAs .fluid_table_light td.headcol:nth-of-type(5) {
   background-color: #F3F7FB !important;
   position: sticky;
   left: 940px;
-}
+   }
 
 .fluid_table_light tr.totalcol td:nth-of-type(1) {
   background-color: white !important;
@@ -242,6 +299,7 @@
   position: sticky;
   left: 860px;
 }
+
 
 ///////////////////// estilos de consulta estado de valdiación //////////////////////
 

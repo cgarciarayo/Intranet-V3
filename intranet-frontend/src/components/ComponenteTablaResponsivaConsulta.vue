@@ -154,8 +154,8 @@
           </template>
 
           <!-- puesto -->
-          <template v-slot:[`item.empleado.puesto`]="{item}">
-            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+          <template v-slot:[`item.puesto`]="{item}">
+            <span :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{item.puesto}}
             </span>
           </template>
@@ -197,10 +197,10 @@
                 <v-data-table-header
                     class="header-size"
                     :class="{headerDark: isDark ,headerLight: !isDark}"
-                    :headers="headersFinal.slice(5)"
+                    :headers="headersFinal.slice(4)"
                     disable-sort>
                 </v-data-table-header>
-                <td  v-for="header in headersFinal.slice(5)" :key="header.codigo" class="class-tables__cell "
+                <td  v-for="header in headersFinal.slice(4)" :key="header.codigo" class="class-tables__cell "
                     :class="getColor(item, header)"
                      style=" border-top: thin solid rgba(0,0,0,.12) !important;
                           border-bottom: thin solid rgba(0,0,0,.12) !important;">
@@ -354,9 +354,15 @@ export default {
       return this.$vuetify.theme.dark
     },
     headers(){
-      let headers = this.headersFinal.slice(0,5)
-      headers.push({text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"})
-      return headers
+      let headers 
+      if(this.flagConsultaEmpleado){
+        headers = this.headersFinal.slice(0,4)
+        headers.push({text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"})
+        return headers
+      }else 
+        headers = this.headersFinal.slice(0,5)
+        headers.push({text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"})
+        return headers
     },
     filteredItems(){
       return !this.flagFiltro 
