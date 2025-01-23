@@ -454,27 +454,62 @@ export default {
        await this.verificaQueNoExistenImputacionesIguales(item)
     },
   
-
+    /**
+     * Comprueba si estas imputando a un proyecto que está finalizado o con fecha de garantía. Evalua si estás
+     * imputando en la semana actual (Mi IA), en la anterior o en un periodo cualquiera (como puede ser cuando imputas 
+     * en IAs PAsadas)
+     * @param {*} proyecto objeto que contiene toda la información sobre el proyecto que se va a imputar horas
+     */
     verificarFechasCierreProyecto(proyecto) {
-
+      //Fecha de hoy
       let currentDate = new Date()
-      let fechaCierreInput = new Date(proyecto.fechaFin)
-      let fechaGarantiaInput = new Date(proyecto.fechaGarantia)
+      /* Fecha de finalización del proyecto y de garantía que servirán para luego poder imputar hasta el martes 
+         siguiente a la fecha de cierre. */
+      let fechaCierreInput = proyecto.fechaFin != null ? new Date(proyecto.fechaFin) : null;
+      let fechaGarantiaInput = proyecto.fechaGarantia != null ? new Date(proyecto.fechaGarantia) : null;
+      /* Fecha de finalización del proyecto y de garantía reales para compararlas con el periodo de IA pasada que 
+         se que se quiera imputar */ 
+      let fechaCierrePr = new Date(proyecto.fechaFin)
+      let fechaGarantiaPr = new Date(proyecto.fechaGarantia)
 
+      /* Fecha inicio y fin del perido o semana que se va a imputar */
+      this.periodoInicial
+      this.periodoFinal
+      const startDate = new Date(this.periodoInicial); // Fecha de inicio
+      const endDate = new Date(this.periodoFinal);   // Fecha de fin
+      
       //Dejamos que se puedan introducir datos hasta el martes siguiente al cierre
-      fechaCierreInput.setDate(fechaCierreInput.getDate() + (((2 + 7 - fechaCierreInput.getDay()) % 7) || 7));
-      fechaGarantiaInput.setDate(fechaGarantiaInput.getDate() + (((2 + 7 - fechaGarantiaInput.getDay()) % 7) || 7));
+      if (fechaCierreInput != null) {
+        fechaCierreInput.setDate(fechaCierreInput.getDate() + (((2 + 7 - fechaCierreInput.getDay()) % 7) || 7));
+      }
+      if (fechaGarantiaInput != null) {
+        fechaGarantiaInput.setDate(fechaGarantiaInput.getDate() + (((2 + 7 - fechaGarantiaInput.getDay()) % 7) || 7));
+      }
 
       currentDate.setHours(0, 0, 0, 0) //Fecha actual, hora 00:00 del día actual
       const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
       currentDate = new Date(currentDate.getTime() - (offset * 60 * 1000))
 
-      //Comprueba que estuviese activo esta semana o la anterior
-      if ((currentDate > fechaCierreInput && fechaCierreInput != null) && (currentDate > fechaGarantiaInput && fechaGarantiaInput != null)) {
-        return true
+      /* Condiciones para evaluar las diferentes casuísticas que se pueden dar al realizar la imputación */ 
+      //Mi IA: Comprueba que a día de hoy todavía no se ha cerrado el proyecto o no ha superado la fecha de garantía
+      let condicion1 = currentDate <= fechaCierreInput && fechaCierreInput != null;
+      let condicion2 = currentDate <= fechaGarantiaInput && fechaGarantiaInput != null;
+      /* IAsPAsadas: Comprueba si estamos imputando en un periodo donde la fecha fin del proyecto o de garantía se
+      encuentra dentro de este periodo o la fecha fin del periodo imputación es menor a la fecha fin o de garantía
+      del proyecto */
+      let condicion3 = fechaCierrePr != null && fechaCierrePr >= startDate && fechaCierrePr <= endDate;
+      let condicion4 = fechaGarantiaPr != null && fechaGarantiaPr >= startDate && fechaGarantiaPr <= endDate;
+      let condicion5 = fechaCierrePr >= endDate || fechaGarantiaPr >= endDate;
+      
+      if (condicion1 && condicion2) {
+          return false
+      } else if(condicion3 || condicion4 || condicion5) {
+          return false
+      } else {
+          return true
       }
-      else return false
     },
+
   // Devuelve una lista de proyectos seleccionados con actividad
     proyectosSeleccionadosConActividad() {
       let proyectosSelected = []
