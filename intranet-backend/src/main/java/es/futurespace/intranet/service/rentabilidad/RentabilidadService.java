@@ -39,4 +39,6 @@ public interface RentabilidadService {
     List<RtEjecuciones> calcularRentabilidadMes(Integer idProyecto) throws IntranetException;
 
     RtEstadosRentabilidad calcularRentabilidadTotal(Integer idProyecto);
+
+    RtEstadosRentabilidad obtenerValorDeOferta(Integer idProyecto);
 }

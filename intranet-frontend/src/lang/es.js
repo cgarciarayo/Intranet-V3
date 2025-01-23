@@ -168,7 +168,7 @@ const messages = {
     lDifferentCalculatedHours: 'Diferencia de horas calculadas',
     lDirector: 'Responsable',
     lDisabledTabNewProyect: 'Esta pestaña es accesible después de crear el proyecto',
-    lDisabledProposedProjectState: 'Estas pestañas serán accesibles después de crear el proyecto',
+    lDisabledProposedProjectState: 'Estas pestañas serán accesibles después de crear el proyecto. Planning lo será además, cuando se introduzca Valor de Oferta.',
     lDisabledProposedProjectState2: 'Se deberán introducir valores en las cajas de Seguimiento para poder ver la tabla en Planning',
     lDisease: 'Enfermedad',
     lRegisterCalendar: 'Se ha guardado el día o los días seleccionados en  el calendario',

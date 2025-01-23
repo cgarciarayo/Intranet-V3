@@ -17,7 +17,8 @@ export const consultasRentabilidadService = {
   deleteRentabilidadEjecucionMonth,
   getRentabilidadProyecto,
   saveEjecucionesPlanning,
-  getEjecucionesByIdProyectoPlanning
+  getEjecucionesByIdProyectoPlanning,
+  getValorOferta
 }
 
 
@@ -289,6 +290,20 @@ function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, i
       userLogged:userLogged,
     },
     responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getValorOferta(idProyecto, userLogged){
+  return AXIOS({
+    method: 'get',
+    url: '/api/rentabilidad/proyectos/valorOferta/'+idProyecto,
+    params: {
+      userLogged: userLogged,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
