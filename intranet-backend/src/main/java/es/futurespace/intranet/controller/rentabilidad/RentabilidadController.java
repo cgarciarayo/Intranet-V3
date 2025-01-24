@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.rentabilidad.*;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.PuestosHistoricoService;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
@@ -167,6 +168,21 @@ public class RentabilidadController {
     }
 
     ///////////////////////////////////////////////Obtener y guardar ejecuciones////////////////////////////////////////
+    @Transactional(rollbackFor = Exception.class)
+    @GetMapping(value = ApiConstants.VALOR_OFERTA_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public RtEstadosRentabilidad getValorOferta(@PathVariable Integer idProyecto, @RequestParam Integer userLogged) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        RtEstadosRentabilidad estados = rentabilidadService.obtenerValorDeOferta(idProyecto);
+
+        return estados;
+    }
 
     @Transactional(rollbackFor = Exception.class)
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)

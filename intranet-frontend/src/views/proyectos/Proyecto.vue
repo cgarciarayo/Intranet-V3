@@ -421,7 +421,7 @@
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
                       :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
-                      :disabled="creatingProject">
+                      :disabled="creatingProject || ((roleEmpleado === 'A' || roleEmpleado === 'R' || roleEmpleado === 'P') && !creatingProject)">
                     </v-autocomplete>
 
                   </v-col>
@@ -957,6 +957,7 @@ export default {
   },
   data() {
     return {
+      tieneValorOferta: false,
       enabledFechaGarantia: false,
       estadoAnterior: '',
       accedePrimeraVez: true,
@@ -1074,8 +1075,21 @@ export default {
         },
 
         //Valida que no se introduuzcan caracteres especiales
-        noSpecialCharacters: (value) => {
+        /*noSpecialCharacters: (value) => {
           this.validName = value != null && (/^[a-zA-Z0-9\s.ñ]+$/i).test(value);
+          return (
+            this.validName || this.$t("lNoSpecialCharactersSimple")
+          );
+        },*/
+
+        /***************************************************************************
+         * Modificación: se ha editado la función para los caracteres especiales   *
+         * para que permita tildes, guiones etc.                                   *
+         ***************************************************************************/
+        
+        //Valida que no se introduzcan caracteres especiales
+        noSpecialCharacters: (value) => {
+          this.validName = value != null && (/^[a-zA-Z0-9\s.ñáéíóúüÁÉÍÓÚÜ&-]+$/i).test(value);
           return (
             this.validName || this.$t("lNoSpecialCharactersSimple")
           );
@@ -1853,16 +1867,10 @@ export default {
         .then((response) => {
 
           this.editandoProyecto = true //Se activa el flag que identifica si se está editando el proyecto.
-          this.creatingProject = false
-
-          /************************************************************************************************************
-           * Modificación: se ha optado por dejar de utilizar la función "verificarSiTieneRentabilidad" debido a que  *
-           * se estaban mezclando indevidamente los contenidos de las pestañas.                                       *
-           ************************************************************************************************************/
-
-          //this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto, response.data.proyecto.idEstadoProyecto)
+          this.creatingProject = false           
           this.getLineasNegocio(response.data.proyecto.idUnidadEjecucion)
           this.proyectoDTO = response.data
+          this.verificarSiTieneRentabilidad(/*response.data.proyecto.idTipoProyecto, response.data.proyecto.idEstadoProyecto*/)
 
           let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
 
@@ -1899,10 +1907,10 @@ export default {
 
           /*******************************************************************************************************************************
            * Modificación: Puesta automática del estado de Garantía cuando la fecha actual ha superado a la fecha de fin del proyecto,   *
-           * o, en el caso de tener fecha de garantía, que esta sea menor que la fecha actual.                                           *
+           * o, en el caso de tener fecha de garantía, que esta sea menor que la fecha actual --> SE HA OPTADO POR HACERLO POR SCRIPT    *
            *******************************************************************************************************************************/
           
-          if(this.proyectoDTO.proyecto.idEstadoProyecto != 352)
+          /*if(this.proyectoDTO.proyecto.idEstadoProyecto != 352)
           {
             const today = new Date();
             const currentDay = today.getDate();
@@ -1937,7 +1945,7 @@ export default {
             {
               this.proyectoDTO.proyecto.idEstadoProyecto = 352;
             }
-          }
+          }*/
 
           this.workTeamSelected = this.proyectoDTO.empleadosEquipo
 
@@ -3508,24 +3516,39 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
-    verificarSiTieneRentabilidad(idTipoProyecto, idEstadoProyecto) {
+    verificarSiTieneRentabilidad(/*idTipoProyecto, idEstadoProyecto*/) {
       //Proyectos sin rentabilidad -> Tipo proyecto != cliente
-      if (idTipoProyecto !== 3 && idTipoProyecto !== 1) {
+      //if (idTipoProyecto !== 3 && idTipoProyecto !== 1) {
         //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
-        this.tabItems = [
+        /*this.tabItems = [
           this.$t("tProyectData"),
           this.$t("tPlanning"),
           this.$t("tResponsible"),
           this.$t("tProyectWorkTeam"),
           this.$t("tProyectCostEffectiveness"),
-          this.$t("tProyectDocumentation")]
-        this.tabItems.splice(3, 1)
-        this.showRent = false
+          this.$t("tProyectDocumentation")]*/
+        //this.tabItems.splice(3, 1)
+
+        /**********************************************************************************************************
+         * Modificación: se ha realizado un nuevo endpoint para comprobar si el proyecto tiene Valor de Oferta,   *
+         * de no ser así, se mantendrá deshabilitada la pestaña de Planning.                                      *
+         **********************************************************************************************************/
+
+        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        consultasRentabilidadService.getValorOferta(this.proyectoDTO.proyecto.idProyecto, userLogged).then((response) => {
+          let valores = response.data;
+
+          if(valores.valorOferta == 0)
+          {
+            this.disabledTabs = [false, true, false, false, false, false]
+          }
+        })
+        //this.showRent = false
 
         //Proyectos con rentabilidad Tipo proyecto = cliente o inversión
-      } else {
+      /*} else {
         this.showRent = true
-      }
+      }*/
     },
 
     /*************************************************************************************************

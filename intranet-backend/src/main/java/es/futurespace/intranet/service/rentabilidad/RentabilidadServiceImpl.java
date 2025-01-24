@@ -664,6 +664,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         return planningRepository.saveAll(ejecuciones);
     }
 
+    public RtEstadosRentabilidad obtenerValorDeOferta(Integer idProyecto){
+        return rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public ProyectoRentabilidadDTO calcularRentabilidad(Integer idProyecto) throws IntranetException {
 
