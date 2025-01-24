@@ -368,6 +368,14 @@ export default {
       // Se recorre desde fecha inicio hasta fecha fin poniendo 1 y 0
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
+
+      /*********
+       * Se establecen las horas de inicio y fin a 0. Las que el sistema  
+       * asigna por defecto generan problemas con el último día del filtro
+       *********/
+      inicio.setHours(0, 0, 0, 0);
+      fin.setHours(0, 0, 0, 0);
+
       let currenDate = null
       let currentMonth = null
       while (fin.getTime() >= inicio.getTime()) {
