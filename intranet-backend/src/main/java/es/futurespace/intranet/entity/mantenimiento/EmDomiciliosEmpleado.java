@@ -51,15 +51,15 @@ public class EmDomiciliosEmpleado {
     private String tipoVia;
 
     @Column(name = "escalera", nullable = false)
-    private Integer escalera;
+    private String escalera;
 
     @Column(name = "piso", nullable = false)
-    private Integer piso;
+    private String piso;
 
-    @Column(name = "puerta", length = 1,  nullable = false)
+    @Column(name = "puerta", length = 10,  nullable = false)
     private String puerta;
 
-    @Column(name = "bloque", length = 2,  nullable = false)
+    @Column(name = "bloque", length = 20,  nullable = false)
     private String bloque;
 
     @Column(name = "fechaInicio")

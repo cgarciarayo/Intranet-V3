@@ -23,9 +23,9 @@ public class DomicilioDTO {
 
     private String tipoVia;
 
-    private Integer escalera;
+    private String escalera;
 
-    private Integer piso;
+    private String piso;
 
     private String puerta;
 
@@ -60,7 +60,7 @@ public class DomicilioDTO {
         this.localidad = localidad;
     }
 
-    public DomicilioDTO(Integer idDomicilio, Integer idCiaEmpleado,  String nombreVia, String tipoVia, Integer escalera, Integer piso, String puerta, String bloque, String codigoPostal, Date fechaInicio, Date fechaFin, Integer idPais, Integer idProvincia, Integer idTipoDomicilio, String localidad) {
+    public DomicilioDTO(Integer idDomicilio, Integer idCiaEmpleado,  String nombreVia, String tipoVia, String escalera, String piso, String puerta, String bloque, String codigoPostal, Date fechaInicio, Date fechaFin, Integer idPais, Integer idProvincia, Integer idTipoDomicilio, String localidad) {
         this.idDomicilio = idDomicilio;
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombreVia = nombreVia;
