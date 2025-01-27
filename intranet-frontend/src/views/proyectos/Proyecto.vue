@@ -3055,23 +3055,7 @@ export default {
 
                   ejecuciones: this.$refs.rentabilidad.ejecuciones,
                   estadoRentabilidad: this.$refs.rentabilidad.estadoRentabilidad,                  
-                }
-
-                /****************************************************************************
-                 * Modificación: para el Valor de la Oferta se modifica el número quitando  *
-                 * el punto por vacío y se cambia la coma por punto, una vez hecho esto,    *
-                 * se vuelve a transformar a formato double que es el formato que           *
-                 * espera el endpoint para luego guardar el valor en BBDD.                  *
-                 ****************************************************************************/
-
-                //Convertir el valor a String.
-                let valorDeOfertaString = ProyectoEstadoRentabilidadDTO.estadoRentabilidad.valorOferta.toString();
-                //Reemplazar puntos por "" y comas por punto.
-                let valorDeOfertaDecimal = valorDeOfertaString.replace(/\./g, "").replace(",", ".");
-                //Convertir String a número de tipo double.
-                let valorDeOfertaDouble = parseFloat(valorDeOfertaDecimal);
-
-                ProyectoEstadoRentabilidadDTO.estadoRentabilidad.valorOferta = valorDeOfertaDouble                
+                }           
               
                 consultasRentabilidadService.saveEjecuciones(this.proyectoDTO.proyecto.idProyecto, ProyectoEstadoRentabilidadDTO, userLogged)
                 .then((data) => {})
@@ -3228,7 +3212,7 @@ export default {
                   })
               } else {
                 // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
-                this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre)
+                this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre, userLogged)
                   .then(totalHoras => {
                     if (totalHoras == '0' || totalHoras == 0) {
                       this.activarSpinner()
@@ -3538,7 +3522,7 @@ export default {
         consultasRentabilidadService.getValorOferta(this.proyectoDTO.proyecto.idProyecto, userLogged).then((response) => {
           let valores = response.data;
 
-          if(valores.valorOferta == 0)
+          if(valores.valorOferta == 0 || valores.valorOferta == undefined)
           {
             this.disabledTabs = [false, true, false, false, false, false]
           }
@@ -3608,7 +3592,7 @@ export default {
         })
     },
 
-    fetchTotalHorasImputadas(idProyectoPadre) {
+    fetchTotalHorasImputadas(idProyectoPadre, userLogged) {
       return imputacionesHorasService.getTotalHorasImputadas(idProyectoPadre,userLogged)
         .then(response => {
           // Asume que la respuesta tiene el total directamente
