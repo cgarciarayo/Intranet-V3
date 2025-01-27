@@ -315,7 +315,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
             List<PrProyectos> finalData = new ArrayList<>();
 
-            if(rolesEmpleadoRepository.isAdmin(empleado.getIdCiaEmpleado())==0){
+            if(rolesEmpleadoRepository.isAdmin(empleado.getIdCiaEmpleado())>0){
                 finalData = mergeLists(data,dataUe);
              }
             else{
