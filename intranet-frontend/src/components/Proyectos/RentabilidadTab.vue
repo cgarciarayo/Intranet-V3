@@ -23,7 +23,7 @@
         <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field
               class="boldCell"
-              v-model="estadosRentabilidadInit.valorOferta"
+              v-model="formattedValorOferta"
               outlined
               :disabled="proyecto.proyecto.idEstadoProyecto != 3 && !userRoles.includes('ROLE_ADMIN')"
               :label="$t('lOfferValue')"
@@ -31,7 +31,7 @@
               @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
-              @blur="estadosRentabilidadInit.valorOferta=numberToString(estadosRentabilidadInit.valorOferta)"
+              :value="formattedValorOferta ? numberToStringValorOferta(formattedValorOferta) : ''"
               @input="updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
           />
         </v-col>
@@ -71,7 +71,7 @@
           <v-text-field 
               type="number"
               :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
-              v-model="estadosRentabilidadInit.rentabilidadFechaFin"
+              v-model="estadosRentabilidadInit.rentabilidadFechaFinGarantia"
               :label="$t('lCostEffectivenessDateEnd')"
               readonly
               outlined
@@ -84,8 +84,8 @@
         <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field v-if="proyecto.proyecto.fechaGarantia"
               type="number"
-              :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
-              v-model="estadosRentabilidadInit.rentabilidadFechaFinGarantia"
+              :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"              
+              v-model="estadosRentabilidadInit.rentabilidadFechaFin"
               :label="$t('lCostEffectivenessDateEndGaranty')"
               readonly
               outlined
@@ -326,6 +326,27 @@ export default {
     };
   },
   computed: {
+    formattedValorOferta: {
+        get() 
+        {
+            // Si el valor es NaN o null, lo transformamos en 0
+            /*return isNaN(this.estadosRentabilidadInit.valorOferta) || this.estadosRentabilidadInit.valorOferta === null
+                ? '0' // Mostrar '0' como string
+                : this.estadosRentabilidadInit.valorOferta.toString().replace('.', ','); // Convertir punto a coma*/
+                return this.estadosRentabilidadInit.valorOferta.toString();
+        },
+        set(value) 
+        {            
+            const valueWithDot = value.replace(',', '.'); // Primero se reemplaza la coma por punto...          
+            
+            this.estadosRentabilidadInit.valorOferta = parseFloat(valueWithDot); //...se asigna el valor como float...            
+            
+            if (isNaN(this.estadosRentabilidadInit.valorOferta)) //...y se comprueaba que no tenga una conversión incorrecta.
+            {
+                this.estadosRentabilidadInit.valorOferta = 0;
+            }            
+        }
+    },
     isDark() {
       return this.$vuetify.theme.dark;
     },
@@ -373,6 +394,38 @@ export default {
     },
   },
   methods: {
+    numberToStringValorOferta(num) {
+      
+      num = num ? num.toString() : ''; //Se convierte el número a String para que no haya valores indefinidos o nulos...      
+      
+      let [entero, decimal] = num.split('.'); //...se divide el número en entero y decimal...
+      decimal = decimal ? ',' + decimal : ''; //...se asegura de que el decimal use coma...
+      
+      let regex = /(\d+)(\d{3})/; //...se añaden puntos como separadores de miles en el número entero.
+      while (regex.test(entero)) 
+      {
+        entero = entero.replace(regex, '$1.' + '$2');
+      }
+
+      return entero + decimal;
+    },
+    onFocus() {        
+      if (this.estadosRentabilidadInit.valorOferta === 0) //Se convierte el valor de String a número cuando se hace foco...
+      {
+          this.estadosRentabilidadInit.valorOferta = 0;
+      } 
+      else
+      {
+          this.estadosRentabilidadInit.valorOferta = parseFloat(this.estadosRentabilidadInit.valorOferta);
+      }
+    },
+    onBlur() {        
+        if (isNaN(this.estadosRentabilidadInit.valorOferta) || this.estadosRentabilidadInit.valorOferta === null)
+        {
+            this.estadosRentabilidadInit.valorOferta = 0; //El valor será cero si es NaN o null.
+        }
+        this.estadosRentabilidadInit.valorOferta = this.estadosRentabilidadInit.valorOferta || 0; //En caso de que sea NaN, se asigna cero.
+    },
     labelWidth(label) {
       const text = this.$t(label);
       const canvas = document.createElement('canvas');
@@ -427,10 +480,25 @@ export default {
     desactivarSpinner() {
       this.dialogLoadSpinner = false;
     },
-    onlyForCurrency($event, item) {
-        if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 8)) {
-            $event.preventDefault();
+    onlyForCurrency($event, item) {       
+        let value = item + "";  //Conversión a String...
+        
+        if (value.includes(",") || value.includes(".")) //...si ya hay un punto o coma, se comprueban los decimales...
+        {
+                                                    //Se cuentan cuántos decimales hay...
+            let decimals = value.split(/[.,]/)[1]; //...y se captura la parte decimal...
+            
+            if (decimals && decimals.length >= 2) //...si ya tiene dos o más decimales, se previene la entrada de más.
+            {
+                $event.preventDefault();
             }
+        }
+
+        //NOTA: Limitar la longitud total del número (si es necesario, se puede ajustar este valor)
+        if (value.length > 10) 
+        {
+            $event.preventDefault();
+        }
     },
     onlyForCurrencyMenos($event, item) {
       if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {

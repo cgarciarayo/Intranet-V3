@@ -167,7 +167,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     @Transactional(rollbackFor = Exception.class)
     public ProyectoRentabilidadDTO generarDTORentabilidadRent(Integer idProyecto) throws IntranetException {
         // obtener los datos de rentabilidad y ejecuciones
-        EstadoRentabilidadDTO estadosRentabilidad = estadosRentabilidadService.getEstadosRentabilidadByIDProyectoRent(idProyecto);
+        EstadoRentabilidadDTO estadosRentabilidad = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
 
         /*****************************************************************************************
          * Modificación: se invoca el método para generar las ejecuciones vacías en la tabla     *

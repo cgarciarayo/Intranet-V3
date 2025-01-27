@@ -4,12 +4,12 @@ export const imputacionesHorasService = {
     getTotalHorasImputadas
 }
 
-function getTotalHorasImputadas(idProyectoPadre,userLogged){
+function getTotalHorasImputadas(idProyectoPadre,userLoggedSecure){
     return AXIOS({
         method: 'get',
         url: `/api/ia/totalHorasImputadas/${idProyectoPadre}`,
         params: {
-            userLoggedSecure:userLogged,
+            userLoggedSecure:userLoggedSecure,
         },
         headers: {
             'Content-Type': 'application/json',
