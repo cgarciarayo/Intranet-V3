@@ -161,8 +161,8 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedHabitual.bloque"
-                        counter="2"
-                        :maxlength="2"
+                        counter="10"
+                        :maxlength="10"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
@@ -179,9 +179,8 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedHabitual.escalera"
-                        :rules="[rules.validations.numeric]"
-                        counter="2"
-                        :maxlength="2"
+                        counter="10"
+                        :maxlength="10"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
@@ -199,10 +198,9 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedHabitual.piso"
-                        :rules="[rules.validations.numeric]"
                         :placeholder="$t('lAddressFloorNumber')"
-                        counter="2"
-                        :maxlength="2"
+                        counter="10"
+                        :maxlength="10"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
@@ -221,8 +219,8 @@
                         class="text-field-class"
                         v-model.trim="editedHabitual.puerta"
                         :placeholder="$t('lAddressDoorLetter')"
-                        counter="1"
-                        :maxlength="1"
+                        counter="10"
+                        :maxlength="10"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
@@ -383,8 +381,8 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedProvisonal.bloque"
-                        counter="2"
-                        :maxlength="2"
+                        counter="10"
+                        :maxlength="10"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
@@ -401,9 +399,8 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedProvisonal.escalera"
-                        :rules="[rules.validations.numeric]"
-                        counter="2"
-                        :maxlength="2"
+                        counter="10"
+                        :maxlength="10"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
@@ -421,10 +418,9 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedProvisonal.piso"
-                        :rules="[rules.validations.numeric]"
                         :placeholder="$t('lAddressFloorNumber')"
-                        counter="2"
-                        :maxlength="2"
+                        counter="10"
+                        :maxlength="10"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
@@ -443,8 +439,8 @@
                         class="text-field-class"
                         v-model.trim="editedProvisonal.puerta"
                         :placeholder="$t('lAddressDoorLetter')"
-                        counter="1"
-                        :maxlength="1"
+                        counter="10"
+                        :maxlength="10"
                         append-icon="mdi-map-marker-outline"
                         type="text"
                     >
