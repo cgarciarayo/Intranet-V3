@@ -419,7 +419,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         List<Integer> idImputacionesProyectos = new ArrayList<>();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<Integer> idPeriodosImputacionesManager = new ArrayList<>();
-        int validDay;
 
         if (nombreRoles.contains(EmpleadoConstants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(IasConstants.RT_VIEW)) {
             idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
@@ -440,25 +439,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 //      Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
         if (nombreRoles.contains(IasConstants.ROLE_MANAGER) && (vistaOrigen.equals(IasConstants.MANAGER_VIEW))) {
 
-            Date nowDate = new Date(System.currentTimeMillis());
-
-            //Esta funcion devolverá un número del 1 al 7 siendo 1 Domingo y 7 Sábado
-            //Nosotros queremos saber si el rango está entre el 2 (Lunes) y 5 (Jueves)
-            validDay = getDayNumberOld(nowDate);
-
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getUid());
-            try {
-                    if (validDay > 5 || validDay < 2) {
-                        //Fuera de periodo de validación
-                        log.error(LogConstants.LOG_ERROR_IA_PERIOD_END,userLoggedIn);
-                        throw new IntranetException(OUT_OF_TIME_VALIDATION);
-                    } else {
-                        log.info(LogConstants.LOG_ERROR_IA_VALIDACION,userLoggedIn);
-                    }
-            } catch (Exception e) {
-                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                throw e;
-            }
 
             List<Integer> idPeriodosImputacionesManagerLastWeek = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado(fechaInicio, fechaFin, idEstadoImputacion, 0, idEmpleadosManager);
             idPeriodosImputacionesManager.addAll(idPeriodosImputacionesManagerLastWeek);

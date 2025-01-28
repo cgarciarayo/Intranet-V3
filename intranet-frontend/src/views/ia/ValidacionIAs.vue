@@ -569,12 +569,7 @@ export default {
         if (fechas[6] < hoy) {
           imputacionesActividadService.findWorkingDaysBetweenDates(fechas[6], hoy, idOficina).then((response) => {
             laborablesEntreFechas = response.data
-            // if (laborablesEntreFechas > 4) {
-            //   this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'), false, false)
-            //   this.disableSearch = true
-            // } else {
-            //   this.disableSearch = false
-            // }
+      
           }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
