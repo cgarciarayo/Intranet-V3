@@ -1312,7 +1312,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(page, userTextFilter);
             }
         } else {
-            if (!userTextFilter.isEmpty()) {
+            if (userTextFilter.isEmpty()) {
                 emEmpleados = empleadosRepository.getEmpleados(page);
             } else {
                 emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleado(page, userTextFilter);
