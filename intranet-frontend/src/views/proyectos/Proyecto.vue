@@ -3051,6 +3051,16 @@ export default {
 
                 this.proyectoDTO.proyecto.idProyecto = this.$route.params.id 
 
+                /*********************************************************
+                 * Modificación: para el dígito de Valor de Oferta se    *
+                 * cambia la coma por el punto para el formato adecuado  *
+                 * del Backend y se realiza la conversión a float.       *
+                 *********************************************************/
+
+                 let valOfSinComa = this.$refs.rentabilidad.estadoRentabilidad.valorOferta.replace(',', '.');
+                 let valOf = parseFloat(valOfSinComa);
+                 this.$refs.rentabilidad.estadoRentabilidad.valorOferta = valOf;
+
                 let ProyectoEstadoRentabilidadDTO = {
 
                   ejecuciones: this.$refs.rentabilidad.ejecuciones,
