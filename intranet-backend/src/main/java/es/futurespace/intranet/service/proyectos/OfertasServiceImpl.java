@@ -112,16 +112,16 @@ public class OfertasServiceImpl implements OfertasService {
         nuevaOferta.setNumeroOferta(oferta.getNumeroOferta());
         nuevaOferta.setNumeroVersion(oferta.getNumeroVersion());
         nuevaOferta.setNumeroRevision(oferta.getNumeroRevision());
-        nuevaOferta.setAutor(obtenerAutor(nuevaOferta.getAutor(),SecurityUtils.getCurrentUserUidCia()));
+        nuevaOferta.setAutor(obtenerAutor(oferta.getAutor(),SecurityUtils.getCurrentUserUidCia()));
 
         nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
         Path path = parseUrl(nuevaOferta,file.getOriginalFilename());
-        log.info("-------------> PATH OFERTA: ", path.toString());
+        log.info("-------------> PATH OFERTA: {}", path.toString());
         Path pathAbsoluto = Paths.get(rootDirectory,path.toString());
-        log.info("-------------> PATH ABSOLUTO OFERTA: ", pathAbsoluto.toString());
+        log.info("-------------> PATH ABSOLUTO OFERTA: {}", pathAbsoluto.toString());
         ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
-        log.info("-------------> URL DE LA OFERTA: ", path.toString());
+        log.info("-------------> URL DE LA OFERTA: {}", path.toString());
         nuevaOferta.setUrl(path.toString());
 
 
@@ -146,9 +146,9 @@ public class OfertasServiceImpl implements OfertasService {
 
 
             nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            log.info("-------------> GUARDADO DE LA OFERTA: ", nuevaOferta.getUrl());
+            log.info("-------------> GUARDADO DE LA OFERTA: {}", nuevaOferta.getUrl());
             PrOfertas ofertas = ofertasRepository.save(nuevaOferta);
-            log.info("-------------> GUARDADO DEL FILE OFERTA: ", file.getOriginalFilename());
+            log.info("-------------> GUARDADO DEL FILE OFERTA: {}", file.getOriginalFilename());
             ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file, userLoggedIn);
 
             return ofertas;

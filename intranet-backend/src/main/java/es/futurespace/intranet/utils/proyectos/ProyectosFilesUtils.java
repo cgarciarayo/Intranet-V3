@@ -34,14 +34,14 @@ public final class ProyectosFilesUtils {
             // Crear directorios si no existen
             if (!Files.exists(path)) {
                 Files.createDirectories(path.getParent());
-                log.info("-------------> CREACION DEL DIRECTORIO PORQUE NO EXISTIA: ",path.toString());
+                log.info("-------------> CREACION DEL DIRECTORIO PORQUE NO EXISTIA: {}",path.toString());
                 Files.createFile(path);
                 newFile = true;
                 log.info(LOG_NUEVO_FICHERO, userLoggedIn, path);
             }
 
             // Escribir el archivo
-            log.info("-------------> ESCRITURA EN EL ARCHIVO: ",multipartFile.getOriginalFilename());
+            log.info("-------------> ESCRITURA EN EL ARCHIVO: {}",multipartFile.getOriginalFilename());
             escribirSobreFichero(path, multipartFile, userLoggedIn);
 
         } catch (IntranetException e) {
