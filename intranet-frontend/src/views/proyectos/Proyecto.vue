@@ -3057,9 +3057,13 @@ export default {
                  * del Backend y se realiza la conversión a float.       *
                  *********************************************************/
 
-                 let valOfSinComa = this.$refs.rentabilidad.estadoRentabilidad.valorOferta.replace(',', '.');
-                 let valOf = parseFloat(valOfSinComa);
-                 this.$refs.rentabilidad.estadoRentabilidad.valorOferta = valOf;
+                 if(this.$refs.rentabilidad.estadoRentabilidad.valorOferta != 0 || 
+                    !Number.isInteger(this.$refs.rentabilidad.estadoRentabilidad.valorOferta))
+                 {
+                  let valOfSinComa = this.$refs.rentabilidad.estadoRentabilidad.valorOferta.replace(',', '.');
+                  let valOf = parseFloat(valOfSinComa);
+                  this.$refs.rentabilidad.estadoRentabilidad.valorOferta = valOf;
+                 }
 
                 let ProyectoEstadoRentabilidadDTO = {
 
