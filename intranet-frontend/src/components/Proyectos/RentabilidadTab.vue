@@ -346,32 +346,13 @@ export default {
       );
      },
     formattedValorOferta: {
-        /*get() 
+        get() 
         {
             return this.estadosRentabilidadInit.valorOferta.toString();
         },
         set(value) 
         {            
           this.estadosRentabilidadInit.valorOferta = parseFloat(value);          
-        }*/
-        get() 
-        {
-            // Si el valor es NaN o null, lo transformamos en 0
-            /*return isNaN(this.estadosRentabilidadInit.valorOferta) || this.estadosRentabilidadInit.valorOferta === null
-                ? '0' // Mostrar '0' como string
-                : this.estadosRentabilidadInit.valorOferta.toString().replace('.', ','); // Convertir punto a coma*/
-                return this.estadosRentabilidadInit.valorOferta.toString();
-        },
-        set(value) 
-        {            
-            const valueWithDot = value.replace(',', '.'); // Primero se reemplaza la coma por punto...          
-            
-            this.estadosRentabilidadInit.valorOferta = parseFloat(valueWithDot); //...se asigna el valor como float...            
-            
-            if (isNaN(this.estadosRentabilidadInit.valorOferta)) //...y se comprueaba que no tenga una conversión incorrecta.
-            {
-                this.estadosRentabilidadInit.valorOferta = 0;
-            }            
         }
     },
     isDark() {
