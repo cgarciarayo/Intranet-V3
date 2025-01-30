@@ -421,7 +421,7 @@
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
                       :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
-                      :disabled="creatingProject || ((roleEmpleado === 'A' || roleEmpleado === 'R' || roleEmpleado === 'P') && !creatingProject)">
+                      :disabled="creatingProject || (this.roles.includes('ROLE_ADMIN') || this.roles.includes('ROLE_RESP_COMERCIAL') || this.roles.includes('ROLE_JEFE_PROYECTO') && !creatingProject)">
                     </v-autocomplete>
 
                   </v-col>
