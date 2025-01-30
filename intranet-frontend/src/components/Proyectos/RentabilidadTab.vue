@@ -25,7 +25,7 @@
               class="boldCell"
               v-model="formattedValorOferta"
               outlined
-              :disabled="proyecto.proyecto.idEstadoProyecto != 3 && !userRoles.includes('ROLE_ADMIN')"
+              :disabled="campoDeshabilitadoValorOferta"
               :label="$t('lOfferValue')"
               :readonly="!['ROLE_ADMIN', 'ROLE_JEFE_PROYECTO', 'ROLE_RESP_COMERCIAL', 'ROLE_DIRECTOR'].some(role => userRoles.includes(role))"
               @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
@@ -45,8 +45,7 @@
               @keypress="onlyForCurrencyMenos($event, estadosRentabilidadInit.rentabilidadInicial)"
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
-              :readonly="!userRoles.includes('ROLE_ADMIN')"
-              :disabled = "this.proyecto.proyecto.idEstadoProyecto != 3"
+              :disabled = "campoDeshabilitadoRentIni"
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
               filled
               flat
@@ -326,25 +325,34 @@ export default {
     };
   },
   computed: {
+
+    /******************************************************************************
+     * Modificación: para el Valor de Oferta y Rent. Ini. se han modificado las   *
+     * condiciones para deshabilitar las cajas. Ahora se quiere que si se es      *
+     * Admin con estado Propuesta, Acuerdo o Pedido, se habiliten, sin Admin con  *
+     * solo estado Propuesta también.                                             *
+     ******************************************************************************/
+
+     campoDeshabilitadoValorOferta(){
+      return !(
+        (this.proyecto.proyecto.idEstadoProyecto === 3) ||
+        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && this.userRoles.includes('ROLE_ADMIN'))
+      );
+     },
+     campoDeshabilitadoRentIni(){
+      return !(
+        (this.proyecto.proyecto.idEstadoProyecto === 3) ||
+        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && this.userRoles.includes('ROLE_ADMIN'))
+      );
+     },
     formattedValorOferta: {
         get() 
         {
-            // Si el valor es NaN o null, lo transformamos en 0
-            /*return isNaN(this.estadosRentabilidadInit.valorOferta) || this.estadosRentabilidadInit.valorOferta === null
-                ? '0' // Mostrar '0' como string
-                : this.estadosRentabilidadInit.valorOferta.toString().replace('.', ','); // Convertir punto a coma*/
-                return this.estadosRentabilidadInit.valorOferta.toString();
+            return this.estadosRentabilidadInit.valorOferta.toString();
         },
         set(value) 
         {            
-            const valueWithDot = value.replace(',', '.'); // Primero se reemplaza la coma por punto...          
-            
-            this.estadosRentabilidadInit.valorOferta = parseFloat(valueWithDot); //...se asigna el valor como float...            
-            
-            if (isNaN(this.estadosRentabilidadInit.valorOferta)) //...y se comprueaba que no tenga una conversión incorrecta.
-            {
-                this.estadosRentabilidadInit.valorOferta = 0;
-            }            
+          this.estadosRentabilidadInit.valorOferta = value;          
         }
     },
     isDark() {

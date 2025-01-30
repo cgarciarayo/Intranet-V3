@@ -421,7 +421,7 @@
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
                       :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
-                      :disabled="creatingProject || ((roleEmpleado === 'A' || roleEmpleado === 'R' || roleEmpleado === 'P') && !creatingProject)">
+                      :disabled="creatingProject || (this.roles.includes('ROLE_ADMIN') || this.roles.includes('ROLE_RESP_COMERCIAL') || this.roles.includes('ROLE_JEFE_PROYECTO') && !creatingProject)">
                     </v-autocomplete>
 
                   </v-col>
@@ -3050,6 +3050,20 @@ export default {
                  *********************************************************/
 
                 this.proyectoDTO.proyecto.idProyecto = this.$route.params.id 
+
+                /*********************************************************
+                 * Modificación: para el dígito de Valor de Oferta se    *
+                 * cambia la coma por el punto para el formato adecuado  *
+                 * del Backend y se realiza la conversión a float.       *
+                 *********************************************************/
+
+                 if(this.$refs.rentabilidad.estadoRentabilidad.valorOferta != 0 || 
+                    !Number.isInteger(this.$refs.rentabilidad.estadoRentabilidad.valorOferta))
+                 {
+                  let valOfSinComa = this.$refs.rentabilidad.estadoRentabilidad.valorOferta.replace(',', '.');
+                  let valOf = parseFloat(valOfSinComa);
+                  this.$refs.rentabilidad.estadoRentabilidad.valorOferta = valOf;
+                 }
 
                 let ProyectoEstadoRentabilidadDTO = {
 
