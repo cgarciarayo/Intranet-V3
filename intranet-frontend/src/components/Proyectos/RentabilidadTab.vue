@@ -352,7 +352,7 @@ export default {
         },
         set(value) 
         {            
-          this.estadosRentabilidadInit.valorOferta = parseFloat(value);          
+          this.estadosRentabilidadInit.valorOferta = value;          
         }
     },
     isDark() {
