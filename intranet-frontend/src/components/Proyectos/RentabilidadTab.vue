@@ -352,7 +352,15 @@ export default {
         },
         set(value) 
         {            
-          this.estadosRentabilidadInit.valorOferta = value;          
+          //this.estadosRentabilidadInit.valorOferta = parseFloat(value);      
+          const valueWithDot = value.replace(',', '.'); // Primero se reemplaza la coma por punto...          
+            
+            this.estadosRentabilidadInit.valorOferta = parseFloat(valueWithDot); //...se asigna el valor como float...            
+            
+            if (isNaN(this.estadosRentabilidadInit.valorOferta)) //...y se comprueaba que no tenga una conversión incorrecta.
+            {
+                this.estadosRentabilidadInit.valorOferta = 0;
+            }        
         }
     },
     isDark() {
