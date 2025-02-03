@@ -634,6 +634,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query("SELECT e.diasSobreesfuerzo FROM EmEmpleados e WHERE e.idCiaEmpleado = :idEmpleadoCia")
     Integer findOverexertionVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia);
 
+    @Query("SELECT e.diasVacacionesFuturo FROM EmEmpleados e WHERE e.idCiaEmpleado = :idEmpleadoCia")
+    Integer findFutureVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia);
+
     @Modifying
     @Query("""
             UPDATE EmEmpleados e SET e.diasVacacionesPasado =:diasVacacionesPasado, e.idCiaUsuarioModi = :idCiaUsuarioModi \
@@ -650,6 +653,15 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             """)
     void updatePresentVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
                                            @Param("diasVacacionesPresente") Integer diasVacacionesPresente,
+                                           @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+    @Modifying
+    @Query("""
+            UPDATE EmEmpleados e SET e.diasVacacionesFuturo =:diasVacacionesFuturo, e.idCiaUsuarioModi = :idCiaUsuarioModi \
+            WHERE e.idCiaEmpleado = :idEmpleadoCia\
+            """)
+    void updateFutureVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
+                                           @Param("diasVacacionesFuturo") Integer diasVacacionesFuturo,
                                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying

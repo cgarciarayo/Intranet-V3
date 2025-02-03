@@ -955,7 +955,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      */
     @Transactional
     @Override
-    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays, Integer idCiaUsuarioModi) throws IntranetException {
+    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays, int consumedFutureDays, Integer idCiaUsuarioModi) throws IntranetException {
         String userLoggedIn = idCiaUsuarioModi == 0 ? empleadosRepository.findByIdCiaEmpleado(idCiaUsuarioModi)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND)).getNombre() : SecurityUtils.getCurrentUserLogin();
 
@@ -972,6 +972,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             Integer pendingPastDays = Optional.ofNullable(empleadosRepository.findPastVacationDaysEmployee(idCiaEmpleado)).orElse(0);
             Integer pendingPresentDays = Optional.ofNullable(empleadosRepository.findPresentVacationDaysEmployee(idCiaEmpleado)).orElse(0);
             Integer pendingOverexertionDays = Optional.ofNullable(empleadosRepository.findOverexertionVacationDaysEmployee(idCiaEmpleado)).orElse(0);
+            Integer pendingFutureDays = Optional.ofNullable(empleadosRepository.findFutureVacationDaysEmployee(idCiaEmpleado)).orElse(0);
             Integer totalDays = Optional.ofNullable(employee.getDiasVacacionesTotal()).orElse(0);
 
             /* Check the update calling is valid */
@@ -981,11 +982,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             Integer updatedPastDays = pendingPastDays - consumedPastDays;
             Integer updatedPresentDays = pendingPresentDays - consumedPresentDays;
             Integer updatedOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
+            Integer updatedFutureDays = pendingFutureDays - consumedFutureDays ;
 
             /* Saving new values in the employee*/
             empleadosRepository.updatePastVacationDaysEmployee(idCiaEmpleado, updatedPastDays, idCiaUsuarioModi);
             empleadosRepository.updatePresentVacationDaysEmployee(idCiaEmpleado, updatedPresentDays, idCiaUsuarioModi);
             empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, updatedOverexertionDays, idCiaUsuarioModi);
+            empleadosRepository.updateFutureVacationDaysEmployee(idCiaEmpleado, updatedFutureDays, idCiaUsuarioModi);
 
             return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));

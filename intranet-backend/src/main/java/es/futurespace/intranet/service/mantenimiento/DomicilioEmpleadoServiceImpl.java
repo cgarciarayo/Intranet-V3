@@ -96,7 +96,7 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
                 direccionCompleta.setEscalera("");
             }
             else{
-                direccionCompleta.setEscalera(updatedAdress.getEscalera().toString());
+                direccionCompleta.setEscalera(updatedAdress.getEscalera());
             }
             if(updatedAdress.getPuerta()==null){
                 direccionCompleta.setPuerta("");
@@ -110,7 +110,7 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
                 direccionCompleta.setPiso("");
             }
             else {
-                direccionCompleta.setPiso(updatedAdress.getPiso().toString());
+                direccionCompleta.setPiso(updatedAdress.getPiso());
             }
             direccionCompleta.setCodigoPostal(updatedAdress.getCodigoPostal());
             direccionCompleta.setLocalidad(updatedAdress.getLocalidad());
