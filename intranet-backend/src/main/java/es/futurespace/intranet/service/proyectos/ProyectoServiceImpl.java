@@ -886,7 +886,15 @@ public class ProyectoServiceImpl implements ProyectoService {
     public PrProyectos comprobarDocumentacion(ProyectosDTO pr, PrProyectos proyecto) {
         CtEstadosProyecto estado = new CtEstadosProyecto();
         if (proyecto.getIdEstadoProyecto().equals(pr.getProyecto().getIdEstadoProyecto())) {
-            if (proyecto.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && (!pr.getOfertas().isEmpty())) {
+
+            /********************************************************************************
+             * Modificación: el método "isEmpty" daba problemas en la comparación y se      *
+             * tuvo que cambiar por null. Al no salir de este método, estaba provocando     *
+             * que el RT no se mostrara si no se tenía el rol Admin, y que al adjuntar      *
+             * Oferta saliera error.                                                        *
+             ********************************************************************************/
+
+            if (proyecto.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && (pr.getOfertas() != null/*!pr.getOfertas().isEmpty()*/)) {
                 if (!pr.getPedidos().isEmpty()) {
                     estado.setIdEstadoProyecto(PEDIDO.getIdEstadoProyecto());
                     proyecto.setIdEstadoProyecto(PEDIDO.getIdEstadoProyecto());
