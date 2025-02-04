@@ -32,7 +32,7 @@ public interface EmpleadosService {
     List<EmEmpleados> findEmpleadosWithIdRol(Integer idRol);
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays, Integer idCiaUsuarioModi) throws IntranetException;
+    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays, int consumedFutureDays, Integer idCiaUsuarioModi) throws IntranetException;
     List<EmEmpleados> getRts() throws IntranetException;
     List<EmEmpleados> getRcs() throws IntranetException;
     Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException;

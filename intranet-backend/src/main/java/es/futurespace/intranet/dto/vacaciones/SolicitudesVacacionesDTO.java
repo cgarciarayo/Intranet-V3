@@ -44,6 +44,8 @@ public class SolicitudesVacacionesDTO {
 
     private Integer diasSobreEsfuerzoConsumidos;
 
+    private Integer diasFuturoConsumidos;
+
     private Date fechaAlta;
 
     public SolicitudesVacacionesDTO(Integer idSolicitudVacaciones, Integer idEstadoVacaciones, CtEstadosVacaciones estadoVacaciones, Integer idCiaEmpleado, EmpleadosDTO empleado, String descripcion, Integer diasPasadoConsumidos, Integer diasPresenteConsumidos, Integer diasSobreEsfuerzoConsumidos, Date fechaAlta) {

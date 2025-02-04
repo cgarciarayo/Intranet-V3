@@ -260,6 +260,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPasadoConsumidos()).orElse(0),
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0),
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0),
+                        Optional.ofNullable(vcSolicitudesVacaciones.getDiasFuturoConsumidos()).orElse(0),
                         userUidCia);
                 String vistaRRHH="solicitudVacacionesAdmin";
                 if(vistaRRHH.equals(vista)){
@@ -347,6 +348,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     -Optional.ofNullable(cancelledVacationRequest.getDiasPasadoConsumidos()).orElse(0),
                     -Optional.ofNullable(cancelledVacationRequest.getDiasPresenteConsumidos()).orElse(0),
                     -Optional.ofNullable(cancelledVacationRequest.getDiasSobreEsfuerzoConsumidos()).orElse(0),
+                    -Optional.ofNullable(cancelledVacationRequest.getDiasFuturoConsumidos()).orElse(0),
                     userUidCia);
 
             solicitudesVacacionesRepository.updateEstadoVacaciones(
@@ -573,7 +575,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 solicitudVacaciones.setDiasPresenteConsumidos(contadorPresente);
                 solicitudVacaciones.setDiasPasadoConsumidos(contadorPasado);
                 solicitudVacaciones.setDiasSobreEsfuerzoConsumidos(contadorSobreEsfuerzo);
-                //solicitudVacaciones.setDiasFuturoConsumidos(contadorFuturo);
+                solicitudVacaciones.setDiasFuturoConsumidos(contadorFuturo);
 
 
                 //Guardo la solicitud en base de datos para que se genere su ID y después lo recupero
@@ -1033,6 +1035,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         -solicitudVacaciones.getDiasPasadoConsumidos(),
                         -solicitudVacaciones.getDiasPresenteConsumidos(),
                         -solicitudVacaciones.getDiasSobreEsfuerzoConsumidos(),
+                        -solicitudVacaciones.getDiasFuturoConsumidos(),
                         SecurityUtils.getCurrentUserUidCia());
                 solicitudesVacacionesRepository.updateVacationStateAndDescription(
                         idSolicitud, RECHAZADA_MANAGER.getIdEstadoVacaciones(), comentario,
@@ -1211,6 +1214,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         -Optional.ofNullable(solicitudesVacacionesDTO.getDiasPasadoConsumidos()).orElse(0),
                         -Optional.ofNullable(solicitudesVacacionesDTO.getDiasPresenteConsumidos()).orElse(0),
                         -Optional.ofNullable(solicitudesVacacionesDTO.getDiasSobreEsfuerzoConsumidos()).orElse(0),
+                        -Optional.ofNullable(solicitudesVacacionesDTO.getDiasFuturoConsumidos()).orElse(0),
                         solicitudesVacacionesDTO.getIdCiaEmpleado());
 
                 log.info(LogConstants.LOG_RRHH_RECHAZADA_VACACIONES_ID, userLoggedIn,
@@ -1675,6 +1679,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 -solicitudVacaciones.getDiasPasadoConsumidos(),
                 -solicitudVacaciones.getDiasPresenteConsumidos(),
                 -solicitudVacaciones.getDiasSobreEsfuerzoConsumidos(),
+                -solicitudVacaciones.getDiasFuturoConsumidos(),
                 SecurityUtils.getCurrentUserUidCia());
         solicitudesVacacionesRepository.updateVacationStateAndDescription(
                 idSolicitud, RECHAZADA_PL.getIdEstadoVacaciones(), comentario,
@@ -1994,18 +1999,17 @@ public class VacacionesServiceImpl implements VacacionesService {
         for (Date fecha : fechasSolicitadas) {
             LocalDate fechaSolicitada = fecha.toLocalDate();
             /* Caso especial en el que se solicita fecha anterior a la caducidad o días a pasado no caducan */
-            if((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)){
+            if (diasFuturo > 0 && fechaSolicitada.getYear() == (LocalDate.now().getYear()) + 1) {
+                diasFuturo--;
+            } else if ((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)) {
                 diasPasado--;
             } else if (diasPresente > 0) {     // No quedan días a presente pero sí de sobreesfuerzo
                 diasPresente--;
             } else if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
                 diasSobreEsfuerzo--;
-            } else if (diasFuturo > 0) {
-                diasFuturo--;
             }
         }
-        ContadorVacacionesDTO contador = new ContadorVacacionesDTO(diasPresente,diasPasado,diasSobreEsfuerzo,diasFuturo);
-        return contador;
+        return new ContadorVacacionesDTO(diasPresente,diasPasado,diasSobreEsfuerzo,diasFuturo);
     }
 
     /**
