@@ -2254,6 +2254,8 @@ export default {
               f = this.proyectoDTO.proyecto.fechaGarantia
           }
 
+          this.proyectoDTO.proyecto.idCiaSegundoRT = this.proyectoDTO.proyecto.idCiaRT; //Cada vez que se cambie el PL, se asiganará... 
+                                                                                       //...también como nuevo RT del proyecto.
           for (const empleado of this.responsablesTecnicos) {
             if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
               let empleadoEncontrado = {
