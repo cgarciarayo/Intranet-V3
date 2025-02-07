@@ -444,6 +444,7 @@ public class LogConstants {
     public static final String LOG_PROYECTOSAVE4 = "Número de ofertas asociadas al proyecto: {}";
     public static final String LOG_PROYECTOSOFERTAS = "Número de proyectos con ofertas: {}";
     public static final String LOG_CRON = "[{}] CRON - State changed to FINALIZADO";
+    public static final String LOG_CRON_GUARANTEE_TO_FINALIZE = "[{}] CRON - State changed from GARANTIA to FINALIZADO";
     public static final String LOG_CRON_GUARANTEE = "[{}] CRON - State changed to GARANTIA";
     public static final String LOG_CRON2 = "[{}] CRON - setProjectFinalState";
     public static final String PROJECT_NOT_EXIST = """

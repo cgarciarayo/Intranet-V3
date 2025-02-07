@@ -1332,6 +1332,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             LocalDate today = LocalDate.now();
             Date sqlToday = Date.valueOf(today);
 
+            //Lista de proyectos activos
             List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
 
             for (PrProyectos proyecto : listaProyectos) {
@@ -1345,10 +1346,26 @@ public class ProyectoServiceImpl implements ProyectoService {
                 if(proyecto.getFechaFin() !=null) {
                     fechaFinMas3 = valoresService.sumar3Dias(proyecto.getFechaFin());
                 }
-                if(proyecto.getFechaGarantia() != null && fechaGarantiaMas3 !=null && proyecto.getIdEstadoProyecto() == GARANTIA.getIdEstadoProyecto() && proyecto.getIdProyecto() !=0 && fechaGarantiaMas3.equals(sqlToday)){
+
+                //Finalización del proyecto sin fecha de Garantía (FINALIZADO)
+//                if(proyecto.getFechaFin() !=null &&  fechaFinMas3 !=null && proyecto.getFechaGarantia() == null &&
+//                        proyecto.getIdEstadoProyecto() == PEDIDO.getIdEstadoProyecto() &&
+//                            proyecto.getIdProyecto() !=0 && fechaFinMas3.equals(sqlToday)){
+//                    proyectoRepository.projectStateChange(proyecto.getIdProyecto(), FINALIZADO.getIdEstadoProyecto());
+//                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
+//
+//                //Finalización de la fecha de Garantía (FINALIZADO)
+//                }else
+                if(proyecto.getFechaGarantia() != null && fechaGarantiaMas3 !=null &&
+                            proyecto.getIdEstadoProyecto() == GARANTIA.getIdEstadoProyecto() &&
+                                proyecto.getIdProyecto() !=0 && fechaGarantiaMas3.equals(sqlToday)){
                     proyectoRepository.projectStateChange(proyecto.getIdProyecto(), FINALIZADO.getIdEstadoProyecto());
-                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
-                }else if (proyecto.getFechaFin() != null && fechaFinMas3 !=null && proyecto.getIdEstadoProyecto() != GARANTIA.getIdEstadoProyecto() && proyecto.getIdEstadoProyecto() != FINALIZADO.getIdEstadoProyecto() && proyecto.getIdProyecto() !=0 && fechaFinMas3.equals(sqlToday)) {
+                    log.info(LogConstants.LOG_CRON_GUARANTEE_TO_FINALIZE, Constants.USER_LOGGED);
+
+                // Cambio a estado de Garantía (GARANTIA)
+                }else if (proyecto.getFechaGarantia() != null && proyecto.getIdProyecto() !=0 &&
+                            proyecto.getIdEstadoProyecto() != GARANTIA.getIdEstadoProyecto() && fechaFinMas3 != null &&
+                                proyecto.getIdEstadoProyecto() != FINALIZADO.getIdEstadoProyecto() && fechaFinMas3.equals(sqlToday)) {
                     proyectoRepository.projectStateChange(proyecto.getIdProyecto(), GARANTIA.getIdEstadoProyecto());
                     log.info(LogConstants.LOG_CRON_GUARANTEE, Constants.USER_LOGGED);
                 }
