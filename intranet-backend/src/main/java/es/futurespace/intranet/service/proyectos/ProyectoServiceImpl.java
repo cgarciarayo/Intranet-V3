@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
@@ -171,6 +172,20 @@ public class ProyectoServiceImpl implements ProyectoService {
             empleadosEquipo.add(EmpleadosUtil.generarEmpleadoEquipoDTODesdePrEquiposTrabajo(et));
             //}
         }
+
+        /****************************************************************************************************
+         * Modificación: Se comprueba si el RT está en el Equipo de Trabajo, ya que existía                 *
+         * una casuística en la que al cambiar el PL y asignar el nuevo PL como RT, este se quedaba vacio.  *
+         * Si se guardó el Proyecto así, Equipos de Trabajo llegará vacío.                                  *
+         ****************************************************************************************************/
+
+        if(empleadosEquipo.isEmpty() && pr.getIdCiaRT() != null)
+        {
+            List<EmEmpleados> rt = empleadosRepository.findByIdCiaEmpl(pr.getIdCiaRT());
+            EmpleadoEquipoDTO em_rt2 = EmpleadosUtil.generarEmpleadoEquipoDTODesdeEmEmpleados(rt.get(0));
+            empleadosEquipo.add(em_rt2);
+        }
+
         proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
 
         //Documentación
@@ -894,7 +909,7 @@ public class ProyectoServiceImpl implements ProyectoService {
              * Oferta saliera error.                                                        *
              ********************************************************************************/
 
-            if (proyecto.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && (pr.getOfertas() != null/*!pr.getOfertas().isEmpty()*/)) {
+            if (proyecto.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && (pr.getOfertas().size() > 0 && pr.getOfertas() != null/*!pr.getOfertas().isEmpty()*/)) {
                 if (!pr.getPedidos().isEmpty()) {
                     estado.setIdEstadoProyecto(PEDIDO.getIdEstadoProyecto());
                     proyecto.setIdEstadoProyecto(PEDIDO.getIdEstadoProyecto());

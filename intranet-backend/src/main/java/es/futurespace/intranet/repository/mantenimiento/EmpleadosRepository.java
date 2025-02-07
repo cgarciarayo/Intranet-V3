@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.utils.constants.EmpleadoConstants;
 import es.futurespace.intranet.utils.constants.ProyectosConstants;
 import org.springframework.data.domain.Page;
@@ -343,6 +344,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     boolean existsByIdCiaEmpleado(Integer idCiaEmpleado);
 
+    @Query("""
+            SELECT em FROM EmEmpleados em  WHERE(em.idCiaEmpleado = :idCiaEmpleado)""")
+    List<EmEmpleados> findByIdCiaEmpl(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     // Obtiene un empleado por su idCia
     Optional<EmEmpleados> findByIdCiaEmpleado(Integer idCiaEmpleado);
