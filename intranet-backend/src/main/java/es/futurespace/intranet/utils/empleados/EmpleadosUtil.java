@@ -68,4 +68,16 @@ public class EmpleadosUtil {
 
         return empleadoEquipoDTO;
     }
+
+    public static EmpleadoEquipoDTO generarEmpleadoEquipoDTODesdeEmEmpleados (EmEmpleados prEquiposTrabajo){
+        EmpleadoEquipoDTO empleadoEquipoDTO = new EmpleadoEquipoDTO();
+        empleadoEquipoDTO.setIdCiaEmpleado(prEquiposTrabajo.getIdCiaEmpleado());
+        empleadoEquipoDTO.setNombre(prEquiposTrabajo.getNombre());
+        empleadoEquipoDTO.setPrimerApellido(prEquiposTrabajo.getPrimerApellido());
+        empleadoEquipoDTO.setSegundoApellido(prEquiposTrabajo.getSegundoApellido());
+        empleadoEquipoDTO.setOficina(prEquiposTrabajo.getOficina());
+        empleadoEquipoDTO.setPuesto(prEquiposTrabajo.getPuesto());
+
+        return empleadoEquipoDTO;
+    }
 }
