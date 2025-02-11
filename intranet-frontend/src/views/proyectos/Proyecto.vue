@@ -957,6 +957,7 @@ export default {
   },
   data() {
     return {
+      editProyecto: false,
       tieneValorOferta: false,
       enabledFechaGarantia: false,
       estadoAnterior: '',
@@ -2962,6 +2963,9 @@ export default {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
       if (this.$route.params.id !== undefined) {
+
+        this.editProyecto = true;
+
         /***************************************************************************************
         * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
         * inicial de estos, una vez se guarda la planning, se actualizará la rentabilidad, si  *
@@ -3353,6 +3357,15 @@ export default {
 
     volver() {
 
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
+      //Se comprueba la casuistica de que se está dando de alta un nuevo proyecto y además se ha entrado en Seguimiento...
+      if(this.editProyecto == false && ((typeof this.$refs.rentabilidad) != 'undefined'))
+      {
+        this.$route.params.id = this.$refs.rentabilidad.devuelveIdProyecto() //...y por tanto se borrará el guardado realizado por "transparentSave".
+        proyectoService.deleteProyectoVolverCancelar(this.$route.params.id, userLogged)        
+      }
+
       if(this.proyectoEditado) //Si se ha editado el proyecto y se pulsa en Volver, se guarda todo y se vuelve a la página principal...
       {
         this.redirectGestionProyectosRol();        
@@ -3360,7 +3373,7 @@ export default {
       }
       else //...en caso de que no se hayan guardado los cambios, se hará como si se hubiera pulsado en Cancelar.
       {
-        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        
         proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr,userLogged)
             .then((response) => {    
 
@@ -3389,13 +3402,22 @@ export default {
 
     cancel() {
 
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
+      //Se comprueba la casuistica de que se está dando de alta un nuevo proyecto y además se ha entrado en Seguimiento...
+      if(this.editProyecto == false && ((typeof this.$refs.rentabilidad) != 'undefined'))
+      {
+        this.$route.params.id = this.$refs.rentabilidad.devuelveIdProyecto() //...y por tanto se borrará el guardado realizado por "transparentSave".
+        proyectoService.deleteProyectoVolverCancelar(this.$route.params.id, userLogged)        
+      }
+
       /*************************************************************************************
        * Modificación: se ha realizado un nuevo endpoint para el caso de cancelar cambios  *
        * y por tanto, mantener el equipo de trabajo original del proyecto.                 *
        * Se ha realizado otro endpoint para el caso de cancelar cambios y mantener los     *
        * validadores originales del proyecto.                                              *
        *************************************************************************************/
-      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      
       proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr,userLogged)
               .then((response) => {    
 
@@ -3726,6 +3748,7 @@ export default {
     this.seHaGuardado = false;
 
     if (this.$route.params.id !== undefined) {
+      this.editProyecto = true
       this.getProjectInfo(this.$route.params.id)
     } else {
       this.createProyectDefaultValue()
