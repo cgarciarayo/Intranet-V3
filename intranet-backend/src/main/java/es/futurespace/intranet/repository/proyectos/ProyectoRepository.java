@@ -285,6 +285,15 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     List<PrProyectos> getAllActiveProjects();
 
     /**
+     * Query que elimina el guardado previo del método "transparentSave" utilizado para la Rentabilidad si
+     * se pulsa en Cancelar o Volver en Proyectos.
+     * @param idProyecto
+     */
+    @Modifying
+    @Query("DELETE FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
+    void deleteProyectoVolverCancelar(@Param("idProyecto") Integer idProyecto);
+
+    /**
      * Método para obtener los ids de los proyectos de los que un empleado es RT o validador
      *
      * @param idCiaEmpleado el código del empleado

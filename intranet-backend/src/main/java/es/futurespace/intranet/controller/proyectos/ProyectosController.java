@@ -237,6 +237,32 @@ public class ProyectosController {
         return proyectoService.transparentSave(proyectosDTO, pasarActividad, migrarImputaciones);
     }
 
+    /**
+     * Método para borrar una entrada en la tabla PR_PROYECTOS para el caso de estar
+     * dando de alta un nuevo proyecto y pulsar en Cancelar o Volver, para que no
+     * se cree el proyecto.
+     * @param
+     * @param
+     * @param userLogged
+     * @throws IntranetException
+     */
+    @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_BORRAR_PROYECTO_BOTONES_VOLVER_CANCELAR_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public void deleteProyectoVolverCancelar(@PathVariable Integer idProyecto, @RequestParam Integer userLogged) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+        try {
+            proyectoService.deleteProyectoVolverCancelar(idProyecto);
+
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<IaImputacionesProyectos>> getProyectoPadreActividadDesarrollo(Integer idProyectoPadre, @RequestParam Integer userLogged) throws IntranetException {

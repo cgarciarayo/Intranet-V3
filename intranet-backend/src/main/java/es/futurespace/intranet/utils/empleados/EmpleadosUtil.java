@@ -61,7 +61,13 @@ public class EmpleadosUtil {
         empleadoEquipoDTO.setOficina(prEquiposTrabajo.getEmpleado().getOficina());
         empleadoEquipoDTO.setPuesto(prEquiposTrabajo.getEmpleado().getPuesto());
         empleadoEquipoDTO.setFechaInicio(prEquiposTrabajo.getFechaInicio() != null ? DateUtil.formatDate(prEquiposTrabajo.getFechaInicio()) : "");
-        //Modificación: si el empleado está dado de baja en la empresa se pondrá dicha fecha como "fecha fin", si no es así, se pondrá la de fin.
+        //Modificación: si el empleado está dado de baja en la empresa se pondrá dicha fecha como "fecha fin", si no es así, se pondrá la de fin...
+        //...y para cubrir la casuística errónea de que el RT no tenga "fecha fin", en el caso de que ésta sea Null, se pondrá la "fecha fin"...
+        //...del Proyecto.
+        if(prEquiposTrabajo.getFechaFin() == null)
+        {
+            prEquiposTrabajo.setFechaFin(prEquiposTrabajo.getProyecto().getFechaFin());
+        }
         empleadoEquipoDTO.setFechaFin(prEquiposTrabajo.getEmpleado().getFechaBajaCia() != null ? DateUtil.formatDate(prEquiposTrabajo.getEmpleado().getFechaBajaCia()) : DateUtil.formatDate(prEquiposTrabajo.getFechaFin()));
         empleadoEquipoDTO.setDedicacion(prEquiposTrabajo.getDedicacion());
         empleadoEquipoDTO.setEstado(prEquiposTrabajo.getEstado());

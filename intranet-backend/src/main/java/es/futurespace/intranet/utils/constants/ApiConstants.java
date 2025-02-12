@@ -1070,6 +1070,11 @@ public class ApiConstants {
     public static final String PROYECTOCONTROLLER_BORRAREMPLEADO_PATH = PROYECTO_PATH + "/deleteEmployeeOfWorkteam/{idProyecto}";
 
     /**
+     * The constant PROYECTOCONTROLLER_BORRAR_PROYECTO_BOTONES_VOLVER_CANCELAR
+     */
+    public static final String PROYECTOCONTROLLER_BORRAR_PROYECTO_BOTONES_VOLVER_CANCELAR_PATH = PROYECTO_PATH + "/deleteProyectoVolverCancelar/{idProyecto}";
+
+    /**
      * The constant PROYECTOCONTROLLER_EDITARREMPLEADO_PATH
      */
     public static final String PROYECTOCONTROLLER_EDITAREMPLEADO_PATH = PROYECTO_PATH + "/editEmployeeOfWorkteam/{idProyecto}";

@@ -38,6 +38,8 @@ public interface ProyectoService {
 
     List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException;
 
+    void deleteProyectoVolverCancelar(Integer idProyecto) throws IntranetException;
+
     void deleteEmployeeOfWorkteam(Integer idCiaEmpleado, Integer idProyecto) throws IntranetException;
 
     void editEmployeeOfWorkteam(Integer idCiaEmpleado, Date fechaInicioOld, Date fechaFinOld,

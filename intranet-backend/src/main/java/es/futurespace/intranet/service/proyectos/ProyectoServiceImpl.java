@@ -1391,6 +1391,23 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /**
+     * Método que elimina de PR_PROYECTOS el registro que guarda el "transparentSave" utilizado en
+     * Rentabilidad por si se pulsa en Cancelar o Volver.
+     * @param idProyecto
+     * @throws IntranetException
+     */
+    public void deleteProyectoVolverCancelar(Integer idProyecto) throws IntranetException {
+        try {
+
+            proyectoRepository.deleteProyectoVolverCancelar(idProyecto);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
      * Método que elimina un empleado del equipo de trabajo del proyecto pasado por parámetro (Eliminar).
      * @param idCiaEmpleado
      * @param idProyecto

@@ -17,7 +17,8 @@ export const proyectoService = {
     deleteValidator,
     addValidator,
     getProjectIdByName,
-    transparentSave
+    transparentSave,
+    deleteProyectoVolverCancelar
 }
 
 function getProjectIdByName (nombre,userLogged){
@@ -277,6 +278,20 @@ function addValidator (validadores, idProyecto,userLogged) {
         },
         headers: {
             "Content-Type": "application/json",
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function deleteProyectoVolverCancelar (idProyecto, userLogged) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto/deleteProyectoVolverCancelar/' + idProyecto,
+        params: {
+            userLogged:userLogged,
+        },
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }
     })
