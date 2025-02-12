@@ -899,6 +899,8 @@
               validate-on-blur
               :rules="[rules.notEmptyField]"
               v-model.trim="justificacionSobreesfuerzoAct"
+              counter="300"
+              :maxlength="300"
           >
             <template v-slot:label
             >
