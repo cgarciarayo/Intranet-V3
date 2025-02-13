@@ -933,6 +933,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteTablaSelecable from '@/components/ComponenteTablaSelecable.vue';
 import ComponenteTabla from '@/components/ComponenteTabla.vue';
 import { consultasRentabilidadService } from "@/services/proyectos/consultasRentabilidad.service";
+import numberHandlers from "@/mixins/numberHandlers";
 import * as path from "path";
 
 const PROPUESTA = 3;
@@ -942,7 +943,7 @@ const ACUERDO = 4;
 const originView = "Proyecto";
 export default {
   name: "Proyecto",
-  mixins: [dateFormatting],
+  mixins: [numberHandlers, dateFormatting],
   components: {
     EmpleadoSelector,
     rentabilidad,
@@ -2233,7 +2234,7 @@ export default {
         let year = date.getFullYear()
         let indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
           empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
-        if (indexRT === -1) {
+        if (indexRT >= -1){
 
           /********************************************************************************************
            * Modificación: se ha puesto por defecto que el Jefe de Proyecto y el Responsable Técnico  *
@@ -3070,6 +3071,9 @@ export default {
                   let valOf = parseFloat(valOfSinComa);
                   this.$refs.rentabilidad.estadoRentabilidad.valorOferta = valOf;
                  }*/
+
+                //Se convierte a número para que al Backend llegue un número sin el punto, que es el separador de miles.
+                this.$refs.rentabilidad.estadoRentabilidad.valorOferta = this.stringToNumber(this.$refs.rentabilidad.estadoRentabilidad.valorOferta)
 
                 let ProyectoEstadoRentabilidadDTO = {
 

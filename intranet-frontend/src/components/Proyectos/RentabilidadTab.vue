@@ -23,15 +23,15 @@
         <v-col xs="12" sm="6" md="auto" class="px-6 custom-width">
           <v-text-field
               class="boldCell"
-              v-model="formattedValorOferta"
+              v-model="estadosRentabilidadInit.valorOferta"
               outlined
               :disabled="campoDeshabilitadoValorOferta"
               :label="$t('lOfferValue')"
               :readonly="!['ROLE_ADMIN', 'ROLE_JEFE_PROYECTO', 'ROLE_RESP_COMERCIAL', 'ROLE_DIRECTOR'].some(role => userRoles.includes(role))"
               @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
               append-icon="mdi-currency-eur"
-              @focus="estadosRentabilidadInit.valorOferta=stringToNumber(estadosRentabilidadInit.valorOferta)"
-              :value="formattedValorOferta ? numberToStringValorOferta(formattedValorOferta) : ''"
+              @focus="estadosRentabilidadInit.valorOferta/*=stringToNumber(estadosRentabilidadInit.valorOferta)*/"
+              :value="estadosRentabilidadInit.valorOferta/*formattedValorOferta ? numberToStringValorOferta(formattedValorOferta) : ''*/"
               @input="updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
           />
         </v-col>

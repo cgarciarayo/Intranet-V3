@@ -78,8 +78,7 @@
                       flat
                       dense
                       :suffix="getSuffix(item, header)"
-                      @focus="item[header.value].cellValue=proveDataStringToNumber(item[header.value].cellValue)"
-                      @blur="item[header.value].isEditable ? (item[header.value].cellValue = numberToString(item[header.value].cellValue),updateTable(item, header)) : item[header.value].cellValue = numberToString(item[header.value].cellValue)"
+                      :value="item[header.value].cellValue"                      
                       @input="updateTable(item, header)"
                   >
                   </v-text-field>
@@ -503,7 +502,7 @@ export default {
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
           if (cell.idEjecucion === item[header.value].id /*&& cell.editable*/)
-            cell.valor = this.numberToString(item[header.value].cellValue);
+            cell.valor = this.stringToNumber(item[header.value].cellValue);//this.numberToString(item[header.value].cellValue);
         }
       }
 
