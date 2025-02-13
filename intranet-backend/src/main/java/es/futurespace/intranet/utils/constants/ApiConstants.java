@@ -934,12 +934,12 @@ public class ApiConstants {
 
 
     /**
-     * The constant RENTABILIDADCONTROLLER_OBTENER_PATH =  = /rentabilidad/proyectos/{originView}
+     * The constant RENTABILIDADCONTROLLER_OBTENER_PATH = /rentabilidad/proyectos/{originView}
      */
     public static final String RENTABILIDADCONTROLLER_OBTENER_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + PROYECTOS + ORIGIN_VIEW_PATH;
 
     /**
-        * The constant getRentProjectRtRc. /rentabilidad/gestionProyectos
+        * The constant getRentProjectRtRc = /rentabilidad/gestionProyectos
      * */
     public static final String RENTABILIDADCONTROLLER_OBTENERPROYECTOSRENTABILIDAD = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "gestionProyectos";
 

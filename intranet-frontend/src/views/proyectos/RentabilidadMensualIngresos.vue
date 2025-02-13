@@ -265,7 +265,6 @@ export default {
   
     // Si el usuario no tiene ninguno de estos roles, entra desde sección "Directores", rolEmpleado se establece en 'A'
     // Rol "Director"
-    console.log("roles", this.roles)
     if(!this.roles.includes('ROLE_ADMIN') && !this.roles.includes('ROLE_RESP_COMERCIAL') && !this.roles.includes('ROLE_JEFE_PROYECTO')) {
 
       this.rolEmpleado = 'A'

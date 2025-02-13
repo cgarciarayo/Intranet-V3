@@ -354,8 +354,6 @@ export default {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       consultasRentabilidadService.getRentabilidad(this.$route.params.originView, this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId,userLogged)
           .then((response) => {
-            console.log("entrando")
-            console.log(response.data)
             this.itemsProyectoRentabilidad = response.data.first
             this.showProyectosRentabilidad = response.data.first.length != 0
             this.itemsProyectoSinRentabilidad = response.data.second
@@ -425,9 +423,7 @@ export default {
     getRentabilidadProyecto(){
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       consultasRentabilidadService.getRentabilidadProyecto(userLogged).then((response) => {
-        console.log("entrando en getRentabilidadProyecto")
             this.proyectoRenta = response.data
-            console.log(response.data)
             if ((this.proyectoRenta === false) && (this.$route.params.originView === 'responsableComercial') || (this.proyectoRenta === false) && (this.$route.params.originView === 'responsableTécnico')) {
             this.gestionAvisos('warning',  this.$t('tInfoAlert'), this.$t('lNoProjectRenta'))
             }
