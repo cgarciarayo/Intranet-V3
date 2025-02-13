@@ -20,8 +20,8 @@ public enum EstadosProyectoEnum {
     CUALIFICACION(8859, "CUALIFICACIÓN"),
     PROSPECTO(1,"PROSPECTO");
 
-    public static final EnumSet<EstadosProyectoEnum> ESTADOS_ACTIVOS = EnumSet.of(PROPUESTA, ACUERDO, PEDIDO);
-    public static final EnumSet<EstadosProyectoEnum> ESTADOS_CERRADOS = EnumSet.of(GARANTIA, FINALIZADO, PERDIDA, CIERRE);
+    public static final EnumSet<EstadosProyectoEnum> ESTADOS_ACTIVOS = EnumSet.of(PROPUESTA, ACUERDO, PEDIDO, GARANTIA);
+    public static final EnumSet<EstadosProyectoEnum> ESTADOS_CERRADOS = EnumSet.of(FINALIZADO, PERDIDA, CIERRE);
     public static final EnumSet<EstadosProyectoEnum> ESTADOS_CON_RENTABILIDAD = EnumSet.of(ACUERDO, PEDIDO);
     public static final EnumSet<EstadosProyectoEnum> ESTADOS_ADMIN = EnumSet.of(PREOPORTUNIDAD,CUALIFICACION,PROSPECTO);
     private final int idEstadoProyecto;

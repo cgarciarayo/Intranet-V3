@@ -1464,7 +1464,7 @@ const messages = {
     e1106: 'El campo "tipo de actividad" es obligatorio',
     e1107: 'Las horas introducidas exceden la cantidad de horas de un día',
     e1111: 'El periodo de validación ha finalizado.',
-    e1112: 'Proyecto fuera de su fecha de fin o garantía.',
+    e1112: 'Proyecto fuera de su fecha de fin o garantía',
     e1113: 'Error al obtener el fichero',
     e1114: 'Error al guardar, su IA ya ha sido enviada con anterioridad',
     // ====== Módulo Vacaciones (1200 - 1299) ======

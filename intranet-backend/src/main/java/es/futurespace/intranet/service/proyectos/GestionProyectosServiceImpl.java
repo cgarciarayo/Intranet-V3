@@ -178,11 +178,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     queryBuilder.append(WHERE_STRING);
                 }
                 log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
-                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
+                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6 OR p.idEstadoProyecto=352)" +
                         "AND p.fechaBaja IS NULL");
                 String stringQueryUE = " WHERE(p.idUnidadEjecucion IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION " +
                         "where idCiaDirector = "+empleado.getIdCiaEmpleado()+")) " +
-                        "AND (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
+                        "AND (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6 OR p.idEstadoProyecto=352)" +
                         "AND p.fechaBaja IS NULL";
                 queryBuilderUE.append(stringQueryUE);
 
@@ -1124,7 +1124,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     queryBuilder.append(WHERE_STRING);
                 }
                 log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
-                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
+                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6 OR p.idEstadoProyecto=352)");
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
 
