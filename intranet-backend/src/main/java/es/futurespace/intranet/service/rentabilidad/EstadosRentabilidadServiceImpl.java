@@ -333,11 +333,18 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     }
 
     /**
-     * Método para comparar fecha de garantía y fecha actual
+     * Método que compara la fecha de garantía y fin con la fecha actual
+     * @param fechaFin Fecha fin del proyecto
+     * @param fechaGarantia Fecha Garantía del proyecto
+     * @return Devuelve true si se cumple alguna de las dos condiciones
      **/
-    private Boolean compareDates(Date fechaGarantia) {
+    private Boolean compareDates(Date fechaGarantia, Date fechaFin) {
         Date today = new Date(System.currentTimeMillis());
-        return fechaGarantia == null || fechaGarantia.equals(today) || fechaGarantia.after(today);
+
+        boolean fechaGarantiaExiste = fechaGarantia != null && (fechaGarantia.equals(today) || fechaGarantia.after(today));
+        boolean fechaGarantiaNull = fechaGarantia == null && (fechaFin.equals(today) || fechaFin.after(today));
+
+        return (fechaGarantiaExiste || fechaGarantiaNull);
     }
 
     /**
@@ -356,7 +363,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             project.setLineaNegocio(element.getProyecto().getLineasNegocio() != null ? element.getProyecto().getLineasNegocio().getLineaNegocio() : null);
             project.setFechaInicio(DateUtil.formatDate(element.getProyecto().getFechaInicio()));
             project.setFechaFin(DateUtil.formatDate(element.getProyecto().getFechaFin()));
-            project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia()));
+            project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia(), element.getProyecto().getFechaFin()));
             project.setCodigoPadre(element.getProyecto().getIdProyectoPadre());
             project.setCliente(element.getProyecto().getCliente().getNombre());
 
@@ -396,7 +403,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             project.setLineaNegocio(element.getProyecto().getLineasNegocio() != null ? element.getProyecto().getLineasNegocio().getLineaNegocio() : null);
             project.setFechaInicio(DateUtil.formatDate(element.getProyecto().getFechaInicio()));
             project.setFechaFin(DateUtil.formatDate(element.getProyecto().getFechaFin()));
-            project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia()));
+            project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia(), element.getProyecto().getFechaFin()));
             project.setCodigoPadre(element.getProyecto().getIdProyectoPadre());
             project.setCliente(element.getProyecto().getCliente().getNombre());
 
