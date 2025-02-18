@@ -467,23 +467,21 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @param userTextFilter userTextFilter
      * @return Page<PrProyectos>
      */
-    /*@Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6) AND " +
-            " ( CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% )",
-            nativeQuery = true)
-    Page<PrProyectos> findActiveProjectsSelectorByText(Pageable pageable, @Param("userTextFilter") String userTextFilter);*/
-    @Query("SELECT p FROM PrProyectos p WHERE (p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ") AND " +
-            " ( CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% ) ORDER BY p.idProyecto DESC")
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE ( p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6 \
+            OR p.idEstadoProyecto = 352) AND ( CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR \
+            p.nombre LIKE %:userTextFilter% ) ORDER BY p.idProyecto DESC
+            """)
     Page<PrProyectos> findActiveProjectsSelectorByText(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
-    /*@Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6) ",
-            nativeQuery = true)
-    Page<PrProyectos> findActiveProjectsSelector(Pageable pageable);*/
-    @Query("SELECT p FROM PrProyectos p WHERE (p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ") ORDER BY p.idProyecto DESC")
+
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6 \
+            OR p.idEstadoProyecto = 352 ORDER BY p.idProyecto DESC
+            """)
     Page<PrProyectos> findActiveProjectsSelector(Pageable pageable);
 
-    /*@Query(value = "SELECT * FROM PR_PROYECTOS p WHERE CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% ",
-            nativeQuery = true)
-    Page<PrProyectos> findAllProjectsSelectorByText(Pageable pageable, @Param("userTextFilter") String userTextFilter);*/
+
     @Query("SELECT p FROM PrProyectos p WHERE CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% ORDER BY p.idProyecto DESC")
     Page<PrProyectos> findAllProjectsSelectorByText(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
@@ -518,24 +516,21 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     Page<PrProyectos> findAllProjectsSelectorByRTByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                         @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /*@Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRT=:idCiaEmpleado AND " +
-            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)", nativeQuery = true)
-    Page<PrProyectos> findActiveProjectsSelectorByRT(Pageable pageable,
-                                                     @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idCiaRT=:idCiaEmpleado AND " +
-            "(p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ") ORDER BY p.idProyecto DESC")
+
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idCiaRT=:idCiaEmpleado AND \
+            (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6  OR p.idEstadoProyecto = 352) \
+            ORDER BY p.idProyecto DESC\
+             """)
     Page<PrProyectos> findActiveProjectsSelectorByRT(Pageable pageable,
                                                      @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /*@Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRT=:idCiaEmpleado " +
-            "AND (CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND " +
-            "(p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ")", nativeQuery = true)
-    Page<PrProyectos> findActiveProjectsSelectorByRTByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
-                                                           @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
+
     @Query("""
             SELECT p FROM PrProyectos p WHERE p.idCiaRT=:idCiaEmpleado \
             AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND \
-            (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6) ORDER BY p.idProyecto DESC\
+            (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6  OR p.idEstadoProyecto = 352) \
+            ORDER BY p.idProyecto DESC\
             """)
     Page<PrProyectos> findActiveProjectsSelectorByRTByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                            @Param("idCiaEmpleado") Integer idCiaEmpleado);
@@ -563,23 +558,20 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     Page<PrProyectos> findAllProjectsSelectorByRCByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                         @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /*@Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRC=:idCiaEmpleado AND " +
-            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)", nativeQuery = true)
-    Page<PrProyectos> findActiveProjectsSelectorByRC(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idCiaRC=:idCiaEmpleado AND " +
-            "(p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ") ORDER BY p.idProyecto DESC")
+
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idCiaRC = :idCiaEmpleado AND \
+            (p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6  OR p.idEstadoProyecto = 352) \
+            ORDER BY p.idProyecto DESC\
+            """)
     Page<PrProyectos> findActiveProjectsSelectorByRC(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /*@Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRC=:idCiaEmpleado " +
-            "AND (CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND " +
-            "(p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ")",
-            nativeQuery = true)
-    Page<PrProyectos> findActiveProjectsSelectorByRCByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
-                                                           @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
+
     @Query("""
-            SELECT p FROM PrProyectos p WHERE p.idCiaRC=:idCiaEmpleado \
+            SELECT p FROM PrProyectos p WHERE p.idCiaRC = :idCiaEmpleado \
             AND (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND \
-            (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6) ORDER BY p.idProyecto DESC\
+            (p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6  OR p.idEstadoProyecto = 352) \
+            ORDER BY p.idProyecto DESC\
             """)
     Page<PrProyectos> findActiveProjectsSelectorByRCByText(Pageable pageable, @Param("userTextFilter") String userTextFilter,
                                                            @Param("idCiaEmpleado") Integer idCiaEmpleado);
@@ -613,25 +605,22 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     Page<PrProyectos> findAllProjectsByValidadorByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                        @Param("userTextFilter") String userTextFilter);
 
-    /*@Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
-            "(SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado) AND " +
-            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)", nativeQuery = true)
-    Page<PrProyectos> findActiveProjectsByValidador(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
-            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado) AND " +
-            "(p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ") ORDER BY p.idProyecto DESC")
+
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
+            (SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado) AND \
+            (p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6  OR p.idEstadoProyecto = 352) \
+            ORDER BY p.idProyecto DESC\
+            """)
     Page<PrProyectos> findActiveProjectsByValidador(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /*@Query("SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
-            "(SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado) AND " +
-            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6) AND " +
-            "(CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)")
-    Page<PrProyectos> findActiveProjectsByValidadorByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                          @Param("userTextFilter") String userTextFilter);*/
-    @Query("SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
-            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado) AND " +
-            "(p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ") AND " +
-            "(CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) ORDER BY p.idProyecto DESC")
+
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE p.idProyecto IN
+            (SELECT DISTINCT pv.idProyecto FROM PrValidadores pv WHERE pv.idCiaEmpleado = :idCiaEmpleado) AND \
+            (p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6  OR p.idEstadoProyecto = 352) AND \
+            (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) ORDER BY p.idProyecto DESC\
+            """)
     Page<PrProyectos> findActiveProjectsByValidadorByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                           @Param("userTextFilter") String userTextFilter);
 

@@ -424,7 +424,6 @@ export default {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       consultasRentabilidadService.getRentabilidadProyecto(userLogged).then((response) => {
             this.proyectoRenta = response.data
-
             if ((this.proyectoRenta === false) && (this.$route.params.originView === 'responsableComercial') || (this.proyectoRenta === false) && (this.$route.params.originView === 'responsableTécnico')) {
             this.gestionAvisos('warning',  this.$t('tInfoAlert'), this.$t('lNoProjectRenta'))
             }

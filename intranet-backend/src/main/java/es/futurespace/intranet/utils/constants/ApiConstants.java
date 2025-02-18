@@ -934,12 +934,12 @@ public class ApiConstants {
 
 
     /**
-     * The constant RENTABILIDADCONTROLLER_OBTENER_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENER_PATH = /rentabilidad/proyectos/{originView}
      */
     public static final String RENTABILIDADCONTROLLER_OBTENER_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + PROYECTOS + ORIGIN_VIEW_PATH;
 
     /**
-        * The constant getRentProjectRtRc.
+        * The constant getRentProjectRtRc = /rentabilidad/gestionProyectos
      * */
     public static final String RENTABILIDADCONTROLLER_OBTENERPROYECTOSRENTABILIDAD = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "gestionProyectos";
 
@@ -964,17 +964,17 @@ public class ApiConstants {
     public static final String RENTABILIDADCONTROLLER_OBTENERCOSTEHORA_PATH = PATH + "costehora" + ID_PROYECTO_PATH + PATH + "{idPuesto}";
 
     /**
-     * The constant RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH =  /rentabilidad/distribucion
      */
     public static final String RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "distribucion";
 
     /**
-     * The constant RENTABILIDADCONTROLLER_EXPORTARDISTRIBUCION_PATH.
+     * The constant RENTABILIDADCONTROLLER_EXPORTARDISTRIBUCION_PATH = /rentabilidad/distribucion/exportarInforme
      */
     public static final String RENTABILIDADCONTROLLER_EXPORTARDISTRIBUCION_PATH = RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH + EXPORTAR_INFORME_PATH;
 
     /**
-     * The constant RENTABILIDADCONTROLLER_OBTENERCALIDAD_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERCALIDAD_PATH = /rentabilidad/calidad
      */
     public static final String RENTABILIDADCONTROLLER_OBTENERCALIDAD_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + CALIDAD_PATH;
 

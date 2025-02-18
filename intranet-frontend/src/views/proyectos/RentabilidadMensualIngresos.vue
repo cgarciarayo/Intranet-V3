@@ -296,7 +296,7 @@ export default {
           this.rolEmpleado = 'R';
         } 
 
-        if(sessionStorage.getItem('responsableTecnico')) {
+        else if(sessionStorage.getItem('responsableTecnico')) {
           this.rolEmpleado = 'P';
 
         }else {
