@@ -619,12 +619,6 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
 
             //Guardar Proyecto
-            //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
-            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {
-                comprobarDocumentacion(proyectosDTO, proyecto);
-            }
-
-
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
                     proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
@@ -754,6 +748,10 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
 
             //Gestionar Documentación
+            //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
+            if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {
+                comprobarDocumentacion(proyectosDTO, proyecto);
+            }
 
             //Enviar correos a los responsables si corresponde,PL
             if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
@@ -900,25 +898,39 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     public PrProyectos comprobarDocumentacion(ProyectosDTO pr, PrProyectos proyecto) {
         CtEstadosProyecto estado = new CtEstadosProyecto();
+        boolean ofertaAceptada = false;
         if (proyecto.getIdEstadoProyecto().equals(pr.getProyecto().getIdEstadoProyecto())) {
 
             /********************************************************************************
              * Modificación: el método "isEmpty" daba problemas en la comparación y se      *
              * tuvo que cambiar por null. Al no salir de este método, estaba provocando     *
              * que el RT no se mostrara si no se tenía el rol Admin, y que al adjuntar      *
-             * Oferta saliera error.                                                        *
+             * Oferta saliera error. Se cubren tres casos: sin ofertas, con solo            *
+             * oferta En Realización, con más de una oferta con alguna en Aceptada.         *
              ********************************************************************************/
 
-            if (proyecto.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && (pr.getOfertas().size() > 0 && pr.getOfertas() != null/*!pr.getOfertas().isEmpty()*/)) {
-                if (!pr.getPedidos().isEmpty()) {
+
+            if(pr.getOfertas() != null)
+            {
+                for (int i=0; i<pr.getOfertas().size(); i++)
+                {
+                    if(pr.getOfertas().get(i).getIdEstadoOferta().equals(1)) //Estado 1 --> Oferta Aceptada...
+                    {
+                        ofertaAceptada = true; //...si hay documentos de oferta, se comprueba si hay alguno en Aceptada.
+                    }
+                }
+            }
+
+            if (proyecto.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && (ofertaAceptada == true)) {
+                if (pr.getPedidos() != null) { //Si hay Oferta Aceptada y además hay Pedido --> De Propuesta a Pedido.
                     estado.setIdEstadoProyecto(PEDIDO.getIdEstadoProyecto());
                     proyecto.setIdEstadoProyecto(PEDIDO.getIdEstadoProyecto());
-                } else {
+                } else {                      //Si hay Oferta Aceptada pero no hay Pedido --> De Propuesta a Acuerdo.
                     estado.setIdEstadoProyecto(ACUERDO.getIdEstadoProyecto());
                     proyecto.setIdEstadoProyecto(ACUERDO.getIdEstadoProyecto());
                 }
-            }
-            if (proyecto.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && (!pr.getPedidos().isEmpty())) {
+            }                                //Si desde estado Acuerdo, hay Pedido --> De Acuerdo a Pedido.
+            if (proyecto.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && (!pr.getPedidos().isEmpty() || pr.getPedidos().size() != 0)) {
                 estado.setIdEstadoProyecto(PEDIDO.getIdEstadoProyecto());
                 proyecto.setIdEstadoProyecto(PEDIDO.getIdEstadoProyecto());
             }
