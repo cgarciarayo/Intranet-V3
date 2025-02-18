@@ -3011,7 +3011,7 @@ export default {
          * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
          */
 
-        if (((typeof this.$refs.rentabilidad) != 'undefined') && ((typeof this.$refs.planning) == 'undefined')) {
+        if (((typeof this.$refs.rentabilidad) != 'undefined') /*&& ((typeof this.$refs.planning) == 'undefined')*/) {
 
           //Se debe comprobar que exista un valor para el Valor de Oferta, si no, fallará el back. En el caso de que el usuario...
          //...no introduzca valores en las cajas de Seguimiento, estas se guardarán a cero en vez de "undefined", lo que... 

@@ -28,7 +28,6 @@
               :disabled="campoDeshabilitadoValorOferta"
               :label="$t('lOfferValue')"
               :readonly="!['ROLE_ADMIN', 'ROLE_JEFE_PROYECTO', 'ROLE_RESP_COMERCIAL', 'ROLE_DIRECTOR'].some(role => userRoles.includes(role))"
-              @keypress="onlyForCurrency($event, estadosRentabilidadInit.valorOferta)"
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta/*=stringToNumber(estadosRentabilidadInit.valorOferta)*/"
               :value="estadosRentabilidadInit.valorOferta/*formattedValorOferta ? numberToStringValorOferta(formattedValorOferta) : ''*/"
@@ -42,7 +41,6 @@
               class="boldCell"
               v-model="estadosRentabilidadInit.rentabilidadInicial"
               outlined
-              @keypress="onlyForCurrencyMenos($event, estadosRentabilidadInit.rentabilidadInicial)"
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
               :disabled = "campoDeshabilitadoRentIni"
