@@ -929,7 +929,7 @@
               </v-menu>
             </v-col>
             <v-col v-if="flagEmpleado" cols="12">
-              <h4>Número de cuenta</h4>
+              <h3>Número de cuenta</h3>
             </v-col>
             <v-col v-if="flagEmpleado" cols="12" sm="4" md="3">
               <v-text-field
