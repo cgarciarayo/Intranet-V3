@@ -43,12 +43,6 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
                                                          @Param("userTextFilter") String userTextFilter);
 
 
-    /*@Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idProyecto IN " +
-            "(SELECT et.idProyecto FROM PR_EQUIPOS_TRABAJO et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
-            "((p.fechaGarantia >= current_date ) OR " +
-            "(p.fechaGarantia is null and p.fechaFin>= current_date))",
-            nativeQuery = true)
-    Page<PrProyectos> findActiveProjectsByEmployee(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);*/
     @Query("""
             SELECT p FROM PrProyectos p WHERE p.idProyecto IN \
             (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND \
@@ -57,6 +51,20 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             """)
     Page<PrProyectos> findActiveProjectsByEmployee(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE (p.idProyecto IN \
+            (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) OR p.idCiaRC = :idCiaEmpleado) AND \
+            ((p.fechaGarantia >= current_date ) OR \
+            (p.fechaGarantia is null and p.fechaFin>= current_date)) ORDER BY p.idProyecto DESC\
+            """)
+    Page<PrProyectos> findActiveProjectsByEmployeeOrRC(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE (p.idProyecto IN (SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.idCiaEmpleado = :idCiaEmpleado) OR p.idCiaRC = :idCiaEmpleado) AND ((p.fechaGarantia >= current_date ) OR (p.fechaGarantia is null and p.fechaFin>= current_date)) AND \
+            (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) ORDER BY p.idProyecto DESC\
+            """)
+    Page<PrProyectos> findActiveProjectsByEmployeeOrRCByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                         @Param("userTextFilter") String userTextFilter);
     /*@Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idProyecto IN " +
             "(SELECT et.idProyecto FROM PR_EQUIPOS_TRABAJO et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
             "((p.fechaGarantia >= current_date ) OR " +

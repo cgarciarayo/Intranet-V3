@@ -1320,9 +1320,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             } else if(originView.equals(SOLICITUD_SOBREESFUERZO) && idCiaEmpleadoSeleccionado != null){
                 if (Boolean.TRUE.equals(activos)) {
                     if (!userTextFilter.isEmpty()) {
-                        projects = proyectoRepository.findActiveProjectsByEmployeeByText(page, idCiaEmpleadoSeleccionado, userTextFilter);
+                        projects = proyectoRepository.findActiveProjectsByEmployeeOrRCByText(page, idCiaEmpleadoSeleccionado, userTextFilter);
                     } else {
-                        projects = proyectoRepository.findActiveProjectsByEmployee(page, idCiaEmpleadoSeleccionado);
+                        projects = proyectoRepository.findActiveProjectsByEmployeeOrRC(page, idCiaEmpleadoSeleccionado);
                     }
                 } else {
                     if (!userTextFilter.isEmpty()) {
