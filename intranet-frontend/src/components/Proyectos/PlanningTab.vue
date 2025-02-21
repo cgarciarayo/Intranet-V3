@@ -303,9 +303,20 @@ export default {
      * el usuario intenta utilizarlo como separador de decimales.                            *
      *****************************************************************************************/
 
-    onlyForCurrencyMenos($event, item) {
+    /*onlyForCurrencyMenos($event, item) {
       //Se verifica si el valor ya contiene una coma o un punto, y si la longitud es mayor a 4.
       if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+        $event.preventDefault();
+      }
+
+      //Se verifica si se introduce el punto...
+      if ($event.key === '.') {
+        $event.preventDefault();  //...y si es así, se bloquea la entrada.
+      }
+    },*/
+    onlyForCurrencyMenos($event, item) {
+      //Se verifica si el valor ya contiene una coma o un punto
+      if ((item + "").includes(",") && (item.toString().split(",")[1] && item.toString().split(",")[1].length >= 2)) {
         $event.preventDefault();
       }
 
