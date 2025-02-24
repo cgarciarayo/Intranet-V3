@@ -167,7 +167,21 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     @Transactional(rollbackFor = Exception.class)
     public ProyectoRentabilidadDTO generarDTORentabilidadRent(Integer idProyecto) throws IntranetException {
         // obtener los datos de rentabilidad y ejecuciones
-        EstadoRentabilidadDTO estadosRentabilidad = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
+        EstadoRentabilidadDTO rtEstadosRentabilidad = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
+        EstadoRentabilidadDTO rtEstadosRentabilidadRent = estadosRentabilidadService.getEstadosRentabilidadByIDProyectoRent(idProyecto);
+
+        /******************************************************************************************
+         * Modificación: para las cajas de Seguimiento se muestra Valor de Oferta.                *
+         * Rent Inicial y Rent Min Objetivo desde RT_ESTADOS_RENTABILIDAD, mientras que las cajas *
+         * restantes, se leen de RT_ESTADOS_RENTABILIDAD_RENT.                                    *
+         ******************************************************************************************/
+
+        EstadoRentabilidadDTO estadosRentabilidad = new EstadoRentabilidadDTO();
+        estadosRentabilidad.setValorOferta(rtEstadosRentabilidad.getValorOferta());
+        estadosRentabilidad.setRentabilidadInicial(rtEstadosRentabilidad.getRentabilidadInicial());
+        estadosRentabilidad.setRentabilidadMinimaObjetivo(rtEstadosRentabilidad.getRentabilidadMinimaObjetivo());
+        estadosRentabilidad.setRentabilidadActualFinal(rtEstadosRentabilidadRent.getRentabilidadActualFinal());
+        estadosRentabilidad.setRentabilidadFechaFin(rtEstadosRentabilidadRent.getRentabilidadFechaFin());
 
         /*****************************************************************************************
          * Modificación: se invoca el método para generar las ejecuciones vacías en la tabla     *

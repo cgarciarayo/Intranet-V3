@@ -257,7 +257,8 @@ export default {
           return true
       }
       else{
-          let decimalRule= new RegExp("^(-)?[0-9]+([.][0-9]+)?([,][0-9]{1,2})?$")
+          //let decimalRule= new RegExp("^(-)?[0-9]+([.][0-9]+)?([,][0-9]{1,2})?$")
+          let decimalRule = new RegExp("^(-)?[0-9]+([,][0-9]{1,2})?$"); // ---> No permite el punto para los decimales, solo la coma.
           let decimal = decimalRule.test(cellValue)
 
           if(decimal){
@@ -296,10 +297,33 @@ export default {
             $event.preventDefault();
             }
     },
-    onlyForCurrencyMenos($event, item) {
+
+    /*****************************************************************************************
+     * Modificación: se actualizó el método del KeyPress para que no se escriba el punto si  *
+     * el usuario intenta utilizarlo como separador de decimales.                            *
+     *****************************************************************************************/
+
+    /*onlyForCurrencyMenos($event, item) {
+      //Se verifica si el valor ya contiene una coma o un punto, y si la longitud es mayor a 4.
       if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
         $event.preventDefault();
-        }
+      }
+
+      //Se verifica si se introduce el punto...
+      if ($event.key === '.') {
+        $event.preventDefault();  //...y si es así, se bloquea la entrada.
+      }
+    },*/
+    onlyForCurrencyMenos($event, item) {
+      //Se verifica si el valor ya contiene una coma o un punto
+      if ((item + "").includes(",") && (item.toString().split(",")[1] && item.toString().split(",")[1].length >= 2)) {
+        $event.preventDefault();
+      }
+
+      //Se verifica si se introduce el punto...
+      if ($event.key === '.') {
+        $event.preventDefault();  //...y si es así, se bloquea la entrada.
+      }
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon;
@@ -497,12 +521,28 @@ export default {
     },
     /**
      * Updates
+     * 
+     * Modificación: se comprueba con el número convertido a cadena si va con punto o coma,
+     * una vez comprobado esto, se vuelve a pasar a número si es necesario.
      */
     updateTable(item, header) {
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
           if (cell.idEjecucion === item[header.value].id /*&& cell.editable*/)
-            cell.valor = this.stringToNumber(item[header.value].cellValue);//this.numberToString(item[header.value].cellValue);
+          {
+            //cell.valor = this.stringToNumber(item[header.value].cellValue);//this.numberToString(item[header.value].cellValue);
+
+            let cadena = item[header.value].cellValue;
+
+            if(cadena.includes(','))
+            {
+              cell.valor  = this.stringToNumber(cadena);
+            }
+            else 
+            {
+              cell.valor  =  this.stringToNumber(cadena);
+            }
+          }
         }
       }
 
@@ -536,15 +576,46 @@ export default {
             this.itemsEjecucion[1][date.getFullYear() + "-" + date.getMonth()]
               .cellValue !== ""
           ) {
-            this.itemsEjecucion[1][
-              date.getFullYear() + "-" + date.getMonth()
-            ].cellValue = this.numberToString(
-              (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
-                this.itemsEjecucion[0][
+
+            //1- Grado de Avance con Coma:
+            if(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue.includes(','))
+            {
+                this.itemsEjecucion[1][
+                date.getFullYear() + "-" + date.getMonth()
+                ].cellValue = this.numberToString((
+                (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
+                  this.stringToNumber(this.itemsEjecucion[0][
+                    date.getFullYear() + "-" + date.getMonth()
+                  ].cellValue)) /
+                  100).toFixed(2)
+                );
+            }
+            //2- Grado de Avance con Punto:
+            else if(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue.includes('.'))
+            {
+                //Nota: Primero se convierte a número, y a su vez, a string, solo así se puede conservar la parte decimal como tal.
+                let cadena = this.stringToNumber(this.numberToString(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue));
+                
+                this.itemsEjecucion[1][
                   date.getFullYear() + "-" + date.getMonth()
-                ].cellValue) /
-                100
-            );
+                  ].cellValue = this.numberToString((
+                  (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
+                    cadena) /
+                    100).toFixed(2)
+                  );
+            }
+            //3- Grado de Avance es un número entero:
+            else{
+              this.itemsEjecucion[1][
+                date.getFullYear() + "-" + date.getMonth()
+              ].cellValue = this.numberToString((
+                (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
+                  this.stringToNumber(this.itemsEjecucion[0][
+                    date.getFullYear() + "-" + date.getMonth()
+                  ].cellValue)) /
+                  100).toFixed(2)
+              );
+            }
           }
         }
       }
@@ -555,7 +626,7 @@ export default {
           const date = new Date(month);
           this.itemsEjecucion[1][
             date.getFullYear() + "-" + date.getMonth()
-          ].cellValue = this.itemsEjecucion[0].cellValue;
+          ].cellValue = this.stringToNumber(this.itemsEjecucion[0].cellValue);
           this.ejecuciones[month][0].valor = this.stringToNumber(
             this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()]
               .cellValue
@@ -716,6 +787,10 @@ export default {
       }
     },
 
+ /**
+  * Updates Totals
+  *
+  */
   updateTotals() {
   if (this.itemsEjecucion.length > 0) {
     for (let item of this.itemsEjecucion) {
@@ -1030,7 +1105,28 @@ export default {
             }
 
             this.ejecuciones = response.data.ejecuciones;
-            this.estadoRentabilidad = response.data.estadoRentabilidad;
+
+            /*******************************************************************************************
+             * Modificación: para poder realizar el cálculo de Distribución de Ingresos es necesario   *
+             * el Valor de Oferta de Seguimiento, como aquí no está la caja, se realiza la consulta    *
+             * al back para poder tenerlo también en Planning.                                         *
+             *******************************************************************************************/
+          
+            consultasRentabilidadService
+            .getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto,userLogged)
+            .then((response) => {
+            // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
+            if (response.data === "") {
+
+              this.estadoRentabilidad = response.data.estadoRentabilidad;
+
+              this.estadosRentabilidadInit.valorOferta = this.estadoRentabilidad.valorOferta;
+
+              return Promise.reject(
+                new Error("El proyecto no tiene valor de oferta")
+              );
+            }
+          })            
 
             if (this.estadoRentabilidad !== null) {
               this.estadoRentabilidad.valorOferta = this.numberToString(

@@ -991,7 +991,7 @@ export default {
       message: null,
       progressColor: "blue",
 
-
+      RC_inicial: null,
       itemKey: 'idCiaEmpleado',
       tabs: null,
       disabledTabs: [false, false, false, false, false],
@@ -1949,6 +1949,8 @@ export default {
             }
           }*/
 
+          this.RC_inicial = this.proyectoDTO.empleadosEquipo[0]; //Se guarda aparte el RT de inicio para...
+                                                                //...que se siga mostrando si se cambia el PL.
           this.workTeamSelected = this.proyectoDTO.empleadosEquipo
 
           // ---> Nota: para el equipo de trabajo se crea una copia de seguridad para el caso de cancelar edición, así 
@@ -2207,6 +2209,10 @@ export default {
         })
     },
     selectRT() {
+      if(this.editProyecto == true) //Se guarda el RT inicial para que se siga mostrando en la tabla si se modifica solo al editar el Proyecto.
+      {
+        this.proyectoDTO.empleadosEquipo.push(this.RC_inicial) 
+      }
       let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
         empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
       if (indexRT !== -1) {
@@ -2277,6 +2283,7 @@ export default {
 
               this.workTeamSelected = this.proyectoDTO.empleadosEquipo
               this.tamañoEquipo = this.workTeamSelected.length
+              this.forceRerender();
             }
           }
         }
