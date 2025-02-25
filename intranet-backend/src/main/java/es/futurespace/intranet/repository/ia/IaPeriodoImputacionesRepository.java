@@ -41,8 +41,8 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
      * @return lista de imputaciones
      */
     @Query(value = """
-            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado \
-            AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin\
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado AND ia.fechaInicio >= :fechaInicio \
+            AND ia.fechaFin <= :fechaFin AND ia.observaciones IS NULL ORDER BY ia.fechaInicio\
             """)
     List<IaPeriodoImputaciones> obtenerImputacionesPorRangoFechas(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                   @Param("fechaInicio") Date fechaInicio,
@@ -57,7 +57,7 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
      */
     @Query(value = """
             SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado \
-            AND ia.idEstadoImputacion in (:idEstadoImputacion)\
+            AND ia.idEstadoImputacion in (:idEstadoImputacion) AND ia.observaciones IS NULL ORDER BY ia.fechaInicio\
             """)
     List<IaPeriodoImputaciones> obtenerImputacionesPorIdEstado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                @Param("idEstadoImputacion") List<Integer> idEstadoImputacion);

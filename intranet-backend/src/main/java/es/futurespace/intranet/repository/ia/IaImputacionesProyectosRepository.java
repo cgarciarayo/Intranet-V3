@@ -270,6 +270,35 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
     List<IaImputacionesProyectos> getImputedProjectsByPeriodoImputaciones(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
 
     /**
+     * Consulta a BBDD para recuperar todos los registros de las imputaciones a proyectos de un empleado en un
+     * periodo concreto.
+     *
+     * @param fechaInicio
+     * @param fechaFin
+     * @param idCiaEmpleado
+     **/
+    @Query( """
+    SELECT ip.idImputacionProyecto FROM IaImputacionesProyectos ip \
+    JOIN IaPeriodoImputaciones pi ON ip.idPeriodoImputacion = pi.idPeriodoImputacion \
+    WHERE pi.fechaInicio>=:fechaInicio AND pi.fechaFin<=:fechaFin AND pi.idCiaEmpleado = :idCiaEmpleado \
+    """)
+    List<Integer> getAllImputedProjectsByFechaAndIdCiaEmpleado( @Param("fechaInicio") Date fechaInicio,
+                                                                                @Param("fechaFin") Date fechaFin,
+                                                                                @Param("idCiaEmpleado") Integer idCiaEmpleado
+                                                                               );
+
+    /**
+     * Recupera los datos de idImputacionProyecto, el id del proyecto, tipo actividad y el estado de imputación de una
+     * lista de periodos que le pasamos por parametro
+     * @param idPeriodoImputacion la lista de ids de los periodos de imputación
+     */
+    @Query(value = """
+            SELECT new IaImputacionesProyectos(ia.idImputacionProyecto, ia.idProyecto, ia.tipoActividad, ia.estadoImputacion) \
+            FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodoImputacion)\
+            """)
+    List<IaImputacionesProyectos> getImputedProjectsByIdsPeriodoImputaciones(@Param("idPeriodoImputacion") List<Integer> idPeriodoImputacion);
+
+    /**
      * Query para obtener las imputaciones de un empleado en una semana determinados
      *
      * @param idsPeriodosImputaciones Los ids de IaPeriodoImputaciones

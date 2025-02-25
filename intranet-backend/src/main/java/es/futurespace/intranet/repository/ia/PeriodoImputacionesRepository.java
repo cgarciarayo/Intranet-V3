@@ -182,14 +182,17 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
 
 
     /**
-     * Queery para traer todas las imputaciones de Ia periodo imputaciones
+     * Queery para traer todas las imputaciones de Ia periodo imputaciones que no sean periodos de vacaciones
      * para la vista de IAs Administracion
      *
      * @param fechaInicio fecha inicio del intervalo
      * @param fechaFin    fecha fin del intervalo>
      * @return lista con los registros obtenidos
      **/
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin")
+    @Query(value = """
+        SELECT ia FROM IaPeriodoImputaciones ia 
+        WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.observaciones IS NULL
+        """)
     List<IaPeriodoImputaciones> getAllIaPeriodoImputacionesFromAdmin(
             @Param("fechaInicio") Date fechaInicio,
             @Param("fechaFin") Date fechaFin);
@@ -205,8 +208,8 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @return lista con los registros obtenidos
      **/
     @Query(value = """
-            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin AND \
-            ia.idEstadoImputacion = :idEstadoImputacion\
+            SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND \
+            ia.idEstadoImputacion = :idEstadoImputacion AND ia.observaciones IS NULL \
             """)
     List<IaPeriodoImputaciones> getAllIaPeriodoImputacionesEstadosFromAdmin(
             @Param("fechaInicio") Date fechaInicio,
@@ -443,5 +446,19 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                                                 @Param("proyectos") List<Integer> proyectos,
                                                                                 @Param("empleados") List<Integer> listaIdCiaEmpleados);
 
-
+    /**
+     * Esta consulta a BBDD recupera una lista de ids de los periodos de imputación de un empleado en una fecha en
+     * en concreto.
+     * @param fechaInicio los ids periodoImputaciones deben de estar en un fecha igual o superior a la pasado por este parametro
+     * @param fechaFin los ids periodoImputaciones deben de estar en un fecha igual o inferior a la pasado por este parametro
+     * @param idCiaEmpleado el id de la compañía del empleado
+     */
+    @Query(value = """
+            SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia \
+            WHERE ia.idCiaEmpleado = :idCiaEmpleado \
+            AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion  DESC\
+            """)
+    List<Integer> getIdPeriodoImputacionByIdCiaEmpleado(@Param("fechaInicio") java.sql.Date fechaInicio,
+                                                        @Param("fechaFin") java.sql.Date fechaFin,
+                                                        @Param("idCiaEmpleado") Integer idCiaEmpleado);
 }

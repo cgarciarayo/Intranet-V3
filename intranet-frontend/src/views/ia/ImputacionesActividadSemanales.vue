@@ -838,6 +838,7 @@ export default {
       }
       this.imputacionActividad.idCiaEmpleado = this.user.idCiaEmpleado;
       this.imputacionActividad.idEstado = 2;
+
       if (
         this.sumaColumnaL(this.filas) === 0 ||
         this.sumaColumnaM(this.filas) === 0 ||
@@ -852,6 +853,7 @@ export default {
       this.imputacionActividad.imputaciones = [];
       let imputacion = {};
       let horas = [];
+
       this.filas.forEach((row) => {
         if(row.actividad.idTipoActividad != 1){
           imputacion = {};
@@ -1195,7 +1197,6 @@ export default {
 
 
 
-
 /**
  * Método encargado de recuperar los periodos de vacaciones solicitados por un empleado y convertirlos en una fila de 
  * imputación semanal.
@@ -1508,7 +1509,7 @@ export default {
           );
           this.$refs.modalDialog.popUpPromise().then((result) => {
             this.alertSaveIA = false;
-            //let resultado = false
+
             if (result.isConfirmed) {
               this.rows.forEach((row) => {
                 if (row.actividad === null) {
@@ -1809,6 +1810,8 @@ export default {
                         JSON.parse(JSON.stringify({ ...proyecto }))
                       );
                     });
+
+                    this.getIAsVacacionesPendientes(this.fechaInicio, this.fechaFin);
                   }
 
                   //añadido para el error de volver a la IA de la semana actual
@@ -1859,6 +1862,8 @@ export default {
           this.message = this.$t("lOnlyLoading");
           this.activaSpinner();
           
+          this.getIAsVacacionesPendientes(this.fechaInicio, this.fechaFin);
+
           imputacionesActividadService
             .getIAPorSemana(
               this.fechaInicio,
@@ -1869,13 +1874,7 @@ export default {
             .then((resultIA) => {
               this.desactivaSpinner();
 
-              /*if(resultIA.data.length === undefined){
-                this.rows.splice(0, 1);
-                this.getIAsFestivosPendientes(this.fechaInicio, this.fechaFin);
-                
-              }*/
-              if (resultIA.data.length === 0) {
-                
+              if (resultIA.data.imputacionesProyectos.length === 0) {
                 this.rows.push(
                   this.addDefaultDayTime(
                     { ...this.proyecto0 },
@@ -1887,6 +1886,9 @@ export default {
                 this.rowsBeginning.push(
                   JSON.parse(JSON.stringify({ ...this.proyecto0 }))
                 );
+
+                this.getIAsFestivosPendientes(this.fechaInicio, this.fechaFin)
+
                 this.getIAsVacacionesPendientes(
                   this.fechaInicio,
                   this.fechaFin
@@ -1947,45 +1949,52 @@ export default {
                   );
 
                   if(ia.actividad.idTipoActividad == 2 || ia.actividad.idTipoActividad == 13){
-                    ['L', 'M', 'X', 'J', 'V', 'S', 'D'].forEach(dia => {
+                    const diasSemana = ["L", "M", "X", "J", "V", "S", "D"];
+                    diasSemana.forEach((dia, index) => {
                       proyecto.dias[0][dia].deshabilitado = true;
+
                     });
                     proyecto.desplegableDeshabilitado = true;
                   }
 
-                  proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
+                  if(ia.actividad.idTipoActividad != 2 && ia.actividad.idTipoActividad != 13){
+                    proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
 
+                  }
                   proyecto = this.deshabilitarEdicion(proyecto);
-
+                  
                   this.rows.push({ ...proyecto });
                   this.rowsBeginning.push(
                     JSON.parse(JSON.stringify({ ...proyecto }))
-                  );
-                });
-              }
-
-              //añadido para el error de volver a la IA de la semana actual
-              if (this.rows.length == 0) {
-                this.rows.push(
-                  this.addDefaultDayTime(
+                    );
+                  });
+                }
+                
+                //añadido para el error de volver a la IA de la semana actual
+                if (this.rows.length == 0) {
+                  this.rows.push(
+                    this.addDefaultDayTime(
                     { ...this.proyecto0 },
                     true,
                     true,
                     false
-                  )
-                );
-                this.rowsBeginning.push(
-                  JSON.parse(JSON.stringify({ ...this.proyecto0 }))
-                );
-              }
+                    )
+                    );
+                    this.rowsBeginning.push(
+                      JSON.parse(JSON.stringify({ ...this.proyecto0 }))
+                      );
+                }
+                    
+                    this.deleteEnabled = this.rows.length >= 2;
 
-              this.deleteEnabled = this.rows.length >= 2;
-
-              this.idEstadoImputacion =
-                resultIA.data.estadoImputacion.idEstadoImputacion;
-              this.estadoIA = resultIA.data.estadoImputacion.nombre;
+                    if(resultIA.data.estadoImputacion != null){
+                      this.idEstadoImputacion =
+                      resultIA.data.estadoImputacion.idEstadoImputacion;
+                      this.estadoIA = resultIA.data.estadoImputacion.nombre;
+                    }
 
               if (!actual) this.proveIsValidated();
+
             })
             .catch(() => {
               this.rows = [];
@@ -2025,7 +2034,7 @@ export default {
         this.sumaColumnaS(this.rows) > 24 ||
         this.sumaColumnaD(this.rows) > 24 ||
         !this.checkActivityNotNull()
-      ) {
+        ) {
         if (rechazada) {
           this.saveButtonRechazada = true;
         } else {

@@ -156,7 +156,7 @@ export default {
 
         imputacionesActividadService.getIAsEmpleadosEstados(params)
           .then((response) => {
-            this.itemsIAs = response.data;
+            this.itemsIAs = response.data || []; // Aseguramos que no sea null por si la lista viene vacía
             this.itemsIAs.forEach((item) => {
 
               item.controlVista = 1
@@ -176,7 +176,7 @@ export default {
 
         imputacionesActividadService.getAllIAsEmpleadosEstados(params,userLogged)
           .then((response) => {
-            this.itemsIAs = response.data;
+            this.itemsIAs = response.data || []; // Aseguramos que no sea null por si la lista viene vacía
             this.itemsIAs.forEach((item) => {
               item.pageTitle = i18n.t('tIAsPasadas')
               item.controlVista = 1;
