@@ -524,7 +524,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     List<IaImputacionesHoras> diaFutureExiste = imputacionesHorasRepository.tipoActividadByFechaImputacionExiste
                             (c.getFechaCalendario(), idTipoActividadFuture, idCiaEmpleado);
 
-                    if(tipoDia == 2 && diaFestivoExiste == null){
+                    if(tipoDia == 2 && (diaFestivoExiste == null || diaFestivoExiste.isEmpty())){
                         iaFestivos.setIdImputacionProyecto(null);
                         iaFestivos.setProyecto(proyectosRepository.findByIDProyecto(0));
                         Optional<CtTiposActividad> optionalActividad = tiposActividadRepository.findById(2);
@@ -543,7 +543,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             horasFestivos.set(dia-1, Float.parseFloat(c.getTipoJornada().getHoras().toString()));
                         }
 
-                    }else if(tipoDia == 1 && diaFutureExiste == null){
+                    }else if(tipoDia == 1 && (diaFutureExiste == null || diaFutureExiste.isEmpty())){
                         iaFuture.setIdImputacionProyecto(null);
                         iaFuture.setProyecto(proyectosRepository.findByIDProyecto(0));
                         Optional<CtTiposActividad> optionalActividad = tiposActividadRepository.findById(13);
