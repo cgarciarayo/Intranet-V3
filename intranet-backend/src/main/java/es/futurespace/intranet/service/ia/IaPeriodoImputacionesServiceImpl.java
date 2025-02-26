@@ -88,11 +88,18 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             List<IAsPasadasDTO> list;
 
             if (estadosIAs.isEmpty()) {
-                ias = iaPeriodoImputacionesRepository.obtenerImputacionesPorRangoFechas(idCiaEmpleado, fechaInicio, fechaFin);
+                ias = iaPeriodoImputacionesRepository.obtenerImputacionesPorRangoFechas
+                                                            (idCiaEmpleado, fechaInicio, fechaFin);
                 list = this.builderIAPasadaDTO(ias);
             } else {
-                ias = iaPeriodoImputacionesRepository.obtenerImputacionesPorRangoFechasEstado(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
+                ias = iaPeriodoImputacionesRepository.obtenerImputacionesPorRangoFechasEstado
+                                                            (idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
                 list = this.builderIAPasadaDTO(ias);
+            }
+
+            // Elimina el último elemento si la lista no está vacía
+            if (!list.isEmpty()) {
+                list.remove(list.size() - 1);
             }
 
             return list;
@@ -140,16 +147,30 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             //Lista sobre la que se iran añadiendo los objetos del DTO que se retornará
             List<ImputacionesProyectoDTO> imputacionesSemanalesDTOList = new ArrayList<>();
 
-            //Bucle para recorrer la lista obtenida de IA periodo imputaciones
+            //Se crea una lista sin duplicados con los ids de los empleados que se van a procesar en el siguiente bucle
+            Set<Integer> empleadosProcesados = new HashSet<>();
+
             ImputacionesProyectoDTO imputacionesProyectoDTO = null;
+
+            //Bucle para recorrer la lista obtenida de IA periodo imputaciones
             for (IaPeriodoImputaciones ia : ias) {
-                //Cada vez que se reproduzca el bucle crearé objetos discretos para ir añadiendo datos a las listas
+                //Cada vez que itere el bucle se crea un nuevo DTO para ir añadiendo datos a la lista
                 imputacionesProyectoDTO = new ImputacionesProyectoDTO();
+                //Si coincide el id empleado que entra nuevo a la siguiente iteración
+                if (empleadosProcesados.contains(ia.getIdCiaEmpleado())){
+                    continue;
+                }
+
                 Optional<EmEmpleados> empleadoOp=empleadosRepository.getActiveEmployee(ia.getIdCiaEmpleado());
                 if(empleadoOp.isEmpty()) {
                     continue;
                 }
+
                 EmEmpleados empleado = empleadoOp.get();
+
+                // Establecer el id de este empleado como procesado
+                empleadosProcesados.add(empleado.getIdCiaEmpleado());
+
                 if (ia.getIdEstadoImputacion() == null) {
                     imputacionesProyectoDTO.setIdEstadoImputacion(6);
                 } else {
@@ -163,11 +184,15 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 empleadosIaDTO.setPrimerApellido(empleado.getPrimerApellido());
                 empleadosIaDTO.setSegundoApellido(empleado.getSegundoApellido());
 
-                List<IaImputacionesProyectos> imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(ia.getIdPeriodoImputacion());
+                //Recuperamos todos los registros de imputaciones a proyectos del empleado
+                List<Integer> imputacionesProyectos = imputacionesProyectosRepository.getAllImputedProjectsByFechaAndIdCiaEmpleado
+                                                            (fechaInicio, fechaFin, ia.getIdCiaEmpleado());
+
                 List<Float> arrayList = new ArrayList<>();
 
-                for (IaImputacionesProyectos imputacionesProyecto : imputacionesProyectos) {
-                        List<Float> horasProyecto = imputacionesHorasRepository.obtenerNumeroHorasImputadasPorFechaImputacionProyecto(fechaInicio, fechaFin, imputacionesProyecto.getIdImputacionProyecto());
+                for (Integer imputacionesProyecto : imputacionesProyectos) {
+                        List<Float> horasProyecto = imputacionesHorasRepository.obtenerNumeroHorasImputadasPorFechaImputacionProyecto
+                                                                (fechaInicio, fechaFin, imputacionesProyecto);
                         arrayList.addAll(horasProyecto);
                 }
 

@@ -558,31 +558,41 @@ export default {
         this.$refs.modalDialog.popUp()
       }
     },
+
     //Verifica que en todos los registros la actividad y las horas no sean nulas y que estas  sumen correctamente
     checkActivityNotNull() {
       let isNotNull = true
       let sumaFila = 0
+
+      //Se revisan las filas
       this.idRows.forEach(row => {
         sumaFila = (parseFloat((row.dias[0].L.hora + "").replace(",", ".")) || 0) + (parseFloat((row.dias[0].M.hora + "").replace(",", ".")) || 0) + (parseFloat((row.dias[0].X.hora + "").replace(",", ".")) || 0) + (parseFloat((row.dias[0].J.hora + "").replace(",", ".")) || 0) + (parseFloat((row.dias[0].V.hora + "").replace(",", ".")) || 0) + (parseFloat((row.dias[0].S.hora + "").replace(",", ".")) || 0) + (parseFloat((row.dias[0].D.hora + "").replace(",", ".")) || 0)
+       
+        //Si no hay actividad o la suma de la fila es 0 devuelve la variable a false
         if (row.actividad == null || sumaFila === 0) {
           isNotNull = false
         }
       })
-      if (isNotNull && !(this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
-        this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24)) {
-        if (this.sumaColumnaL(this.rows) > 24) {
 
-        }
-        //En caso de que este validada la IA no permito enviarla
-        if (this.idEstadoImputacion === 3) {
-          //this.$emit("save-button", true)
-        } else {
-          this.$emit("save-button", false)
-        }
+      //Evaluando si la suma de las columnas no excede las 24 horas
+      let sobrepasaLimite =
+        this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || 
+        this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+        this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || 
+        this.sumaColumnaD(this.rows) > 24;
+
+      //Si todos los registros son válidos y las sumas no exceden 24 horas
+      if (isNotNull && !sobrepasaLimite) {
+          this.$emit("save-button", false);
+
+        } 
+        // else {
+        // this.$emit("save-button", false)
+        // }
         
-      }
       return isNotNull
     },
+
     // Devuelve un período de fechas formateado
     getPeriodo() {
       if (this.periodoFinal != null && this.periodoInicial != null) {
@@ -784,6 +794,7 @@ export default {
     },
 
     sumaFila(item) {
+      // Se suman las horas de las filas y se formatean
       item.sumaFila = (
         parseFloat((item.L.hora).toString().replace(",", ".")) + parseFloat((item.M.hora).toString().replace(",", ".")) +
         parseFloat((item.X.hora).toString().replace(",", ".")) + parseFloat((item.J.hora).toString().replace(",", ".")) +
@@ -791,20 +802,23 @@ export default {
         parseFloat((item.D.hora).toString().replace(",", "."))
       )
 
-
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
 
+      //Se fuerza la actualización del componente
       this.$forceUpdate();
 
-
+      // Si la suma de sumaFila es 0, se emite 'save-button' con true
       if (item.sumaFila === 0) {
         this.$emit("save-button", true)
+
+      // Se evalua los totales que la suma de las columnas no sea superior a 24 horas y que checkActivityNotNull() no devuelva false
       } else if (parseFloat((this.totales[0].L).replace(",", ".")) > 24 || parseFloat((this.totales[0].M).replace(",", ".")) > 24 ||
         parseFloat((this.totales[0].X).replace(",", ".")) > 24 || parseFloat((this.totales[0].J).replace(",", ".")) > 24 ||
         parseFloat((this.totales[0].V).replace(",", ".")) > 24 || parseFloat((this.totales[0].S).replace(",", ".")) > 24 ||
         parseFloat((this.totales[0].D).replace(",", ".")) > 24 || !this.checkActivityNotNull()) {
         this.$emit("save-button", true)
       } else {
+        // Si está todo correcto se verifica si el estado de la IA es VALIDADA, su es así, no se emite nada
         if (this.idEstadoImputacion === 3) {
           //this.$emit("save-button", true)
         } else {

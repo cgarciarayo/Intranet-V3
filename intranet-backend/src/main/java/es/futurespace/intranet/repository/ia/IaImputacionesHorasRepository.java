@@ -304,5 +304,40 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
                           @Param("fechaAlta") Date fechaAlta, @Param("fechaImputacion") Date fechaImputacion,
                           @Param("horasImputadas") Float horasImputadas);
 
+    /**
+     * Obtener las fechas de la imputacion de horas pasando como parámetro el idImputacionProyecto
+     *
+     * @param fechaInicio     fecha de inicio
+     * @param fechaFin        fecha de fin
+     * @param idTipoActividad tipo de actividad
+     * @param idCiaEmpleado   identificador de empleado
+     * @param idImputacionProyecto identificador de las imputaciones a proyecto
+     * @return lista de fechas
+     */
+    @Query(value = """
+            SELECT function('date_format', ih.fechaImputacion, '%d/%m/%Y') FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin \
+            AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad \
+            AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado \
+            AND ih.imputacionProyecto.idImputacionProyecto = :idImputacionProyecto \
+            """)
+    List<String> obtenerFechasIaImputacionesHorasByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio,
+                                                  @Param("fechaFin") Date fechaFin,
+                                                  @Param("idTipoActividad") Integer idTipoActividad,
+                                                  @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                  @Param("idImputacionProyecto") Integer idImputacionProyecto);
+
+
+    @Query(value = """
+            SELECT ih FROM IaImputacionesHoras ih \
+            JOIN IaImputacionesProyectos ip ON ih.idImputacionProyecto = ip.idImputacionProyecto \
+            JOIN IaPeriodoImputaciones pi ON ip.idPeriodoImputacion = pi.idPeriodoImputacion \
+            WHERE ih.fechaImputacion = :fechaImputacion AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad \
+            AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado\
+            """)
+    List<IaImputacionesHoras> tipoActividadByFechaImputacionExiste (@Param("fechaImputacion") Date fechaImputacion,
+                                 @Param("idTipoActividad") Integer idTipoActividad,
+                                 @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
 
 }
