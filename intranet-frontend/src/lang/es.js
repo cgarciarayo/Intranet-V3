@@ -560,6 +560,7 @@ const messages = {
     lRegisterBankAccount: 'Operación de cambio de cuenta bancaria realizada correctamente',
     lRegisterAddress: 'Operación de cambio de domicilio realizada correctamente',
     lRegisterDocumentOfferOrder:'Operación realizada correctamente. Recuerde guardar el proyecto para que el cambio de estado del proyecto surta efecto.',
+    lRegisterDocumentOfferOrderAccept: "El Proyecto debe tener Valor de Oferta y Rentabilidad Inicial para poder adjuntar una Oferta Aceptada.",
     lRechazado: 'Rechazado',
     lRejected: 'Rechazada',
     lRejectedIA: 'IA Rechazada',

@@ -578,7 +578,7 @@ export default {
           ) {
 
             //1- Grado de Avance con Coma:
-            if(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue.includes(','))
+            if(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue.toString().includes(','))
             {
                 this.itemsEjecucion[1][
                 date.getFullYear() + "-" + date.getMonth()
@@ -591,7 +591,7 @@ export default {
                 );
             }
             //2- Grado de Avance con Punto:
-            else if(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue.includes('.'))
+            else if(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue.toString().includes('.'))
             {
                 //Nota: Primero se convierte a número, y a su vez, a string, solo así se puede conservar la parte decimal como tal.
                 let cadena = this.stringToNumber(this.numberToString(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue));

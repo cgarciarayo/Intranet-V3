@@ -991,6 +991,8 @@ export default {
       message: null,
       progressColor: "blue",
 
+      valorOferta: 0,
+      rentabilidadInicial: 0,
       RC_inicial: null,
       itemKey: 'idCiaEmpleado',
       tabs: null,
@@ -1865,6 +1867,14 @@ export default {
 
     getProjectInfo() {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
+      //Se obtiene el Valor de Oferta y la Rent.Ini del Proyecto para comprobar en Documentación si se puede... 
+     //...adjuntar un documento de Oferta en estado Aceptada.
+      consultasRentabilidadService.getValorOferta(this.$route.params.id, userLogged).then((response) => {
+
+        this.valorOferta = response.data.valorOferta;
+        this.rentabilidadInicial = response.data.rentabilidadInicial
+      })
       proyectoService.retrieveProjectInfo(this.$route.params.id,userLogged)
         .then((response) => {
 
@@ -2550,14 +2560,19 @@ export default {
       this.estadoOferta = null
     },
 
-    createOffer() {
+    async createOffer() {
+      //Se obtiene el Valor de Oferta y la Rent.Ini del Proyecto.
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      const response = await consultasRentabilidadService.getValorOferta(this.proyectoDTO.proyecto.idProyecto, userLogged);
+
+      this.valorOferta = response.data.valorOferta;
+      this.rentabilidadInicial = response.data.rentabilidadInicial
+      
       if (this.showMoreBudgetOptions == true && this.estadoOferta.idEstadoOferta == 1) {
         this.disabledSaveOffer = false;
       }
 
       if (this.$refs.formOffer.validate()) {
-        this.message = this.$t("lOnlySaving");
-        this.activarSpinner();
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion);
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision);
         this.offerSelected.url = this.urlOffer;
@@ -2576,8 +2591,19 @@ export default {
           'autor': this.offerSelected.autor
         };
 
-        // Creación de la oferta
-        ofertasService.createOffers(offerDTO, this.offerFile)
+      /**************************************************************************************
+       * Modificación: Si se quiere crear una oferta con estado Aceptada, debe comprobarse  *
+       * si existe Valor de Oferta y de Rent.Ini antes de poder crearla.                    *
+       **************************************************************************************/
+      
+        if(this.valorOferta != 0 && response.data != '' &&
+           this.rentabilidadInicial != 0 && response.data != '' &&
+           this.estadoOferta.idEstadoOferta == 1)
+        {
+          this.message = this.$t("lOnlySaving");
+          this.activarSpinner();
+          // Creación de la oferta
+          ofertasService.createOffers(offerDTO, this.offerFile)
           .then(() => {
             this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false);
             // Llamar a updateOfferList y esperar a que se resuelva
@@ -2596,27 +2622,100 @@ export default {
               this.$t('e' + error.response.data.errorKey), false, false);
             this.desactivarSpinner();
           });
+        }
+        else if(this.estadoOferta.idEstadoOferta != 1)
+        {
+          this.message = this.$t("lOnlySaving");
+          this.activarSpinner();
+          // Creación de la oferta
+          ofertasService.createOffers(offerDTO, this.offerFile)
+          .then(() => {
+            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false);
+            // Llamar a updateOfferList y esperar a que se resuelva
+            return this.updateOfferList();
+          })
+          .then(() => {
+            // Verificar si hay ofertas después de actualizar la lista
+            if (this.getOffers().length > 0) {
+              this.proyectoDTO.proyecto.idEstadoProyecto = 4;
+            }
+            this.setChanges = false;
+            this.closeOffer();  // Cerrar la oferta solo después de que todo esté actualizado
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.data.errorKey), false, false);
+            this.desactivarSpinner();
+          });
+        }
+        else
+        {
+          this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrderAccept'), false, false);
+        }
       }
     },
 
-    editOffer(item) {
+    async editOffer(item) {
       //this.getOffersStatus() //Línea para recuperar los estados de oferta antiguos en la edición de oferta(PENDIENTE, NO ENVIADA, ETC...)
-      this.setChanges = false
-      this.offerSelected = Object.assign({}, item)
-      this.autorOferta = this.offerSelected.autor
-      this.numeroVersion = this.offerSelected.numeroVersion
-      this.numeroRevision = this.offerSelected.numeroRevision
-      this.estadoOferta = this.offerSelected.estadoOferta
-      this.urlOffer = this.offerSelected.url
+      
+      //Se obtiene el Valor de Oferta y la Rent.Ini del Proyecto.
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      const response = await consultasRentabilidadService.getValorOferta(this.proyectoDTO.proyecto.idProyecto, userLogged);
 
-      let filename = path.normalize(this.urlOffer)
-      filename = filename.replaceAll('\\', '/')
-      filename = path.basename(filename)
+      this.valorOferta = response.data.valorOferta;
+      this.rentabilidadInicial = response.data.rentabilidadInicial
 
-      this.currentOfferFile = new File([""], filename, {
-        type: 'application/*',
-      });
-      this.offerDialog = true
+      /**************************************************************************************
+       * Modificación: Si se quiere crear una oferta con estado Aceptada, debe comprobarse  *
+       * si existe Valor de Oferta y de Rent.Ini antes de poder crearla.                    *
+       **************************************************************************************/
+
+      if(this.valorOferta != 0 && response.data != '' &&
+         this.rentabilidadInicial != 0 && response.data != '' &&
+         this.offerSelected.estadoOferta == 1)
+      {    
+        this.setChanges = false
+        this.offerSelected = Object.assign({}, item)
+        this.autorOferta = this.offerSelected.autor
+        this.numeroVersion = this.offerSelected.numeroVersion
+        this.numeroRevision = this.offerSelected.numeroRevision
+        this.estadoOferta = this.offerSelected.estadoOferta
+        this.urlOffer = this.offerSelected.url
+
+        this.proyectoDTO.proyecto.idEstadoProyecto = 4;
+
+        let filename = path.normalize(this.urlOffer)
+        filename = filename.replaceAll('\\', '/')
+        filename = path.basename(filename)
+
+        this.currentOfferFile = new File([""], filename, {
+          type: 'application/*',
+        });
+        this.offerDialog = true
+      }
+      else if(this.offerSelected.estadoOferta != 1)
+      {
+        this.setChanges = false
+        this.offerSelected = Object.assign({}, item)
+        this.autorOferta = this.offerSelected.autor
+        this.numeroVersion = this.offerSelected.numeroVersion
+        this.numeroRevision = this.offerSelected.numeroRevision
+        this.estadoOferta = this.offerSelected.estadoOferta
+        this.urlOffer = this.offerSelected.url
+
+        let filename = path.normalize(this.urlOffer)
+        filename = filename.replaceAll('\\', '/')
+        filename = path.basename(filename)
+
+        this.currentOfferFile = new File([""], filename, {
+          type: 'application/*',
+        });
+        this.offerDialog = true
+      }
+      else
+      {
+        this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrderAccept'), false, false);
+      }
     },
     clearFechaArranqueProyecto(){
       this.proyectoDTO.proyecto.fechaArranqueProyecto = null
@@ -2645,7 +2744,13 @@ export default {
           }
         })
     },
-    saveOffer() {
+    async saveOffer() {
+      //Se obtiene el Valor de Oferta y la Rent.Ini del Proyecto.
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      const response = await consultasRentabilidadService.getValorOferta(this.proyectoDTO.proyecto.idProyecto, userLogged);
+
+      this.valorOferta = response.data.valorOferta;
+      this.rentabilidadInicial = response.data.rentabilidadInicial
       if (this.$refs.formOffer.validate()) {
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
@@ -2671,22 +2776,57 @@ export default {
           true,
           true
         )
-        this.$refs.modalDialog.popUpPromise().then((result) => {
-          if (result.isConfirmed) {
-            this.message = this.$t("lOnlySaving")
-            this.activarSpinner()
-            ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
-              this.offerDialog = false;
-              this.updateOfferList()
-              this.closeOffer()
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            }).catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
-            this.desactivarSpinner()
-          }
-        })
+
+        /**************************************************************************************
+         * Modificación: Si se quiere crear una oferta con estado Aceptada, debe comprobarse  *
+         * si existe Valor de Oferta y de Rent.Ini antes de poder crearla.                    *
+         **************************************************************************************/
+        
+         if(this.valorOferta != 0 && response.data != '' &&
+           this.rentabilidadInicial != 0 && response.data != '' &&
+           this.estadoOferta.idEstadoOferta == 1)
+         {
+            this.$refs.modalDialog.popUpPromise().then((result) => {
+            if (result.isConfirmed) {
+              this.message = this.$t("lOnlySaving")
+              this.activarSpinner()
+              ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
+                this.offerDialog = false;
+                this.proyectoDTO.proyecto.idEstadoProyecto = 4
+                this.updateOfferList()
+                this.closeOffer()
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+              }).catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+              this.desactivarSpinner()
+            }
+          })
+        }
+        else if(this.estadoOferta.idEstadoOferta != 1)
+        {
+            this.$refs.modalDialog.popUpPromise().then((result) => {
+            if (result.isConfirmed) {
+              this.message = this.$t("lOnlySaving")
+              this.activarSpinner()
+              ofertasService.updateOffer(offerDTO, this.offerFile).then(() => {
+                this.offerDialog = false;
+                this.updateOfferList()
+                this.closeOffer()
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+              }).catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+              this.desactivarSpinner()
+            }
+          })
+        }
+        else
+        {
+          this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrderAccept'), false, false);
+        }
       }
     },
     confirmDeleteOffer(item) {
