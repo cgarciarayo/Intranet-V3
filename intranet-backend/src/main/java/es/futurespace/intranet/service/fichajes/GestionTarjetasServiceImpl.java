@@ -251,7 +251,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             dto.setAccesoCPD(tarjetasEmpleado.getAccesoCPD());
             dto.setAccesoAlmacen(tarjetasEmpleado.getAccesoAlmacen());
             dto.setProcedencia(tarjetasEmpleado.getProcedencia());
-            dto.setFechaAltaTarjeta(tarjetasEmpleado.getFechaAltaTarjeta().toString());
+            dto.setFechaAltaTarjeta(tarjetasEmpleado.getFechaAltaTarjeta() != null ? tarjetasEmpleado.getFechaAltaTarjeta().toString() : null);
             dto.setFechaBajaTarjeta(tarjetasEmpleado.getFechaBajaTarjeta() != null ? tarjetasEmpleado.getFechaBajaTarjeta().toString() : null);
 
             // Convertir el tipo de tarjeta de int a String
