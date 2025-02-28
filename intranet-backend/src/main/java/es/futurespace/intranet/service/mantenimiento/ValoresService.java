@@ -28,7 +28,5 @@ public interface ValoresService {
 
     CtValores activarValor(CtValores ctValores, String userLoggedIn) throws IntranetException;
 
-    Date sumar3Dias(Date fecha);
-
 }
 
