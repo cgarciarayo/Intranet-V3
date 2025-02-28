@@ -1168,13 +1168,16 @@ export default {
                     proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
 
                     // Deshabilitar edición para los festivos
-                    proyecto.dias[0].L.deshabilitado = true;
-                    proyecto.dias[0].M.deshabilitado = true;
-                    proyecto.dias[0].X.deshabilitado = true;
-                    proyecto.dias[0].J.deshabilitado = true;
-                    proyecto.dias[0].V.deshabilitado = true;
-                    proyecto.dias[0].S.deshabilitado = true;
-                    proyecto.dias[0].D.deshabilitado = true;
+                    if(proyecto.actividad.idTipoActividad === 2){
+                      proyecto.dias[0].L.deshabilitado = true;
+                      proyecto.dias[0].M.deshabilitado = true;
+                      proyecto.dias[0].X.deshabilitado = true;
+                      proyecto.dias[0].J.deshabilitado = true;
+                      proyecto.dias[0].V.deshabilitado = true;
+                      proyecto.dias[0].S.deshabilitado = true;
+                      proyecto.dias[0].D.deshabilitado = true;
+                    }
+                    // Deshabilitar seleccionable de Actividades para Festivos y días FutureSpace
                     proyecto.desplegableDeshabilitado = true;
 
                     // Añadir proyecto a las filas
@@ -1950,10 +1953,12 @@ export default {
 
                   if(ia.actividad.idTipoActividad == 2 || ia.actividad.idTipoActividad == 13){
                     const diasSemana = ["L", "M", "X", "J", "V", "S", "D"];
-                    diasSemana.forEach((dia, index) => {
-                      proyecto.dias[0][dia].deshabilitado = true;
-
-                    });
+                    if(ia.actividad.idTipoActividad == 2){
+                      diasSemana.forEach((dia, index) => {
+                        proyecto.dias[0][dia].deshabilitado = true;
+  
+                      });
+                    }
                     proyecto.desplegableDeshabilitado = true;
                   }
 
@@ -2691,7 +2696,7 @@ export default {
       /**  Verifica si la actividad es vacaciones o algún permiso */
       if (
         proyecto.actividad.nombre === "Vacaciones"
-      ) {
+        ) {
         const dias = ["L", "M", "X", "J", "V", "S", "D"];
         dias.forEach((dia) => {
           proyecto.dias[0][dia].deshabilitado = true;

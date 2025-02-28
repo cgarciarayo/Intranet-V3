@@ -509,6 +509,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             List<Float> horasFestivos = new ArrayList<>(Collections.nCopies(7, 0.0f));
             List<Float> horasFuture = new ArrayList<>(Collections.nCopies(7, 0.0f));
 
+            // Filtrar si hay alguna imputación con idProyecto = 0 y idTipoActividad = 13. Sirve para controlar que
+            //que no se haga la precarga de los días future si los has modificado desde la IA
+            boolean existeImputacionDiaFuture = imputacionesProyectos.stream()
+                    .anyMatch(ip -> ip.getIdProyecto() == 0 && ip.getTipoActividad().getIdTipoActividad() == 13);
+
 
             if(!calendarios.isEmpty()){
 
@@ -544,6 +549,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         }
 
                     }else if(tipoDia == 1 && (diaFutureExiste == null || diaFutureExiste.isEmpty())){
+                        if (existeImputacionDiaFuture) {
+                            continue; // Salta a la siguiente iteración del bucle
+                        }
                         iaFuture.setIdImputacionProyecto(null);
                         iaFuture.setProyecto(proyectosRepository.findByIDProyecto(0));
                         Optional<CtTiposActividad> optionalActividad = tiposActividadRepository.findById(13);
