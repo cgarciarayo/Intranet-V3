@@ -407,6 +407,7 @@ const messages = {
   lRegisterBankAccount: 'Bank Account Change operation successful',
   lRegisterAddress: 'Address change operation carried out correctly',
   lRegisterDocumentOfferOrder:'The attach document operation was successful. Remember to save the project for the project status change to take effect.',
+  lRegisterDocumentOfferOrderAccept: "The Project must have Offer Value and Initial Profitability in order to attach an Accepted Offer.",
   lRechazado: 'Rejected',
   lRejected: 'Rejected',
   lRejectedIA: 'Rejected IA',
