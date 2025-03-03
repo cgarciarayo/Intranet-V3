@@ -990,9 +990,9 @@ export default {
       return new Promise ((resolve) => {
 
         let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
-  
+
         imputacionesActividadService
-          .getIAPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado, userLogged)
+          .getIAPorSemana(fechaInicio, fechaFin, this.selectedIA.idCiaEmpleado, userLogged)
           .then((resultIA) => {
               resultIA.data.imputacionesProyectos.forEach((ia) => {
                   // Comprobamos si son Fiestas Oficiales
@@ -1005,7 +1005,7 @@ export default {
                       proyecto = this.addDefaultDayTime(proyecto, true, true, false); // Crear proyecto base para Fiestas Oficiales
                       proyecto.actividad = ia.actividad;
   
-                      // Asignar horas a los días de la semana
+                      // Asignar horas a los días de la semana 
                       proyecto.dias[0].L.hora = ia.horas[6]?.toString()?.replace(".", ",") || "0";
                       proyecto.dias[0].M.hora = ia.horas[5]?.toString()?.replace(".", ",") || "0";
                       proyecto.dias[0].X.hora = ia.horas[4]?.toString()?.replace(".", ",") || "0";
@@ -1018,13 +1018,16 @@ export default {
                       proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
   
                       // Deshabilitar edición para los festivos
-                      proyecto.dias[0].L.deshabilitado = true;
-                      proyecto.dias[0].M.deshabilitado = true;
-                      proyecto.dias[0].X.deshabilitado = true;
-                      proyecto.dias[0].J.deshabilitado = true;
-                      proyecto.dias[0].V.deshabilitado = true;
-                      proyecto.dias[0].S.deshabilitado = true;
-                      proyecto.dias[0].D.deshabilitado = true;
+                      if(proyecto.actividad.idTipoActividad === 2){
+                        proyecto.dias[0].L.deshabilitado = true;
+                        proyecto.dias[0].M.deshabilitado = true;
+                        proyecto.dias[0].X.deshabilitado = true;
+                        proyecto.dias[0].J.deshabilitado = true;
+                        proyecto.dias[0].V.deshabilitado = true;
+                        proyecto.dias[0].S.deshabilitado = true;
+                        proyecto.dias[0].D.deshabilitado = true;
+                      }
+                      // Deshabilitar seleccionable de Actividades en Festivos y días FutureSpace
                       proyecto.desplegableDeshabilitado = true;
   
                       // Añadir proyecto a las filas
