@@ -24,7 +24,6 @@ import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.*;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.service.email.EmailService;
-import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -95,7 +94,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
-    private final ValoresService valoresService;
+
     private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
 
@@ -108,7 +107,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                                ValidadoresService validadoresService, ValidadoresRepository validadoresRepository, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
-                               ValoresService valoresService, IaImputacionesProyectosRepository imputacionesProyectosRepository, IaImputacionesHorasRepository imputacionesHorasRepository) {
+                               IaImputacionesProyectosRepository imputacionesProyectosRepository, IaImputacionesHorasRepository imputacionesHorasRepository) {
         super();
         this.proyectoRepository = proyectoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
@@ -121,7 +120,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.pedidoRepository = pedidoRepository;
         this.emailService = emailService;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
-        this.valoresService = valoresService;
+
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
         this.imputacionesHorasRepository = imputacionesHorasRepository;
@@ -1347,10 +1346,11 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /**
-     * Establece un proyecto como finalizado una vez haya pasado la fecha garantía del mismo o lo establece en
-     * garantía una vez ha llegado a la fecha de fin
+     * Método Cron que se lanza todos los días a una hora establecida. El objetico es cambiar los estados a un proyecto
+     * si se cumplen ciertas casuísticas. Establece un proyecto como finalizado si está en estado pedido o garantía y ha
+     * pasado la fecha de  fínalización o la fecha de garantía del mismo. También lo establece en garantía, si está en
+     * estado pedido y ha llegado a la fecha de fin del proyecto.
      */
-
     @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
     public void setProjectFinalState() {
         log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
@@ -1359,44 +1359,40 @@ public class ProyectoServiceImpl implements ProyectoService {
             LocalDate today = LocalDate.now();
             Date sqlToday = Date.valueOf(today);
 
-            //Lista de proyectos activos
-            List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
+            //Lista de proyectos activos en estado Pedido y Garantía
+            List<PrProyectos> listaProyectos = proyectoRepository.getProjectsByIdEstadoProyecto();
 
             for (PrProyectos proyecto : listaProyectos) {
 
-                Date fechaGarantiaMas3 = null;
-                Date fechaFinMas3 = null;
+                // Se declaran las variables para las posibles casuísticas
+                boolean fechaFinExiste = proyecto.getFechaFin() != null;
+                boolean fechaGarantiaExiste = proyecto.getFechaGarantia() != null;
+                boolean isNotProyecto0 =  proyecto.getIdProyecto() != 0;
+                boolean estadoPedido = proyecto.getIdEstadoProyecto() == PEDIDO.getIdEstadoProyecto();
+                boolean estadoGarantia = proyecto.getIdEstadoProyecto() == GARANTIA.getIdEstadoProyecto();
+                boolean fechaFinGarantiaEquals = proyecto.getFechaFin().equals(proyecto.getFechaGarantia());
 
-                if(proyecto.getFechaGarantia() !=null) {
-                    fechaGarantiaMas3 = valoresService.sumar3Dias(proyecto.getFechaGarantia());
-                }
-                if(proyecto.getFechaFin() !=null) {
-                    fechaFinMas3 = valoresService.sumar3Dias(proyecto.getFechaFin());
-                }
+                //Finalización proyecto sin fechaGarantía o con fechaFin y garantía igual. De Pedido --> Finalizado (FINALIZADO)
+                if(fechaFinExiste && (!fechaGarantiaExiste || fechaFinGarantiaEquals) && estadoPedido
+                                                        && isNotProyecto0 && proyecto.getFechaFin().equals(sqlToday)){
+                    proyectoRepository.projectStateChange(proyecto.getIdProyecto(), FINALIZADO.getIdEstadoProyecto());
+                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
 
-                //Finalización del proyecto sin fecha de Garantía (FINALIZADO)
-//                if(proyecto.getFechaFin() !=null &&  fechaFinMas3 !=null && proyecto.getFechaGarantia() == null &&
-//                        proyecto.getIdEstadoProyecto() == PEDIDO.getIdEstadoProyecto() &&
-//                            proyecto.getIdProyecto() !=0 && fechaFinMas3.equals(sqlToday)){
-//                    proyectoRepository.projectStateChange(proyecto.getIdProyecto(), FINALIZADO.getIdEstadoProyecto());
-//                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
-//
-//                //Finalización de la fecha de Garantía (FINALIZADO)
-//                }else
-                if(proyecto.getFechaGarantia() != null && fechaGarantiaMas3 !=null &&
-                            proyecto.getIdEstadoProyecto() == GARANTIA.getIdEstadoProyecto() &&
-                                proyecto.getIdProyecto() !=0 && fechaGarantiaMas3.equals(sqlToday)){
+                // Cambio a estado a Garantía. De Pedido --> Garantía (GARANTIA)
+                }else if (fechaFinExiste && fechaGarantiaExiste && !fechaFinGarantiaEquals && estadoPedido
+                                                     && isNotProyecto0 && proyecto.getFechaFin().equals(sqlToday)) {
+                    proyectoRepository.projectStateChange(proyecto.getIdProyecto(), GARANTIA.getIdEstadoProyecto());
+                    log.info(LogConstants.LOG_CRON_GUARANTEE, Constants.USER_LOGGED);
+
+                //Finalización de la fecha de Garantía. De Garantía --> Finalizado (FINALIZADO)
+                }else if(fechaGarantiaExiste && estadoGarantia && isNotProyecto0
+                                                            && proyecto.getFechaGarantia().equals(sqlToday)){
                     proyectoRepository.projectStateChange(proyecto.getIdProyecto(), FINALIZADO.getIdEstadoProyecto());
                     log.info(LogConstants.LOG_CRON_GUARANTEE_TO_FINALIZE, Constants.USER_LOGGED);
 
-                // Cambio a estado de Garantía (GARANTIA)
-                }else if (proyecto.getFechaGarantia() != null && proyecto.getIdProyecto() !=0 &&
-                            proyecto.getIdEstadoProyecto() != GARANTIA.getIdEstadoProyecto() && fechaFinMas3 != null &&
-                                proyecto.getIdEstadoProyecto() != FINALIZADO.getIdEstadoProyecto() && fechaFinMas3.equals(sqlToday)) {
-                    proyectoRepository.projectStateChange(proyecto.getIdProyecto(), GARANTIA.getIdEstadoProyecto());
-                    log.info(LogConstants.LOG_CRON_GUARANTEE, Constants.USER_LOGGED);
                 }
             }
+
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
         }
