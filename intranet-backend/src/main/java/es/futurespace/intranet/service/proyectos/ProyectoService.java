@@ -11,6 +11,7 @@ import es.futurespace.intranet.exception.IntranetException;
 
 import jakarta.mail.MessagingException;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
@@ -33,6 +34,10 @@ public interface ProyectoService {
     Integer transparentSave(ProyectosDTO proyectosDTO, Boolean pasarActivdad, Boolean migrarImputaciones) throws IntranetException;
 
     ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO, Boolean pasaActividad, Boolean migrarImputaciones) throws IntranetException, MessagingException;
+
+    boolean comprobarFechaImputaciones21(Date fechaInicio, Date fechaFin, Integer idProyectoPadre) throws IntranetException;
+
+    boolean comprobarSumaOferta(Integer idProyectoPadre, Integer idProyecto, BigDecimal valorOferta) throws IntranetException;
 
     List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException;
 

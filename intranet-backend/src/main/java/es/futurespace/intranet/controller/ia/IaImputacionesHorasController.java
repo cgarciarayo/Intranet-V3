@@ -91,4 +91,19 @@ public class IaImputacionesHorasController {
             throw new IntranetException(ErroresEnum.valueOf("Error al obtener el total de horas imputadas por proyecto padre"), e);
         }
     }
+
+    @GetMapping(value = "/totalHorasImputadasActividad21/{idProyectoPadre}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Double> getTotalHorasImputadasByProyectoPadreActividad21(@PathVariable Integer idProyectoPadre,@RequestParam Integer userLoggedSecure) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+        try {
+            double totalHoras = imputacionesHorasService.getTotalHorasImputadasByProyectoPadreActividad21(idProyectoPadre);
+            return ResponseEntity.ok(totalHoras);
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(ErroresEnum.valueOf("Error al obtener el total de horas imputadas por proyecto padre"), e);
+        }
+    }
 }

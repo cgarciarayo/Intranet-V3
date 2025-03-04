@@ -489,6 +489,20 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             """)
     Page<PrProyectos> findActiveProjectsSelector(Pageable pageable);
 
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE ( p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6 \
+            OR p.idEstadoProyecto = 352) AND ( CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR \
+            p.nombre LIKE %:userTextFilter% ) AND (p.idProyectoPadre = 0 OR p.idProyecto = 0) ORDER BY p.idProyecto DESC
+            """)
+    Page<PrProyectos> findActiveProjectsPadreSelectorByText(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+
+    @Query("""
+            SELECT p FROM PrProyectos p WHERE (p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6 \
+            OR p.idEstadoProyecto = 352) AND (p.idProyectoPadre = 0 OR p.idProyecto = 0) ORDER BY p.idProyecto DESC
+            """)
+    Page<PrProyectos> findActiveProjectsPadreSelector(Pageable pageable);
+
 
     @Query("SELECT p FROM PrProyectos p WHERE CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% ORDER BY p.idProyecto DESC")
     Page<PrProyectos> findAllProjectsSelectorByText(Pageable pageable, @Param("userTextFilter") String userTextFilter);

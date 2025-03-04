@@ -534,7 +534,9 @@ const messages = {
     lIasProyectoPadre: "El proyecto padre tiene IAs asociadas. Total de horas imputadas: {totalHoras}. ¿Deseas migrar las horas al proyecto hijo?",
     lProjectCreatedAndHoursSuccessfullyMigrated: "Proyecto creado y horas migradas exitosamente.",
     lAccusationsHaveBeenCorrectlyEliminated: "Las imputaciones han sido eliminadas correctamente.",
-
+    lIasAvisoMigracion: "El proyecto padre tiene IAs asociadas de Desarrollo de Proyecto. Total de horas imputadas: {totalHoras}. Se van a migrar las horas al nuevo proyecto",
+    lIAsAvisoFechasNoValidas: "Las fechas de inicio o fin del proyecto no son válidas para las imputaciones a migrar del proyecto padre.",
+    lIAsAvisoSumaOfertaNoValida:"La suma de valores de oferta de los hijos es superior al valor de oferta del Proyecto padre",
    
 
     tSelectRequest: "Seleccionar permiso",

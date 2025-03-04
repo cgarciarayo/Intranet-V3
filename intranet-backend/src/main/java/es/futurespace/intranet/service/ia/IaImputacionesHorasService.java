@@ -26,4 +26,6 @@ public interface IaImputacionesHorasService {
     List<EmEmpleados> getEmpleadosSinImputacion(Integer idProyecto, String fechaInicio, String fechaFin);
 
     double getTotalHorasImputadasByProyectoPadre(Integer idProyectoPadre) throws IntranetException;
+
+    double getTotalHorasImputadasByProyectoPadreActividad21(Integer idProyectoPadre) throws IntranetException;
 }

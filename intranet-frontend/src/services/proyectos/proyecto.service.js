@@ -18,8 +18,42 @@ export const proyectoService = {
     addValidator,
     getProjectIdByName,
     transparentSave,
-    deleteProyectoVolverCancelar
+    deleteProyectoVolverCancelar,
+   	comprobarFechaImputaciones21, 
+    comprobarSumaOferta
 }
+  
+ function comprobarFechaImputaciones21(fechaInicio, fechaFin, idProyectoPadre){  
+    return AXIOS({  
+        method: 'get',  
+        url: '/api/comprobarFechaImputaciones21/',  
+        params: {  
+            fechaInicio: fechaInicio,  
+            fechaFin: fechaFin,  
+            idProyectoPadre: idProyectoPadre, 
+         },  
+        headers: { 
+             'Content-Type': 'application/json',  
+            Authorization: sessionStorage.getItem('token')  
+        }  
+    })  
+ }  
+  
+ function comprobarSumaOferta(idProyectoPadre, idProyecto, valorOferta){  
+    return AXIOS({  
+        method: 'get',  
+        url: '/api/comprobarSumaOferta/',  
+        params: {  
+            idProyectoPadre: idProyectoPadre,  
+            idProyecto: idProyecto, 
+             valorOferta: valorOferta, 
+         },  
+        headers: { 
+             'Content-Type': 'application/json',  
+            Authorization: sessionStorage.getItem('token')  
+        }  
+    })  
+ } 
 
 function getProjectIdByName (nombre,userLogged){
     return AXIOS({
