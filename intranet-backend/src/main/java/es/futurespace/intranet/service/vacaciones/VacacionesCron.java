@@ -239,9 +239,9 @@ class VacacionesCron {
         try {
             java.sql.Date fechaLimite = new java.sql.Date(System.currentTimeMillis());
 
-            // Consultar solicitudes en estado pendiente (10, 11, 12) con fechaFin < fecha actual
-            List<Object[]> result = periodosVacacionesRepository.findPendingVacationRequestsBeforeDate(
-                    fechaLimite, List.of(10, 11, 12));
+            // Consultar solicitudes en estado pendiente (10, 11, 12) y validada (16) con fechaFin < fecha actual
+            List<Object[]> result =
+                    periodosVacacionesRepository.findPendingAndValidationVacationRequestsBeforeDate(fechaLimite);
 
             if (!result.isEmpty()) {
                 for (Object[] row : result) {
