@@ -65,18 +65,10 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     PrEquiposTrabajo findByIdCiaEmpleadoIdProyectoAndInitialDate(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                           @Param("fechaInicioEmEdit") Date fechaInicioEmEdit,
                                                           @Param("idProyecto") Integer idProyecto);
-    @Query("""
-            SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto
-            WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaArranqueProyecto <= :fechaInicio
-            AND (pr.fechaFin >= current_date OR pr.fechaGarantia  >= current_date)
-            """)
+    @Query("SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaArranqueProyecto <= :fechaInicio AND pr.fechaFin > current_date")
     List<PrProyectos> findProjectsByIdCiaEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 
-    @Query("""
-            SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto
-            WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaInicio <= current_date
-            AND (pr.fechaFin >= current_date OR pr.fechaGarantia  >= current_date)
-            """)
+    @Query("SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaInicio <= current_date AND pr.fechaFin > current_date")
     List<PrProyectos> findProjectsByIdCiaEmpleadoAndStartDate(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Modifying
