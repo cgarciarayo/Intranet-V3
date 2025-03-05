@@ -81,16 +81,17 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
             "AND vc.fechaFin < :fechaLimite")
     List<VcPeriodosVacaciones> findValidatedVacationRequestBeforeDate(@Param("fechaLimite") java.sql.Date fechaLimite);*/
 
+    /**
+     * Consulta los periodos de vacaciones y recupera los que estén en estado pendientes de validar por el project
+     * Leader(10), el mánager(11) y RRHH(12), y los periodos validados(16) cuya fecha de fin sea inferior al día de hoy.
+     * @param fechaLimite es el día de hoy.
+     */
     @Query(value = """
-    SELECT p.idSolicitudVacaciones, s.idEstadoVacaciones
-    FROM VC_PERIODOS_VACACIONES p
-    JOIN VC_SOLICITUDES_VACACIONES s ON p.idSolicitudVacaciones = s.idSolicitudVacaciones
-    WHERE p.fechaFin < :fechaLimite
-    AND s.idEstadoVacaciones IN (:estadosPendientes)
-    """, nativeQuery = true)
-    List<Object[]> findPendingVacationRequestsBeforeDate(
-            @Param("fechaLimite") java.sql.Date fechaLimite,
-            @Param("estadosPendientes") List<Integer> estadosPendientes);
+            SELECT p.idSolicitudVacaciones, s.idEstadoVacaciones FROM VC_PERIODOS_VACACIONES p
+            JOIN VC_SOLICITUDES_VACACIONES s ON p.idSolicitudVacaciones = s.idSolicitudVacaciones
+            WHERE p.fechaFin < :fechaLimite AND s.idEstadoVacaciones IN (10,11,12,16)
+            """, nativeQuery = true)
+    List<Object[]> findPendingAndValidationVacationRequestsBeforeDate(@Param("fechaLimite") java.sql.Date fechaLimite);
 
     @Query("""
             SELECT vc FROM VcPeriodosVacaciones vc  \
