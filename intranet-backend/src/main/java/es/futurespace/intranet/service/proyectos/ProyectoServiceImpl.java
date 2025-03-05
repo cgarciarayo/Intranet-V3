@@ -782,10 +782,12 @@ public class ProyectoServiceImpl implements ProyectoService {
                 for(int j=0; j<idCiaEmpleados.size(); j++)
                 {
                     if(empleadosNuevos.get(i).getIdCiaEmpleado() == idCiaEmpleados.get(j)){
-                        empleadosNuevos.get(i).setDedicacion(10);
-                        empleadosNuevos.get(i).setEstado(1);
+                        if(empleadosNuevos.get(i).getDedicacion()==null){
+                            empleadosNuevos.get(i).setDedicacion(10);
+                            empleadosNuevos.get(i).setEstado(1);
+                        }
+                        emple.add(empleadosNuevos.get(i));
                     }
-                    emple.add(empleadosNuevos.get(i));
                 }
             }
 
