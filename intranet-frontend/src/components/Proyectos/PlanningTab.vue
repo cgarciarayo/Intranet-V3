@@ -1068,6 +1068,79 @@ export default {
                       this.idDelProyecto = response.data;
                     })
     },
+
+    async obtenerEjecucionesPlanning(){
+
+    /*******************************************************************************************
+     * Modificación: para poder realizar el cálculo de Distribución de Ingresos es necesario   *
+     * el Valor de Oferta de Seguimiento, como aquí no está la caja, se realiza la consulta    *
+     * al back para poder tenerlo también en Planning.                                         *
+     *******************************************************************************************/
+
+     /***********************************************************************
+      * Modificación: se ha realizado este método para hacer las llamadas   *
+      * con async-await, así se consigue que al recargar la página tras     *
+      * hacer cambios, se muestren correctamente.                           *
+      ***********************************************************************/
+
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
+      const response = await consultasRentabilidadService.getEjecucionesByIdProyectoPlanning(this.proyecto.proyecto.idProyecto,userLogged)
+
+      this.ejecuciones = response.data.ejecuciones;
+
+      const response2 = await consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto,userLogged)
+
+        if (response2.data === "") {
+
+          this.estadoRentabilidad = response2.data.estadoRentabilidad;
+
+          this.estadosRentabilidadInit.valorOferta = this.estadoRentabilidad.valorOferta;
+        }
+        
+        if (this.estadoRentabilidad !== null) {
+          this.estadoRentabilidad.valorOferta = this.numberToString(
+            this.roundDecimals(response.data.estadoRentabilidad.valorOferta)
+          );
+          this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(
+            response.data.estadoRentabilidad.rentabilidadInicial
+          );
+          this.estadoRentabilidad.rentabilidadMinimaObjetivo =
+            this.roundDecimals(
+              response.data.estadoRentabilidad.rentabilidadMinimaObjetivo
+            );
+          this.estadoRentabilidad.rentabilidadActualFinal =
+            this.roundDecimals(
+              response.data.estadoRentabilidad.rentabilidadActualFinal
+            );
+          this.estadoRentabilidad.rentabilidadFechaFin = this.roundDecimals(
+            response.data.estadoRentabilidad.rentabilidadFechaFin
+          );
+
+          this.estadosRentabilidadInit.valorOferta =
+            this.estadoRentabilidad.valorOferta;
+          this.estadosRentabilidadInit.rentabilidadInicial =
+            this.estadoRentabilidad.rentabilidadInicial;
+          this.estadosRentabilidadInit.rentabilidadMinimaObjetivo =
+            this.estadoRentabilidad.rentabilidadMinimaObjetivo;
+          this.estadosRentabilidadInit.rentabilidadActualFinal =
+            this.estadoRentabilidad.rentabilidadActualFinal;
+          this.estadosRentabilidadInit.rentabilidadFechaFin =
+            this.estadoRentabilidad.rentabilidadFechaFin;
+
+          this.progressValue = 90;
+
+          // mapeamos headers e items desde data
+          this.mapHeadersEjecucion();
+          this.mapItemsEjecucion();
+
+          this.progressValue = 100;
+        }
+
+        this.desactivarSpinner();
+        this.updateTotals();
+        this.forceRerender(); //Se refresca la tabla.
+    },
   },
   mounted() {
     //this.loading = true;
@@ -1084,8 +1157,6 @@ export default {
     {
       this.transparentSave();
     }
-    
-    let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
     tipoRentabilidadService
       .getAllTiposRentabilidadProyectoPlanning(this.proyecto.proyecto.idProyecto)
@@ -1094,108 +1165,7 @@ export default {
 
         this.progressValue = 60;
 
-        consultasRentabilidadService
-          .getEjecucionesByIdProyectoPlanning(this.proyecto.proyecto.idProyecto,userLogged)
-          .then((response) => {
-            // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
-            if (response.data === "") {
-              return Promise.reject(
-                new Error("El proyecto no tiene valor de oferta")
-              );
-            }
-
-            this.ejecuciones = response.data.ejecuciones;
-
-            /*******************************************************************************************
-             * Modificación: para poder realizar el cálculo de Distribución de Ingresos es necesario   *
-             * el Valor de Oferta de Seguimiento, como aquí no está la caja, se realiza la consulta    *
-             * al back para poder tenerlo también en Planning.                                         *
-             *******************************************************************************************/
-          
-            consultasRentabilidadService
-            .getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto,userLogged)
-            .then((response) => {
-            // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
-            if (response.data === "") {
-
-              this.estadoRentabilidad = response.data.estadoRentabilidad;
-
-              this.estadosRentabilidadInit.valorOferta = this.estadoRentabilidad.valorOferta;
-
-              return Promise.reject(
-                new Error("El proyecto no tiene valor de oferta")
-              );
-            }
-          })            
-
-            if (this.estadoRentabilidad !== null) {
-              this.estadoRentabilidad.valorOferta = this.numberToString(
-                this.roundDecimals(response.data.estadoRentabilidad.valorOferta)
-              );
-              this.estadoRentabilidad.rentabilidadInicial = this.roundDecimals(
-                response.data.estadoRentabilidad.rentabilidadInicial
-              );
-              this.estadoRentabilidad.rentabilidadMinimaObjetivo =
-                this.roundDecimals(
-                  response.data.estadoRentabilidad.rentabilidadMinimaObjetivo
-                );
-              this.estadoRentabilidad.rentabilidadActualFinal =
-                this.roundDecimals(
-                  response.data.estadoRentabilidad.rentabilidadActualFinal
-                );
-              this.estadoRentabilidad.rentabilidadFechaFin = this.roundDecimals(
-                response.data.estadoRentabilidad.rentabilidadFechaFin
-              );
-
-              this.estadosRentabilidadInit.valorOferta =
-                this.estadoRentabilidad.valorOferta;
-              this.estadosRentabilidadInit.rentabilidadInicial =
-                this.estadoRentabilidad.rentabilidadInicial;
-              this.estadosRentabilidadInit.rentabilidadMinimaObjetivo =
-                this.estadoRentabilidad.rentabilidadMinimaObjetivo;
-              this.estadosRentabilidadInit.rentabilidadActualFinal =
-                this.estadoRentabilidad.rentabilidadActualFinal;
-              this.estadosRentabilidadInit.rentabilidadFechaFin =
-                this.estadoRentabilidad.rentabilidadFechaFin;
-
-              this.progressValue = 90;
-
-              // mapeamos headers e items desde data
-              this.mapHeadersEjecucion();
-              this.mapItemsEjecucion();
-
-              this.progressValue = 100;
-            }
-            this.desactivarSpinner();
-            this.updateTotals();
-            this.forceRerender(); //Se refresca la tabla.
-          })
-          .catch((error) => {
-            this.desactivarSpinner();
-            if (typeof error.response == "undefined") {
-              this.gestionAvisos(
-                "warning",
-                this.$t("tWarning"),
-                error.toString().substring(7),
-                false,
-                false
-              );
-            } else {
-              /*this.gestionAvisos(
-                "error",
-                this.$t("tErrorAlert"),
-                this.$t("e" + error.response.headers["errorKey"]) +
-                  this.$t("tErrorRentabiliad"),
-                false,
-                false
-              );*/
-            }
-            //this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
-          })
-          .finally(() => {
-            this.desactivarSpinner();
-            this.tablaEjecuciones++;
-          });
+        this.obtenerEjecucionesPlanning();
       });
 
     tipoRentabilidadService
