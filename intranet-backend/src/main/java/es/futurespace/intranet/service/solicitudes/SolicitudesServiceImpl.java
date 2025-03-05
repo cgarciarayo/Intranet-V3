@@ -136,9 +136,11 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
     @Override
     public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException, MessagingException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmDiasSobreesfuerzo sobreesfuerzo =
                 solicitudesSobreesfuerzoRepository.getSolicitudSobreesfuerzoById(solicitudSobreesfuerzo.getIdSolicitudSE());
+
         if (sobreesfuerzo == null)
             throw new IntranetException(ERROR_SOLICITUD_NOT_FOUND);
 
@@ -153,24 +155,42 @@ public class SolicitudesServiceImpl implements SolicitudesService {
                 // Si la solicitud es validada por RRHH, se añaden dias de sobreesfuerzo a las vacaciones del empleado adjunto a la solicitud
                 EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado())
                         .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
-                emp.setDiasSobreesfuerzo(emp.getDiasSobreesfuerzo() + solicitudSobreesfuerzo.getNumeroDias());
-                empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(), emp.getDiasVacacionesTotal()+emp.getDiasSobreesfuerzo()+emp.getDiasVacacionesPasado(), solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
+
+                // Se calcula cuantos días hay de sobreesfuerzo
+                int sumDiasSobreesfuerzo = emp.getDiasSobreesfuerzo() + solicitudSobreesfuerzo.getNumeroDias();
+                // Se calcula el total días de vacaciones sumándole los días que se van a validar
+                int sumDiasVacacionesTotal = emp.getDiasVacacionesTotal() + solicitudSobreesfuerzo.getNumeroDias();
+
+                // Se actualizan los contadores de días de sobreesfuerzo y total de días de vacaciones
+                empleadosRepository.updateDiasSobreesfuerzoEmpleado(sumDiasSobreesfuerzo,
+                                                                    sumDiasVacacionesTotal,
+                                                                    solicitudSobreesfuerzo.getIdCiaUsuarioModi(),
+                                                                    emp.getIdCiaEmpleado());
+
+                // Se envía email de validación al empleado y al mánager
                 emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
-                        empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaEmpleado()),
-                        empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()));
-                //Si la solicitud es rechazada
+                                            empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaEmpleado()),
+                                            empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()));
+
+            //Si la solicitud es rechazada
             } else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA)) {
                 //Si la solicitud previamente ha sido validada
                 if(sobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA)){
                     EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado())
                             .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
-                    // Restar los días de sobreesfuerzo del empleado
-                    emp.setDiasSobreesfuerzo(emp.getDiasSobreesfuerzo() - solicitudSobreesfuerzo.getNumeroDias());
-                    empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(),
-                            emp.getDiasVacacionesTotal() + emp.getDiasSobreesfuerzo() + emp.getDiasVacacionesPasado(),
-                            solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
+                    // Se calcula cuantos días hay de sobreesfuerzo
+                    int restaDiasSobreesfuerzo = emp.getDiasSobreesfuerzo() - solicitudSobreesfuerzo.getNumeroDias();
+                    // Se calcula el total días de vacaciones restándole los días que se van a validar
+                    int restaDiasVacacionesTotal = emp.getDiasVacacionesTotal() - solicitudSobreesfuerzo.getNumeroDias();
+
+                    // Actualizar los contadores de días de sobreesfuerzo y días de vacaciones totales
+                    empleadosRepository.updateDiasSobreesfuerzoEmpleado(restaDiasSobreesfuerzo,
+                                                                        restaDiasVacacionesTotal,
+                                                                        solicitudSobreesfuerzo.getIdCiaUsuarioModi(),
+                                                                        emp.getIdCiaEmpleado());
                 }
+                // Se envía email con el motivo del rechazo
                 emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaEmpleado()),
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()), motivoRechazo);

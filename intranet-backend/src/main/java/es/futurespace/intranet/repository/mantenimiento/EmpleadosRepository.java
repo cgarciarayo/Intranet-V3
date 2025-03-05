@@ -447,13 +447,27 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                         @Param("diasVacacionesFuturo") Integer diasVacacionesFuturo,
                         @Param("diasVacacionesTotales") Integer diasVacacionesTotales,
                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
-    // Actualiza los dias de sobreesfuerzo del empleado
+
+
+    /**
+     * Actualiza los contadores de días de sobreesfuerzo y días Totales de vacaciones al validar o rechazar una
+     * solicitud de sobreesfuerzo.
+     * @param diasSobreesfuerzo Número de días de sobreesfuerzo a actualizar.
+     * @param diasVacacionesTotal Cálculo de número de días totales a actualizar.
+     * @param idCiaUsuarioModi Empleado que realiza el rechazo o validación de los días de sobreesfuerzo.
+     * @param idCiaEmpleado Empleado al que se le actualizan los contadores.
+     */
     @Modifying
     @Query(value = """
-            UPDATE EmEmpleados em SET em.diasSobreesfuerzo = :diasSobreesfuerzo, em.diasVacacionesTotal = :diasVacacionesTotal, \
-            em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado\
+            UPDATE EmEmpleados em SET em.diasSobreesfuerzo = :diasSobreesfuerzo, \
+            em.diasVacacionesTotal = :diasVacacionesTotal, em.idCiaUsuarioModi = :idCiaUsuarioModi \
+            WHERE em.idCiaEmpleado = :idCiaEmpleado\
             """)
-    Integer updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo, @Param("diasVacacionesTotal") Integer diasVacacionesTotal, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+    Integer updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo,
+                                            @Param("diasVacacionesTotal") Integer diasVacacionesTotal,
+                                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
+                                            @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
 
     // Actualiza el idCiaManager del empleado
     @Modifying
