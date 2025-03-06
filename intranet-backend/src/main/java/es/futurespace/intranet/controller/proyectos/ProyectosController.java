@@ -33,6 +33,7 @@ import org.springframework.web.servlet.ModelAndView;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -235,6 +236,20 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST, proyectosDTO.getProyecto().getNombre());
         return proyectoService.transparentSave(proyectosDTO, pasarActividad, migrarImputaciones);
+    }
+
+    @GetMapping(value = "/comprobarFechaImputaciones21/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public boolean comprobarFechaImputaciones21(Date fechaInicio, Date fechaFin, Integer idProyectoPadre) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        return proyectoService.comprobarFechaImputaciones21(fechaInicio, fechaFin, idProyectoPadre);
+    }
+
+    @GetMapping(value = "/comprobarSumaOferta/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public boolean comprobarSumaOferta(Integer idProyectoPadre, Integer idProyecto, BigDecimal valorOferta) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        return proyectoService.comprobarSumaOferta(idProyectoPadre, idProyecto, valorOferta);
     }
 
     /**

@@ -202,9 +202,9 @@
                   <v-row>
                     <!--id padre-->
                     <v-col cols="12" md="3">
-                      <v-text-field outlined class="text-field-class" :value="nombreProyectoPadreCompuesto"
-                        append-icon="mdi-account-outline" @click="dialogProyectoSelector = true" readonly
-                        :disabled="this.$route.params.id !== undefined">
+                      <v-text-field outlined class="text-field-class" :v-model="nombreProyectoPadreCompuesto" 
+                        :value="nombreProyectoPadreCompuesto" append-icon="mdi-account-outline" 
+                        @click="dialogProyectoSelector = true" readonly :disabled="this.$route.params.id !== undefined"> 
                         <template v-slot:label>
                           <div>
                             {{ $t('lDadProyect') }}
@@ -958,6 +958,8 @@ export default {
   },
   data() {
     return {
+      fechasImputacionesValidas: false, 
+      sumaOfertaValida: true, 
       editProyecto: false,
       tieneValorOferta: false,
       enabledFechaGarantia: false,
@@ -1978,8 +1980,11 @@ export default {
           this.companiaSelected = this.proyectoDTO.proyecto.nombreCompania
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-          this.$t('e' + error.response.headers["errorKey"]), false, false)
+          //this.gestionAvisos('error', this.$t('tErrorAlert'),
+          //this.$t('e' + error.response.headers["errorKey"]), false, false)
+          if (error.response.data.errorKey == "9999") { 
+            this.gestionAvisos('warning', "Error en la creación", error.response.data.message, false, false) 
+          } 
         })
       },
 
@@ -1997,8 +2002,11 @@ export default {
 
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          //this.gestionAvisos('error', this.$t('tErrorAlert'),
+          //this.$t('e' + error.response.headers["errorKey"]), false, false)
+          if (error.response.data.errorKey == "9999") { 
+              this.gestionAvisos('warning', "Error en la creación", error.response.data.message, false, false) 
+          } 
         })
     },
     updateOfferList(){
@@ -3092,390 +3100,507 @@ export default {
         }
       }
     },
-    save() {
-      this.message = this.$t("lSavingProject");
-      this.activarSpinner()
+    async save() {
 
-      if(!this.$refs.rentabilidad) //Si no se está en la pestaña de Seguimiento...
-      {
-        if(this.$refs.planning)
-        {
-          this.$route.params.id = this.$refs.planning.devuelveIdProyecto()
-        }
-      }
-      else //...se consigue el id del proyecto desde la pestaña actual.
-      {  
-        this.$route.params.id = this.$refs.rentabilidad.devuelveIdProyecto()
-      }
+      await this.comprobarFechaImputaciones21(); 
+      
+      if (this.fechasImputacionesValidas == true) { 
+        this.message = this.$t("lSavingProject");
+        this.activarSpinner();
 
-      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+        await this.comprobarSumaOferta(); 
 
-      if (this.$route.params.id !== undefined) {
+        if (this.sumaOfertaValida == true) { 
+          if(!this.$refs.rentabilidad) //Si no se está en la pestaña de Seguimiento...
+          {
+            if(this.$refs.planning)
+            {
+              this.$route.params.id = this.$refs.planning.devuelveIdProyecto()
+            }
+          }
+          else //...se consigue el id del proyecto desde la pestaña actual.
+          {  
+            this.$route.params.id = this.$refs.rentabilidad.devuelveIdProyecto()
+          }
 
-        this.editProyecto = true;
+          let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
-        /***************************************************************************************
-        * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
-        * inicial de estos, una vez se guarda la planning, se actualizará la rentabilidad, si  *
-        * se hacen cambios en rentabilidad, no se modificará la planning.                      *
-        ****************************************************************************************/
+          if (this.$route.params.id !== undefined) {
 
-        /** Guardando datos de planning.. **/
+            this.editProyecto = true;
+            this.fecthTotalHorasIimputadasTipoActividad21(this.proyectoDTO.proyecto.idProyectoPadre, userLogged) 
+              .then(totalHoras => { 
+                console.log(this.proyectoDTO.proyecto.idProyectoPadre) 
+                console.log(totalHoras) 
+                if (totalHoras != '0' || totalHoras != 0) { 
+                  if(this.proyectoDTO.proyecto.idProyectoPadre!=0){
+                    this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lIasAvisoMigracion', { totalHoras: totalHoras }), false, false); 
+                  }
+                } 
+              }) 
 
-        if ((typeof this.$refs.planning) != 'undefined') {
-          // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
-          if (typeof this.$refs.planning._data.estadoRentabilidad.valorOferta != 'undefined') {
-            this.message = this.$t("lSavingProfitability");
+            /***************************************************************************************
+            * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
+            * inicial de estos, una vez se guarda la planning, se actualizará la rentabilidad, si  *
+            * se hacen cambios en rentabilidad, no se modificará la planning.                      *
+            ****************************************************************************************/
 
-            //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
-            if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
-              (this.roles.includes("ROLE_RESP_COMERCIAL") ||
-                this.roles.includes("ROLE_JEFE_PROYECTO") ||
-                this.roles.includes("ROLE_DIRECTOR") ||
-                this.roles.includes("ROLE_ADMIN"))) {
+            /** Guardando datos de planning.. **/
 
-              //Guardado de los grados de ejecución
-              //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-              if (this.$refs.planning.ejecuciones !== null && !this.proveProgressDegree(this.$refs.planning.ejecuciones)) {
-                this.desactivarSpinner()
-                this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
-                return //Corto el método
-
-              } else {
+            if ((typeof this.$refs.planning) != 'undefined') {
+              // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+              if (typeof this.$refs.planning._data.estadoRentabilidad.valorOferta != 'undefined') {
                 this.message = this.$t("lSavingProfitability");
-                this.activarSpinner()
-                this.$refs.planning.saveEjecuciones()
+
+                //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+                if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
+                  (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                    this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                    this.roles.includes("ROLE_DIRECTOR") ||
+                    this.roles.includes("ROLE_ADMIN"))) {
+
+                  //Guardado de los grados de ejecución
+                  //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+                  if (this.$refs.planning.ejecuciones !== null && !this.proveProgressDegree(this.$refs.planning.ejecuciones)) {
+                    this.desactivarSpinner()
+                    this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
+                    return //Corto el método
+
+                  } else {
+                    this.message = this.$t("lSavingProfitability");
+                    this.activarSpinner()
+                    this.$refs.planning.saveEjecuciones()
+                  }
+                }
+
               }
             }
 
-          }
-        }
+            /** Guardando datos de rentabilidad.. **/
+            /**
+             * En el caso de que se haya renderizado el componente de rentabilidad también guardo los datos y hago comprobaciones
+             * Esto se ha añadido porque cuando se estaba usando el método save sin haber entrado a la pestaña de rentabilidad aparecían errores de consola
+             * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
+             */
 
-        /** Guardando datos de rentabilidad.. **/
-        /**
-         * En el caso de que se haya renderizado el componente de rentabilidad también guardo los datos y hago comprobaciones
-         * Esto se ha añadido porque cuando se estaba usando el método save sin haber entrado a la pestaña de rentabilidad aparecían errores de consola
-         * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
-         */
+            if (((typeof this.$refs.rentabilidad) != 'undefined') /*&& ((typeof this.$refs.planning) == 'undefined')*/) {
 
-        if (((typeof this.$refs.rentabilidad) != 'undefined') /*&& ((typeof this.$refs.planning) == 'undefined')*/) {
-
-          //Se debe comprobar que exista un valor para el Valor de Oferta, si no, fallará el back. En el caso de que el usuario...
-         //...no introduzca valores en las cajas de Seguimiento, estas se guardarán a cero en vez de "undefined", lo que... 
-        //...consigue que se pueda guardar el proyecto tanto si se rellenan las cajas como si no.
-          if(typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta == 'undefined')
-          {
-            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadActualFinal = 0
-            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadFechaFin = 0
-            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadFechaFinGarantia = 0
-            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadInicial = 0
-            this.$refs.rentabilidad.estadoRentabilidad.rentabilidadMinimaObjetivo = 0
-            this.$refs.rentabilidad.estadoRentabilidad.valorOferta = 0
-          }
-          if (typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined') {
-            this.message = this.$t("lSavingProfitability");
-
-            //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 
-            if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
-              (this.roles.includes("ROLE_RESP_COMERCIAL") ||
-                this.roles.includes("ROLE_JEFE_PROYECTO") ||
-                this.roles.includes("ROLE_DIRECTOR") ||
-                this.roles.includes("ROLE_ADMIN"))) {
-
-              //Guardado de los grados de ejecución
-              //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-              //if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
-                //this.desactivarSpinner()
-                //this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
-                //return //Corto el método
-
-             // } else {
+              //Se debe comprobar que exista un valor para el Valor de Oferta, si no, fallará el back. En el caso de que el usuario...
+            //...no introduzca valores en las cajas de Seguimiento, estas se guardarán a cero en vez de "undefined", lo que... 
+            //...consigue que se pueda guardar el proyecto tanto si se rellenan las cajas como si no.
+              if(typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta == 'undefined')
+              {
+                this.$refs.rentabilidad.estadoRentabilidad.rentabilidadActualFinal = 0
+                this.$refs.rentabilidad.estadoRentabilidad.rentabilidadFechaFin = 0
+                this.$refs.rentabilidad.estadoRentabilidad.rentabilidadFechaFinGarantia = 0
+                this.$refs.rentabilidad.estadoRentabilidad.rentabilidadInicial = 0
+                this.$refs.rentabilidad.estadoRentabilidad.rentabilidadMinimaObjetivo = 0
+                this.$refs.rentabilidad.estadoRentabilidad.valorOferta = 0
+              }
+              if (typeof this.$refs.rentabilidad._data.estadoRentabilidad.valorOferta != 'undefined') {
                 this.message = this.$t("lSavingProfitability");
-                this.activarSpinner()
-                //this.$refs.rentabilidad.saveEjecuciones()
 
-                /*********************************************************
-                 * Modificación: se realiza directamente la llamada sin  *
-                 * utilizar this.$refs.rentabilidad.saveEjecuciones()    *
-                 * debido a problemas con la llamada. También se han     *
-                 * comentado las líneas 2938 a 2944 porque ahora en      *
-                 * Seguimiento no es necesario que se compruebe el       *
-                 * grado de avance, solo tiene sentido en Planning.      *
-                 *********************************************************/
+                //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 
+                if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
+                  (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                    this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                    this.roles.includes("ROLE_DIRECTOR") ||
+                    this.roles.includes("ROLE_ADMIN"))) {
 
-                this.proyectoDTO.proyecto.idProyecto = this.$route.params.id 
+                  //Guardado de los grados de ejecución
+                  //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+                  //if (this.$refs.rentabilidad.ejecuciones !== null && !this.proveProgressDegree(this.$refs.rentabilidad.ejecuciones)) {
+                    //this.desactivarSpinner()
+                    //this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
+                    //return //Corto el método
 
-                /*********************************************************
-                 * Modificación: para el dígito de Valor de Oferta se    *
-                 * cambia la coma por el punto para el formato adecuado  *
-                 * del Backend y se realiza la conversión a float.       *
-                 *********************************************************/
+                // } else {
+                    this.message = this.$t("lSavingProfitability");
+                    this.activarSpinner()
+                    //this.$refs.rentabilidad.saveEjecuciones()
 
-                 /*if(this.$refs.rentabilidad.estadoRentabilidad.valorOferta != 0 || 
-                    !Number.isInteger(this.$refs.rentabilidad.estadoRentabilidad.valorOferta))
-                 {
-                  let valOfSinComa = this.$refs.rentabilidad.estadoRentabilidad.valorOferta.replace(',', '.');
-                  let valOf = parseFloat(valOfSinComa);
-                  this.$refs.rentabilidad.estadoRentabilidad.valorOferta = valOf;
-                 }*/
+                    /*********************************************************
+                     * Modificación: se realiza directamente la llamada sin  *
+                     * utilizar this.$refs.rentabilidad.saveEjecuciones()    *
+                     * debido a problemas con la llamada. También se han     *
+                     * comentado las líneas 2938 a 2944 porque ahora en      *
+                     * Seguimiento no es necesario que se compruebe el       *
+                     * grado de avance, solo tiene sentido en Planning.      *
+                     *********************************************************/
 
-                //Se convierte a número para que al Backend llegue un número sin el punto, que es el separador de miles.
-                this.$refs.rentabilidad.estadoRentabilidad.valorOferta = this.stringToNumber(this.$refs.rentabilidad.estadoRentabilidad.valorOferta)
+                    this.proyectoDTO.proyecto.idProyecto = this.$route.params.id 
 
-                let ProyectoEstadoRentabilidadDTO = {
+                    /*********************************************************
+                     * Modificación: para el dígito de Valor de Oferta se    *
+                     * cambia la coma por el punto para el formato adecuado  *
+                     * del Backend y se realiza la conversión a float.       *
+                     *********************************************************/
 
-                  ejecuciones: this.$refs.rentabilidad.ejecuciones,
-                  estadoRentabilidad: this.$refs.rentabilidad.estadoRentabilidad,                  
-                }           
-              
-                consultasRentabilidadService.saveEjecuciones(this.proyectoDTO.proyecto.idProyecto, ProyectoEstadoRentabilidadDTO, userLogged)
-                .then((data) => {})
-                .catch((error) => {
-                  /*this.gestionAvisos(
-                    "error",
-                    this.$t("tErrorAlert"),
-                    this.$t("e" + error.response.headers["errorKey"]),
-                    false,
-                    false
-                  );*/
-                });
-              //}
-            }
+                    /*if(this.$refs.rentabilidad.estadoRentabilidad.valorOferta != 0 || 
+                        !Number.isInteger(this.$refs.rentabilidad.estadoRentabilidad.valorOferta))
+                    {
+                      let valOfSinComa = this.$refs.rentabilidad.estadoRentabilidad.valorOferta.replace(',', '.');
+                      let valOf = parseFloat(valOfSinComa);
+                      this.$refs.rentabilidad.estadoRentabilidad.valorOferta = valOf;
+                    }*/
 
-          }
-        }
+                    //Se convierte a número para que al Backend llegue un número sin el punto, que es el separador de miles.
+                    this.$refs.rentabilidad.estadoRentabilidad.valorOferta = this.stringToNumber(this.$refs.rentabilidad.estadoRentabilidad.valorOferta)
 
-        this.message = this.$t("lSavingProject");
-        
+                    let ProyectoEstadoRentabilidadDTO = {
 
-        /**************************************************************
-         * Modificación: antes de actualizar el proyecto en BBDD, se  *
-         * actualiza la fecha de garantía para el PL del proyecto.    *
-         **************************************************************/
-
-        for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++)
-        {
-          if(this.proyectoDTO.empleadosEquipo[i].puesto.idPuesto == 13)
-          {
-            this.proyectoDTO.empleadosEquipo[i].fechaFin = this.proyectoDTO.proyecto.fechaGarantia
-          }
-        }
-
-        /*****************************************************
-         * Modificación: se hace uso de un timer para evitar *
-         * que se obtenta la información del proyeto antes   *
-         * de haber guardado la información de Seguimiento   *
-         * y de Planning, y que por tanto, de error.         *
-         *****************************************************/
-
-        this.timer = setTimeout(() => { 
-       
-        /** Actualizando los demás datos del proyecto.. **/
-        proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
-          .then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            this.seHaGuardado = true;
-            this.proyectoEditado = true
-          })
-          .catch((error) => {
-
-            /***************************************************************************************************
-             * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
-             * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
-             * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
-             * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
-             * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
-             ***************************************************************************************************/
-
-            this.getProjectInfo() /*Se obtiene la información del proyecto*/
-            if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
-
-              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
-            }
-            else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
-              ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
-                (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
-                (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
-              )) {
-              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
-            }
-            else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
-              this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-                this.$t('tLackOfData3CreateAProject'), false, false)
-            }
-            //Si el usuario entra en Seguimiento, no introduce datos en las cajas e intenta guardar, se guardará con éxito y solo...
-           //...se mostrará un warning indicando que no se introdujeron valores en las cajas.
-            else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            }
-            else {
-              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
-            }
-          })
-          .finally(() => {
-            /****************************************************************************************************
-             * Modificación: para el caso de dar de alta un nuevo proyecto, para cuando se recargue la página,  *
-             * se habilitan todas las pestañas y que se muestre el estado del proyecto (será Propuesta).        *
-             ****************************************************************************************************/
-            this.disableEstadoProyecto = true
-            this.proyectoDTO.proyecto.idEstadoProyecto = 3
-            this.creatingProject = false
-            this.disabledTabs = [false, false, false, false, false, false]
-            this.desactivarSpinner()
-            this.getProjectInfo() //Para evitar campos a null en el Eq.Trabajo (concretamente el RT) al recargar tras guardado.
-          })
-        }, 2000)
-      } else {
-        proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre,userLogged)
-          .then((result) => {
-            if (result.data.length === 0) {
-              proyectoService.saveNewProject(this.proyectoDTO, false,false,userLogged)
-                .then(() => {
-                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                  this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
-                })
-                .catch((error) => {
-                  if (error.response.data.errorKey == "9999")
-                    this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
-                  else
-                    this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
-                })
-                .finally(() => {
-                  this.desactivarSpinner()
-                })
-            } else {
-
-              if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
-
-                /*********************************************************************
-                 * Modificación: se controlan los envíos de las fechas de inicio y   *
-                 * de fin con el formato DD/MM/AAAA, ya que el back así lo requiere. *
-                 *********************************************************************/
-
-                let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
-                if(this.proyectoDTO.proyecto.fechaGarantia == null)
-                {
-                    f = this.proyectoDTO.proyecto.fechaFin
+                      ejecuciones: this.$refs.rentabilidad.ejecuciones,
+                      estadoRentabilidad: this.$refs.rentabilidad.estadoRentabilidad,                  
+                    }           
+                  
+                    consultasRentabilidadService.saveEjecuciones(this.proyectoDTO.proyecto.idProyecto, ProyectoEstadoRentabilidadDTO, userLogged)
+                    .then((data) => {})
+                    .catch((error) => {
+                      /*this.gestionAvisos(
+                        "error",
+                        this.$t("tErrorAlert"),
+                        this.$t("e" + error.response.headers["errorKey"]),
+                        false,
+                        false
+                      );*/
+                    });
+                  //}
                 }
-                else
-                {
-                    f = this.proyectoDTO.proyecto.fechaGarantia
-                }
-                let fechaDeFin = f.split('-')
-                let fechaDeFinRT = fechaDeFin[2] + "/" + fechaDeFin[1] + "/" + fechaDeFin[0];
-                let fechaDeInicio = this.proyectoDTO.proyecto.fechaInicio.split('-')
-                let fechaDeInicioRT = fechaDeInicio[2] + "/" + fechaDeInicio[1] + "/" + fechaDeInicio[0];
 
-                this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
-                this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
-                proyectoService.saveNewProject(this.proyectoDTO, false, false,userLogged)
-                  .then(() => {
-                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                    this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
-                  })
-                  .catch((error) => {
-                    if (error.response.data.errorKey == "9999")
-                      this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
-                    else
-                      this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
-                  }).finally(() => {
-                    this.desactivarSpinner()
-                  })
-              } else {
-                // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación
-                this.fetchTotalHorasImputadas(this.proyectoDTO.proyecto.idProyectoPadre, userLogged)
-                  .then(totalHoras => {
-                    if (totalHoras == '0' || totalHoras == 0) {
-                      this.activarSpinner()
+              }
+            }
+
+            this.message = this.$t("lSavingProject");
+            
+
+            /**************************************************************
+             * Modificación: antes de actualizar el proyecto en BBDD, se  *
+             * actualiza la fecha de garantía para el PL del proyecto.    *
+             **************************************************************/
+
+            for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++){
+              if(this.proyectoDTO.empleadosEquipo[i].puesto.idPuesto == 13){
+                this.proyectoDTO.empleadosEquipo[i].fechaFin = this.proyectoDTO.proyecto.fechaGarantia
+              }
+            }
+
+            /*****************************************************
+             * Modificación: se hace uso de un timer para evitar *
+             * que se obtenta la información del proyeto antes   *
+             * de haber guardado la información de Seguimiento   *
+             * y de Planning, y que por tanto, de error.         *
+             *****************************************************/
+
+            this.timer = setTimeout(() => { 
+          
+            /** Actualizando los demás datos del proyecto.. **/
+            proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
+              .then(() => {
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                this.seHaGuardado = true;
+                this.proyectoEditado = true
+              })
+              .catch((error) => {
+
+                /***************************************************************************************************
+                 * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
+                 * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
+                 * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
+                 * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
+                 * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
+                 ***************************************************************************************************/
+
+                this.getProjectInfo() /*Se obtiene la información del proyecto*/
+                if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
+
+                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+                }
+                else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
+                  ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                    (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                    (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
+                  )) {
+                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+                }
+                else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+                  this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+                    this.$t('tLackOfData3CreateAProject'), false, false)
+                }
+                //Si el usuario entra en Seguimiento, no introduce datos en las cajas e intenta guardar, se guardará con éxito y solo...
+              //...se mostrará un warning indicando que no se introdujeron valores en las cajas.
+                else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                }
+                else {
+                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
+                }
+              })
+              .finally(() => {
+                /****************************************************************************************************
+                 * Modificación: para el caso de dar de alta un nuevo proyecto, para cuando se recargue la página,  *
+                 * se habilitan todas las pestañas y que se muestre el estado del proyecto (será Propuesta).        *
+                 ****************************************************************************************************/
+                this.disableEstadoProyecto = true
+                this.proyectoDTO.proyecto.idEstadoProyecto = 3
+                this.creatingProject = false
+                this.disabledTabs = [false, false, false, false, false, false]
+                this.desactivarSpinner()
+                this.getProjectInfo() //Para evitar campos a null en el Eq.Trabajo (concretamente el RT) al recargar tras guardado.
+              })
+            }, 2000)
+          } else {
+            proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre,userLogged)
+              .then((result) => {
+                if (result.data.length === 0) {
+                  proyectoService.saveNewProject(this.proyectoDTO, false,false,userLogged)
+                    .then(() => {
+                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                      this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
+                    })
+                    .catch((error) => {
+                      if (error.response.data.errorKey == "9999")
+                        this.gestionAvisos('warning', "Error en la creación", error.response.data.message, false, false)
+                      else
+                        this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+                    })
+                    .finally(() => {
+                      this.desactivarSpinner()
+                    })
+                } else {
+
+                  if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
 
                     /*********************************************************************
                      * Modificación: se controlan los envíos de las fechas de inicio y   *
                      * de fin con el formato DD/MM/AAAA, ya que el back así lo requiere. *
                      *********************************************************************/
 
-                      let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
-                      if(this.proyectoDTO.proyecto.fechaGarantia == null)
-                      {
-                          f = this.proyectoDTO.proyecto.fechaFin
-                      }
-                      else
-                      {
-                          f = this.proyectoDTO.proyecto.fechaGarantia
-                      }
-                      let fechaDeFin = f.split('-')
-                      let fechaDeFinRT = fechaDeFin[2] + "/" + fechaDeFin[1] + "/" + fechaDeFin[0];
-                      let fechaDeInicio = this.proyectoDTO.proyecto.fechaInicio.split('-')
-                      let fechaDeInicioRT = fechaDeInicio[2] + "/" + fechaDeInicio[1] + "/" + fechaDeInicio[0];
-
-                      this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
-                      this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
-                      proyectoService.saveNewProject(this.proyectoDTO, false, false,userLogged)
-                        .then(() => {
-                          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                          this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
-                        })
-                        .catch((error) => {
-                          if (error.response.data.errorKey == "9999")
-                            this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
-                          else
-                            this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
-                        }).finally(() => {
-                          this.desactivarSpinner()
-                        })
-                    } else {
-                      this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true);
-                      this.$refs.modalDialog.popUpPromise()
-                        .then((result) => {
-                          if (result.isConfirmed) {
-                            this.activarSpinner()
-                            proyectoService.saveNewProject(this.proyectoDTO, true, true,userLogged)
-                              .then(() => {
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                                this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
-                              })
-                              .catch((error) => {
-                                if (error.response.data.errorKey == "9999")
-                                  this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
-                                else
-                                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
-                              })
-                              .finally(() => {
-                                this.desactivarSpinner()
-                              })
-                          } else {
-                            this.activarSpinner()
-                            proyectoService.saveNewProject(this.proyectoDTO, false, false,userLogged)
-                              .then(() => {
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-                                this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre);
-                              })
-                              .catch((error) => {
-                                if (error.response.data.errorKey == "9999")
-                                  this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false)
-                                else
-                                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
-                              }).finally(() => {
-                                this.desactivarSpinner()
-                              })
-                          }
-                        })
-
+                    let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
+                    if(this.proyectoDTO.proyecto.fechaGarantia == null)
+                    {
+                        f = this.proyectoDTO.proyecto.fechaFin
                     }
+                    else
+                    {
+                        f = this.proyectoDTO.proyecto.fechaGarantia
+                    }
+                    let fechaDeFin = f.split('-')
+                    let fechaDeFinRT = fechaDeFin[2] + "/" + fechaDeFin[1] + "/" + fechaDeFin[0];
+                    let fechaDeInicio = this.proyectoDTO.proyecto.fechaInicio.split('-')
+                    let fechaDeInicioRT = fechaDeInicio[2] + "/" + fechaDeInicio[1] + "/" + fechaDeInicio[0];
 
-                    this.desactivarSpinner()
-                  })
-                  .catch((error) => {
-                    // Manejo del error, si la promesa es rechazada
-                    this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
-                  });
+                    this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
+                    this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
+                    proyectoService.saveNewProject(this.proyectoDTO, false, false,userLogged)
+                      .then(() => {
+                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+                        this.timer = setTimeout(() => { 
+                          this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre); 
+                        }, 500) 
+                      })
+                      .catch((error) => {
+                        if (error.response.data.errorKey == "9999")
+                          this.gestionAvisos('warning', "Error en la creación", error.response.data.message, false, false)
+                        else
+                          this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false)
+                      }).finally(() => {
+                        this.desactivarSpinner()
+                      })
+                  } else {
+                    this.migracionModule(this.proyectoDTO.proyecto.idProyectoPadre, userLogged);
+                  }
+                }
+              })
+          }
 
+          if (this.sumaOfertaValida != false) { 
+            this.rentabilidadKey++ //Para cargar automáticamente los datos de rentabilidad al Guardar el proyecto. 
+          } 
 
-              }
-
-            }
-          })
+        } else { 
+          this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('lIAsAvisoSumaOfertaNoValida'), false, false); 
+          this.desactivarSpinner(); 
+        } 
+      } else { 
+        this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('lIAsAvisoFechasNoValidas'), false, false); 
       }
-      this.rentabilidadKey++ //Para cargar automáticamente los datos de rentabilidad al Guardar el proyecto.
+    },
+
+    migracionModule(proyecto, user) { 
+      // Obtiene el total de horas imputadas y luego muestra el diálogo de confirmación 
+      this.fecthTotalHorasIimputadasTipoActividad21(proyecto, user) 
+        .then(totalHoras => { 
+          if (totalHoras == '0' || totalHoras == 0) { 
+            this.activarSpinner() 
+
+            /********************************************************************* 
+            * Modificación: se controlan los envíos de las fechas de inicio y   * 
+            * de fin con el formato DD/MM/AAAA, ya que el back así lo requiere. * 
+            *********************************************************************/ 
+            let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico. 
+            if (this.proyectoDTO.proyecto.fechaGarantia == null) { 
+              f = this.proyectoDTO.proyecto.fechaFin 
+            } 
+            else { 
+              f = this.proyectoDTO.proyecto.fechaGarantia 
+            } 
+            let fechaDeFin = f.split('-') 
+            let fechaDeFinRT = fechaDeFin[2] + "/" + fechaDeFin[1] + "/" + fechaDeFin[0]; 
+            let fechaDeInicio = this.proyectoDTO.proyecto.fechaInicio.split('-') 
+            let fechaDeInicioRT = fechaDeInicio[2] + "/" + fechaDeInicio[1] + "/" + fechaDeInicio[0]; 
+
+            this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT 
+            this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT 
+
+            this.activarSpinner() 
+
+            proyectoService.saveNewProject(this.proyectoDTO, false, false, user) 
+              .then(() => { 
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false) 
+                this.timer = setTimeout(() => { 
+                  this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre); 
+                }, 1000) 
+              }) 
+              .catch((error) => { 
+                if (error.response.data.errorKey == "9999") 
+                  this.gestionAvisos('warning', "Error en la creación", error.response.data.message, false, false) 
+                else 
+                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false) 
+              }).finally(() => { 
+                this.desactivarSpinner() 
+              }) 
+          } else { 
+            /*********  
+                * Funcionamiento del modal de migración sin confirmación de traspaso de horas.  
+                * Las horas se pasarán automáticamente. En el modal se avisa que las horas de  
+                * Desarrollo de Producto se pasarán al nuevo proyecto.  
+                */ 
+               if(this.proyectoDTO.proyecto.idProyectoPadre!=0){
+                this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lIasAvisoMigracion', { totalHoras: totalHoras }), false, false); 
+               }
+            proyectoService.saveNewProject(this.proyectoDTO, true, true, user) 
+              .then(() => { 
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false) 
+                this.timer = setTimeout(() => { 
+                  this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre); 
+                }, 1000) 
+              }) 
+              .catch((error) => { 
+                if (error.response.data.errorKey == "9999") { 
+                  this.gestionAvisos('warning', "Error en la creación", error.response.data.message, false, false) 
+                } else 
+                  this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false) 
+              }).finally(() => { 
+                this.desactivarSpinner() 
+              })  
+
+            /*************************  
+              * **********************
+              * Funcionamiento del modal en el que se consulta al usuario si quiere  
+              * migrar las horas de Desarrollo de Producto del Proyecto Padre al Proyecto Hijo.  
+              * ***********************
+            ***************************/ 
+
+            /*this.gestionAvisos('question', this.$t('tConfirm'), this.$t('lIasProyectoPadre', { totalHoras: totalHoras }), false, true); 
+            this.$refs.modalDialog.popUpPromise() 
+              .then((result) => { 
+                if (result.isConfirmed) { 
+                  this.activarSpinner() 
+                  proyectoService.saveNewProject(this.proyectoDTO, true, true,userLogged) 
+                    .then(() => { 
+                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false) 
+                      this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre); 
+                    }) 
+                    .catch((error) => { 
+                      if (error.response.data.errorKey == "9999") 
+                        this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false) 
+                      else 
+                        this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false) 
+                    }) 
+                    .finally(() => { 
+                      this.desactivarSpinner() 
+                    }) 
+                } else { 
+                  this.activarSpinner() 
+                  proyectoService.saveNewProject(this.proyectoDTO, false, false,userLogged) 
+                    .then(() => { 
+                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false) 
+                      this.altaRedireccionEditar(this.proyectoDTO.proyecto.nombre); 
+                    }) 
+                    .catch((error) => { 
+                      if (error.response.data.errorKey == "9999") 
+                        this.gestionAvisos('warning', "Error en la creación", "El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0", false, false) 
+                      else 
+                        this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.data.errorKey), false, false) 
+                    }).finally(() => { 
+                      this.desactivarSpinner() 
+                    }) 
+                } 
+              })*/ 
+          } 
+          //this.desactivarSpinner() 
+        }) 
+        .catch((error) => { 
+          // Manejo del error, si la promesa es rechazada 
+          this.gestionAvisos('warning', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false) 
+        }); 
+    }, 
+
+    /************************************* Método comprobarFechaImputaciones21() **********************************
+    * Comprueba si las fechas de inicio y de fin del nuevo proyecto son compatibles
+    * con las fechas de imputación que se van a migrar desde el proyecto padre.
+    * 
+    * Aquí se nos devuelve el valor true o false tras la comprobación
+    * realizada en el BackEnd
+    **************************************************************************************************************/
+    async comprobarFechaImputaciones21() {
+
+      //let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+      if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
+        return this.fechasImputacionesValidas = true;
+      } else {
+
+        console.log(this.proyectoDTO.proyecto);
+        const response = await proyectoService.comprobarFechaImputaciones21(this.proyectoDTO.proyecto.fechaInicio,
+          this.proyectoDTO.proyecto.fechaFin,
+          this.proyectoDTO.proyecto.idProyectoPadre,
+        );
+
+        this.fechasImputacionesValidas = response.data;
+        console.log(this.fechasImputacionesValidas)
+        return this.fechasImputacionesValidas;
+      }
+    },
+
+    /************************************* Método comprobarSumaOferta() *******************************************
+    * Comprueba si la suma de Valores de Oferta de los proyectos hijo
+    * es mayor que el valor de oferta del Proyecto Padre
+    * 
+    * Aquí se nos devuelve el valor true o false tras la comprobación
+    * realizada en el BackEnd
+    **************************************************************************************************************/
+
+    async comprobarSumaOferta() {
+
+      if (!this.$refs.rentabilidad){
+        return this.sumaOfertaValida = true;
+      }else{
+        console.log(this.$refs.rentabilidad.estadoRentabilidad.valorOferta)
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+      let valorOferta = this.stringToNumber(this.$refs.rentabilidad.estadoRentabilidad.valorOferta)
+      console.log(valorOferta)
+
+      //const response = await consultasRentabilidadService.getValorOferta(this.proyectoDTO.proyecto.idProyecto, userLogged);
+
+      console.log(this.proyectoDTO)
+      const responseSuma = await proyectoService.comprobarSumaOferta(this.proyectoDTO.proyecto.idProyectoPadre,
+        this.proyectoDTO.proyecto.idProyecto,
+        valorOferta);
+
+      this.sumaOfertaValida = responseSuma.data;
+      console.log(this.sumaOfertaValida)
+      return this.sumaOfertaValida;
+      }
     },
 
     altaRedireccionEditar(nombreProyecto){
@@ -3783,6 +3908,17 @@ export default {
 
     fetchTotalHorasImputadas(idProyectoPadre, userLogged) {
       return imputacionesHorasService.getTotalHorasImputadas(idProyectoPadre,userLogged)
+        .then(response => {
+          // Asume que la respuesta tiene el total directamente
+          return response.data;
+        })
+        .catch(error => {
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
+        });
+    },
+
+    fecthTotalHorasIimputadasTipoActividad21(idProyectoPadre, userLogged){
+      return imputacionesHorasService.getTotalHorasImputadasActividad21(idProyectoPadre,userLogged)
         .then(response => {
           // Asume que la respuesta tiene el total directamente
           return response.data;

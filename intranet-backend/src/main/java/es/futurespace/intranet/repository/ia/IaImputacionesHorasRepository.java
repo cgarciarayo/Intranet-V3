@@ -276,6 +276,19 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
             """)
     Optional<Double> sumHorasByProyectoPadre(@Param("idProyecto") Integer idProyectoPadre);
 
+    /*
+    * Calcula las horas imputadas, del mismo modo que hace sumHorasByProyectoPadre,
+    * pero en este caso sólo de tipo de Actividad 21 (Desarrollo de Producto. Enfocado a la
+    * migración de horas de un proyecto padre al proyecto hijo.
+    * */
+    @Query("""
+            SELECT SUM(ih.horasImputadas) FROM IaImputacionesHoras ih \
+            JOIN ih.imputacionProyecto ip \
+            JOIN ip.proyecto p \
+            WHERE p.idProyecto = :idProyecto AND ip.idTipoActividad = 21
+            """)
+    Optional<Double> sumHorasByProyectoPadreActividad21(@Param("idProyecto") Integer idProyectoPadre);
+
     /**
      * Encuentra las horas imputadas asociadas a un ID de proyecto de imputación específico.
      *

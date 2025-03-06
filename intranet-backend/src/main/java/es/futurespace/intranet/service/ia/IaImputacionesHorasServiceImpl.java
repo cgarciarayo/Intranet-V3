@@ -186,4 +186,16 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
             throw new IntranetException("Error al calcular el total de horas imputadas para el proyecto padre. Causa: " + e.getMessage());
         }
     }
+
+    @Override
+    public double getTotalHorasImputadasByProyectoPadreActividad21(Integer idProyectoPadre) throws IntranetException {
+        try {
+            // Intenta obtener la suma de todas las horas imputadas a los subproyectos del proyecto padre especificado.
+            return iaImputacionesHorasRepository.sumHorasByProyectoPadreActividad21(idProyectoPadre).orElse(0.0);
+        } catch (Exception e) {
+            // Registra el error y lanza una excepción personalizada con detalles del error.
+            log.error("Error al calcular el total de horas imputadas para el proyecto padre con ID: {}", idProyectoPadre, e);
+            throw new IntranetException("Error al calcular el total de horas imputadas para el proyecto padre. Causa: " + e.getMessage());
+        }
+    }
 }

@@ -98,6 +98,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     private static final String SOLICITUD_SOBREESFUERZO = "solicitudSobreesfuerzo";
 
+    private static final String PROYECTO_NEW = "proyectoNew";
     private static final String CONSULTA_IAS= "consultaIAs";
 
     /**
@@ -1329,6 +1330,20 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                         projects = proyectoRepository.findAllProjectsByEmployeeByText(page, idCiaEmpleadoSeleccionado, userTextFilter);
                     } else {
                         projects = proyectoRepository.findAllProjectsByEmployee(page, idCiaEmpleadoSeleccionado);
+                    }
+                }
+            }else if(originView.equals(PROYECTO_NEW)) {
+                if (Boolean.TRUE.equals(activos)) {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findActiveProjectsPadreSelectorByText(page, userTextFilter);
+                    } else {
+                        projects = proyectoRepository.findActiveProjectsPadreSelector(page);
+                    }
+                } else {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findActiveProjectsPadreSelectorByText(page, userTextFilter);
+                    } else {
+                        projects = proyectoRepository.findActiveProjectsPadreSelector(page);
                     }
                 }
             }

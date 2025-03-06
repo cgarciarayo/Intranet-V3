@@ -43,6 +43,7 @@ import org.springframework.util.CollectionUtils;
 import jakarta.mail.MessagingException;
 import jakarta.validation.constraints.NotNull;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -152,7 +153,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         LocalDate fecha = LocalDate.parse(fechaFormateada, formatter);
 
-        Date fechaDate = java.sql.Date.valueOf(fecha);
+        Date fechaDate = Date.valueOf(fecha);
 
         proyectosDTO.setFechaAlta(fechaDate);
         //Responsables y validadores
@@ -275,6 +276,13 @@ public class ProyectoServiceImpl implements ProyectoService {
             //throw new IntranetException("ProyectoDTO o su proyecto contenido está nulo");
         }
 
+        if(proyectosDTO.getProyecto().getIdProyectoPadre()==0){
+            proyectosDTO.getProyecto().setNombreProyectoPadre("FUTURESPACE");
+        }
+
+        //String nombreProyectoPadre = proyectosDTO.getProyecto().getIdProyectoPadre() + " - " + proyectosDTO.getProyecto().getNombreProyectoPadre();
+
+
         Integer currentUserId = SecurityUtils.getCurrentUserUidCia();
         PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
         proyecto.setIdCiaUsuarioAlta(currentUserId);
@@ -284,18 +292,106 @@ public class ProyectoServiceImpl implements ProyectoService {
         Integer idP;
         idProyectoComprobacionExiste = proyectoRepository.findIdsProyectoByNombre(proyectosDTO.getProyecto().getNombre());
 
-        if(idProyectoComprobacionExiste == null)
-        {
+        if(idProyectoComprobacionExiste == null){
             proyectoRepository.saveAndFlush(proyecto);
             idProyecto = proyectoRepository.findIdsProyectoByNombre(proyectosDTO.getProyecto().getNombre());
             idP = idProyecto;
         }
-        else
-        {
+        else{
             idProyecto = idProyectoComprobacionExiste;
         }
 
         return idProyecto;
+    }
+
+    public boolean comprobarSumaOferta(Integer idProyectoPadre, Integer idProyecto, BigDecimal valorOferta){
+
+        boolean sumaValida = false;
+        if(valorOferta == null){
+            valorOferta = BigDecimal.valueOf(0);
+        }
+        if(idProyectoPadre!=0){
+
+            List<PrProyectos> proyectosHijo = proyectoRepository.getProyectosHijosCompletos(idProyectoPadre);
+            List<Integer> idsHijos = new ArrayList<>();
+            for(PrProyectos hijo : proyectosHijo){
+                if(!Objects.equals(hijo.getIdProyecto(), idProyecto)){
+                    idsHijos.add(hijo.getIdProyecto());
+                }
+            }
+
+            BigDecimal valorOfertaPadre = BigDecimal.valueOf(0);
+            if(rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyectoPadre)==null){
+                valorOfertaPadre = BigDecimal.valueOf(0);
+            }else{
+                valorOfertaPadre = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyectoPadre).getValorOferta();
+            }
+
+            if(valorOferta.compareTo(valorOfertaPadre)<=0){
+                BigDecimal sumaValoresOferta = BigDecimal.ZERO;
+                sumaValoresOferta = sumaValoresOferta.add(valorOferta);
+
+                for(Integer idHijo: idsHijos){
+                    if(rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idHijo)!=null){
+                        sumaValoresOferta = sumaValoresOferta.add(rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idHijo).getValorOferta());
+                    }
+                }
+
+                if(sumaValoresOferta.compareTo(valorOfertaPadre)<=0){
+                    sumaValida = true;
+                }else{
+                    sumaValida = false;
+                }
+            }else{
+                sumaValida = false;
+            }
+        }
+
+        if(idProyectoPadre==0){
+            sumaValida=true;
+        }
+
+        return sumaValida;
+    }
+
+    public boolean comprobarFechaImputaciones21(Date fechaInicio, Date fechaFin, Integer idProyectoPadre){
+
+        boolean fechaValida = false;
+        List<IaImputacionesProyectos> imputacionesPadre = imputacionesProyectosRepository.
+                getImputacionesActividadDesarolloProducto(idProyectoPadre);
+
+        if(!imputacionesPadre.isEmpty()){
+            fechaInicio = Date.valueOf(fechaInicio.toLocalDate());
+            fechaFin = Date.valueOf(fechaFin.toLocalDate());
+            Date primeraImputacion = Date.valueOf("9999-12-31");
+            Date ultimaImputacion = Date.valueOf("0001-01-01");
+
+            List<IaImputacionesHoras> horasPadre = new ArrayList<>();
+
+            for(IaImputacionesProyectos imputacion: imputacionesPadre){
+                horasPadre = imputacionesHorasRepository.findByImputacionProyectoId(imputacion.getIdImputacionProyecto());
+
+                for(IaImputacionesHoras imp: horasPadre){
+                    if(imp.getFechaImputacion().before(primeraImputacion)){
+                        primeraImputacion = imp.getFechaImputacion();
+                    }
+
+                    if(imp.getFechaImputacion().after(ultimaImputacion)){
+                        ultimaImputacion = imp.getFechaImputacion();
+                    }
+                }
+            }
+
+            if((primeraImputacion.after(fechaInicio) || primeraImputacion.equals(fechaInicio)) &&
+                    (ultimaImputacion.before(fechaFin) || ultimaImputacion.equals(fechaFin))){
+
+                fechaValida=true;
+            }
+        }else{
+            fechaValida= true;
+        }
+
+        return fechaValida;
     }
 
     /**
@@ -346,9 +442,13 @@ public class ProyectoServiceImpl implements ProyectoService {
             equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
         }
         PrProyectos parentProject = proyectoRepository.getProyectoById(proyecto.getIdProyectoPadre());
-        if (parentProject.getIdProyecto() != 0 && proyectoRepository.checkIdPadre(parentProject.getIdProyecto())){
+        /*if (parentProject.getIdProyecto() != 0 && proyectoRepository.checkIdPadre(parentProject.getIdProyecto())){
             log.error("El padre del proyecto ya tiene un hijo");
             throw new IntranetException("El padre del proyecto ya tiene un hijo, se debe asignar a éste o al proyecto 0");
+        }*/
+
+        if(proyecto.getIdProyectoPadre() == 0){
+            migrarImputaciones=false;
         }
         PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
@@ -356,17 +456,12 @@ public class ProyectoServiceImpl implements ProyectoService {
         if(parentProject.getIdProyecto() == 0){
             proyectoCreado.setIdProyectoPadre(0);
         }
-        else if (parentProject.getIdProyectoPadre() == 0) {
+        /*else if (parentProject.getIdProyectoPadre() == 0) {
             proyectoCreado.setIdProyectoPadre(parentProject.getIdProyecto());
 
-        }else if(parentProject.getIdProyecto() != 0){
-            if(!migrarImputaciones){
-                proyectoCreado.setIdProyectoPadre(0);
-            }else{
-                migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
-                proyectoCreado.setIdProyectoPadre(parentProject.getIdProyecto());
-            }
-        } else if (proyectoCreado.getIdProyectoPadre() != null) {
+        }*/
+
+        if (proyectoCreado.getIdProyectoPadre()!=0 && proyectoCreado.getIdProyectoPadre()!=null && migrarImputaciones) {
             migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
             proyectoCreado.setIdProyectoPadre(proyecto.getIdProyectoPadre());
         }
@@ -404,7 +499,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     private void migrateProjectImputations(Integer idProyectoPadre, Integer idProyectoNuevo, Integer currentUserId) {
-        List<IaImputacionesProyectos> imputacionesPadre = imputacionesProyectosRepository.findAllByProyectoId(idProyectoPadre);
+        List<IaImputacionesProyectos> imputacionesPadre = imputacionesProyectosRepository.
+                getImputacionesActividadDesarolloProducto(idProyectoPadre);
         for (IaImputacionesProyectos imputacionPadre : imputacionesPadre) {
             IaImputacionesProyectos nuevaImputacionProyecto = createNewImputationProject(imputacionPadre, idProyectoNuevo, currentUserId);
             imputacionesProyectosRepository.save(nuevaImputacionProyecto);
@@ -685,8 +781,13 @@ public class ProyectoServiceImpl implements ProyectoService {
             {
                 for(int j=0; j<idCiaEmpleados.size(); j++)
                 {
-                    if(empleadosNuevos.get(i).getIdCiaEmpleado() == idCiaEmpleados.get(j))
+                    if(empleadosNuevos.get(i).getIdCiaEmpleado() == idCiaEmpleados.get(j)){
+                        if(empleadosNuevos.get(i).getDedicacion()==null){
+                            empleadosNuevos.get(i).setDedicacion(10);
+                            empleadosNuevos.get(i).setEstado(1);
+                        }
                         emple.add(empleadosNuevos.get(i));
+                    }
                 }
             }
 
@@ -773,6 +874,30 @@ public class ProyectoServiceImpl implements ProyectoService {
                     emailService.avisoSegundoRC(userLoggedIn, rcOptional.get(), proyecto);
                 }
             }
+
+            //INICIO MIGRACIÓN DE HORAS EN EDICIÓN
+
+            PrProyectos proyectoCreado = proyectoRepository.getProyectoById(idProyecto);
+            Integer currentUserId = SecurityUtils.getCurrentUserUidCia();
+            boolean pasarActivdad = false;
+            List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
+
+            if(!ias.isEmpty()){
+                if (proyectoCreado.getIdProyectoPadre()!=0 && proyectoCreado.getIdProyectoPadre()!=null) {
+                    migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
+                    proyectoCreado.setIdProyectoPadre(proyecto.getIdProyectoPadre());
+                    pasarActivdad = true;
+                }
+
+                if (pasarActivdad) {
+                    for (IaImputacionesProyectos ia : ias) {
+                        imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
+                        imputacionesProyectosRepository.delete(ia);
+                    }
+                }
+            }
+
+            //FIN MIGRACIÓN DE HORAS EN EDICIÓN
 
             return proyectosDTO;
         }
