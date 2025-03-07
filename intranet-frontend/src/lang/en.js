@@ -530,6 +530,11 @@ const messages = {
   lMediumRent: 'Current - Final Yield < % Initial Yield Offer - % Initial Yield Offer*10% ',
   lLowRent: 'Current - Final Yield <= %Initial Yield Offer - %Initial Yield Offer*20% ',
 
+  // ====== PROJECTS ===
+  lIasAvisoMigracion: "The parent project has associated Project Development IAs. Total hours allocated: {totalHoras}. The hours will be migrated to the new project.",
+  lIAsAvisoFechasNoValidas: "Parent project has account assignments to be migrated that are incompatible with the selected start or end date.",
+  lIAsAvisoSumaOfertaNoValida:"The sum of the amount of the bid value of the child projects is greater than that of the parent project.",
+
   // ====== TITLES ======
   tAccessCPDOnlyMadrid: 'Access to the DPC is only available for the Madrid office',
   tAccessAlmacenOnlyMadrid: 'Access to the warehouse is only available for the Madrid office',
