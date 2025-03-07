@@ -35,7 +35,17 @@
                 <artifactId>httpclient</artifactId>
                 <version>4.5.14</version>
             </dependency>
+
+        <!-- spring-cloud-azure-dependencies = facilita la integración entre Spring Boot y los servicios de Azure -->
+            <dependency>
+                <groupId>com.azure.spring</groupId>
+                <artifactId>spring-cloud-azure-dependencies</artifactId>
+                <version>5.16.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
         </dependencies>
+
     </dependencyManagement>
 
     <dependencies>
@@ -252,6 +262,19 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- azure-identity = obtener tokens de acceso OAuth 2.0 para autenticar tu aplicación con servicios de Azure -->
+        <dependency>
+            <groupId>com.azure</groupId>
+            <artifactId>azure-identity</artifactId>
+            <version>1.13.2</version>
+        </dependency>
+        <!-- microsoft-graph = Permite interactuar con los servicios de Microsoft 365 -->
+        <dependency>
+            <groupId>com.microsoft.graph</groupId>
+            <artifactId>microsoft-graph</artifactId>
+            <version>5.16.0</version>
+        </dependency>
+
     </dependencies>
 
     <build>

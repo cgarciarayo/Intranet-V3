@@ -26,8 +26,8 @@ public class EmailSenderWrapper {
         String localHostName = (WebConfigCache.getSingletonConfig().getConfig(WebadmConfig.MAIL_LOCALHOST.value));
          */
 
-        String localHostName = "smtp.gmail.com";
-        String personal = "intanet";
+        String localHostName = "futurespace-es.mail.protection.outlook.com";
+        String personal = "intranet";
         String from = "Intranet@futurespace.com";
 
         /*from es el alias de "from", es decir, el nombre que aparece de la persona que te
