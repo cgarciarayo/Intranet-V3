@@ -461,19 +461,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         }*/
 
-        if (proyectoCreado.getIdProyectoPadre()!=0 && proyectoCreado.getIdProyectoPadre()!=null && migrarImputaciones) {
-            migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
-            proyectoCreado.setIdProyectoPadre(proyecto.getIdProyectoPadre());
-        }
-
-        if (pasarActivdad) {
-            List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
-            for (IaImputacionesProyectos ia : ias) {
-                imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
-                imputacionesProyectosRepository.delete(ia);
-            }
-        }
-
         for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()) {
             if(empleadoEquipoDTOS.getEstado()==3){
                 empleadoEquipoDTOS.setEstado(1);
@@ -492,6 +479,19 @@ public class ProyectoServiceImpl implements ProyectoService {
         for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()) {
             equiposTrabajoRepository.updateEstado(PlActivo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
             equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
+        }
+
+        if (proyectoCreado.getIdProyectoPadre()!=0 && proyectoCreado.getIdProyectoPadre()!=null && migrarImputaciones) {
+            migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
+            proyectoCreado.setIdProyectoPadre(proyecto.getIdProyectoPadre());
+        }
+
+        if (pasarActivdad) {
+            List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
+            for (IaImputacionesProyectos ia : ias) {
+                imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
+                imputacionesProyectosRepository.delete(ia);
+            }
         }
 
         return proyectosDTO;
