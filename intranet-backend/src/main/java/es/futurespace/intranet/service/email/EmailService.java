@@ -1,5 +1,8 @@
 package es.futurespace.intranet.service.email;
 
+import com.microsoft.graph.models.*;
+import com.microsoft.graph.requests.GraphServiceClient;
+import com.microsoft.graph.requests.UserRequestBuilder;
 import es.futurespace.intranet.dto.mantenimiento.DomicilioEmpleadoEmailDTO;
 import es.futurespace.intranet.email.templates.MailBean;
 import es.futurespace.intranet.email.templates.MailTemplateLoader;
@@ -18,6 +21,7 @@ import es.futurespace.intranet.utils.constants.CorreoConstants;
 import es.futurespace.intranet.utils.enums.RouterEnum;
 import es.futurespace.intranet.utils.mail.MailSender;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -25,6 +29,8 @@ import jakarta.mail.MessagingException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.List;
+
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
 
@@ -32,15 +38,17 @@ import static java.time.temporal.ChronoUnit.DAYS;
 @Log4j2
 public class EmailService {
 
-    private final MailSender mailSender;
+//    private final MailSender mailSender;
     private final Environment env;
     private final ValidadoresRepository validadoresRepository;
     private static final String url = "notification.url";
+    @Autowired
+    private final GraphServiceClient<?> graphClient;
 
-    public EmailService(@Qualifier("smtpMailSender") MailSender mailSender, Environment env, ValidadoresRepository validadoresRepository) {
-        this.mailSender = mailSender;
+    public EmailService(Environment env, ValidadoresRepository validadoresRepository, GraphServiceClient<?> graphClient) {
         this.env = env;
         this.validadoresRepository = validadoresRepository;
+        this.graphClient = graphClient;
     }
 
     /**
@@ -1166,10 +1174,116 @@ public class EmailService {
         enviarCorreo(to, cc, null, trId, new TagJustificanteAlta(empleadoSolicitud, periodo));
     }
 
-    private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagBuilder);
-        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, cc, bcc, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+
+    /**
+     * Método encargado de crear el mensaje del correo electrónico con los datos pasados por parámetro
+     * @param to Email o lista de destinatarios principales
+     * @param cc Email o lista de destinatarios en copia
+     * @param bcc Emails o lista de  destinatarios que recibirán el correo, pero los demás destinatarios (To y CC) no
+     *            podrán ver sus direcciones
+     * @param mailBean objeto que contiene el cuerpo y el título del mensaje
+     * @return Devuelve un objeto Message con el título, el cuerpo y los diferentes destiantarios del mensaje
+     * @throws MessagingException Se lanza cuando hay un error en durante el flujo al crear el mensaje que contendrá el
+     *                            correo
+     */
+    private static Message createMessage(List<String> to, List<String> cc, List<String> bcc, MailBean mailBean) throws MessagingException {
+
+        log.info(LogConstants.LOG_MAIL_CREATE_MESSAGE, EmailService.class.getSimpleName());
+
+        try {
+            Message message = new Message();
+            message.subject = mailBean.getSubject();
+            message.body = new ItemBody();
+            message.body.contentType = BodyType.HTML;
+            message.body.content = mailBean.getBody();
+
+            // Configurar destinatarios (To)
+            List<Recipient> recipients = new ArrayList<>();
+            for (String recipient : to) {
+                recipients.add(createRecipient(recipient));
+            }
+            message.toRecipients = recipients;
+            log.info(LogConstants.LOG_MAIL_TO, EmailService.class.getSimpleName(), to.size());
+
+            // Configurar CC
+            if (cc != null && !cc.isEmpty()) {
+                List<Recipient> ccRecipients = new ArrayList<>();
+                for (String recipient : cc) {
+                    ccRecipients.add(createRecipient(recipient));
+                }
+                message.ccRecipients = ccRecipients;
+                log.info(LogConstants.LOG_MAIL_CC, EmailService.class.getSimpleName(), to.size());
+            }
+
+            // Configurar BCC
+            if (bcc != null && !bcc.isEmpty()) {
+                List<Recipient> bccRecipients = new ArrayList<>();
+                for (String recipient : bcc) {
+                    bccRecipients.add(createRecipient(recipient));
+                }
+                message.bccRecipients = bccRecipients;
+                log.info(LogConstants.LOG_MAIL_BCC, EmailService.class.getSimpleName(), to.size());
+            }
+
+            log.info(LogConstants.LOG_MAIL_INFO_CREATE, EmailService.class.getSimpleName());
+
+            return message;
+
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_MAIL_CREATE_MESSAGE_ERROR, EmailService.class.getSimpleName(), e);
+            throw new MessagingException(LogConstants.LOG_ERROR_RESPONSE, e);
+        }
     }
+
+    /**
+     * Método que crea un objeto Recipient que contendrá las direcciones de correos de los distintos destinatarios
+     * de email o notificación.
+     * @param email Dirección de correo electrónico
+     * @return Devuelve un objeto Recipient con los emails de los destinatarios
+     */
+    private static Recipient createRecipient(String email) {
+        EmailAddress emailAddress = new EmailAddress();
+        emailAddress.address = email;
+        Recipient recipient = new Recipient();
+        recipient.emailAddress = emailAddress;
+        return recipient;
+    }
+
+    /**
+     *
+     * @param to Email o lista de destinatarios principales
+     * @param cc Email o lista de destinatarios en copia
+     * @param bcc Emails o lista de  destinatarios que recibirán el correo, pero los demás destinatarios (To y CC) no
+     *            podrán ver sus direcciones
+     * @param trId Nombre del email hasta la arroba
+     * @param tagBuilder Contenido de las etiquetas necesarias para rellenar el cuerpo del mensaje
+     * @throws MessagingException Se lanza cuando hay un error en durante el flujo al enviar un correo
+     */
+    private void enviarCorreo(List<String> to, List<String> cc, List<String> bcc, String trId, MailTagBuilder tagBuilder) throws MessagingException {
+        try {
+            // Generar el cuerpo del correo
+            MailBean mailBean = MailTemplateLoader.generateBody(trId, tagBuilder);
+            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
+
+            // Construir el mensaje de correo electrónico con Microsoft Graph
+            Message message = createMessage(to, cc, bcc, mailBean);
+
+            // Enviar el correo utilizando Microsoft Graph
+            graphClient
+                    .users(Objects.requireNonNull(env.getProperty("azure.mail.from-address")))  // Enviar el correo en nombre de "intranet.test@futurespace.es"
+                    .sendMail(UserSendMailParameterSet
+                            .newBuilder()
+                            .withMessage(message)
+                            .build())
+                    .buildRequest()
+                    .post();
+
+            log.debug(LogConstants.LOG_MAIL_SENT, trId);
+
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_MAIL_SEND_ERROR, EmailService.class.getSimpleName(), e.getClass(), e.getMessage());
+            throw new MessagingException(LogConstants.LOG_ERROR_RESPONSE, e);
+        }
+    }
+
 }

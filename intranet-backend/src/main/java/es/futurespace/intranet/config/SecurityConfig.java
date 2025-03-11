@@ -40,7 +40,7 @@ public class SecurityConfig {
     private static final String LOGIN_URL = "/authentication";
     private static final String API_PATH = "/api";
     private static final String INTRANET_PATH = "/intranet";
-    private static final Logger log = LogManager.getLogger(SecurityConfig.class);
+    static final Logger log = LogManager.getLogger(SecurityConfig.class);
 
     /**
      * La instancia del servicio de detalles del usuario
