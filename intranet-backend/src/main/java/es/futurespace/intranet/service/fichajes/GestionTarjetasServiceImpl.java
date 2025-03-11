@@ -98,7 +98,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throws IntranetException, ParseException {
 
         String uri;
-        String params = "{ \"ts\" : " + 2032655356L + "}";
+        String params = "{ \"ts\" : " + 2032655356L + " }";
 
         try {
             log.info("params: {}", params);
