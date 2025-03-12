@@ -1055,10 +1055,10 @@ export default {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado,userLogged)
-        .then((resultIA) => {
-
-          if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
-            
+       
+      .then((resultIA) => {
+          
+        if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
             Promise.all([
                   this.getIAsVacacionesPendientes(),
                   this.getIAsFestivosPendientes(this.fechas[0], this.fechas[6])])
@@ -1146,12 +1146,11 @@ export default {
     getIAsVacacionesPendientes() {
       return new Promise((resolve) => {
         let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-
+        
         imputacionesActividadService.getIAVacacionesPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado,userLogged)
           .then((resultIA) => {
-
             const contadorVacaciones = resultIA.data.length;
-
+            
             if (resultIA.data.length != 0) {
               resultIA.data.forEach((ia) => {
                 let proyecto = {...ia.imputacionesProyectos[0].proyecto}
@@ -1181,23 +1180,23 @@ export default {
                   proyecto.dias[0].S.deshabilitado = true;
                   proyecto.dias[0].D.deshabilitado = true;
                   proyecto.desplegableDeshabilitado = 1;
-    
-                    this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
+                  
+                  this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
   
                     this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
-  
-                  if (this.rows.length >= 2) {
-                    this.deleteEnabled = true
-  
+                    
+                    if (this.rows.length >= 2) {
+                      this.deleteEnabled = true
+                      
+                    }
+                    this.$forceUpdate()
+                    resolve(true); //Se encontraron datos
                   }
-                  this.$forceUpdate()
-                  resolve(true); //Se encontraron datos
-                }
-                else //Caso de ----> Días Sueltos de Vacaciones.
+                  else //Caso de ----> Días Sueltos de Vacaciones.
                 {
 
                   this.c++;
-
+                  
                   proyecto.activities = this.proyecto0.activities
   
                   proyecto = this.addDefaultDayTime(proyecto, true, false)
@@ -1370,9 +1369,9 @@ export default {
                   /**Modificacion: añado esta comprobación y llamo al método getIasPendientes para que los datos correspondientes a la ia a editar aparezcan. */
                       } else if(this.estadoIA === ESTADO_PENDIENTE||this.estadoIA === ESTADO_COMPLETADA ||this.estadoIA === ESTADO_VALIDADA ||this.estadoIA === ESTADO_MODIFICADA){
                   this.getIAsPendientes();
-                  if( fechaFormato < this.fechas[6]){
-                    this.getIAsVacacionesPendientes() //Se aplica si es la semana actual. Evita duplicados en semanas anteriores.
-                  }
+                  // if( fechaFormato < this.fechas[6]){
+                  //   this.getIAsVacacionesPendientes() //Se aplica si es la semana actual. Evita duplicados en semanas anteriores.
+                  // }
                 }
               })
           })

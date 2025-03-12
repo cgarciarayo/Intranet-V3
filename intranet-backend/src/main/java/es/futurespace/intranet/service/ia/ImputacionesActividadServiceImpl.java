@@ -636,7 +636,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 List<Float> imputacionesSemanaACero = new ArrayList<>(Collections.nCopies(7,0.0f));
                 List<Float> getHorasReverse = iaImputacionesProyectosDTO.getHoras();
                 Collections.reverse(getHorasReverse);
-                List<String> iaHoras = imputacionesHorasRepository.obtenerFechasIaImputacionesHoras(fechaInicio, fechaFin, iaImputacionesProyectosDTO.getActividad().getIdTipoActividad(), idCiaEmpleado, imputacionProyecto.getIdProyecto());
+                List<String> iaHoras = imputacionesHorasRepository.obtenerFechasIaImputacionesHorasByIdImputacionProyecto
+                            (fechaInicio, fechaFin, iaImputacionesProyectosDTO.getActividad().getIdTipoActividad(),
+                                                            idCiaEmpleado, imputacionProyecto.getIdImputacionProyecto());
 
                 //Creación de lista con horas únicas para vacaciones de días sueltos.
                 ArrayList<String> iaHorasUnicas = iaHoras.stream().distinct().collect(Collectors.toCollection(ArrayList::new));
