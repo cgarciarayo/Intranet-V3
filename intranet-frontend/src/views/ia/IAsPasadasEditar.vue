@@ -452,16 +452,18 @@ export default {
     },
     deleteRows(rowsDelete) {
       this.rowsToDelete = rowsDelete
-      /**Modificacion: se añade una comprobación para deshabilitar el botón borrar si una de las filas seleccionadas pertenece a vacaciones */
+      /**Modificacion: se añade una comprobación para deshabilitar el botón borrar si una de las filas seleccionadas pertenece a vacaciones
+       * y la fila no está deshabilitada. */
       const selectedRows = this.rowsToDelete.map(index => this.rows[index]);
-      const hasSpecificType = selectedRows.some(row => row && row.actividad?.idTipoActividad === 1);
+      const hasSpecificType = selectedRows.some(row => row && row.actividad?.idTipoActividad === 1 && row.desplegableDeshabilitado);
       this.disableDeleteButton = hasSpecificType;
     },
     deleteRowsRechazada(rowsDelete) {
       this.rowsToDeleteRechazada = rowsDelete
-      /**Modificacion: se añade una comprobación para deshabilitar el botón borrar si una de las filas seleccionadas pertenece a vacaciones */
+      /**Modificacion: se añade una comprobación para deshabilitar el botón borrar si una de las filas seleccionadas pertenece a vacaciones
+       * y la fila no está deshabilitada. */      
       const selectedRows = this.rowsToDelete.map(index => this.rows[index]);
-      const hasSpecificType = selectedRows.some(row => row && row.actividad?.idTipoActividad === 1);
+      const hasSpecificType = selectedRows.some(row => row && row.actividad?.idTipoActividad === 1 && row.desplegableDeshabilitado);
       this.disableDeleteButton = hasSpecificType;
     },
     activitiesDisabled(item) {
