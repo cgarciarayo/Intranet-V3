@@ -864,6 +864,8 @@ export default {
             false,
             false
           );
+        }).finally(() => {
+          this.$forceUpdate();
         });
     },
     getProjectInfo() {
@@ -1137,38 +1139,7 @@ export default {
           this.progressValue = 100;
         }
 
-        this.desactivarSpinner();
-        this.updateTotals();
-        this.forceRerender(); //Se refresca la tabla.
-    },
-  },
-  mounted() {
-    //this.loading = true;
-    this.activarSpinner();
-    this.getProjectInfo();
-    this.getLoggedInRoles();
-    const user = JSON.parse(this.$store.getters.user);
-    this.userLoggedInRoles = user.roles;
-    this.getUserRoles();
-    this.message = this.$t("lPlanningProgress");
-    this.progressValue = 10;
-
-    if(this.idDelProyecto == 0)
-    {
-      this.transparentSave();
-    }
-
-    tipoRentabilidadService
-      .getAllTiposRentabilidadProyectoPlanning(this.proyecto.proyecto.idProyecto)
-      .then((response) => {
-        this.tiposRentabilidad = response.data;
-
-        this.progressValue = 60;
-
-        this.obtenerEjecucionesPlanning();
-      });
-
-    tipoRentabilidadService
+      tipoRentabilidadService
       .getAllTiposRentabilidadProyectoPlanning(this.proyecto.proyecto.idProyecto)
       .then((response) => {
         this.puestos = response.data;
@@ -1203,6 +1174,38 @@ export default {
                 false
               );*/
             }});
+
+        this.desactivarSpinner();
+        this.updateTotals();
+        this.forceRerender(); //Se refresca la tabla.
+    },
+  },
+  mounted() {
+    //this.loading = true;
+    this.activarSpinner();
+    this.getProjectInfo();
+    this.getLoggedInRoles();
+    const user = JSON.parse(this.$store.getters.user);
+    this.userLoggedInRoles = user.roles;
+    this.getUserRoles();
+    this.message = this.$t("lPlanningProgress");
+    this.progressValue = 10;
+
+    if(this.idDelProyecto == 0)
+    {
+      this.transparentSave();
+    }
+
+    tipoRentabilidadService
+      .getAllTiposRentabilidadProyectoPlanning(this.proyecto.proyecto.idProyecto)
+      .then((response) => {
+        this.tiposRentabilidad = response.data;
+
+        this.progressValue = 60;
+
+        this.obtenerEjecucionesPlanning();
+      });
+      this.$forceUpdate();
   },
 };
 </script>
