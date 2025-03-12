@@ -228,8 +228,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             cipher.init(Cipher.ENCRYPT_MODE, aeskey);
             //obtiene el texto cifrado lo devuelve en byte
             byte[] encrypted = cipher.doFinal(text.getBytes());
+            String encrytedText = Base64.encodeBase64String(encrypted);
+            log.info("encrytedText: {}", encrytedText);
             //devolvemos el byte realizando el encode a string para que se pueda tratar en el otro lado de la comunicación.
-            return Base64.encodeBase64String(encrypted);
+            return encrytedText;
         } catch (Exception e) {
             log.error(e.getMessage());
             return StringUtils.EMPTY;
