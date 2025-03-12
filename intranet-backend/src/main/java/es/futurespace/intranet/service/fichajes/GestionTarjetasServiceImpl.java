@@ -231,7 +231,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             String encrytedText = Base64.encodeBase64String(encrypted);
             log.info("encrytedText: {}", encrytedText);
             //devolvemos el byte realizando el encode a string para que se pueda tratar en el otro lado de la comunicación.
-            return encrytedText;
+            return encrytedText.replace("+","%");
         } catch (Exception e) {
             log.error(e.getMessage());
             return StringUtils.EMPTY;
