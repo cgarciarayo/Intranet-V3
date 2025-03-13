@@ -16,6 +16,7 @@ import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.CorreoConstants;
 import es.futurespace.intranet.utils.enums.RouterEnum;
@@ -23,6 +24,7 @@ import es.futurespace.intranet.utils.mail.MailSender;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import jakarta.mail.MessagingException;
@@ -42,6 +44,9 @@ public class EmailService {
     private final Environment env;
     private final ValidadoresRepository validadoresRepository;
     private static final String url = "notification.url";
+
+    @Value("${spring.profiles.active}")
+    private static String activeProfile;
     @Autowired
     private final GraphServiceClient<?> graphClient;
 
@@ -1192,7 +1197,11 @@ public class EmailService {
 
         try {
             Message message = new Message();
-            message.subject = mailBean.getSubject();
+
+            // Aplicar prefijo al asunto del correo según el perfil activo
+            String subjectWithPrefix = getSubjectPrefix(mailBean.getSubject());
+            message.subject = subjectWithPrefix;
+//            message.subject = mailBean.getSubject();
             message.body = new ItemBody();
             message.body.contentType = BodyType.HTML;
             message.body.content = mailBean.getBody();
@@ -1233,6 +1242,28 @@ public class EmailService {
             log.error(LogConstants.LOG_MAIL_CREATE_MESSAGE_ERROR, EmailService.class.getSimpleName(), e);
             throw new MessagingException(LogConstants.LOG_ERROR_RESPONSE, e);
         }
+    }
+
+    /**
+     * Agrega un prefijo al asunto del correo según el perfil activo, es decir, desde que entorno se está enviando
+     * el correo electrónico (Dev, Pre o Pro).
+     * @param subject El título del mensaje
+     * @return Devuelve el título del mensaje con el prefijo
+     */
+    private static String getSubjectPrefix(String subject) {
+        String subjectPrefix = "";
+
+        if (Constants.SPRING_PROFILE_PREPRODUCTION.equals(activeProfile)) {
+            subjectPrefix = CorreoConstants.SPRING_PROFILE_PREPRODUCTIONMAIL + " " + subject;
+        } else if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile)) {
+            subjectPrefix = CorreoConstants.SPRING_PROFILE_DES + " " + subject;
+        } else if (Constants.SPRING_PROFILE_PRODUCTION.equals(activeProfile)) {
+            subjectPrefix = subject;
+        }else {
+            subjectPrefix = "INTRANET LOCAL - " + subject;
+        }
+
+        return subjectPrefix;
     }
 
     /**
