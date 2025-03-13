@@ -216,7 +216,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private String encryptSign(String text) {
         try {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
+
             text += ":" + new Date().getTime();
+            log.info("text: {}",text);
+            log.info("text en bytes: {}", text.getBytes());
             log.info("ACCESS_KEY: {}", TarjetasConstants.ACCESS_KEY.getBytes());
             log.info("CIFRADO_BYTES: {}", Constants.CIFRADO_BYTES);
             //generamos el secrretKey a partir de la clave para poder trabajar con ella
