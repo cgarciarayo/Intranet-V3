@@ -38,6 +38,7 @@ public enum ErroresEnum {
     FILE_JUST_EXISTS("1018","Ya existe un fichero con este nombre"),
     FILE_WRITE_ERROR("1019", "Error al guardar el fichero"),
     FILE_IS_EMPTY("1020", "El archivo recibido está vacío o es nulo"),
+    NOT_FOUND_CREDENTIALS("1030", "Configuración inválida: Verifica clientId, clientSecret y tenantId"),
 
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)

@@ -1,10 +1,11 @@
 package es.futurespace.intranet.email.templates;
 
 
+import com.microsoft.graph.models.Message;
 import lombok.Getter;
 
 @Getter
-public class MailBean {
+public class MailBean extends Message {
 
     private final String body;
     private final String subject;

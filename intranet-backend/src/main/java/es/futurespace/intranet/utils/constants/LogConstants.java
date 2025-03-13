@@ -31,8 +31,21 @@ public class LogConstants {
 
     public static final String GET_WEEKLY_IA_ON_DATE_RANGE = " get weekly ia on date range: {}/{}. With Status:{} ";
 
-    // EmailService
+    public static final String NOT_FOUND_CREDENTIALS = "[{}] Error al crear el ClientSecretCredential: [{},{}]";
+    public static final String LOG_CREDENTIALS = "[{}] Iniciando la creación del objeto: {}";
+    public static final String LOG_INFO_CREDENTIALS = "[{}] Recuperando los parámetros de configuración para obtener las credenciales";
+    public static final String LOG_CREDENTIALS_CREATE = "[{}] El objeto ClientSecretCredential se ha creado con éxito";
+    public static final String LOG_CREDENTIALS_ERROR = "Error al crear el cliente de Microsoft Graph. Verifique que las " +
+                                 "propiedades 'clientId', 'clientSecret' y 'tenantId' estén correctamente configuradas";
+    public static final String LOG_GRAPH_CLIENT = "[{}] Iniciando la creación del objeto: {}";
+    public static final String LOG_CREATE_GRAPH_CLIENT = "[{}] El objeto {} se ha creado con éxito";
+    public static final String LOG_INFO_MIRCROSOFT_GRAPH = "[{}] {} - Creando el parámetro necesario para acceder a las " +
+                                                                        "funcionalidades de Microsoft Graph";
+    public static final String LOG_CREATE_GRAPH_CLIENT_ERROR = "Error al crear el cliente de Microsoft Graph. " +
+            "Verifique las credenciales, los permisos asignados, la conectividad con el servicio o " +
+            "si el scope 'https://graph.microsoft.com/.default' es correcto.";
 
+    // EmailService
     public static final String LOG_MAIL_VACATION_REQUEST = "[{}] Preparing to send vacation request email [{}]";
     public static final String LOG_MAIL_VACATION_CANCELED = "[{}] Preparing to send email to cancel vacation [{}]";
     public static final String LOG_MAIL_VACATION_VALIDATED = "[{}] Preparing to send validated vacation email [{}]";
@@ -54,6 +67,13 @@ public class LogConstants {
 
     public static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     public static final String LOG_MAIL_SENT = "[{}] Mail sent";
+    public static final String LOG_MAIL_CREATE_MESSAGE = "[{}] Iniciando la creación del mensaje de correo electrónico";
+    public static final String LOG_MAIL_INFO_CREATE = "[{}] Mensaje de correo creado con éxito";
+    public static final String LOG_MAIL_TO = "[{}] Destinatarios TO configurados: {}";
+    public static final String LOG_MAIL_CC = "[{}] Destinatarios CC configurados: {}";
+    public static final String LOG_MAIL_BCC = "[{}] Destinatarios BCC configurados: {}";
+    public static final String LOG_MAIL_SEND_ERROR = "[{}] {} -  Error al enviar el correo: {}";
+    public static final String LOG_MAIL_CREATE_MESSAGE_ERROR = "[{}] Error al construir el mensaje de correo";
 
     //ComunicacionService
 
