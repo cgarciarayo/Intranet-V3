@@ -17,7 +17,6 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
 import es.futurespace.intranet.utils.tarjetas.TarjetasUtil;
-import org.springframework.http.*;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
@@ -42,7 +41,6 @@ import jakarta.mail.MessagingException;
 import java.math.BigInteger;
 import java.security.Key;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -95,7 +93,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @throws IntranetException excepción que salta si hay un fallo en la conexión con la raspberry
      * @throws ParseException    excepción que salta si hay un fallo al parsear los datos en JSON a objetos
      */
-/*
+
     public List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia, String userLogged)
             throws IntranetException, ParseException {
 
@@ -138,71 +136,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
 
     }
-*/
 
-    public List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia, String userLogged)
-            throws IntranetException, ParseException {
-
-        String uri = "";
-        Long date=2032655356L;
-        String params = "{ \"ts\" : "+date+" }";
-        String paramsMD5=getMd5(params);
-
-        try {
-            log.info("params: {}", params);
-            log.info("paramsMD5: {}", paramsMD5);
-            String intracrypt = encryptSign(paramsMD5);
-            String depc = decryptSign(intracrypt);
-            log.info("intracrypt: {}", intracrypt);
-
-            List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
-
-            uri = env.getProperty(TarjetasConstants.ACCESS_CONTROL + procedencia) + "/obtenerTarjetas";
-            log.info("uri: {}", uri);
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            ResponseEntity<String> tarjetasResponse = restTemplate.exchange(uri+"?s="+ intracrypt +"&h="+ "",HttpMethod.POST,new HttpEntity<>(params),String.class);
-            log.info(LogConstants.LOG_INFO_STATUS_CODE, procedencia,
-                    tarjetasResponse.getStatusCode().value());
-
-            if (tarjetasResponse.getStatusCode().value() == 200) {
-                if (tarjetasResponse.getBody() != null) {
-                    listaTarjetas.addAll(this.parseJsonToAccessCard(tarjetasResponse.getBody()));
-                }
-            } else {
-                log.error(LogConstants.LOG_CONTROL_ACCESS,
-                        SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
-                throw new IntranetException(ACCESS_CONTROL_FAILED_REQUEST);
-            }
-            return listaTarjetas;
-
-        } catch (ResourceAccessException e) {
-            log.error(LogConstants.ERROR_LOG_RASPBERRY_CONNECTION, userLogged, procedencia, e.getMessage());
-            throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-
-    }
-
-    public String decryptSign(String textEncrypt) {
-        try {
-            //Algoritmo para el cifrado
-            Cipher cipher = Cipher.getInstance("AES");
-            //generamos el secrretKey a partir de la clave para poder trabajar con ella
-            Key aeskey = new SecretKeySpec(TarjetasConstants.ACCESS_KEY.getBytes(), "AES");
-            //descifra el texto
-            cipher.init(Cipher.DECRYPT_MODE, aeskey);
-            //guarda el texto descifrado como byte
-            byte[] bytes = cipher.doFinal(Base64.decodeBase64(textEncrypt));
-            //devuelve el texto descifrado como un string
-            return new String(bytes);
-        } catch (Exception ex) {
-            ex.printStackTrace(System.err);
-        }
-        return null;
-    }
     /**
      * Método que transforma los datos de las tarjetas de empleados externos en formato JSON a objetos y realiza la
      * petición a base de datos para traerse las tarjetas de empleados
@@ -247,7 +181,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         return listaTarjetasControlAcceso;
     }
 
-/**
+
     //Hacer cifrado MD5
     private String getMd5(String input) {
         try {
@@ -272,34 +206,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             return null;
         }
     }
-*/
-public  String getMd5(String input)
-{
-    try {
-
-        // Static getInstance method is called with hashing MD5
-        MessageDigest md = MessageDigest.getInstance("MD5");
-
-        // digest() method is called to calculate message digest
-        //  of an input digest() return array of byte
-        byte[] messageDigest = md.digest(input.getBytes());
-
-        // Convert byte array into signum representation
-        BigInteger no = new BigInteger(1, messageDigest);
-
-        // Convert message digest into hex value
-        String hashtext = no.toString(16);
-        while (hashtext.length() < 32) {
-            hashtext = "0" + hashtext;
-        }
-        return hashtext;
-    }
-
-    // For specifying wrong message digest algorithms
-    catch (NoSuchAlgorithmException e) {
-        throw new RuntimeException(e);
-    }
-}
 
     /**
      * Método que realiza el cifrado de texto para la firma y establecer la comunicación
@@ -307,7 +213,7 @@ public  String getMd5(String input)
      * @param text texto a encriptar
      * @return devuelve el string que le hemos pasado, encriptado
      */
-    /*private String encryptSign(String text) {
+    private String encryptSign(String text) {
         try {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
             text += ":" + new Date().getTime();
@@ -322,36 +228,14 @@ public  String getMd5(String input)
             cipher.init(Cipher.ENCRYPT_MODE, aeskey);
             //obtiene el texto cifrado lo devuelve en byte
             byte[] encrypted = cipher.doFinal(text.getBytes());
-            String encrytedText = Base64.encodeBase64String(encrypted);
-            log.info("encrytedText: {}", encrytedText);
             //devolvemos el byte realizando el encode a string para que se pueda tratar en el otro lado de la comunicación.
-            return encrytedText.replace("+","%");
+            return Base64.encodeBase64String(encrypted);
         } catch (Exception e) {
             log.error(e.getMessage());
             return StringUtils.EMPTY;
         }
     }
-*/
-    public String encryptSign(String text) {
-        try {
-            // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
-            text += ":" + new Date().getTime();
-            //generamos el secrretKey a partir de la clave para poder trabajar con ella
-            Key aeskey = new SecretKeySpec(TarjetasConstants.ACCESS_KEY.getBytes(), "AES");
-            //Se establece el algoritmo para el cifrado
-            Cipher cipher = Cipher.getInstance("AES");
-            //Se cifra el texto
-            cipher.init(Cipher.ENCRYPT_MODE, aeskey);
-            //obtiene el texto cifrado lo devuelve en byte
-            byte[] encrypted = cipher.doFinal(text.getBytes());
-            //devolvemos el byte realizando el encode a string para que se pueda tratar en el otro lado de la comunicación.
-            return Base64.encodeBase64String(encrypted);
-        } catch (Exception ex) {
-            ex.printStackTrace(System.err);
-        }
-        return null;
 
-    }
     /**
      * Método que obtiene todas las tarjetas activas de empleados y las convierte en una lista de objetos DTO.
      *
