@@ -859,6 +859,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             log.info(LogConstants.LOG_COMMUNICATION, usserLogged, response.getStatusCode().value());
             if (response.getStatusCode().value() == 200) {
                 log.info(LogConstants.LOG_OBTAINED, usserLogged);
+                log.info("Body de la response {}", response.getBody());
                 listaTarjetas.addAll(this.parseJsonToAccessSigns(response.getBody()));
 
             } else {
