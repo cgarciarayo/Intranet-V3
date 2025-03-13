@@ -101,16 +101,13 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String params = "{ \"ts\" : " + 2032655356L + " }";
 
         try {
-            log.info("params: {}", params);
+
             String paramsMD5 = getMd5(params);
-            log.info("paramsMD5: {}", paramsMD5);
             String intracrypt = encryptSign(paramsMD5);
-            log.info("intracrypt: {}", intracrypt);
 
             List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
 
             uri = env.getProperty(TarjetasConstants.ACCESS_CONTROL + procedencia) + "/obtenerTarjetas";
-            log.info("uri: {}", uri);
             ResponseEntity<String> tarjetasResponse = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
             log.info(LogConstants.LOG_INFO_STATUS_CODE, procedencia,
@@ -186,7 +183,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private String getMd5(String input) {
         try {
             // Static getInstance method is called with hashing MD5
-            log.info("CIFRADO_INSTANCE: {}", TarjetasConstants.CIFRADO_INSTANCE);
             MessageDigest md = MessageDigest.getInstance(TarjetasConstants.CIFRADO_INSTANCE);
 
             // digest() method is called to calculate message digest
@@ -218,16 +214,11 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
 
             text += ":" + new Date().getTime();
-            log.info("text: {}",text);
-            log.info("text en bytes: {}", text.getBytes());
-            log.info("ACCESS_KEY: {}", TarjetasConstants.ACCESS_KEY.getBytes());
-            log.info("CIFRADO_BYTES: {}", Constants.CIFRADO_BYTES);
             //generamos el secrretKey a partir de la clave para poder trabajar con ella
             Key aeskey = new SecretKeySpec(TarjetasConstants.ACCESS_KEY.getBytes(), Constants.CIFRADO_BYTES);
             //Se establece el algoritmo para el cifrado
             Cipher cipher = Cipher.getInstance(Constants.CIFRADO_BYTES);
             //Se cifra el texto
-            log.info("ENCRYPT_MODE: {}", Cipher.ENCRYPT_MODE);
             cipher.init(Cipher.ENCRYPT_MODE, aeskey);
             //obtiene el texto cifrado lo devuelve en byte
             byte[] encrypted = cipher.doFinal(text.getBytes());
