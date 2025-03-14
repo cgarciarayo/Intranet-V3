@@ -101,8 +101,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String params = "{ \"ts\" : " + 2032655356L + " }";
 
         try {
+
             String paramsMD5 = getMd5(params);
             String intracrypt = encryptSign(paramsMD5);
+
             List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
 
             uri = env.getProperty(TarjetasConstants.ACCESS_CONTROL + procedencia) + "/obtenerTarjetas";
@@ -210,6 +212,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private String encryptSign(String text) {
         try {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
+
             text += ":" + new Date().getTime();
             //generamos el secrretKey a partir de la clave para poder trabajar con ella
             Key aeskey = new SecretKeySpec(TarjetasConstants.ACCESS_KEY.getBytes(), Constants.CIFRADO_BYTES);
@@ -251,7 +254,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             dto.setAccesoCPD(tarjetasEmpleado.getAccesoCPD());
             dto.setAccesoAlmacen(tarjetasEmpleado.getAccesoAlmacen());
             dto.setProcedencia(tarjetasEmpleado.getProcedencia());
-            dto.setFechaAltaTarjeta(tarjetasEmpleado.getFechaAltaTarjeta().toString());
+            dto.setFechaAltaTarjeta(tarjetasEmpleado.getFechaAltaTarjeta() != null ? tarjetasEmpleado.getFechaAltaTarjeta().toString() : null);
             dto.setFechaBajaTarjeta(tarjetasEmpleado.getFechaBajaTarjeta() != null ? tarjetasEmpleado.getFechaBajaTarjeta().toString() : null);
 
             // Convertir el tipo de tarjeta de int a String
@@ -856,6 +859,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             log.info(LogConstants.LOG_COMMUNICATION, usserLogged, response.getStatusCode().value());
             if (response.getStatusCode().value() == 200) {
                 log.info(LogConstants.LOG_OBTAINED, usserLogged);
+                log.info("Body de la response {}", response.getBody());
                 listaTarjetas.addAll(this.parseJsonToAccessSigns(response.getBody()));
 
             } else {
