@@ -420,8 +420,7 @@
                       :items="proyectoDTO.empleadosEquipo"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
-                      :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
-                      :disabled="true">
+                      :placeholder="$t('lRequiredPlaceholder')" @change="selectRT">             
                     </v-autocomplete>
 
                   </v-col>
