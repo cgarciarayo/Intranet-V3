@@ -46,7 +46,7 @@ public class EmailService {
     private static final String url = "notification.url";
 
     @Value("${spring.profiles.active}")
-    private static String activeProfile;
+    private String activeProfile;
     @Autowired
     private final GraphServiceClient<?> graphClient;
 
@@ -1191,7 +1191,7 @@ public class EmailService {
      * @throws MessagingException Se lanza cuando hay un error en durante el flujo al crear el mensaje que contendrá el
      *                            correo
      */
-    private static Message createMessage(List<String> to, List<String> cc, List<String> bcc, MailBean mailBean) throws MessagingException {
+    private Message createMessage(List<String> to, List<String> cc, List<String> bcc, MailBean mailBean) throws MessagingException {
 
         log.info(LogConstants.LOG_MAIL_CREATE_MESSAGE, EmailService.class.getSimpleName());
 
@@ -1250,7 +1250,7 @@ public class EmailService {
      * @param subject El título del mensaje
      * @return Devuelve el título del mensaje con el prefijo
      */
-    private static String getSubjectPrefix(String subject) {
+    private String getSubjectPrefix(String subject) {
         String subjectPrefix = "";
 
         if (Constants.SPRING_PROFILE_PREPRODUCTION.equals(activeProfile)) {
