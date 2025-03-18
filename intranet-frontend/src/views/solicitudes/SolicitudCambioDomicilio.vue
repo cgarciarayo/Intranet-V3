@@ -593,15 +593,22 @@
                             outlined
                             class="text-field-class"
                             :value="setSeparatorToDatePickerDays(editedProvisonal.fechaFin)"
+                            :rules="[rules.validations.required]"
                             append-icon="mdi-calendar-month"
                             @click:append="on.click"
                             clearable
-                            :label="$t('lEndDate')"
                             :disabled="!editedProvisonal.fechaInicio"
                             readonly
                             v-bind="attrs"
-                            v-on="on"
-                        ></v-text-field>
+                            v-on="on"    
+                        >
+                        <template v-slot:label>
+                            <div>
+                              {{ $t('lEndDate') }}
+                              <span class="red-text">*</span>
+                            </div>
+                          </template>
+                      </v-text-field>
                       </template>
                       <v-date-picker
                           @input="modalFin = false"
@@ -611,8 +618,7 @@
                           first-day-of-week="1"
                           locale="es-ES"
                           clearable=true
-                      >
-                        
+                      >  
                       </v-date-picker>
                     </v-menu>
                   </v-col>
@@ -626,7 +632,7 @@
       <v-row class="mt-1 justificacion-botonera">
         <v-btn class="mr-2" color="primary" @click="resetAmbos">{{ $t('bReset') }}</v-btn>
         <v-btn class="mr-2" color="primary" :disabled="tabs == 1 ? !editedProvisonal.tipoVia || !editedProvisonal.nombreVia || !editedProvisonal.codigoPostal || 
-        !editedProvisonal.idPais || !editedProvisonal.localidad || !editedProvisonal.fechaInicio
+        !editedProvisonal.idPais || !editedProvisonal.localidad || !editedProvisonal.fechaInicio || !editedProvisonal.fechaFin
         : !editedHabitual.tipoVia || !editedHabitual.nombreVia || !editedHabitual.codigoPostal || 
         !editedHabitual.idPais || !editedHabitual.localidad" @click="validateForm">{{ $t('bSave') }}</v-btn>
       </v-row>
