@@ -418,9 +418,12 @@ export default {
           month = 1
           headerDate = new Date(header.value + "1");
         }
-        else //...para el resto de casos, se concatena el primer día del mes para poder realizar la comparación posterior.
+        else //...para el resto de casos, se concatena el primer día del mes para poder realizar la comparación posterior...
         {
-          headerDate = new Date(header.value + "-01"); //Día uno de cada mes para que sea menor hasta el último mes incluido.
+          let mes = parseInt(month) + 1; //...se le suma uno porque empieza a contar desde cero (enero) para que cuadre con...
+          let fecha = header.value.split('-')[0] + '-' + mes.toString(); //...la cabecera, y se crea la nueva fecha "AA-MM".
+
+          headerDate = new Date(/*header.value*/fecha + "-01"); //Día uno de cada mes para que sea menor hasta el último mes incluido.
         }
         
         let fechaFinDate = new Date(this.proyecto.proyecto.fechaFin);
