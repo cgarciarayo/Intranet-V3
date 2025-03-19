@@ -172,7 +172,7 @@ public class IasCron {
     @Scheduled(cron = "${ias.inicio.periodoImputacion}")
     private void setMessageToAllEmployees() {
         log.info(LogConstants.LOG_SET_MESSAGE, Constants.USER_LOGGED);
-        List<EmEmpleados> empleados = empleadosRepository.findAll();
+        List<EmEmpleados> empleados = empleadosRepository.getAllActiveEmployees();
         empleados.forEach(item -> {
             try {
                 emailService.cronRecordatorioRellenarIA(IasConstants.CRON_AVISO_IMPUTACION, item);
