@@ -420,8 +420,7 @@
                       :items="proyectoDTO.empleadosEquipo"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :label="$t('lRoleFilter1')"
-                      :placeholder="$t('lRequiredPlaceholder')" @change="selectRT"
-                      :disabled="true">
+                      :placeholder="$t('lRequiredPlaceholder')" @change="selectRT">             
                     </v-autocomplete>
 
                   </v-col>
@@ -2280,8 +2279,11 @@ export default {
               f = this.proyectoDTO.proyecto.fechaGarantia
           }
 
-          this.proyectoDTO.proyecto.idCiaSegundoRT = this.proyectoDTO.proyecto.idCiaRT; //Cada vez que se cambie el PL, se asiganará... 
+          if(this.editProyecto == false) //Solo en el caso de dar de alta un nuevo proyecto...
+          {                             //...se mostrará el mismo empleado en PL y en RT.
+            this.proyectoDTO.proyecto.idCiaSegundoRT = this.proyectoDTO.proyecto.idCiaRT; //Cada vez que se cambie el PL, se asiganará... 
                                                                                        //...también como nuevo RT del proyecto.
+          }
           for (const empleado of this.responsablesTecnicos) {
             if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
               let empleadoEncontrado = {
