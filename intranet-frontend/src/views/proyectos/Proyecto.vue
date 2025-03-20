@@ -204,7 +204,7 @@
                     <v-col cols="12" md="3">
                       <v-text-field outlined class="text-field-class" :v-model="nombreProyectoPadreCompuesto" 
                         :value="nombreProyectoPadreCompuesto" append-icon="mdi-account-outline" 
-                        @click="dialogProyectoSelector = true" readonly :disabled="this.$route.params.id !== undefined"> 
+                        @click="dialogProyectoSelector = true" readonly>  
                         <template v-slot:label>
                           <div>
                             {{ $t('lDadProyect') }}
@@ -2615,7 +2615,7 @@ export default {
           // Creación de la oferta
           ofertasService.createOffers(offerDTO, this.offerFile)
           .then(() => {
-            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false);
+            //this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false);
             // Llamar a updateOfferList y esperar a que se resuelva
             return this.updateOfferList();
           })
@@ -2640,7 +2640,7 @@ export default {
           // Creación de la oferta
           ofertasService.createOffers(offerDTO, this.offerFile)
           .then(() => {
-            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false);
+            //this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lRegisterDocumentOfferOrder'), false, false);
             // Llamar a updateOfferList y esperar a que se resuelva
             return this.updateOfferList();
           })
@@ -3132,8 +3132,6 @@ export default {
             this.editProyecto = true;
             this.fecthTotalHorasIimputadasTipoActividad21(this.proyectoDTO.proyecto.idProyectoPadre, userLogged) 
               .then(totalHoras => { 
-                console.log(this.proyectoDTO.proyecto.idProyectoPadre) 
-                console.log(totalHoras) 
                 if (totalHoras != '0' || totalHoras != 0) { 
                   if(this.proyectoDTO.proyecto.idProyectoPadre!=0){
                     this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lIasAvisoMigracion', { totalHoras: totalHoras }), false, false); 
