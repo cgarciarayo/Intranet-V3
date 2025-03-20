@@ -307,6 +307,11 @@ public class ProyectoServiceImpl implements ProyectoService {
     public boolean comprobarSumaOferta(Integer idProyectoPadre, Integer idProyecto, BigDecimal valorOferta){
 
         boolean sumaValida = false;
+
+        if(idProyecto==0){
+            idProyectoPadre = 0;
+        }
+
         if(valorOferta == null){
             valorOferta = BigDecimal.valueOf(0);
         }
@@ -504,6 +509,8 @@ public class ProyectoServiceImpl implements ProyectoService {
         for (IaImputacionesProyectos imputacionPadre : imputacionesPadre) {
             IaImputacionesProyectos nuevaImputacionProyecto = createNewImputationProject(imputacionPadre, idProyectoNuevo, currentUserId);
             imputacionesProyectosRepository.save(nuevaImputacionProyecto);
+            imputacionesProyectosRepository.updateObservacionesMigracion(nuevaImputacionProyecto.getIdImputacionProyecto(),
+                    Constants.HORAS_MIGRADAS + idProyectoPadre);
 
             List<IaImputacionesHoras> horasPadre = imputacionesHorasRepository.findByImputacionProyectoId(imputacionPadre.getIdImputacionProyecto());
             for (IaImputacionesHoras horaPadre : horasPadre) {
@@ -877,21 +884,19 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             //INICIO MIGRACIÓN DE HORAS EN EDICIÓN
 
-            PrProyectos proyectoCreado = proyectoRepository.getProyectoById(idProyecto);
             Integer currentUserId = SecurityUtils.getCurrentUserUidCia();
             boolean pasarActivdad = false;
-            List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyectoCreado.getIdProyectoPadre());
+            List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getImputacionesActividadDesarolloProducto(proyecto.getIdProyectoPadre());
 
             if(!ias.isEmpty()){
-                if (proyectoCreado.getIdProyectoPadre()!=0 && proyectoCreado.getIdProyectoPadre()!=null) {
-                    migrateProjectImputations(proyectoCreado.getIdProyectoPadre(), proyectoCreado.getIdProyecto(), currentUserId);
-                    proyectoCreado.setIdProyectoPadre(proyecto.getIdProyectoPadre());
+                if (proyecto.getIdProyectoPadre()!=0 && proyecto.getIdProyectoPadre()!=null) {
+                    migrateProjectImputations(proyecto.getIdProyectoPadre(), proyecto.getIdProyecto(), currentUserId);
                     pasarActivdad = true;
                 }
 
                 if (pasarActivdad) {
                     for (IaImputacionesProyectos ia : ias) {
-                        imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectoCreado.getIdProyecto());
+                        imputacionesProyectosRepository.updateActividadDesarrolloProductoProyectoPadre(ia.getIdImputacionProyecto(), proyectosDTO.getProyecto().getIdProyecto());
                         imputacionesProyectosRepository.delete(ia);
                     }
                 }

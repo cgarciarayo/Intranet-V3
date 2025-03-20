@@ -249,6 +249,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             p.idCompania=:idCompania,\
             p.fechaArranqueProyecto=:fechaArranqueProyecto\
              WHERE p.idProyecto = :idProyecto\
+             AND p.idProyecto != 0\
             """)
     void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
                        @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto, @Param("lugar") String lugar,
@@ -260,14 +261,14 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
                        @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaArranqueProyecto") Date fechaArranqueProyecto);
 
     @Modifying
-    @Query(value = "UPDATE PrProyectos p SET p.idCiaUsuarioModi = :idCiaUsuarioModi" + " WHERE p.idProyecto = :idProyecto")
+    @Query(value = "UPDATE PrProyectos p SET p.idCiaUsuarioModi = :idCiaUsuarioModi" + " WHERE p.idProyecto = :idProyecto AND p.idProyecto != 0")
     void updateIdCiaUsuarioModi(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,@Param("idProyecto") Integer idProyecto);
     @Modifying
-    @Query(value="UPDATE PrProyectos p SET p.fechaGarantia=:fechaGarantia WHERE p.idProyecto = :idProyecto")
+    @Query(value="UPDATE PrProyectos p SET p.fechaGarantia=:fechaGarantia WHERE p.idProyecto = :idProyecto AND p.idProyecto != 0")
     void updateFechaGarantia(@Param("idProyecto") Integer idProyecto, @Param("fechaGarantia") Date fechaGarantia);
 
     @Modifying
-    @Query(value = "UPDATE PrProyectos p SET p.idEstadoProyecto = :idEstadoProyecto WHERE p.idProyecto = :idProyecto")
+    @Query(value = "UPDATE PrProyectos p SET p.idEstadoProyecto = :idEstadoProyecto WHERE p.idProyecto = :idProyecto AND p.idProyecto != 0")
     void projectStateChange(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
 
 

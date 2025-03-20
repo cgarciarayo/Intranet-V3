@@ -51,6 +51,9 @@ public final class Constants {
     // Vacaciones
     public static final String VACACIONES_RESTANTES = "vacaciones";
 
+    // Migración de Imputaciones
+    public static final String HORAS_MIGRADAS = "Horas migradas desde el proyecto padre ";
+
     // Cifrado
     public static final String CIFRADO_BYTES = "AES";
     public static final String CIFRADO_BYTES2 = "SHA-1";

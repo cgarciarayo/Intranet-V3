@@ -547,6 +547,28 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
                                            @Param("idCiaValidador") Integer userUidCia);
 
     /**
+     * Query para modificar el campo Observaciones de IA_IMPUTACIONES_PROYECTO al realizar
+     * una migración de horas desde proyecto padre a proyecto hijo.
+     *
+     *
+     * @param idImputacionProyecto id de IaImputacionesProyectos
+     * @param comentario   texto que se va a añadir al campo Observaciones
+     *
+     * COALESCE para evitar posibles errores si recibe el campo Observaciones como null.
+     */
+    @Modifying
+    @Query("""
+            UPDATE IaImputacionesProyectos SET observaciones = CONCAT(COALESCE(observaciones, ''),\
+            CASE\
+               WHEN COALESCE(observaciones, '') = '' THEN :comentario\
+               ELSE CONCAT(' - ', :comentario)\
+            END)
+            WHERE idImputacionProyecto = :idImputacionProyecto
+        """)
+    void updateObservacionesMigracion(@Param("idImputacionProyecto") Integer idImputacionProyecto,
+                                      @Param("comentario") String comentario);
+
+    /**
      * Query para obtener una lista con los id del periodo de imputación pasando por parametro el id de la imputacion a un proyecto
      **/
     @Query(value = "SELECT ia.idPeriodoImputacion FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto IN (:idImputacionProyecto) ")

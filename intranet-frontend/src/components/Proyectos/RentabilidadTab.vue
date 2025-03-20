@@ -31,6 +31,7 @@
               append-icon="mdi-currency-eur"
               @focus="estadosRentabilidadInit.valorOferta/*=stringToNumber(estadosRentabilidadInit.valorOferta)*/"
               :value="estadosRentabilidadInit.valorOferta/*formattedValorOferta ? numberToStringValorOferta(formattedValorOferta) : ''*/"
+              @keypress="onlyForCurrencyMenos($event, estadosRentabilidadInit.valorOferta)"
               @input="updateDistribucion(), updateAllMargenes(), updatePorcentajes(), updateTotals()"
           />
         </v-col>
@@ -245,7 +246,7 @@ export default {
   data() {
     return {
       //Avisos
-      idDelProyecto: 0,
+      idDelProyecto: null,
       textFieldKey : 0,
       stringAviso: '',
       titleAviso: '',
@@ -460,15 +461,15 @@ export default {
           return true
       }
       else{
-          let decimalRule= new RegExp("^(-)?[0-9]+([.][0-9]+)?([,][0-9]{1,2})?$")
-          let decimal = decimalRule.test(cellValue)
+        let decimalRule = new RegExp("^(-)?([0-9]+)?([,][0-9]{1,2})?$"); // ---> No permite el punto para los decimales, solo la coma.
+        let decimal = decimalRule.test(cellValue)
 
-          if(decimal){
-            return true
-          }
-          else{
-            return this.$t('lNumeric')
-          }
+        if(decimal){
+          return true
+        }
+        else{
+          return this.$t('lNumeric')
+        }
       }
     },
     itemFijo(cellValue){
@@ -515,9 +516,14 @@ export default {
         }
     },
     onlyForCurrencyMenos($event, item) {
-      if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+      if ((item + "").includes(",") && (item.toString().split(",")[1] && item.toString().split(",")[1].length >= 2)) {
         $event.preventDefault();
-        }
+      }
+
+      //Se verifica si se introduce el punto...
+      if ($event.key === '.') {
+        $event.preventDefault();  //...y si es así, se bloquea la entrada.
+      }
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon;
@@ -1244,25 +1250,31 @@ export default {
 
       return this.idDelProyecto 
     },
-    transparentSave(){
-        proyectoService.transparentSave(this.proyecto, false, false)
-                        .then((response) => {
-                          this.idDelProyecto = response.data;
-                        })
+    async transparentSave(){
+        const response = await proyectoService.transparentSave(this.proyecto, false, false);
+        this.idDelProyecto = response.data;
+        this.proyecto.proyecto.idProyecto = response.data;
+        return this.idDelProyecto;     
     },
   },
-  mounted() {
+  async mounted() {
     //this.loading = true;
-    this.activarSpinner();
+    
     this.getProjectInfo();
+      
+    if(this.idDelProyecto == null){
+      await this.transparentSave();
+    }
+    this.activarSpinner();
     this.getLoggedInRoles();
     this.message = this.$t("lRentabilityProgress");
     this.progressValue = 10;
 
-    if(this.idDelProyecto == 0)
-    {
-      this.transparentSave();
+    console.log("Proyecto ID: " + this.proyecto.proyecto.idProyecto);
+    if(this.proyecto.proyecto.idProyecto==null){
+      this.proyecto.proyecto.idProyecto = this.idDelProyecto;
     }
+    console.log("Proyecto ID: " + this.proyecto.proyecto.idProyecto);
 
     let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
@@ -1279,7 +1291,7 @@ export default {
             // Se comprueba si la respuesta del servidor está vacía. En este caso, significa que el proyecto no tiene valor de oferta
             if (response.data === "") {
               return Promise.reject(
-                new Error("El proyecto no tiene valor de oferta")
+                new Error(this.$t("tErrorRentabiliad"))
               );
             }
 
@@ -1357,40 +1369,42 @@ export default {
           });
       });
 
-    tipoRentabilidadService
-      .getAllTiposRentabilidadProyecto(this.proyecto.proyecto.idProyecto)
-      .then((response) => {
-        this.puestos = response.data;
+      console.log("Id en Carga3: " + this.proyecto.proyecto.idProyecto)
+      tipoRentabilidadService
+        .getAllTiposRentabilidadProyecto(this.proyecto.proyecto.idProyecto)
+        .then((response) => {
+          this.puestos = response.data;
 
-      /*****************************************************************
-       * Modificación: se añade una ordenación para los                *
-       * puestos ordenados por su prioridad                            *
-       * igual que aparecen en la tabla CT_TIPOS_CALCULO_RENTABILIDAD. *
-       *****************************************************************/
+        /*****************************************************************
+         * Modificación: se añade una ordenación para los                *
+         * puestos ordenados por su prioridad                            *
+         * igual que aparecen en la tabla CT_TIPOS_CALCULO_RENTABILIDAD. *
+         *****************************************************************/
 
-      const puestosOrdenados = response.data
-      .sort((e, f) => (e.prioridad > f.prioridad ? 1 : -1))
-      .map((z) => z);
-      this.puestos = puestosOrdenados;
-      }).catch((error) => {
-            this.desactivarSpinner();
-            if (typeof error.response == "undefined") {
-              this.gestionAvisos(
-                "warning",
-                this.$t("tWarning"),
-                error.toString().substring(7),
-                false,
-                false
-              );
-            } else {
-              this.gestionAvisos(
-                "warning",
-                this.$t("tWarning"),
-                this.$t(this.$t("tErrorRentabiliad"),
-                false,
-                false
-              ));
-            }});
+        const puestosOrdenados = response.data
+        .sort((e, f) => (e.prioridad > f.prioridad ? 1 : -1))
+        .map((z) => z);
+        this.puestos = puestosOrdenados;
+        }).catch((error) => {
+              this.desactivarSpinner();
+              if (typeof error.response == "undefined") {
+                this.gestionAvisos(
+                  "warning",
+                  this.$t("tWarning"),
+                  error.toString().substring(7),
+                  false,
+                  false
+                );
+              } else {
+                this.gestionAvisos(
+                  "warning",
+                  this.$t("tWarning"),
+                  this.$t(this.$t("tErrorRentabiliad"),
+                  false,
+                  false
+                ));
+              }
+      });
   },
 };
 </script>
