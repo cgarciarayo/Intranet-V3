@@ -798,6 +798,8 @@ const messages = {
     tErrorRentabiliad: 'Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos.',
     tErrorPlanning: '. Comprueba que el proyecto tenga un valor de la oferta y rentabilidad inicial válidos para que se muestre la tabla.',
     tErrorFatherProject: 'No se puede asignar el mismo proyecto como proyecto padre',
+    tErrorRejectHollidays: "Error Rechazar Vacaciones",
+    tErrorValitationHollidays: "Error Validación Vacaciones",
     tWarningCompania: 'Ya existe una compañia con ese Nombre o Cif',
     tExport: 'Exportar',
     tExportIAs: 'Exportar IAs',
@@ -1473,6 +1475,7 @@ const messages = {
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
     e1201: 'Ha habido un error en el flujo de la solicitud. Informe a administración del problema.',
+    e1201a: "El número de días de vacaciones solicitados excede los días de vacaciones disponibles",
     e1203: 'El número de días solicitados no corresponde con el número de días consumidos',
     e1204: 'Hay algún campo nulo en la solicitud',
     e1205: 'El estado de la solicitud es inválido para esta operación',
@@ -1486,6 +1489,8 @@ const messages = {
     e1213: 'La fecha solicitada ya se encuentra en otra solicitud',
     e1214: 'El calendario elegido no está asociado a vacaciones',
     e1215: 'El periodo de vacaciones cancelado está desautorizado',
+    e1216: "No se ha podido crear el periodo de imputación del empleado en BBDD",
+
     // Errores front de vacaciones (no validaciones)
     e1249: 'No quedan días disponibles',
     e1250: 'No se pueden seleccionar más de 10 días anteriores a la fecha actual',

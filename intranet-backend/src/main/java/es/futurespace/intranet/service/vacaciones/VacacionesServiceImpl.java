@@ -365,7 +365,8 @@ public class VacacionesServiceImpl implements VacacionesService {
             for (VcPeriodosVacaciones periodoVacacionesSolicitadoValidadoRRHH: periodoVacacionesSolicitadoValidadoRRHHList) {
                 solicitudVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(idSolicitudVacaciones);
                 //Si se encuentra validada se procede al borrado de las imputaciones
-                if (solicitudVacaciones.getIdEstadoVacaciones().equals(VALIDADA.getIdEstadoVacaciones())) {
+                if (solicitudVacaciones.getIdEstadoVacaciones().equals(VALIDADA.getIdEstadoVacaciones()) ||
+                        solicitudVacaciones.getIdEstadoVacaciones().equals(DISFRUTADA.getIdEstadoVacaciones())) {
                     Date fechaInicio = periodoVacacionesSolicitadoValidadoRRHH.getFechaInicio();
                     Date fechaFin = periodoVacacionesSolicitadoValidadoRRHH.getFechaFin();
 
@@ -1595,7 +1596,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
+            throw new IntranetException(IMPUTATION_PERIOD_NOT_CREATE);
         }
     }
 
