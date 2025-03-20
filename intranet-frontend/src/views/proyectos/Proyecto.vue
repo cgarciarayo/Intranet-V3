@@ -2226,10 +2226,10 @@ export default {
         })
     },
     selectRT() {
-      if(this.editProyecto == true) //Se guarda el RT inicial para que se siga mostrando en la tabla si se modifica solo al editar el Proyecto.
+      /*if(this.editProyecto == true) //Se guarda el RT inicial para que se siga mostrando en la tabla si se modifica solo al editar el Proyecto.
       {
         this.proyectoDTO.empleadosEquipo.push(this.RC_inicial) 
-      }
+      }*/
       let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
         empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
       if (indexRT !== -1) {
