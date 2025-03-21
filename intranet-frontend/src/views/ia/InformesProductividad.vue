@@ -92,6 +92,7 @@ export default {
       rules: validations,
       withActivity: false,
       colspanTotal: 6,
+      lista30: ["-04", "-06", "-09", "-11"],
       totalColumna: Array.from(Array(99), _ => Array(99).fill(0)),
       footerProps: {
         "items-per-page-text": this.$t("lRowsPerPage"),
@@ -148,6 +149,14 @@ export default {
               }
             });
     },
+    
+    esBisiesto(year){
+      return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+    },
+
+    yearSplit(fecha){
+      return fecha.split("-")[0];
+    },
 
     /**********************************************************************************
      * Modificación: se añade a la exportación del Excel el campo de Línea de Negocio *
@@ -158,7 +167,26 @@ export default {
       this.message = this.$t("lProcessingExcel");
       //establecemos el valor de las variables accediendo al valor del componente hijo
       this.fechaInicioAux = this.$refs.componenteCabecera.filterStartMonth + '-01'
-      this.fechaFinAux = this.$refs.componenteCabecera.filterFinalMonth + '-31'
+      this.fechaFinAux = this.$refs.componenteCabecera.filterFinalMonth;
+
+      let fechaFinPrevioConsulta = this.$refs.componenteCabecera.filterFinalMonth;
+
+      let year = this.yearSplit(fechaFinPrevioConsulta);
+
+      if (fechaFinPrevioConsulta.endsWith("-02")) {
+        if(this.esBisiesto(year)){
+          fechaFinPrevioConsulta += "-29";
+        }else{
+          fechaFinPrevioConsulta += "-28"
+        }
+      } else if (this.lista30.some(mes => fechaFinPrevioConsulta.endsWith(mes))) {
+          fechaFinPrevioConsulta += "-30";
+      } else {
+           fechaFinPrevioConsulta += "-31";
+      }
+
+      console.log(fechaFinPrevioConsulta);
+        
       this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
       this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
       this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
@@ -169,7 +197,7 @@ export default {
 
       let consulta = {
         fechaInicio: this.fechaInicioAux,
-        fechaFin: this.fechaFinAux,
+        fechaFin: fechaFinPrevioConsulta,
         idsCiaEmpleados: this.employeesIdsCiaSelected.toString(),
         idsProyectos: this.projectsIdsSelected.toString(),
         idsUnidadesEjecucion: this.executionUnitsIdsSelected.toString(),
@@ -185,7 +213,7 @@ export default {
           const url = window.URL.createObjectURL(new Blob([response.data]))
           const link = document.createElement("a")
           link.href = url;
-          link.setAttribute("download","IAsInformeProductividad." + this.fechaInicioAux +"-"+ this.fechaFinAux +".xlsx")
+          link.setAttribute("download","IAsInformeProductividad." + this.fechaInicioAux +"-"+ fechaFinPrevioConsulta +".xlsx")
           document.body.appendChild(link)
           link.click()
         })
@@ -218,9 +246,27 @@ export default {
 
         let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
 
+        let fechaFinPrevioConsulta = this.$refs.componenteCabecera.filterFinalMonth;
+        let year = this.yearSplit(fechaFinPrevioConsulta);
+        console.log(this.lista30)
+
+        if (fechaFinPrevioConsulta.endsWith("-02")) {
+          if(this.esBisiesto(year)){
+            fechaFinPrevioConsulta += "-29";
+          }else{
+            fechaFinPrevioConsulta += "-28"
+          }
+      } else if (this.lista30.some(mes => fechaFinPrevioConsulta.endsWith(mes))) {
+            fechaFinPrevioConsulta += "-30";
+        } else{
+            fechaFinPrevioConsulta += "-31";
+        }
+        console.log(fechaFinPrevioConsulta)
+        
+
         let consulta = {
           fechaInicio: this.$refs.componenteCabecera.filterStartMonth + '-01',
-          fechaFin: this.$refs.componenteCabecera.filterFinalMonth +'-31',
+          fechaFin: fechaFinPrevioConsulta,
           idsCiaEmpleados: this.employeesIdsCiaSelected.toString(),
           idsProyectos: this.projectsIdsSelected.toString(),
           idsUnidadesEjecucion: this.executionUnitsIdsSelected.toString(),
