@@ -210,6 +210,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private String encryptSign(String text) {
         try {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
+
             text += ":" + new Date().getTime();
             //generamos el secrretKey a partir de la clave para poder trabajar con ella
             Key aeskey = new SecretKeySpec(TarjetasConstants.ACCESS_KEY.getBytes(), Constants.CIFRADO_BYTES);
@@ -251,7 +252,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             dto.setAccesoCPD(tarjetasEmpleado.getAccesoCPD());
             dto.setAccesoAlmacen(tarjetasEmpleado.getAccesoAlmacen());
             dto.setProcedencia(tarjetasEmpleado.getProcedencia());
-            dto.setFechaAltaTarjeta(tarjetasEmpleado.getFechaAltaTarjeta().toString());
+            dto.setFechaAltaTarjeta(tarjetasEmpleado.getFechaAltaTarjeta() != null ? tarjetasEmpleado.getFechaAltaTarjeta().toString() : null);
             dto.setFechaBajaTarjeta(tarjetasEmpleado.getFechaBajaTarjeta() != null ? tarjetasEmpleado.getFechaBajaTarjeta().toString() : null);
 
             // Convertir el tipo de tarjeta de int a String
@@ -1065,7 +1066,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     public void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia) {
         EmEmpleados empleado;
         List<AcTarjetas> tarjetasDDBB = gestionTarjetasRepository.obtenerTarjetasEmpleadosBaja();
-
         //Primero se revisan las tarjetas que hay en la raspberry
         try {
             for (AcTarjetas tarjetaDDBB : tarjetasDDBB) {
@@ -1296,35 +1296,41 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         while (dateTimeAux.compareTo(ZonedDateTime.now()) < 1) {
             fechaInicio = Date.from(dateTimeAux.toInstant());
             try {
-                fichajesMadrid.addAll(this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.MADRID.getNombreOficina(), userLogged));
+                List<FichajesControlAccesoDTO> fichaje = this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.MADRID.getNombreOficina(), userLogged);
+                fichajesMadrid.addAll(fichaje);
             } catch (Exception e) {
                 log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                         e.getMessage());
                 madridFailed = true;
             }
             try {
-                fichajesCuenca.addAll(this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.CUENCA.getNombreOficina(), userLogged));
+                List<FichajesControlAccesoDTO> fichaje = this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.CUENCA.getNombreOficina(), userLogged);
+                fichajesCuenca.addAll(fichaje);
             } catch (Exception e) {
                 log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                         e.getMessage());
                 cuencaFailed = true;
+
             }
 
             try {
-                fichajesCPD.addAll(this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.CPD.getNombreOficina(), userLogged));
+                List<FichajesControlAccesoDTO> fichaje = this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.CPD.getNombreOficina(), userLogged);
+                fichajesCPD.addAll(fichaje);
             } catch (Exception e) {
                 log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                         e.getMessage());
                 cpdFailed = true;
             }
             try {
-                fichajesAlmacen.addAll(this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.ALMACEN.getNombreOficina(), userLogged));
+                List<FichajesControlAccesoDTO> fichaje = this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.ALMACEN.getNombreOficina(), userLogged);
+                fichajesAlmacen.addAll(fichaje);
             } catch (Exception e) {
                 log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                         e.getMessage());
                 almacenFailed = true;
             }
             dateTimeAux = dateTimeAux.plusDays(7);
+
         }
 
         //Si en una de las raspberries falla la obtención de los datos aunque sea 1 sola vez, se vacia su lista y no se vuelcan
@@ -1374,7 +1380,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         fichajesErroneosAux.setAcTipoFichaje(tipoFichajeAux);
 
                         fichajesErroneosAux.setAcTipoProcedencia(tipoProcedenciaAux);
-
                         fichajesErroneosRepository.save(fichajesErroneosAux);
 
                     } else if (fichajeRasp.getIdUsuario() >= 10000 &&
@@ -1388,10 +1393,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         fichajesExternosAux.setAcTipoFichaje(tipoFichajeAux);
 
                         fichajesExternosAux.setAcTipoProcedencia(tipoProcedenciaAux);
-
                         fichajesExternosRepository.save(fichajesExternosAux);
 
-                    } else if (fichajeRasp.getFechaHoraFichaje().getTime() > dateLastFichaje.getTime()) {
+                    } else if ((fichajeRasp.getFechaHoraFichaje().getTime() > dateLastFichaje.getTime()) && fichajeRasp.getIdUsuario() != -1) {
                         //Caso de fichaje de empleado
                         fichajesAux = new AcFichajes();
                         fichajesAux.setIdCiaEmpleado(fichajeRasp.getIdUsuario());
