@@ -3,8 +3,10 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.rentabilidad.CtTipoCalculoRentabilidadDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoCalculoRentabilidadRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import lombok.extern.log4j.Log4j2;
@@ -26,13 +28,17 @@ public class TipoCalculoRentabilidadServiceImpl implements TipoCalculoRentabilid
 
     private final PuestosHistoricoService puestosHistoricoService;
 
+    private final ProyectoRepository proyectoRepository;
+
     public TipoCalculoRentabilidadServiceImpl(TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository,
                                               ProyectoService proyectoService,
-                                              PuestosService puestosService,PuestosHistoricoService puestosHistoricoService) {
+                                              PuestosService puestosService,PuestosHistoricoService puestosHistoricoService,
+                                              ProyectoRepository proyectoRepository) {
         this.tipoCalculoRentabilidadRepository = tipoCalculoRentabilidadRepository;
         this.proyectoService = proyectoService;
         this.puestosService = puestosService;
         this.puestosHistoricoService = puestosHistoricoService;
+        this.proyectoRepository = proyectoRepository;
     }
 
     @Override
