@@ -279,10 +279,11 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         // Obtiene las tarjetas de las Raspberrys
-        List<TarjetasControlAccesoDTO> listaTarjetasCuenca = getAccessControlCardsBySite(Constants.CONTROL_LOCALIZACION, userLoggedIn);
+        // List<TarjetasControlAccesoDTO> listaTarjetasCuenca = getAccessControlCardsBySite(Constants.CONTROL_LOCALIZACION, userLoggedIn);
+        // QUITAR CUANDO SE ARRANQUE LA RASPBERRY DE CUENCA
         List<TarjetasControlAccesoDTO> listaTarjetasMadrid = getAccessControlCardsBySite(Constants.CONTROL_LOCALIZACION2, userLoggedIn);
 
-        listaTarjetas.addAll(listaTarjetasCuenca);
+        // listaTarjetas.addAll(listaTarjetasCuenca);
         listaTarjetas.addAll(listaTarjetasMadrid);
 
         return listaTarjetas;
