@@ -783,10 +783,10 @@ export default {
       }
     },
     costeHora(idx) {
-      if (this.puestos[idx] && this.puestos[idx].idPuesto !== null && this.puestos[idx].costeHora !== 0) {
-        return `El coste/hora es de ${this.costesHora[idx]}€`;
+      if (this.puestos[idx] && this.puestos[idx].idPuesto !== null) {
+        return `El coste por hora es de ${this.costesHora[idx]}€`;
       } else {
-        return "No existe coste/hora para el año de inicio del proyecto";
+        return "No hay coste/hora";
       }
     },
 
