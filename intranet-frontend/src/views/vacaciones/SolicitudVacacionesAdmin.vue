@@ -510,8 +510,13 @@ export default {
           this.dialogLoadSpinner = false
         })
         .catch((error) => {
-          this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+          if(error.response.data.errorKey == 1201){
+                  this.gestionAvisos('error', this.$t('tErrorRejectHollidays'),
+                  this.$t('e1201a'), false, false)
+          }else{
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
+          }
           this.fetchVacationRequests(idCiaEmpleado)
           this.fetchUserVacationData(idCiaEmpleado)
           this.fetchVacationCalendar(idCiaEmpleado)

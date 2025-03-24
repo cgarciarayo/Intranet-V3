@@ -70,6 +70,7 @@ public enum ErroresEnum {
     ALREADY_REQUESTED_DATE("1213", "Date requested is already in a vacation request"),
     VACATION_CALENDAR_NOT_FOUND("1214", "Vacation calendar associated not found"),
     UNAUTHORIZED_PERIOD_CANCELLATION("1215", "Unauthorized cancellation of vacation period"),
+    IMPUTATION_PERIOD_NOT_CREATE("1216", "No se ha podido crear el periodo de imputación del empleado en BBDD"),
 
     //Modulo Proyectos (1300 - 1399, 1928)
     INVALID_EXECUTION_UNIT_PROYECTO("1300", "Código de unidad de ejecución no válido"),

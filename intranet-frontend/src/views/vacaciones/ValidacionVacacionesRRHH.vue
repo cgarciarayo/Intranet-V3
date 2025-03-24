@@ -383,27 +383,36 @@ export default {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.gestionAvisos('question', this.$t('tHolidaysValidation'), this.$t('lHolidaysValidationAccept'), true, true)
       this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              this.activarSpinner()
-              this.message = 'Procesando validación de vacaciones'
-              vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones, item,userLogged)
-                  .then(() => {
-                    this.getSolicitudesVacacionesPendienteValidarPLManager();
-                    this.getVacacionesValidadas();
-                    this.getVacacionesDisfrutadas();
-                    this.getValidateByRRHH();
-                    this.gestionAvisos('success', this.$t('tOkAlertVacationValidate'), this.$t('lOkAlertVacationValidate'), false, false)
-                  })
-                  .finally(() => {
-                    this.desactivaSpinner()
-                  })
-            }
-          })
-          .catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["errorKey"]), false, false)
+        .then((result) => {
+          if (result.isConfirmed) {
+            this.activarSpinner()
+            this.message = 'Procesando validación de vacaciones'
+            vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones, item,userLogged)
+              .then(() => {
+                this.getSolicitudesVacacionesPendienteValidarPLManager();
+                this.getVacacionesValidadas();
+                this.getVacacionesDisfrutadas();
+                this.getValidateByRRHH();
+                this.gestionAvisos('success', this.$t('tOkAlertVacationValidate'), this.$t('lOkAlertVacationValidate'), false, false)
               })
+              .catch((error) => {
+                if(error.response.data.errorKey == 1216){
+                  this.gestionAvisos('error', this.$t('tErrorValitationHollidays'),
+                  this.$t('e1216'), false, false)
+                }else{
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+                }
+              })
+              .finally(() => {
+                this.desactivaSpinner()
+              })
+          }
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+          this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
 
     confirmarRechazo(item) {
@@ -425,6 +434,15 @@ export default {
                 this.getVacacionesDisfrutadas();
                 this.getValidateByRRHH();
                 this.gestionAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'), false, false)
+              })
+              .catch((error) => {
+                if(error.response.data.errorKey == 1201){
+                  this.gestionAvisos('error', this.$t('tErrorRejectHollidays'),
+                  this.$t('e1201a'), false, false)
+                }else{
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+                }
               })
               .finally(() => {
                 this.desactivaSpinner()
