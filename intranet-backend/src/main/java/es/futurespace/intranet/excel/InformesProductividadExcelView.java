@@ -133,8 +133,13 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             for (InformesProductividadDTO informe : imputaciones) {
 
                 float totalColumna = 0;
-                int longitud = informe.getImputacionesSemanales().get(0).getImputacionesMes().size() *
-                        informe.getImputacionesSemanales().get(0).getImputacionesMes().get(0).getImputaciones().size() +
+                List<ImputacionesMesDTO> imputacionesSemanales= informe.getImputacionesSemanales().get(0).getImputacionesMes();
+                int iMeses = 0;
+                int longitud = 0;
+                for(ImputacionesMesDTO i : imputacionesSemanales){
+                    iMeses+=i.getImputaciones().size();
+                }
+                longitud = iMeses +
                         informe.getImputacionesSemanales().get(0).getImputacionesMes().size();
                 List<Float> totalFila = new ArrayList<>(Collections.nCopies(longitud, (float) 0));
 
