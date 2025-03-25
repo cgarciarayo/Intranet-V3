@@ -507,10 +507,10 @@ public class EmailService {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to;
         if(emp.getIdOficina()==2){
-            to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA_CUENCA1), env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA_CUENCA2), emp.getEmail());
+            to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH));/*, env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA_CUENCA1), env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA_CUENCA2), emp.getEmail())*/
         }
         else {
-            to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH),env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA), emp.getEmail());
+            to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH)/*,env.getProperty(CorreoConstants.ENV_MAIL_ASESORIA), emp.getEmail()*/);
         }
         log.debug(LogConstants.LOG_MAIL_BANK_ACCOUNT_CHANGED, trId, to.get(0));
         enviarCorreo(to, null, null, trId, new TagSolicitudCambioCuentaBancaria(empleado,emp.getCuentaBancaria()));
