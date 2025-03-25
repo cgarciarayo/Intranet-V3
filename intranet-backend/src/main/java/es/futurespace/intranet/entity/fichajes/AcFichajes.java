@@ -36,6 +36,6 @@ public class AcFichajes {
     private AcTipoProcedencia acTipoProcedencia;
 
     // En base de datos se setea la hora automaticamente al insertar y al actualizar
-    @Column(name = "horaFichaje", insertable = false)
+    @Column(name = "horaFichaje", nullable = false)
     private Date horaFichaje;
 }
