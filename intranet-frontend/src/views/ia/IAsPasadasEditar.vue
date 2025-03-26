@@ -1059,9 +1059,8 @@ export default {
       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado,userLogged)
        
       .then((resultIA) => {
-          
         if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
-            Promise.all([
+          Promise.all([
                   this.getIAsVacacionesPendientes(),
                   this.getIAsFestivosPendientes(this.fechas[0], this.fechas[6])])
               .then(([vacaciones, festivios]) => {
@@ -1088,19 +1087,22 @@ export default {
              * Investigar por qué después de guardar se sale de la pantalla de IAs Pasadas.
              * 
              * *************/
+            //Se recorren las imputaciones y se añade la actividad de cada proyecto en el seleccionable 
             resultIA.data.imputacionesProyectos.forEach((ia) => {
               if(ia.actividad.idTipoActividad !== 2 && ia.actividad.idTipoActividad !== 13){
-
                 let proyecto = {...ia.proyecto}
 
-                  if(proyecto.idProyecto==0){
-                  proyecto.activities = this.proyecto0.activities
+                if(proyecto.idProyecto==0){
+                proyecto.activities = this.proyecto0.activities
+
                 }
-                  else if(proyecto.idEstadoProyecto==3){
-                    proyecto.activities=["Actividad Comercial/Preventa"]
+                else if(ia.actividad.idTipoActividad == 20){
+                  proyecto.activities=["Actividad Comercial/Preventa"]
+
                 }
-                  else{
-                    proyecto.activities=["Desarrollo del Proyecto/Producto"]
+                else if(ia.actividad.idTipoActividad == 21){
+                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
+
                 }
 
                 proyecto = this.addDefaultDayTime(proyecto, true, false)
@@ -1274,13 +1276,15 @@ export default {
                 if(proyecto.idProyecto==0){
                 proyecto.activities = this.proyecto0.activities
               }
-                else if(proyecto.idEstadoProyecto==3){
+              else if(ia.actividad.idTipoActividad == 20){
                   proyecto.activities=["Actividad Comercial/Preventa"]
-              }
-                else{
-                  proyecto.activities=["Desarrollo del Proyecto/Producto"]
-              }
 
+              }
+              else if(ia.actividad.idTipoActividad == 21){
+                proyecto.activities=["Desarrollo del Proyecto/Producto"]
+
+              }
+              
               proyecto.idImputacionProyecto = ia.idImputacionProyecto;
               proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
               proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
