@@ -1606,14 +1606,12 @@ export default {
                             } else {
                               proyecto.activities = this.proyecto0.activities;
                             }
-                          } else if (proyecto.idEstadoProyecto == 3) {
-                            proyecto.activities = [
-                              "Actividad Comercial/Preventa",
-                            ];
-                          } else {
-                            proyecto.activities = [
-                              "Desarrollo del Proyecto/Producto",
-                            ];
+                          } else if(ia.actividad.idTipoActividad == 20){
+                            proyecto.activities=["Actividad Comercial/Preventa"]
+
+                          } else if(ia.actividad.idTipoActividad == 21){
+                            proyecto.activities=["Desarrollo del Proyecto/Producto"]
+
                           }
                           proyecto.idImputacionProyecto =
                             ia.idImputacionProyecto;
@@ -1762,13 +1760,14 @@ export default {
                         } else {
                           proyecto.activities = this.proyecto0.activities;
                         }
-                      } else if (proyecto.idEstadoProyecto == 3) {
-                        proyecto.activities = ["Actividad Comercial/Preventa"];
-                      } else {
-                        proyecto.activities = [
-                          "Desarrollo del Proyecto/Producto",
-                        ];
+                      } else if(ia.actividad.idTipoActividad == 20){
+                        proyecto.activities=["Actividad Comercial/Preventa"]
+
+                      } else if(ia.actividad.idTipoActividad == 21){
+                        proyecto.activities=["Desarrollo del Proyecto/Producto"]
+
                       }
+
                       proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                       proyecto = this.addDefaultDayTime(
                         proyecto,
@@ -1911,11 +1910,14 @@ export default {
                     } else {
                       proyecto.activities = this.proyecto0.activities;
                     }
-                  } else if (proyecto.idEstadoProyecto == 3) {
-                    proyecto.activities = ["Actividad Comercial/Preventa"];
-                  } else {
-                    proyecto.activities = ["Desarrollo del Proyecto/Producto"];
+                  }  else if(ia.actividad.idTipoActividad == 20){
+                      proyecto.activities=["Actividad Comercial/Preventa"]
+
+                  } else if(ia.actividad.idTipoActividad == 21){
+                    proyecto.activities=["Desarrollo del Proyecto/Producto"]
+
                   }
+
                   proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                   proyecto = this.addDefaultDayTime(
                     proyecto,
@@ -2758,13 +2760,14 @@ export default {
                 } else {
                   proyecto.activities = this.proyecto0.activities;
                 }
-              } else if (proyecto.idEstadoProyecto == 3) {
-                proyecto.activities = ["Actividad Comercial/Preventa"];
-              } else {
-                proyecto.activities = ["Desarrollo del Proyecto/Producto"];
+              } else if(ia.actividad.idTipoActividad == 20){
+                proyecto.activities=["Actividad Comercial/Preventa"]
+
+              } else if(ia.actividad.idTipoActividad == 21){
+                proyecto.activities=["Desarrollo del Proyecto/Producto"]
+
               }
               
-
               if(ia.actividad.idTipoActividad != 2 && ia.actividad.idTipoActividad != 13){
                 proyecto = this.addDefaultDayTime(proyecto, true, true, false);
                 this.resetDiasFestivos();
@@ -2944,11 +2947,14 @@ export default {
                 } else {
                   proyecto.activities = this.proyecto0.activities;
                 }
-              } else if (proyecto.idEstadoProyecto == 3) {
-                proyecto.activities = ["Actividad Comercial/Preventa"];
-              } else {
-                proyecto.activities = ["Desarrollo del Proyecto/Producto"];
+              } else if(ia.actividad.idTipoActividad == 20){
+                proyecto.activities=["Actividad Comercial/Preventa"]
+
+              } else if(ia.actividad.idTipoActividad == 21){
+                proyecto.activities=["Desarrollo del Proyecto/Producto"]
+
               }
+              
               proyecto.idImputacionProyecto = ia.idImputacionProyecto;
               proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
               proyecto = this.addTextColor(
