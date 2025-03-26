@@ -159,7 +159,7 @@ const validations = {
     requiredNumeric: value => value !== null || i18n.t('lRequired'),
     cif: value => (!value || (value) && cifRegex.test(value) )|| i18n.t('lInvalidCIF'),
     phoneNumber: value => (!value || (value) && phoneNumberRegex.test(value)  && (value.length <= 13)) || i18n.t('lInvalidContactNumber'),
-    web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 100)) || i18n.t('lInvalidUrl'),
+    web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 150)) || i18n.t('lInvalidUrl'),
     noOnlySpecialCharacters: value =>  ((value) && noOnlySpecialCharactersRegex.test(value)) || i18n.t('lnoOnlySpecialCharacters'),
     noOnlynumber: value => !numericRegex.test(value) || i18n.t('lnoOnlynumber'),
     requiredWithZero: value => value !== null && value !== undefined && value !== '' || i18n.t('lRequired')   
