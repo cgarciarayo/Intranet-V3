@@ -238,7 +238,7 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedHabitual.codigoPostal"
-                        :rules="[rules.validations.required, rules.validations.numeric]"
+                        :rules="[rules.validations.required]"
                         :placeholder="$t('lRequiredPlaceholder')"
                         counter="32"
                         :maxlength="32"
@@ -457,7 +457,7 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedProvisonal.codigoPostal"
-                        :rules="[rules.validations.required, rules.validations.numeric]"
+                        :rules="[rules.validations.required]"
                         counter="32"
                         :maxlength="32"
                         append-icon="mdi-mailbox-up-outline"
