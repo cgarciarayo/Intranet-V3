@@ -1154,7 +1154,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     }
 
                 } else {
-                    log.info(imputacionesProyectos);
 
                     imputacionesProyectosRepository.updateTipoActividad(
                             imputacionesProyectos.getIdImputacionProyecto(),
