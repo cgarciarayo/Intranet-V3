@@ -157,6 +157,14 @@ export default {
       gestionTarjetasService.retrieveEmployeeCards()
         .then((response) => {
           this.employeeCards = response.data
+/* 
+          for (let row of this.employeeCards) {
+                this.Cards.push({
+                  ...row,
+                }
+                );
+              }
+  */         
 
           gestionTarjetasService.retrieveRaspberryCards()
             .then((response2) => {
@@ -174,6 +182,9 @@ export default {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
             });
+            
+
+
 
         })
         .catch((error) => {
@@ -242,6 +253,8 @@ export default {
     },
 
     saveGuestCards(tarjeta) {
+      console.log("hola estoy dentro de guardar tarjeta de invitado")
+      console.log("Tarjeta: "+ tarjeta)
       gestionTarjetasService.createGuestCards(tarjeta)
         .then(() => {
           this.getGuestCards()
@@ -254,6 +267,8 @@ export default {
     },
 
     updateGuestCards(tarjeta) {
+      console.log("hola estoy dentro de actualizar tarjeta de invitado")
+      console.log("Tarjeta: "+ tarjeta)
       gestionTarjetasService.updateGuestCard(tarjeta)
         .then(() => {
           this.getGuestCards()
