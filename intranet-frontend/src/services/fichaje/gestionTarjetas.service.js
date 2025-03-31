@@ -55,6 +55,8 @@ function createGuestCards (guestCard) {
             procedencia: guestCard.procedencia,
             fechaAltaTarjeta: guestCard.fechaAltaTarjeta,
             fechaBajaTarjeta: guestCard.fechaBajaTarjeta,
+            accesoCPD: false,
+            accesoAlmacen: false,
         }),
         headers: {
             'Content-Type': 'application/json',
