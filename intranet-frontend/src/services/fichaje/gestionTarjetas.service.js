@@ -47,8 +47,8 @@ function createGuestCards (guestCard) {
         method: 'post',
         url: '/api/tarjetasInvitados',
         data: JSON.stringify({
-            idCiaEmpleado: guestCard.idCiaEmpleado,
-            idUsuario: guestCard.idUsuario,
+            idCiaEmpleado: 0,
+            idUsuario: 0,
             descripcion: guestCard.descripcion,
             tarjeta: guestCard.tarjeta,
             tipoTarjeta: guestCard.tipoTarjeta,
