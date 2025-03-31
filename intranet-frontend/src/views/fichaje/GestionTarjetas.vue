@@ -254,7 +254,21 @@ export default {
 
     saveGuestCards(tarjeta) {
       console.log("hola estoy dentro de guardar tarjeta de invitado")
-      console.log("Tarjeta: "+ tarjeta)
+      console.log("Tarjeta: ")
+      console.log("AccesoCPD: " + tarjeta.accesoCPD)
+      console.log("descripcion: "+tarjeta.descripcion)
+      console.log("fechaAlta: "+tarjeta.fechaAlta)
+      console.log("fechaAltaTarjeta: "+tarjeta.fechaAltaTarjeta)
+      console.log("fechaBajaTarjeta: "+tarjeta.fechaBajaTarjeta)
+      console.log("fechaModi: "+tarjeta.fechaModi)
+      console.log("idCiaEmpleado: "+tarjeta.idCiaEmpleado)
+      console.log("idCiaUsuarioAlta: "+tarjeta.idCiaUsuarioAlta)
+      console.log("idCiaUsuarioModi: "+tarjeta.idCiaUsuarioModi)
+      console.log("idTarjeta: "+tarjeta.idTarjeta)
+      console.log("idUsuario: "+tarjeta.idUsuario)
+      console.log("procedencia: "+tarjeta.procedencia)
+      console.log("tarjeta: "+tarjeta.tarjeta)
+      console.log("tipoTarjeta: "+tarjeta.tipoTarjeta)
       gestionTarjetasService.createGuestCards(tarjeta)
         .then(() => {
           this.getGuestCards()
