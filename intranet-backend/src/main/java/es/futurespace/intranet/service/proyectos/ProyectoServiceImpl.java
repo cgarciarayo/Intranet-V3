@@ -287,6 +287,10 @@ public class ProyectoServiceImpl implements ProyectoService {
         PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
         proyecto.setIdCiaUsuarioAlta(currentUserId);
 
+        //Trim para eliminar espacios delante o detrás en el nombre del proyecto durante la creación
+        proyectosDTO.getProyecto().setNombre(proyectosDTO.getProyecto().getNombre().trim());
+        proyecto.setNombre(proyecto.getNombre().trim());
+
         Integer idProyectoComprobacionExiste = 0;
         Integer idProyecto;
         Integer idP;
@@ -438,6 +442,10 @@ public class ProyectoServiceImpl implements ProyectoService {
         validateProject(proyectosDTO);
         PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
         proyecto.setIdCiaUsuarioAlta(currentUserId);
+
+        //Trim para eliminar espacios delante o detrás en el nombre del proyecto durante la creación
+        proyectosDTO.getProyecto().setNombre(proyectosDTO.getProyecto().getNombre().trim());
+        proyecto.setNombre(proyecto.getNombre().trim());
 
         this.validateResponsableComercial(proyecto);
 
@@ -603,7 +611,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     emailService.avisoPL(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
                 }
             } catch (Exception e) {
-                log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                 throw new IntranetException(e);
             }
         }
@@ -630,6 +638,11 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             PrProyectos proyecto = ProyectosUtil.generarPrProyectoDesdeFichaProyectoDTO(proyectosDTO.getProyecto());
             proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+            //Trim para eliminar espacios delante o detrás en el nombre del proyecto durante la edición
+            //tras el Transparent Save
+            proyectosDTO.getProyecto().setNombre(proyectosDTO.getProyecto().getNombre().trim());
+            proyecto.setNombre(proyecto.getNombre().trim());
 
             PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(proyecto.getIdProyecto());
 
@@ -837,7 +850,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                     empleadoEquipoDTOS.setEstado(empleado);
                 }
 
-                Date fechaFinEquipo = this.formatString(empleadoEquipoDTOS.getFechaFin());
                 Date fechaFinNueva = proyecto.getFechaFin();
 
                 //Modificaciones de estado y fecha de fin de proyecto si entra un nuevo Responsable Técnico (PL)
@@ -910,7 +922,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw e;
         }
         catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(e);
         }
     }
@@ -1304,6 +1316,16 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    public boolean comprobarNombre(String nombre) throws IntranetException{
+        boolean nombreValido = false;
+        PrProyectos proyecto = proyectoRepository.findProyectoByNombre(nombre);
+
+        if(proyecto==null){
+            nombreValido = true;
+        }
+        return nombreValido;
+    }
+
     private void validateProject(ProyectosDTO proyectosDTO) throws IntranetException {
 
         FichaProyectoDTO fichaProyectoDTO = proyectosDTO.getProyecto();
@@ -1333,7 +1355,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (idProyecto != null && idProyecto.equals(idProyectoPadre)) {
             log.error(LogConstants.LOG_FATHER_PROJECT,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.FATHER_PROJECT_NULL);
+            throw new IntranetException(FATHER_PROJECT_NULL);
         }
         if (clienteRepository.findByIdCliente(proyectosDTO.getProyecto().getIdCliente()) == null) {
             log.error(LogConstants.LOG_IDCLIENTE_NOTVALIDE,
@@ -1524,7 +1546,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
         }
     }
 
@@ -1706,7 +1728,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     public void deletevalidador(Integer idCiaEmpleado, Integer idProyecto) throws IntranetException, ParseException {
 
         try {
-            java.sql.Date fechaFin = Date.valueOf(LocalDate.now());
+            Date fechaFin = Date.valueOf(LocalDate.now());
             validadoresRepository.darDeBajaValidadorByIdProyectoAndIdCia(idCiaEmpleado, idProyecto, fechaFin);
 
         } catch (Exception e) {

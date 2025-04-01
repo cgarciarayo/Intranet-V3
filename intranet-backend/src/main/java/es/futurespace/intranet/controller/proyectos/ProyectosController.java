@@ -190,6 +190,7 @@ public class ProyectosController {
     public ResponseEntity<Integer> getIdProjectByName(@PathVariable String nombre,@RequestParam Integer userLogged) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        nombre=nombre.trim();
         if (!userUidCia.equals(userLogged)){
             throw new IntranetException("Acceso no autorizado");
         }
@@ -243,6 +244,12 @@ public class ProyectosController {
     public boolean comprobarFechaImputaciones21(Date fechaInicio, Date fechaFin, Integer idProyectoPadre) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         return proyectoService.comprobarFechaImputaciones21(fechaInicio, fechaFin, idProyectoPadre);
+    }
+
+    @GetMapping(value = "/comprobarNombre/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public boolean comprobarNombre(String nombre) throws IntranetException{
+        return proyectoService.comprobarNombre(nombre);
     }
 
     @GetMapping(value = "/comprobarSumaOferta/",

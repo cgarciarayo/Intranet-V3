@@ -20,6 +20,7 @@ export const proyectoService = {
     transparentSave,
     deleteProyectoVolverCancelar,
    	comprobarFechaImputaciones21, 
+    comprobarNombre,
     comprobarSumaOferta
 }
   
@@ -38,6 +39,20 @@ export const proyectoService = {
         }  
     })  
  }  
+
+ function comprobarNombre(nombre){
+    return AXIOS({
+        method: 'get',
+        url: '/api/comprobarNombre/',
+        params: {
+            nombre: nombre,
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+ }
   
  function comprobarSumaOferta(idProyectoPadre, idProyecto, valorOferta){  
     return AXIOS({  
