@@ -28,6 +28,16 @@
                         {{ n }}
                       </v-tab>
                     </div>
+                    <div v-else-if="!nombreValido || rulesComputed || 
+                      proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
+                      !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
+                      proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
+                      proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
+                      proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null" v-on="on" style="height: 100%">
+                      <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 3) || (i == 4) || (i == 5))">
+                        {{ n }}
+                      </v-tab>
+                    </div>
                     <div v-else v-on="on" style="height: 100%">
                       <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 3) || (i == 5))">
                         {{ n }}
@@ -58,8 +68,11 @@
                     <!--nombre-->
                     <v-col cols="12" md="5" v-if="this.$route.params.id === undefined">
                       <v-text-field class="text-field-class" outlined v-model="proyectoDTO.proyecto.nombre" 
-                      :rules="[rules.val.required, rules.val.notEmptyText, rules.notEndPoint, rules.noStartAndEndSpaces,
-                               rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
+                        :rules="[rules.val.required, rules.val.notEmptyText, rules.notEndPoint,
+                                rules.noSpecialCharacters, rules.reservedNames, rules.maxLength125]"
+                        @input="comprobarNombreDebounce"
+                        :error="!nombreValido"  
+                        :error-messages="!nombreValido ? [$t('e1359')] : []" 
                         append-icon="mdi-account-outline" :disabled="this.$route.params.id !== undefined">
                         <template v-slot:label>
                           <div>
@@ -67,7 +80,6 @@
                             <span class="red-text">*</span>
                           </div>
                         </template>
-
                       </v-text-field>
                     </v-col>
                     <v-col cols="12" md="3" v-else>
@@ -880,7 +892,7 @@
                   proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
                   proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
                   proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
-                  (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder))"
+                  (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder)) || !nombreValido || rulesComputed"
               >
                 {{ $t("bSave") }}
               </v-btn>
@@ -957,6 +969,7 @@ export default {
   },
   data() {
     return {
+      nombreValido: true,
       fechasImputacionesValidas: false, 
       sumaOfertaValida: true, 
       editProyecto: false,
@@ -1108,10 +1121,14 @@ export default {
         },
 
         reservedNames: (value) => {
-          value == null ? this.reservedName = false : this.reservedName = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(value);
-          return (
-            this.reservedName || this.$t("lNoReservedNames")
-          )
+          if (value == null) {
+            this.reservedName = false;
+          } else {
+            const trimValue = value.trim();
+            this.reservedName = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\.+.*$/gi).test(trimValue);
+          }
+          
+          return this.reservedName || this.$t("lNoReservedNames");
         },
 
         reservedFilenames: (value) => {
@@ -3129,6 +3146,8 @@ export default {
 
           if (this.$route.params.id !== undefined) {
 
+            this.proyectoDTO.proyecto.nombre = this.proyectoDTO.proyecto.nombre.trim();
+
             this.editProyecto = true;
             this.fecthTotalHorasIimputadasTipoActividad21(this.proyectoDTO.proyecto.idProyectoPadre, userLogged) 
               .then(totalHoras => { 
@@ -3560,16 +3579,40 @@ export default {
         return this.fechasImputacionesValidas = true;
       } else {
 
-        console.log(this.proyectoDTO.proyecto);
         const response = await proyectoService.comprobarFechaImputaciones21(this.proyectoDTO.proyecto.fechaInicio,
           this.proyectoDTO.proyecto.fechaFin,
           this.proyectoDTO.proyecto.idProyectoPadre,
         );
 
         this.fechasImputacionesValidas = response.data;
-        console.log(this.fechasImputacionesValidas)
         return this.fechasImputacionesValidas;
       }
+    },
+
+    comprobarNombreDebounce() {
+      clearTimeout(this.timeout);
+      this.timeout = setTimeout(async () => {
+        this.comprobarNombre();
+      }, 120);
+    },
+
+    /************************************* Método comprobarNombre() *******************************************
+    * Comprueba si el nombre de proyecto introducido en el text-field ya existe en base de datos.
+    ***********************************************************************************************************/
+    async comprobarNombre(){
+      clearTimeout(this.timeout);
+
+      //this.timeout = setTimeout(async () => {
+        const nombreTrim = this.proyectoDTO.proyecto.nombre.trim();
+        const response = await proyectoService.comprobarNombre(nombreTrim)
+        //this.$route.name hace referencia a la pantalla en la que te encuentras
+        if(this.$route.name === "proyectoNew"){
+          this.nombreValido = response.data;
+        }
+        console.log(response.data)
+      //}, 100);
+
+      return response.data;
     },
 
     /************************************* Método comprobarSumaOferta() *******************************************
@@ -3585,26 +3628,23 @@ export default {
       if (!this.$refs.rentabilidad){
         return this.sumaOfertaValida = true;
       }else{
-        console.log(this.$refs.rentabilidad.estadoRentabilidad.valorOferta)
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
       let valorOferta = this.stringToNumber(this.$refs.rentabilidad.estadoRentabilidad.valorOferta)
-      console.log(valorOferta)
 
       //const response = await consultasRentabilidadService.getValorOferta(this.proyectoDTO.proyecto.idProyecto, userLogged);
 
-      console.log(this.proyectoDTO)
       const responseSuma = await proyectoService.comprobarSumaOferta(this.proyectoDTO.proyecto.idProyectoPadre,
         this.proyectoDTO.proyecto.idProyecto,
         valorOferta);
 
       this.sumaOfertaValida = responseSuma.data;
-      console.log(this.sumaOfertaValida)
       return this.sumaOfertaValida;
       }
     },
 
     altaRedireccionEditar(nombreProyecto){
       let idProyecto = '';
+      nombreProyecto = nombreProyecto.trim();
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       proyectoService.getProjectIdByName(nombreProyecto,userLogged).then((response) => {
         idProyecto = response.data;
@@ -3937,6 +3977,36 @@ export default {
   },
 
   computed: {
+
+    nombreProyectoTrim:{
+      get(){
+        return this.proyectoDTO.proyecto.nombre
+      },
+      set(valor){
+        this.proyectoDTO.proyecto.nombre = valor.trim();
+      }
+    },
+
+    /*rulesComputed para que las restricciones al escribir en el campo Nombre tengan efecto
+    sobre el botón Guardar y la pestaña Seguimiento*/
+
+    rulesComputed() {
+
+      const computedValidations = {
+        computedMaxLength125: this.rules.maxLength125(this.proyectoDTO.proyecto.nombre),
+        computedNotEndPoint: this.rules.notEndPoint(this.proyectoDTO.proyecto.nombre),
+        computedNoSpecialCharacters: this.rules.noSpecialCharacters(this.proyectoDTO.proyecto.nombre),
+        computedReservedNames: this.rules.reservedNames(this.proyectoDTO.proyecto.nombre),
+        computedNotEmptyText: this.rules.val.notEmptyText(this.proyectoDTO.proyecto.nombre)
+      }
+
+      console.table(computedValidations);
+
+      const resultado = Object.values(computedValidations).every(value => value === true);
+
+      return !resultado;
+    },
+
     //Propiedad computada para que el calendario del combo de la fecha de garantía se muestre habilitado 
     //a partir de la fecha de fin del proyecto más uno.
     fechaMinima() {

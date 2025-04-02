@@ -37,6 +37,8 @@ public interface ProyectoService {
 
     boolean comprobarFechaImputaciones21(Date fechaInicio, Date fechaFin, Integer idProyectoPadre) throws IntranetException;
 
+    boolean comprobarNombre(String nombre) throws IntranetException;
+
     boolean comprobarSumaOferta(Integer idProyectoPadre, Integer idProyecto, BigDecimal valorOferta) throws IntranetException;
 
     List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException;
