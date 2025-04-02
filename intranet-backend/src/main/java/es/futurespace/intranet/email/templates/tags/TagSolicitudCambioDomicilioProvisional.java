@@ -16,7 +16,9 @@ public class TagSolicitudCambioDomicilioProvisional extends MailTagBuilder{
         tags.put(MailTags.PUERTA.getValue(), direccion.getPuerta());
         tags.put(MailTags.ESCALERA.getValue(), direccion.getEscalera());
         tags.put(MailTags.CP.getValue(), direccion.getCodigoPostal());
-        tags.put(MailTags.LOCALIDAD.getValue(), direccion.getProvincia());
+        tags.put(MailTags.LOCALIDAD.getValue(), direccion.getLocalidad());
+        tags.put(MailTags.FECHA_FIN.getValue(), direccion.getFechaFin());
+        tags.put(MailTags.FECHA_INICIO.getValue(), direccion.getFechaInicio());
         tags.put(MailTags.PROVINCIA.getValue(), direccion.getProvincia());
         tags.put(MailTags.PAIS.getValue(), direccion.getPais());
     }

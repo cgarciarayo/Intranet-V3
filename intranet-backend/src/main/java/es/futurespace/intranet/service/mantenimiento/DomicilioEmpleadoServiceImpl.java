@@ -112,6 +112,8 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
             else {
                 direccionCompleta.setPiso(updatedAdress.getPiso());
             }
+            direccionCompleta.setFechaInicio(updatedAdress.getFechaInicio().toString());
+            direccionCompleta.setFechaFin(updatedAdress.getFechaFin().toString());
             direccionCompleta.setCodigoPostal(updatedAdress.getCodigoPostal());
             direccionCompleta.setLocalidad(updatedAdress.getLocalidad());
             direccionCompleta.setProvincia(provinciaRepository.getNombreProvinciaByIdProvincia(updatedAdress.getIdProvincia()));
@@ -165,7 +167,7 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
                 direccionCompleta.setEscalera("");
             }
             else{
-                direccionCompleta.setEscalera(domicilio.getEscalera().toString());
+                direccionCompleta.setEscalera(domicilio.getEscalera());
             }
             if(domicilio.getPuerta()==null){
                 direccionCompleta.setPuerta("");
@@ -174,12 +176,20 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
                 direccionCompleta.setPuerta(domicilio.getPuerta());
             }
             direccionCompleta.setTipoVia(domicilio.getTipoVia());
+            direccionCompleta.setFechaInicio(domicilio.getFechaInicio().toString());
+            direccionCompleta.setFechaFin(domicilio.getFechaFin().toString());
             direccionCompleta.setNombreVia(domicilio.getNombreVia());
             if(domicilio.getPiso()==null){
                 direccionCompleta.setPiso("");
             }
             else {
-                direccionCompleta.setPiso(domicilio.getPiso().toString());
+                direccionCompleta.setPiso(domicilio.getPiso());
+            }
+            if(domicilio.getLocalidad()==null){
+                direccionCompleta.setLocalidad("");
+            }
+            else {
+                direccionCompleta.setLocalidad(domicilio.getLocalidad());
             }
             direccionCompleta.setProvincia(provinciaRepository.getNombreProvinciaByIdProvincia(domicilio.getIdProvincia()));
             direccionCompleta.setPais(paisRepository.getNombrePaisByIdPais(domicilio.getIdPais()));
