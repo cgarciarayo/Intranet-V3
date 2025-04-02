@@ -1497,7 +1497,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private void checkMangerOfManager(EmEmpleados empleado) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados manager = this.findEmpleadoByIdCia(empleado.getIdCiaManager());
-        if (manager.getIdCiaManager().equals(empleado.getIdCiaEmpleado())) {
+        if (manager.getIdCiaManager() != null && manager.getIdCiaManager().equals(empleado.getIdCiaEmpleado())) {
             log.error(LogConstants.LOG_NOT_M_OF_M, userLoggedIn);
             throw new IntranetException(ErroresEnum.EMPLOYEE_IS_MANAGER_OF_HIS_MANAGER);
         }
