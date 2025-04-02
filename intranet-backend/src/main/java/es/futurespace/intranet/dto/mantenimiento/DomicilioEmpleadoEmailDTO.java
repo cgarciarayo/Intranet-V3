@@ -29,5 +29,9 @@ public class DomicilioEmpleadoEmailDTO {
 
     private String bloque;
 
+    private String FechaInicio;
+
+    private String FechaFin;
+
     public DomicilioEmpleadoEmailDTO(){};
 }
