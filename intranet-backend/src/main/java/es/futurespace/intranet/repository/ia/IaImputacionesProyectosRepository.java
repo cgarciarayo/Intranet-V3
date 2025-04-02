@@ -125,6 +125,14 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
     List<IaImputacionesProyectos> getImputacionesActividadDesarolloProducto(@Param("idProyecto") Integer idProyecto);
 
     /**
+     * Query para obtener los idImputacionProyecto de un proyecto con actividad Desarrollo Proyecto/Producto (21)
+     *
+     * @param idProyecto
+     */
+    @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idTipoActividad = 21 AND ia.idProyecto = :idProyecto")
+    List<Integer> getImputacionesDesarolloProducto(@Param("idProyecto") Integer idProyecto);
+
+    /**
      * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos y unidades de ejecución
      * en un rango de fechas
      *
