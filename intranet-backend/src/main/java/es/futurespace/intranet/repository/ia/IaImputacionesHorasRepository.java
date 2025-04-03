@@ -66,6 +66,17 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     List<IaImputacionesHoras> obtenerHorasImputadasPorImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 
     /**
+     * Query para obtener la lista referente a las fechas de imputacion dado un idProyecto
+     *
+     * @param idProyecto id del proyecto
+     * @return lista con las fechas de imputacion
+     */
+    @Query(value = "SELECT i.fechaImputacion FROM IaImputacionesHoras i INNER JOIN IaImputacionesProyectos ia ON" +
+            " i.idImputacionProyecto = ia.idImputacionProyecto WHERE(ia.idProyecto = :idProyecto AND ia.idTipoActividad = 21) " +
+            "ORDER BY i.fechaImputacion ASC")
+    List<Date> findFechasImputacion (@Param("idProyecto") Integer idProyecto);
+
+    /**
      * Query para obtener las horas de un empleado en una imputación
      *
      * @param idImputacionProyecto id de IaImputacionesProyectos
