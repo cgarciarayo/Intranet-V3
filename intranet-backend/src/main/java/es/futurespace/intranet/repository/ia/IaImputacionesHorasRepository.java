@@ -352,5 +352,20 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
                                  @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
+    @Query(value = """
+            SELECT MIN(ih.fechaImputacion) FROM IaImputacionesHoras ih
+            INNER JOIN IaImputacionesProyectos ip
+            ON ip.idImputacionProyecto = ih.idImputacionProyecto
+            WHERE (ip.idProyecto = :idProyecto AND ip.idTipoActividad = 21)
+            """)
+    java.sql.Date fechaMinimaActividad21 (@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = """
+            SELECT MAX(ih.fechaImputacion) FROM IaImputacionesHoras ih
+            INNER JOIN IaImputacionesProyectos ip
+            ON ip.idImputacionProyecto = ih.idImputacionProyecto
+            WHERE (ip.idProyecto = :idProyecto AND ip.idTipoActividad = 21)
+            """)
+    java.sql.Date fechaMaximaActividad21 (@Param("idProyecto") Integer idProyecto);
 
 }

@@ -3134,7 +3134,7 @@ export default {
 
       await this.comprobarFechaImputaciones21(); 
       
-      if (this.fechasImputacionesValidas == true) { 
+      if (this.fechasImputacionesValidas == true) {
         this.message = this.$t("lSavingProject");
         this.activarSpinner();
 
@@ -3584,7 +3584,8 @@ export default {
     * realizada en el BackEnd
     **************************************************************************************************************/
     async comprobarFechaImputaciones21() {
-
+      this.message = this.$t("lSavingProject");
+      this.activarSpinner();
       //let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
       if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
         return this.fechasImputacionesValidas = true;
@@ -3596,6 +3597,8 @@ export default {
         );
 
         this.fechasImputacionesValidas = response.data;
+        this.desactivarSpinner();
+
         return this.fechasImputacionesValidas;
       }
     },
