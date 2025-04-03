@@ -633,13 +633,29 @@
                 outlined
                 class="text-field-class"
                 append-icon="mdi-map-marker-radius"
-                v-model.trim="employeeAdressNormal.direccion"
+                v-model.trim="employeeAdressNormal.tipoVia"
                 type="text"
                 :disabled = true
                 :rules="[rules.maxLength60]">
               <template v-slot:label>
                 <div>
-                  {{ $t('lEmployeeNormalAdress') }}
+                  {{ $t('lAddressType') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressNormal.nombreVia"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressNameNumber') }}
                 </div>
               </template>
             </v-text-field>
@@ -678,13 +694,28 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                v-model.trim="employeeAdressNormal.pisoPuerta"
+                v-model.trim="employeeAdressNormal.piso"
                 type="text"
                 :disabled = true
                 :rules="[rules.maxLength60]">
               <template v-slot:label>
                 <div>
-                  {{ $t('lAddressFloorAndDoor') }}
+                  {{ $t('lAddressFloor') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                v-model.trim="employeeAdressNormal.puerta"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressDoor') }}
                 </div>
               </template>
             </v-text-field>
@@ -699,7 +730,22 @@
                 :rules="[rules.maxLength60]">
               <template v-slot:label>
                 <div>
-                  {{ $t('lEmployeeNormalAdressCity') }}
+                  {{ $t('lCityLocalidad') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                v-model.trim="employeeAdressNormal.provincia"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lProvince') }}
                 </div>
               </template>
             </v-text-field>
@@ -741,14 +787,30 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                append-icon="mdi-map-marker-radius-outline"
-                :disabled = true
-                v-model.trim="employeeAdressTemp.direccion"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressTemp.tipoVia"
                 type="text"
+                :disabled = true
                 :rules="[rules.maxLength60]">
               <template v-slot:label>
                 <div>
-                  {{ $t('lEmployeeTempAdress') }}
+                  {{ $t('lAddressType') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                append-icon="mdi-map-marker-radius"
+                v-model.trim="employeeAdressTemp.nombreVia"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressNameNumber') }}
                 </div>
               </template>
             </v-text-field>
@@ -787,13 +849,28 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                v-model.trim="employeeAdressTemp.pisoPuerta"
+                v-model.trim="employeeAdressTemp.piso"
                 type="text"
                 :disabled = true
                 :rules="[rules.maxLength60]">
               <template v-slot:label>
                 <div>
-                  {{ $t('lAddressFloorAndDoor') }}
+                  {{ $t('lAddressFloor') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                v-model.trim="employeeAdressTemp.puerta"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lAddressDoor') }}
                 </div>
               </template>
             </v-text-field>
@@ -808,7 +885,22 @@
                 :rules="[rules.maxLength60]">
               <template v-slot:label>
                 <div>
-                  {{ $t('lEmployeeNormalAdressCity') }}
+                  {{ $t('lCityLocalidad') }}
+                </div>
+              </template>
+            </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="3">
+              <v-text-field
+                outlined
+                class="text-field-class"
+                v-model.trim="employeeAdressTemp.provincia"
+                type="text"
+                :disabled = true
+                :rules="[rules.maxLength60]">
+              <template v-slot:label>
+                <div>
+                  {{ $t('lProvince') }}
                 </div>
               </template>
             </v-text-field>

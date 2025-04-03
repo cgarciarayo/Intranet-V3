@@ -377,14 +377,8 @@ export default {
             this.employeeAdressNormal.pais = response.data[0]
           }
           if(response.data[1]!= null){
-            this.employeeAdressNormal.localidad = this.employeeAdressNormal.localidad + " (" + response.data[1] + ")"
-          }
-          if(this.employeeAdressNormal.nombreVia != null){
-            this.employeeAdressNormal.direccion = this.employeeAdressNormal.tipoVia + " " + this.employeeAdressNormal.nombreVia
-          }
-          if(this.employeeAdressNormal.piso !=null && this.employeeAdressNormal.puerta !=null){
-            this.employeeAdressNormal.pisoPuerta = this.employeeAdressNormal.piso + " " + this.employeeAdressNormal.puerta
-          }  
+            this.employeeAdressNormal.provincia = response.data[1]
+          } 
       })
       .catch((error) => {
               console.log(error)
@@ -400,13 +394,7 @@ export default {
             this.employeeAdressTemp.pais = response.data[0]
           }
           if(response.data[1]!= null){
-            this.employeeAdressTemp.localidad = this.employeeAdressTemp.localidad + " (" + response.data[1] + ")"
-          }
-          if(this.employeeAdressTemp.nombreVia != null){
-            this.employeeAdressTemp.direccion = this.employeeAdressTemp.tipoVia + " " + this.employeeAdressTemp.nombreVia
-          }
-          if(this.employeeAdressTemp.piso !=null && this.employeeAdressTemp.puerta !=null){
-            this.employeeAdressTemp.pisoPuerta = this.employeeAdressTemp.piso + " " + this.employeeAdressTemp.puerta
+            this.employeeAdressTemp.provincia = response.data[1]
           }
         this.$refs.componenteDialogo.employeeAdressNormal = this.employeeAdressNormal
         this.$refs.componenteDialogo.employeeAdressTemp = this.employeeAdressTemp

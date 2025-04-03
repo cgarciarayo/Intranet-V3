@@ -23,7 +23,7 @@
           <span>{{ this.tabs === 1 ? domProvisional.tipoVia : domHabitual.tipoVia }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">{{ $t('lAddressName') }}:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lAddressNameNumber') }}:</span>
           <span>{{ this.tabs === 1 ? domProvisional.nombreVia : domHabitual.nombreVia }}</span>
         </v-col>
       </v-row>
@@ -61,7 +61,7 @@
             }}</span>
         </v-col>
         <v-col cols="3">
-          <span class="font-weight-bold mr-3">{{ $t('lCity') }}:</span>
+          <span class="font-weight-bold mr-3">{{ $t('lCityLocalidad') }}:</span>
           <span>{{ this.tabs === 1 ? domProvisional.localidad : domHabitual.localidad }}</span>
         </v-col>
       </v-row>
@@ -147,7 +147,7 @@
                     >
                     <template v-slot:label>
                       <div>
-                        {{ $t('lAddressName') }}
+                        {{ $t('lAddressNameNumber') }}
                         <span class="red-text">*</span>
                       </div>
                     </template>
@@ -313,7 +313,7 @@
                     >
                       <template v-slot:label>
                         <div>
-                          {{ $t('lCity') }}
+                          {{ $t('lCityLocalidad') }}
                           <span class="red-text">*</span>
                         </div>
                       </template>
@@ -367,7 +367,7 @@
                     >
                     <template v-slot:label>
                       <div>
-                        {{ $t('lAddressName') }}
+                        {{ $t('lAddressNameNumber') }}
                         <span class="red-text">*</span>
                       </div>
                     </template>
@@ -528,7 +528,7 @@
                     >
                       <template v-slot:label>
                         <div>
-                          {{ $t('lCity') }}
+                          {{ $t('lCityLocalidad') }}
                           <span class="red-text">*</span>
                         </div>
                       </template>

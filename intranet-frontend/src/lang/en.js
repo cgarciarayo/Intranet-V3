@@ -49,6 +49,7 @@ const messages = {
   lCardAccessControl: 'Access Control Card',
   lCardType: 'Card Type',
   lCif: 'CIF',
+  lCityLocalidad: 'Location',
   lCity: 'City',
   lClient: 'Client',
   lCompany: 'Company',
