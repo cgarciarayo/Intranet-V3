@@ -1437,24 +1437,29 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
             idProcedencia++;
         }
+        Integer contadorDeFallos = 0;
         if (madridFailed) {
             raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-Madrid");
+            contadorDeFallos++;
         }
         log.info("Tamaño de fichajes Madrid: {}",fichajesMadrid.size());
         if (cuencaFailed) {
             raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-Cuenca");
+            contadorDeFallos++;
         }
         log.info("Tamaño de fichajes Cuenca: {}",fichajesCuenca.size());
         if (cpdFailed) {
             raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-CPD");
+            contadorDeFallos++;
         }
         log.info("Tamaño de fichajes CPD: {}",fichajesCPD.size());
         if (almacenFailed) {
             raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-Almacén");
+            contadorDeFallos++;
         }
         log.info("Tamaño de fichajes Almacen: {}",fichajesAlmacen.size());
 
-        if (raspDondeHaFallado.length() > 3) {
+        if (contadorDeFallos > 3) {
             log.info("Estoy dentro del if el cual envia el correo de error en el volcado");
             emailService.avisoTarjetasErrorSignsRaspberry(userLogged, raspDondeHaFallado);
         } else {
