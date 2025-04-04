@@ -146,6 +146,7 @@ public class GestionTarjetasController {
 
         try {
             log.info(LogConstants.LOG_CREATE_EXTERNALUSERCARD, userLogin, RequestMethod.POST);
+            log.info("Contenido tarjeta: {}",acTarjetas);
             AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
             return new ResponseEntity<>(externalUserCard, HttpStatus.OK);
         } catch (IntranetException e) {
