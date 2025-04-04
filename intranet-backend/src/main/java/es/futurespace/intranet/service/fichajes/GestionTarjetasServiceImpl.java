@@ -1240,8 +1240,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         boolean almacenFailed = false;
 
         AcMantenimientoFichajes ultimoVolcado = mantenimientoFichajesRepository.obtenerMantenimientoFichaje(1);
+        log.info("Ultimo volcado de fichajes (MantenimientoFichajes): {}",ultimoVolcado);
         fechaHoraActual = fichajesRepository.obtenerFechaActualServidor();
-
+        log.info("Fecha hora actual fichajes : {}",fechaHoraActual);
         if (ultimoVolcado != null) {
             ultimaFechaFichajesCorrectos = ultimoVolcado.getFechaRegistro();
         } else {
@@ -1255,6 +1256,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         Date fechaInicio;
         Pageable primerElemento = PageRequest.of(0, 1);
         List <AcFichajes> lastFichajes = fichajesRepository.obtenerUltimoFichaje(primerElemento);
+        log.info("Ultimo de fichaje (Fichajes repository): {}",lastFichajes);
         AcFichajes lastFichaje = null;
         if(!lastFichajes.isEmpty()){
             lastFichaje = lastFichajes.get(0);
@@ -1457,7 +1459,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         log.info("Tamaño de fichajes Almacen: {}",fichajesAlmacen.size());
 
         if (raspDondeHaFallado.length() > 0) {
-            emailService.avisoTarjetasErrorSignsRaspberry(userLogged, raspDondeHaFallado);
+            //emailService.avisoTarjetasErrorSignsRaspberry(userLogged, raspDondeHaFallado);
         } else {
             this.mantenimientoFichajesRepository.actualizarMantenimientoFichaje(fechaHoraActual, 1);
         }

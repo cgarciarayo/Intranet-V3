@@ -556,7 +556,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             }
         }
 
-        System.out.println(ejecuciones);
         // actualizar datos en BBDD
         return ejecucionesRepository.saveAll(ejecuciones);
     }
@@ -612,7 +611,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             }
         }
 
-        System.out.println(ejecuciones);
         // actualizar datos en BBDD
         return ejecucionesRentRepository.saveAll(ejecuciones);
     }
@@ -673,7 +671,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
             }
         }
-        System.out.println(ejecuciones);
         // actualizar datos en BBDD
         return planningRepository.saveAll(ejecuciones);
     }
