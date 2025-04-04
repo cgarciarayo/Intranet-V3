@@ -1455,8 +1455,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         log.info("Tamaño de fichajes Almacen: {}",fichajesAlmacen.size());
 
         if (raspDondeHaFallado.length() > 3) {
+            log.info("Estoy dentro del if el cual envia el correo de error en el volcado");
             emailService.avisoTarjetasErrorSignsRaspberry(userLogged, raspDondeHaFallado);
         } else {
+            log.info("Estoy dentro del else el cual actualiza la hora de Mantenimiento fichajes");
             this.mantenimientoFichajesRepository.actualizarMantenimientoFichaje(fechaHoraActual, 1);
         }
     }
