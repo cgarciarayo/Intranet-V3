@@ -1458,8 +1458,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
         log.info("Tamaño de fichajes Almacen: {}",fichajesAlmacen.size());
 
-        if (raspDondeHaFallado.length() > 0) {
-            //emailService.avisoTarjetasErrorSignsRaspberry(userLogged, raspDondeHaFallado);
+        if (raspDondeHaFallado.length() > 3) {
+            emailService.avisoTarjetasErrorSignsRaspberry(userLogged, raspDondeHaFallado);
         } else {
             this.mantenimientoFichajesRepository.actualizarMantenimientoFichaje(fechaHoraActual, 1);
         }
