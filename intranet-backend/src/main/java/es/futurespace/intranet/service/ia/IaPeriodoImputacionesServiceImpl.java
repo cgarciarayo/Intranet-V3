@@ -652,29 +652,36 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         return empleadoProyectos;
     }
     /**
-     * Método para actualizar el estado de las imputaciones a validadas
-     *
+     * Método para actualizar el estado de las imputaciones a validadas o rechazadas.
      * @param idImputacionProyecto id de la imputación a un proyecto determinado
+     * @param estado Variable que establece si se está validando o rechazando un periodo de imputación
+     * @param comentario Observaciones que se establecen al rechazar un periodo de imputación a proyecto
      */
     @Override
-    public void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) throws IntranetException {
+    public void validateIAByIdImputacionProyecto
+                    (List<Integer> idImputacionProyecto, boolean estado, String comentario) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
-        // Este método se utiliza para comprobar que todas las imputaciones de un periodo han sido validadas o no
-        // En caso de que hayan sido validadas, hace un post y pasa el estado de la imputacion del periodo a VALIDADA
         try {
             Integer numeroRegistros;
 
             if (idImputacionProyecto != null) {
                 if (estado) {
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById
+                    (idImputacionProyecto, IasConstants.VALIDADA, null);
 
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.VALIDADA, null, userUidCia);
-                    checkPeriodValidations(imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0));
+                    checkPeriodValidations(imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto
+                                                (idImputacionProyecto).get(0));
+
                 } else {
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, IasConstants.RECHAZADA, comentario, userUidCia);
-                    Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0);
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById
+                    (idImputacionProyecto, IasConstants.RECHAZADA, comentario);
+
+                    Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto
+                                                                                            (idImputacionProyecto).get(0);
+
                     iaPeriodoImputacionesRepository.actualizarEstadoImputacion(IasConstants.RECHAZADA, idPeriodoImputacion);
                   // Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);
                    // log.info(LogConstants.LOG_INFO_COONTADOR_IMP, numeroRegistrosPendientes);
@@ -706,23 +713,31 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     }
 
     /**
-     * Método para actualizar e estado de un periodo de validación
+     * Método para actualizar el estado de un periodo de validación
+     * @param idPeriodo id del periodo de imputación que se va a gestionar
      */
     private void checkPeriodValidations(Integer idPeriodo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
         try {
             boolean todosOK = true;
+            // Lista de estados de las imputaciones a proyectos
             List<Integer> estados = imputacionesProyectosRepository.getEstadosImputacionesByIdPeriodo(idPeriodo);
+
             for (Integer id : estados) {
+                // Si todas las imputaciones a proyectos están en estado VALIDADA la variable todosOK sigue siendo true
                 if (!Objects.equals(id, IasConstants.VALIDADA)) {
                     todosOK = false;
                     break;
                 }
             }
+
             if (todosOK) {
+                //Si todos las imputaciones a proyecto están validadas(estado 3) se valida el periodo de imputación
                 periodoImputacionesRepository.validatePeriodoById(idPeriodo, IasConstants.VALIDADA);
             }
+
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;

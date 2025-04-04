@@ -1193,13 +1193,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     if (controlVista != 2) {
                         if (this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos) != 3) {
                             imputacionesProyectosRepository.updateIdImputacionProyecto(
-                                    MODIFICADA, imputacionesProyectos.getIdImputacionProyecto()
-                            );
+                                    MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
                         }
                     } else {
                         imputacionesProyectosRepository.updateIdImputacionProyecto(
-                                VALIDADA, imputacionesProyectos.getIdImputacionProyecto()
-                        );
+                                VALIDADA, imputacionesProyectos.getIdImputacionProyecto());
                     }
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(
