@@ -1373,10 +1373,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
                 try {
                     //Caso de fichaje no valido
-                    log.info("Datos de fichajeRasp: IDUSUARIO:{}      , PUERTA: {},       HORA:{},      TARJETA: {}", fichajeRasp.getIdUsuario(),fichajeRasp.getPuerta(),fichajeRasp.getFechaHoraFichaje(),fichajeRasp.getTarjetaControlAcceso());
                     if ((fichajeRasp.getIdUsuario() == -1) &&
                             (fichajeRasp.getFechaHoraFichaje().getTime() > dateLastFichajeErroneo.getTime())) {
-                        log.info("Estoy dentro de fichajes erroneos");
                         fichajesErroneosAux = new AcFichajesErroneos();
                         fichajesErroneosAux.setIdUsuario(fichajeRasp.getIdUsuario());
                         fichajesErroneosAux.setHoraFichaje(fichajeRasp.getFechaHoraFichaje());
@@ -1390,7 +1388,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     } else if (fichajeRasp.getIdUsuario() >= 10000 &&
                             (fichajeRasp.getFechaHoraFichaje().getTime() > dateLastFichajeExterno.getTime())) {
                         //Caso de fichaje de usuario externo
-                        log.info("Estoy dentro de fichajes externos");
                         fichajesExternosAux = new AcFichajesExternos();
                         fichajesExternosAux.setIdUsuario(fichajeRasp.getIdUsuario());
                         fichajesExternosAux.setHoraFichaje(fichajeRasp.getFechaHoraFichaje());
@@ -1403,7 +1400,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
                     } else if ((fichajeRasp.getFechaHoraFichaje().getTime() > dateLastFichaje.getTime()) && fichajeRasp.getIdUsuario() != -1) {
                         //Caso de fichaje de empleado
-                        log.info("Estoy dentro de fichajes correcto");
                         fichajesAux = new AcFichajes();
                         fichajesAux.setIdCiaEmpleado(fichajeRasp.getIdUsuario());
                         fichajesAux.setHoraFichaje(fichajeRasp.getFechaHoraFichaje());
