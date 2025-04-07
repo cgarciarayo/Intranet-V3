@@ -30,22 +30,16 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      * Obtiene las horas imputadas de un empleado en un proyecto.
      * @param fechaInicio     fecha de inicio
      * @param fechaFin        fecha de fin
-     * @param idTipoActividad tipo de actividad
-     * @param idCiaEmpleado   identificador de empleado
-     * @param idProyecto      identificador de proyecto
+     * @param idImputacionProyecto id imputación a proyecto
      * @return lista de imputaciones
      */
     @Query("""
             SELECT ih FROM IaImputacionesHoras ih WHERE ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin \
-            AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad \
-            AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado \
-            AND ih.imputacionProyecto.idProyecto = :idProyecto\
+            AND ih.imputacionProyecto.idImputacionProyecto = :idImputacionProyecto\
             """)
     List<IaImputacionesHoras> obtenerHorasImputadas(@Param("fechaInicio") Date fechaInicio,
                                                     @Param("fechaFin") Date fechaFin,
-                                                    @Param("idTipoActividad") Integer idTipoActividad,
-                                                    @Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                    @Param("idProyecto") Integer idProyecto);
+                                                    @Param("idImputacionProyecto") Integer idImputacionProyecto);
 
    /* @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
             "AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad " +
@@ -165,15 +159,12 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      * @param idUnidadEjecucion una lista de los ids de las unidades de ejecución (opcional)
      * @return una lista con todas la imputaciones que cumplan con los parámetros.
      **/
-    /*@Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
-            "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin " +
-            "AND ( :#{#idProyecto.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto)) " +
-            "AND ( :#{#idUnidadEjecucion.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idUnidadEjecucion IN (:idUnidadEjecucion)) ")*/
-    @Query(value = """
+     @Query(value = """
             SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado \
             AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin \
             AND ( :#{#idProyecto.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto)) \
             AND ( :#{#idUnidadEjecucion.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idUnidadEjecucion IN (:idUnidadEjecucion)) \
+            AND ia.horasImputadas > 0 \
             """)
 
     List<IaImputacionesHoras> obtenerImputacionesEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
@@ -187,18 +178,17 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      *
      * @param fechaInicio     fecha de inicio
      * @param fechaFin        fecha de fin
-     * @param idTipoActividad tipo de actividad
-     * @param idCiaEmpleado   identificador de empleado
-     * @param idProyecto      identificador de proyecto
+     * @param idImputacionProyecto id de la imputación a proyecto
      * @return lista de fechas
      */
     @Query(value = """
-            SELECT function('date_format', ih.fechaImputacion, '%d/%m/%Y') FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin \
-            AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad \
-            AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado \
-            AND ih.imputacionProyecto.idProyecto = :idProyecto \
+            SELECT function('date_format', ih.fechaImputacion, '%d/%m/%Y') FROM IaImputacionesHoras ih \
+            WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin \
+            AND ih.imputacionProyecto.idImputacionProyecto = :idImputacionProyecto \
             """)
-    List<String> obtenerFechasIaImputacionesHoras(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idTipoActividad") Integer idTipoActividad, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+    List<String> obtenerFechasIaImputacionesHoras(@Param("fechaInicio") Date fechaInicio,
+                                                  @Param("fechaFin") Date fechaFin,
+                                                  @Param("idImputacionProyecto") Integer idImputacionProyecto);
 
     /**
      * Query para actualizar las horas de una imputación

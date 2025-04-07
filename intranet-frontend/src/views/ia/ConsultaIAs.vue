@@ -175,6 +175,7 @@ export default {
       });
       this.total = pro
     },
+    
     confirmExport() {
         this.gestionAvisos("question", this.$t("tExportIAs"), this.$t("lExportIAs"), true, true)
         this.$refs.modalDialog.popUpPromise()
@@ -227,71 +228,103 @@ export default {
       this.rTsIdsYNombres = this.$refs.componenteCabecera.selectedRTname
       this.managersIdsYNombres = this.$refs.componenteCabecera.managersNames
     },
+
     createObject(data){
       this.dataTable = []
       this.imputacionesTotalesTodosLosProyectos = []
+      
+      // array --> Convierte el objeto data (recibido desde el backend) a un array para facilitar los bucles.
       let array = Object.values(data)
+
       this.claves=[]
       this.clavesTablaHorasTotales=[]
+
       for(let i = 0; i < Object.keys(array).length; i++){
+     
         for(let j =0; j< array[i].length; j++){
-          const imputaciones=[]
-          const imputacionesAuxiliar=[]
-          let object = {
-            idCiaEmpleado: array[i][j].empleados.idCiaEmpleado,
-            empleados: array[i][j].empleados.nombre + " " +
-                       array[i][j].empleados.primerApellido + " " +
-                       array[i][j].empleados.segundoApellido,
-            puesto: array[i][j].empleados.puesto,
-            actividad: array[i][j].empleados.actividad,
-            total: array[i][j].empleados.horasTotales,
-            key: j
+
+          // Se extrae cada imputación (current) de un empleado del proyecto actual.
+          const current = array[i][j]
+          const actividad = current.empleados.actividad
+          const idEmpleado = current.empleados.idCiaEmpleado
+
+          let existing = null
+
+          // Se busca si ya existe una fila en itemsTable para este mismo empleado y esta misma actividad
+          existing = this.itemsTable.find(item => 
+                      item.idCiaEmpleado === idEmpleado && item.actividad === actividad
+                    )
+
+          // Si ya existe, se suman las horas de todas las vacaciones del mismo empleado en una sola fila.
+          if (existing) {
+            current.empleados.fechaImputacion.forEach((fecha, indexFecha) => {
+              const horas = current.empleados.horasImputadas[indexFecha].first
+              const estado = current.empleados.horasImputadas[indexFecha].second
+
+              if (!existing[fecha]) {
+                existing[fecha] = { horas: 0, state: 0 }
+              }
+
+              existing[fecha].horas += horas
+              existing[fecha].state = estado 
+            })
+            existing.total += current.empleados.horasTotales
+          } else {
+            const object = {
+              idCiaEmpleado: idEmpleado,
+              empleados: current.empleados.nombre + " " + current.empleados.primerApellido + " " + current.empleados.segundoApellido,
+              puesto: current.empleados.puesto,
+              actividad: actividad,
+              total: current.empleados.horasTotales,
+              key: j
+            }
+
+            let headerFechas = this.headersFinal.slice(5)
+            headerFechas.forEach(function(fecha) {
+              const index = current.empleados.fechaImputacion.indexOf(fecha.value)
+              if (index !== -1) {
+                const hora = current.empleados.horasImputadas[index].first
+                const estado = current.empleados.horasImputadas[index].second
+                object[fecha.value] = { horas: hora, state: estado }
+              } else {
+                object[fecha.value] = { horas: 0, state: 0 }
+              }
+            })
+
+            this.itemsTable.push(object)
           }
 
-          let headerFechas = this.headersFinal.slice(5)
-          headerFechas.forEach( function (fecha){
-            if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
-              const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
-              const hora = array[i][j].empleados.horasImputadas[index].first
-              const estado = array[i][j].empleados.horasImputadas[index].second
-              const day =  fecha.value
-              const imputacion = {[day]: hora}
-              const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
-              object[[day]] = {horas: hora, state: estado}
-              imputacionesAuxiliar.push(imputacionAuxiliar)
-              imputaciones.push(imputacion)
-            } else{
-                const day = fecha.value
-                const imputacion = {[day]: 0}
-                const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
-                imputacionesAuxiliar.push(imputacionAuxiliar)
-                object[[day]] = {horas: 0, state: 0}
-                imputaciones.push(imputacion)
-              }
-          })
-          this.sumasTotales = this.sumasTotales + object.total
-          this.itemsTable.push(object)
+          this.sumasTotales += current.empleados.horasTotales
         }
-        const infoGeneral ={
-          idProyecto: array[i][0].idProyecto,
-          nombreProyecto: array[i][0].nombreProyecto,
-          cliente: array[i][0].cliente
-        }
-        const infoTablaHorasTotales ={
-          titulo: "Horas Totales"
-        }        
+
+        // Se guarda información del proyecto y un título para la tabla de horas totales. 
+        const infoGeneral = {
+                              idProyecto: array[i][0].idProyecto,
+                              nombreProyecto: array[i][0].nombreProyecto,
+                              cliente: array[i][0].cliente
+                            }
+        const infoTablaHorasTotales = {
+                                        titulo: "Horas Totales"
+                                      }        
+
         this.claves.push(infoGeneral)
         this.clavesTablaHorasTotales.push(infoTablaHorasTotales)
+
+        // Se agrega una fila al final de la tabla con el total de horas del proyecto. 
         const imputacionTotalProyecto = {
-          actividad: this.$t('lTotalHoursCalculated'),
-          total: this.sumasTotales}
+                                          actividad: this.$t('lTotalHoursCalculated'),
+                                          total: this.sumasTotales
+                                        }
         this.itemsTable.push(imputacionTotalProyecto)
         this.imputacionesTotalesTodosLosProyectos.push(imputacionTotalProyecto)
+
+        // Se guarda la tabla del proyecto actual en dataTable y se reinician los valores para el próximo proyecto. 
         this.dataTable.push(this.itemsTable)
         this.itemsTable=[]
         this.sumasTotales = 0
       }
     },
+
   },
   computed: {
     getFlagExport(){
