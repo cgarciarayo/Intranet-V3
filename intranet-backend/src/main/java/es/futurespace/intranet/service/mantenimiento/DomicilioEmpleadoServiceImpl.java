@@ -176,8 +176,12 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
                 direccionCompleta.setPuerta(domicilio.getPuerta());
             }
             direccionCompleta.setTipoVia(domicilio.getTipoVia());
-            direccionCompleta.setFechaInicio(domicilio.getFechaInicio().toString());
-            direccionCompleta.setFechaFin(domicilio.getFechaFin().toString());
+            if(domicilio.getFechaInicio() != null){
+                direccionCompleta.setFechaInicio(domicilio.getFechaInicio().toString());
+            }
+            if(domicilio.getFechaFin() != null){
+                direccionCompleta.setFechaFin(domicilio.getFechaFin().toString());
+            }
             direccionCompleta.setNombreVia(domicilio.getNombreVia());
             if(domicilio.getPiso()==null){
                 direccionCompleta.setPiso("");
