@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Set;
 
@@ -547,12 +548,11 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
     @Modifying
     @Query(value = """
             UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion, \
-            ia.observaciones = :comentario, ia.idCiaValidador = :idCiaValidador WHERE ia.idImputacionProyecto IN (:idImputacionProyecto)\
+            ia.observaciones = :comentario WHERE ia.idImputacionProyecto IN (:idImputacionProyecto)\
             """)
     Integer validateImputacionProyectoById(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
                                            @Param("idEstadoImputacion") Integer idEstadoImputacion,
-                                           @Param("comentario") String comentario,
-                                           @Param("idCiaValidador") Integer userUidCia);
+                                           @Param("comentario") String comentario);
 
     /**
      * Query para modificar el campo Observaciones de IA_IMPUTACIONES_PROYECTO al realizar
@@ -649,7 +649,10 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
                                                           @Param("idProyecto") Integer idProyecto);
 
     @Modifying
-    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstado WHERE ia.idImputacionProyecto = :idImputacionProyecto")
+    @Query(value = """
+            UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstado \
+            WHERE ia.idImputacionProyecto = :idImputacionProyecto\
+            """)
     void updateIdImputacionProyecto(@Param("idEstado") Integer idEstado,
                                     @Param("idImputacionProyecto") Integer idImputacionProyecto);
 

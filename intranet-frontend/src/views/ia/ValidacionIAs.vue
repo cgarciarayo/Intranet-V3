@@ -49,13 +49,13 @@
       </v-row>
     </v-card>
 
-    <!-- Ias rechazadas -->
+    <!-- Ias modificadas -->
     <v-row class="ma-5 pb-2" v-if="mostrarIAsRechazadas">
       <div><h2>{{ $t('lModifiedIAs') }}</h2></div>
     </v-row>
     <v-card elevation="0" color="background3" v-show="mostrarIAsRechazadas"
             class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item, key) in iasRechazadasItems"
-            v-bind:key="key">
+             :key="`${key}-modificadas`"> <!-- Se añade un sufijo a la key para que se diferencia de las pendientes -->
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ createStringProject(item, key) }} </h3>
         <div>
@@ -122,7 +122,8 @@
       <div><h2>{{ $t('lValidatorProject') }}</h2></div>
     </v-row>
     <v-card elevation="0" color="background3" v-show="mostrarIAs" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
-            tile v-for="(item,key) in iasItems" :key="key">
+            tile v-for="(item,key) in iasItems" 
+            :key="`${key}-pendiente`"> <!-- Se añade un sufijo a la key para que se diferencia de las pendientes -->
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ createStringProject(item, key) }} </h3>
         <div>
@@ -1257,25 +1258,47 @@ export default {
       this.imputacionHeaders[8].text = "S - " + this.fechas[5].split('-')[2]
       this.imputacionHeaders[9].text = "D - " + this.fechas[6].split('-')[2]
     },
-    //Metodo para confirmar la validacion
+    
+    /**
+     * El método busca y filtra las imputaciones (IAs) asociadas a un proyecto y empleado, para luego validarlas 
+     * mediante validateIA().
+     * @param {*} obj El periodo de imputación a proyecto del empleado seleccionado
+     */
     confirmValidateIA(obj) {
 
       let imputacionIndividual = []
 
-      if (Object.entries(this.iasItems).length !== 0 && this.iasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined) {
+      // Si las IAs están en estado pendiente de validar
+      if (
+        Object.entries(this.iasItems).length !== 0 && // Nos aseguramos que iasItems no está vacío
+        this.iasItems[obj.idProyecto] && // Se verifica que el id del proyecto existe en iasItems 
+        this.iasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined // Se verifica que el id del empleado existe
+      ) {
         imputacionIndividual = this.iasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
-            imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
-                obj.idProyecto === imputacion.imputacionProyecto.idProyecto
-        )
-      } else {
+          imputacion =>
+            obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre &&
+            obj.idProyecto === imputacion.imputacionProyecto.idProyecto
+        );
+        // Si las IAs están en estado modificado
+      } else if (
+        this.iasRechazadasItems &&
+        this.iasRechazadasItems[obj.idProyecto] &&
+        this.iasRechazadasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined
+      ) {
         imputacionIndividual = this.iasRechazadasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
-            imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
-                obj.idProyecto === imputacion.imputacionProyecto.idProyecto
-        )
+          imputacion =>
+            obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre &&
+            obj.idProyecto === imputacion.imputacionProyecto.idProyecto
+        );
+      } else {
+        // Aviso de Error si no se encuentran datos
+        this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tNoDataFoundProject', {id: obj.idProyecto}), false, false)
+        return;
       }
-      //this.rejectIA(imputacionIndividual, false, this.fechas[0], this.fechas[6])
+
       this.validateIA(imputacionIndividual, true, '')
     },
+
     //Método para confirmar validacion al proyecto 0
     confirmValidateIAPendiente(obj) {
       this.validateIA(obj, true, '', 1)
@@ -1366,26 +1389,47 @@ export default {
       }
     }
     ,
-//Metodo para confirmar rechazo
-    confirmRejectIA(obj) {
 
-      let imputacionIndividual = []
+/**
+ * El método busca y filtra las imputaciones (IAs) asociadas a un proyecto y empleado, para luego rechazarlas 
+ * mediante rejectIA().
+ * @param {*} obj El periodo de imputación a proyecto del empleado seleccionado
+ */
+confirmRejectIA(obj) {
 
-      if (Object.entries(this.iasItems).length !== 0 && this.iasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined) {
-        imputacionIndividual = this.iasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
-            imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
-                obj.idProyecto === imputacion.imputacionProyecto.idProyecto
-        )
-      } else {
-        imputacionIndividual = this.iasRechazadasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
-            imputacion => (obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre) &&
-                obj.idProyecto === imputacion.imputacionProyecto.idProyecto
-        )
-      }
+  let imputacionIndividual = [];
 
-      this.rejectIA(imputacionIndividual, false, this.fechas[0], this.fechas[6])
-    }
-    ,
+  // Si las IAs están en estado pendiente de validar
+  if (
+    Object.entries(this.iasItems).length !== 0 && // Nos aseguramos que iasItems no está vacío
+    this.iasItems[obj.idProyecto] && // Se verifica que el id del proyecto existe en iasItems 
+    this.iasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined // Se verifica que el id del empleado existe
+  ) {
+    imputacionIndividual = this.iasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
+      imputacion =>
+        obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre &&
+        obj.idProyecto === imputacion.imputacionProyecto.idProyecto
+    );
+    // Si las IAs están en estado modificado
+  } else if (
+    this.iasRechazadasItems &&
+    this.iasRechazadasItems[obj.idProyecto] &&
+    this.iasRechazadasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined
+  ) {
+    imputacionIndividual = this.iasRechazadasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
+      imputacion =>
+        obj.nombreActividad === imputacion.imputacionProyecto.tipoActividad.nombre &&
+        obj.idProyecto === imputacion.imputacionProyecto.idProyecto
+    );
+  } else {
+    // Aviso de Error si no se encuentran datos
+    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tNoDataFoundProject', {id: obj.idProyecto}), false, false)
+    return;
+  }
+
+  this.rejectIA(imputacionIndividual, false, this.fechas[0], this.fechas[6]);
+},
+
 //Método para confirmar rechazo de imp al proyecto 0
     confirmRejectIAPendiente(ia) {
       let periodo = this.getPeriodo(ia.periodo)

@@ -841,6 +841,34 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 iaImputacionesProyectosDTO.setProyecto(proyectosRepository.findByIdNoRecursive(imputacionProyecto.getIdProyecto()));
                 iaImputacionesProyectosDTO.setHoras(imputacionesHorasRepository.obtenerNumeroHorasImputadasPorImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
                 iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
+
+                //Transformación de IAS antiguas o incompletas a un ArrayList con las siete posiciones
+                //de la semana que se van a mostrar en el Front
+                List<Float> imputacionesSemanaACero = new ArrayList<>(Collections.nCopies(7,0.0f));
+                List<Float> getHorasReverse = iaImputacionesProyectosDTO.getHoras();
+                Collections.reverse(getHorasReverse);
+                List<String> iaHoras = imputacionesHorasRepository.obtenerFechasIaImputacionesHorasByIdImputacionProyecto
+                        (fechaInicio, fechaFin, iaImputacionesProyectosDTO.getActividad().getIdTipoActividad(),
+                                idCiaEmpleado, imputacionProyecto.getIdImputacionProyecto());
+
+                //Creación de lista con horas únicas para vacaciones de días sueltos.
+                ArrayList<String> iaHorasUnicas = iaHoras.stream().distinct().collect(Collectors.toCollection(ArrayList::new));
+
+                for(int i=0; i<iaHorasUnicas.size();i++){
+                    String[] horasSplit = iaHoras.get(i).split("/");
+
+                    int anio = Integer.parseInt(horasSplit[2]);
+                    int mes = Integer.parseInt(horasSplit[1]);
+                    int dia = Integer.parseInt(horasSplit[0]);
+
+                    LocalDate fecha = LocalDate.of(anio, mes, dia);
+                    DayOfWeek diaSemana = fecha.getDayOfWeek();
+                    int indice = diaSemana.getValue();
+                    imputacionesSemanaACero.set(indice-1, getHorasReverse.get(i));
+                }
+
+                Collections.reverse(imputacionesSemanaACero);
+                iaImputacionesProyectosDTO.setHoras(imputacionesSemanaACero);
             }
             iaPorSemanaDTO.setImputacionesProyectos(iaImputacionesProyectosDTOS);
             return iaPorSemanaDTO;
@@ -1164,13 +1192,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     if (controlVista != 2) {
                         if (this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos) != 3) {
                             imputacionesProyectosRepository.updateIdImputacionProyecto(
-                                    MODIFICADA, imputacionesProyectos.getIdImputacionProyecto()
-                            );
+                                    MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
                         }
                     } else {
                         imputacionesProyectosRepository.updateIdImputacionProyecto(
-                                VALIDADA, imputacionesProyectos.getIdImputacionProyecto()
-                        );
+                                VALIDADA, imputacionesProyectos.getIdImputacionProyecto());
                     }
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(

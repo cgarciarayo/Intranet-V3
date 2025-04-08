@@ -921,6 +921,7 @@ const messages = {
     tNewVideo: 'Alta de vídeo',
     tNoDataAvailable: 'No hay datos disponibles',
     tNoDataFound: 'No se encontraron resultados',
+    tNoDataFoundProject: "No se encontraron resultados para el proyecto seleccionado: {id}",
     tNoEmployeeAssigned: 'No hay empleados asignados',
     tNoOverlapsFound: 'No se encontraron conflictos',
     tNoValidatorsAssigned: 'No se han asignado validadores',
