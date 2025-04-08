@@ -236,8 +236,7 @@
                           <v-text-field outlined class="text-field-class"
                             :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)" persistent-hint
                             append-icon="mdi-calendar-month-outline" @click:append="on.click"
-                            :rules="[rules.val.required]" readonly v-bind="attrs" v-on="on"
-                            :disabled="proyectoDTO.fechaAlta > proyectoDTO.proyecto.fechaInicio && empleadoAdmin != true">
+                            :rules="[rules.val.required]" readonly v-bind="attrs" v-on="on">
                             <template v-slot:label>
                               <div>
                                 {{ $t('lStartDateShort') }}
@@ -1113,7 +1112,7 @@ export default {
         
         //Valida que no se introduzcan caracteres especiales
         noSpecialCharacters: (value) => {
-          this.validName = value != null && (/^[a-zA-Z0-9\s.ñáéíóúüÁÉÍÓÚÜ&-]+$/i).test(value);
+          this.validName = value != null && (/^[a-zA-Z0-9\s.ñáéíóúüÁÉÍÓÚÜ&\-:]+$/i).test(value);
           return (
             this.validName || this.$t("lNoSpecialCharactersSimple")
           );
