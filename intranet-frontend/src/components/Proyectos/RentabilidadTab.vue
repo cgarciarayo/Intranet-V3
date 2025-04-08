@@ -1259,13 +1259,13 @@ export default {
   },
   async mounted() {
     //this.loading = true;
-    
+    this.activarSpinner();
     this.getProjectInfo();
       
     if(this.idDelProyecto == null){
       await this.transparentSave();
     }
-    this.activarSpinner();
+    
     this.getLoggedInRoles();
     this.message = this.$t("lRentabilityProgress");
     this.progressValue = 10;

@@ -27,12 +27,17 @@ export default {
 
 <style>
 .dialog.centered-dialog,
-.v-dialog.centered-dialog
-{
+.v-dialog.centered-dialog {
   background: #282c2dad;
   box-shadow: none;
   border-radius: 6px;
-  width: auto;
+  width: auto;  
+  height: auto; 
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
   color: whitesmoke;
 }
 </style>

@@ -372,24 +372,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         if(!imputacionesPadre.isEmpty()){
             fechaInicio = Date.valueOf(fechaInicio.toLocalDate());
             fechaFin = Date.valueOf(fechaFin.toLocalDate());
-            Date primeraImputacion = Date.valueOf("9999-12-31");
-            Date ultimaImputacion = Date.valueOf("0001-01-01");
 
-            List<IaImputacionesHoras> horasPadre = new ArrayList<>();
-
-            for(IaImputacionesProyectos imputacion: imputacionesPadre){
-                horasPadre = imputacionesHorasRepository.findByImputacionProyectoId(imputacion.getIdImputacionProyecto());
-
-                for(IaImputacionesHoras imp: horasPadre){
-                    if(imp.getFechaImputacion().before(primeraImputacion)){
-                        primeraImputacion = imp.getFechaImputacion();
-                    }
-
-                    if(imp.getFechaImputacion().after(ultimaImputacion)){
-                        ultimaImputacion = imp.getFechaImputacion();
-                    }
-                }
-            }
+            Date primeraImputacion = imputacionesHorasRepository.fechaMinimaActividad21(idProyectoPadre);
+            Date ultimaImputacion = imputacionesHorasRepository.fechaMaximaActividad21(idProyectoPadre);
 
             if((primeraImputacion.after(fechaInicio) || primeraImputacion.equals(fechaInicio)) &&
                     (ultimaImputacion.before(fechaFin) || ultimaImputacion.equals(fechaFin))){
