@@ -121,22 +121,31 @@ public class FichajesCron {
      * @param listaEmpleados lista de empleados que ficharon el dia fechaPuntero
      */
     private void saveEmpleadosXDia(LocalDateTime fechaPuntero, List<EmEmpleados> listaEmpleados) {
-
         for (EmEmpleados empleado : listaEmpleados) {
-       /* List<AcFichajes> listaFichajes = acFichajesRepository.obtenerFichajesPorFechasIdCiaEmpleado(
-                java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
-                , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
-                , empleado.getIdCiaEmpleado());*/
             List<AcFichajes> listaFichajes = acFichajesRepository.obtenerFichajesPorFechasIdCiaEmpleado(
-                    new Date(1742774400)
-                    , new Date(1742860800)
-                    , 1791);
+                    java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
+                    , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
+                    , empleado.getIdCiaEmpleado());
+
             AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
-            horasTotales.setFechaJornada(new Date(1742774400));
-            horasTotales.setIdCiaEmpleado(1791);
-            Pair<Integer, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
-            horasTotales.setIdEstado(estadoHoras.getFirst());
-            horasTotales.setTiempoTotal(estadoHoras.getSecond());
+            horasTotales.setFechaJornada(java.util.Date.from(fechaPuntero.plusHours(3).atZone(ZoneId.systemDefault()).toInstant()));
+            horasTotales.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+
+            if (listaFichajes.isEmpty()) {
+                if (ultimoFichajeDiaAnterior(fechaPuntero, empleado.getIdCiaEmpleado()).getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
+                    horasTotales.setIdEstado(ESTADO_FICHAJE_INCONGRUENTE);
+                    horasTotales.setTiempoTotal(86399); // 23:59:59
+                } else {
+                    horasTotales.setIdEstado(ESTADO_FICHAJE_VALIDO);
+                    horasTotales.setTiempoTotal(0); // 23:59:59
+                }
+            } else {
+                acHorasTotalesRepository.delete(horasTotales);
+                Pair<Integer, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
+                horasTotales.setIdEstado(estadoHoras.getFirst());
+                horasTotales.setTiempoTotal(estadoHoras.getSecond());
+            }
+
             acHorasTotalesRepository.save(horasTotales);
         }
     }
@@ -160,38 +169,25 @@ public class FichajesCron {
         for (AcFichajes fichaje : listaFichajesEmpleado) {
 
             if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
-                log.info("Estoy dentro de estado conectado");
                 inicioJornada = fichaje.getHoraFichaje().getTime();
-                log.info("Inicio jornada: {}",inicioJornada);
                 tipoFichaje = ESTADO_CONECTADO;
                 procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdProcedencia();
             } else {
                 if (inicioJornada == 0) {
-                    log.info("Estoy dentro del if el cual inicioJornada es igual cero");
                     inicioJornada = java.util.Date.from(fichaje.getHoraFichaje().toInstant().atZone(ZoneId.systemDefault()).
                             toLocalDate().atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()).getTime();
-                    log.info("Inicio jornada dentro de estado diferente a conectado: {}",inicioJornada);
                     finJornada = fichaje.getHoraFichaje().getTime();
-                    log.info("fin jornada: {}",finJornada);
                     tiempoTrabajado += (finJornada - inicioJornada);
-                    log.info(" Tiempo trabajado: {}",tiempoTrabajado);
                     tipoFichaje = ESTADO_DESCONECTADO;
                     procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdProcedencia();
                 } else {
-                    log.info("Estoy dentro del else el cual inicioJornada es diferente de 0 cero");
                     if (fichaje.getAcTipoProcedencia().getIdProcedencia().equals(procedenciaFichaje)) {
                         if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(tipoFichaje)) {
-                            log.info("Estoy dentro del if fichaje.getAcTipoFichaje().getTipoFichaje().equals(tipoFichaje)");
                             tiempoTrabajado += fichaje.getHoraFichaje().getTime() - finJornada;
                             finJornada = fichaje.getHoraFichaje().getTime();
-                            log.info("tiempoTrabajado: {}",tiempoTrabajado);
-                            log.info("finJornada: {}",finJornada);
                         } else {
-                            log.info("Estoy dentro del else fichaje.getAcTipoFichaje().getTipoFichaje().equals(tipoFichaje)");
                             finJornada = fichaje.getHoraFichaje().getTime();
                             tiempoTrabajado += (finJornada - inicioJornada);
-                            log.info("tiempoTrabajado del else: {}",tiempoTrabajado);
-                            log.info("finJornada del else: {}",finJornada);
                             tipoFichaje = ESTADO_DESCONECTADO;
                         }
 
@@ -208,16 +204,12 @@ public class FichajesCron {
         // conectado por lo que se debe contar el tiempo desde que se conectó hasta que acaba el día a las 00:00:00 del
         // día siguiente
         if (tipoFichaje.equals(ESTADO_CONECTADO)) {
-            log.info("Estoy dentro del if tipoFichaje.equals(ESTADO_CONECTADO)");
             long fin = java.util.Date.from(new Date(inicioJornada).toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-                    .plusDays(1).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()).getTime();
-            log.info("fin: {}",fin);
+                    .atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()).getTime();
             tiempoTrabajado += (fin - inicioJornada);
-            log.info("tiempoTrabajado: {}",tiempoTrabajado);
         }
 
-        result = Pair.of(estado, (int) tiempoTrabajado / 1000);
-        log.info("result: {}",result);
+        result = Pair.of(estado, (int) Math.abs(tiempoTrabajado / 1000));
         return result;
     }
 
