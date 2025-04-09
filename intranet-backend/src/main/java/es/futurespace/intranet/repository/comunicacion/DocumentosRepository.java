@@ -29,6 +29,11 @@ public interface DocumentosRepository extends JpaRepository<CmDocumentos, Intege
     @Query(value = "SELECT d.url FROM CmDocumentos d WHERE (d.idOficina = :idOficina AND d.nombre LIKE(:nombre))")
     List<String> getUrlByNameAndIdOficina(@Param("idOficina") Integer idOficina, @Param("nombre") String nombre);
 
+    // Obtiene los idOficina de un documento por el nombre recibido como parámetro.
+    // Si hay varios registros, añadirá a la lista el idOficina de cada uno de los registros.
+    @Query(value = "SELECT d.idOficina FROM CmDocumentos d WHERE (d.nombre LIKE(:nombre))")
+    List<Integer> getIdsByName(@Param("nombre") String nombre);
+
     @Modifying
     @Query(value = """
             UPDATE CmDocumentos d SET d.nombre = :nombre, d.idOficina = :idOficina, d.url = :url,\
