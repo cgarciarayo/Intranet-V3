@@ -480,9 +480,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
             // Actualizar datos principales del empleado
             updateEmployeeMainData(empleado, userUidCia);
-
-            updateCard(empleado, procedenciaNombre, userLoggedIn, userUidCia);
-
+            if(!empleadoSinActualizar.getTarjeta().equals(empleado.getTarjeta())) {
+                updateCard(empleado, procedenciaNombre, userLoggedIn, userUidCia);
+            }
             // Enviar notificaciones si aplica
             sendNotificationsIfNeeded(empleado, empleadoSinActualizar, userLoggedIn);
 
