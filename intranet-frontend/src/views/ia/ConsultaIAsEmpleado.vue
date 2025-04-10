@@ -231,7 +231,6 @@ export default {
             jornadas.forEach(function(jornada) {
                 if (tieneJornadaAplicada[0] === jornada.fechaCalendario) {
                   if(horasSemanales < 40){
-                    console.log(horasSemanales)
                     suma[head.value] = horasSemanales/5;
                     suma["total"] = suma["total"] + horasSemanales/5;
                   }else{
