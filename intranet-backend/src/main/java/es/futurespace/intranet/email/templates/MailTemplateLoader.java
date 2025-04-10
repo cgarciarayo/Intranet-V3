@@ -107,6 +107,8 @@ public class MailTemplateLoader {
 
     private static final String RESOURCE_FOLDER = "mailtemplates";
     private static final String PATH = "/";
+    private static final String FOOTER_HTML = "<!-- FOOTER_PLACEHOLDER -->";
+    private static final String HEADER_HTML = "<!-- HEADER_PLACEHOLDER -->";
     private static final String HTML_EXTENSION = ".html";
     private static final String[] SUPPORTED_IMAGE_EXTENSIONS = { "png", "jpg", "jpeg" };
 
@@ -128,11 +130,62 @@ public class MailTemplateLoader {
         // Se carga el contenido de la plantilla html y reemplaza las etiquetas del body
         String preBody = loadHtmlBody(mailTagBuilder.getHtmlFileEnum());
         String transformedBody = mailTagBuilder.replaceTags(preBody);
+        // Insertamos los fragmentos comunes
+        transformedBody = insertHeaderFragment(transformedBody);
+        transformedBody = insertFooterFragment(transformedBody);
 
         // Llama al método para busca imágenes embebidas y empaquetarlas como FileAttachment de Graph.
         List<FileAttachment> inlineAttachments = extractInlineImages(transformedBody);
 
         return new MailBean(transformedBody, transformedSubject, inlineAttachments);
+    }
+
+    /**
+     * Inserta el encabezado común en el contenido HTML del mensaje.
+     * @param htmlContent el contenido del cuerpo del mensaje
+     * @return HTML con el header insertado
+     */
+    private static String insertHeaderFragment(String htmlContent) {
+
+        // Busca un archivo como mailtemplates/NOMBRE.html en la ruta de nuestro proyecto --> src/main/resource/
+        String fragmentPath = RESOURCE_FOLDER + PATH + "HEADER_IMAGENES_BODY.html";
+
+        InputStream inputStream = getInputStream(fragmentPath);
+        if (inputStream == null) {
+            log.warn("No se encontró el fragmento HTML común para el header.");
+            return htmlContent;
+        }
+
+        String headerFragment = new BufferedReader(
+                new InputStreamReader(inputStream, StandardCharsets.UTF_8))
+                .lines()
+                .collect(Collectors.joining("\n"));
+
+        return htmlContent.replace(HEADER_HTML, headerFragment);
+    }
+
+    /**
+     * Se encarga de insertar el footer con las imágenes adjuntas inline en el cuerpo del mensaje
+     * @param htmlContent el contenido del cuerpo del mensaje
+     * @return
+     */
+    private static String insertFooterFragment(String htmlContent) {
+
+        // Busca un archivo como mailtemplates/NOMBRE.html en la ruta de nuestro proyecto --> src/main/resource/
+        String fragmentPath = RESOURCE_FOLDER + PATH + "FOOTER_IMAGENES_INTRANET.html";
+
+        InputStream inputStream = getInputStream(fragmentPath);
+        if (inputStream == null) {
+            log.warn("No se encontró el fragmento HTML común para el footer.");
+            return htmlContent;
+        }
+
+        String footerFragment = new BufferedReader(
+                new InputStreamReader(inputStream, StandardCharsets.UTF_8))
+                .lines()
+                .collect(Collectors.joining("\n"));
+
+        return htmlContent.replace(FOOTER_HTML, footerFragment);
     }
 
     /**
