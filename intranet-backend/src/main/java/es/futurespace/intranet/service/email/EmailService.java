@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.email;
 
 import com.microsoft.graph.models.*;
+import com.microsoft.graph.requests.AttachmentCollectionPage;
 import com.microsoft.graph.requests.GraphServiceClient;
 import com.microsoft.graph.requests.UserRequestBuilder;
 import es.futurespace.intranet.dto.mantenimiento.DomicilioEmpleadoEmailDTO;
@@ -1193,7 +1194,7 @@ public class EmailService {
      */
     private Message createMessage(List<String> to, List<String> cc, List<String> bcc, MailBean mailBean) throws MessagingException {
 
-        log.info(LogConstants.LOG_MAIL_CREATE_MESSAGE, EmailService.class.getSimpleName());
+        // log.info(LogConstants.LOG_MAIL_CREATE_MESSAGE, EmailService.class.getSimpleName());
 
         try {
             Message message = new Message();
@@ -1201,7 +1202,6 @@ public class EmailService {
             // Aplicar prefijo al asunto del correo según el perfil activo
             String subjectWithPrefix = getSubjectPrefix(mailBean.getSubject());
             message.subject = subjectWithPrefix;
-//            message.subject = mailBean.getSubject();
             message.body = new ItemBody();
             message.body.contentType = BodyType.HTML;
             message.body.content = mailBean.getBody();
@@ -1241,6 +1241,33 @@ public class EmailService {
         } catch (Exception e) {
             log.error(LogConstants.LOG_MAIL_CREATE_MESSAGE_ERROR, EmailService.class.getSimpleName(), e);
             throw new MessagingException(LogConstants.LOG_ERROR_RESPONSE, e);
+        }
+    }
+
+    /**
+     * Este método se encarga de añadir imágenes embebidas (inline) al objeto Message que será enviado a través de
+     * Microsoft Graph. Estas imágenes se referencian en el HTML del correo con sintaxis cid:nombreLogo.png.
+     * @param message El mensaje del correo electrónico.
+     * @param mailBean Contiene los adjunto inline.
+     */
+    private void addInlineAttachments(Message message, MailBean mailBean) {
+
+        // Verifica que existan imágenes inline para adjuntar. Si la lista está vacía o es null, no hace nada.
+        if (mailBean.getInlineAttachments() != null && !mailBean.getInlineAttachments().isEmpty()) {
+
+            List<Attachment> attachments = new ArrayList<>();
+
+            // Convertir tus FileAttachment en Attachments
+            for (FileAttachment fileAttachment : mailBean.getInlineAttachments()) {
+                attachments.add(fileAttachment);  // Agregar el FileAttachment a la lista
+            }
+
+            // Microsoft Graph espera una instancia de AttachmentCollectionPage como campo para message.attachments.
+            AttachmentCollectionPage attachmentCollectionPage = new AttachmentCollectionPage(attachments, null);
+
+            // Se asignan los adjuntos al mensaje final. Estos serán enviados embebidos en el HTML.
+            message.attachments = attachmentCollectionPage;
+
         }
     }
 
@@ -1294,10 +1321,13 @@ public class EmailService {
         try {
             // Generar el cuerpo del correo
             MailBean mailBean = MailTemplateLoader.generateBody(trId, tagBuilder);
-            log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
+            // log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
 
             // Construir el mensaje de correo electrónico con Microsoft Graph
             Message message = createMessage(to, cc, bcc, mailBean);
+
+            // Llamamos a addInlineAttachments para añadir los adjuntos al mensaje
+            addInlineAttachments(message, mailBean);
 
             // Enviar el correo utilizando Microsoft Graph
             graphClient
@@ -1305,6 +1335,7 @@ public class EmailService {
                     .sendMail(UserSendMailParameterSet
                             .newBuilder()
                             .withMessage(message)
+                            .withSaveToSentItems(true)
                             .build())
                     .buildRequest()
                     .post();
