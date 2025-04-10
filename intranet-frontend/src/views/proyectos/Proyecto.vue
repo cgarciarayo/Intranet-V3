@@ -1011,6 +1011,8 @@ export default {
       message: null,
       progressColor: "blue",
 
+      fechaInicioOriginal: null,
+      fechaFinOriginal: null,
       valorOferta: 0,
       rentabilidadInicial: 0,
       RC_inicial: null,
@@ -1902,6 +1904,8 @@ export default {
       proyectoService.retrieveProjectInfo(this.$route.params.id,userLogged)
         .then((response) => {
 
+          this.fechaInicioOriginal = response.data.proyecto.fechaInicio
+          this.fechaFinOriginal = response.data.proyecto.fechaFin
           this.editandoProyecto = true //Se activa el flag que identifica si se está editando el proyecto.
           this.creatingProject = false           
           this.getLineasNegocio(response.data.proyecto.idUnidadEjecucion)
@@ -2074,7 +2078,7 @@ export default {
            * funcionamiento habitual de pulsar y desplegar la lista.              *
            ************************************************************************/
 
-          if((this.menuRC))
+          if((this.menuRC) && (!this.editProyecto))
           {
             for(let i=0; i<response.data.length; i++)
             {
@@ -3322,61 +3326,440 @@ export default {
              *****************************************************/
 
             this.timer = setTimeout(() => { 
-          
-            /** Actualizando los demás datos del proyecto.. **/
-            proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
-              .then(() => {
-                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                this.seHaGuardado = true;
-                this.proyectoEditado = true
-              })
-              .catch((error) => {
 
-                /***************************************************************************************************
-                 * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
-                 * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
-                 * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
-                 * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
-                 * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
-                 ***************************************************************************************************/
+              /****************************************************************
+               * Modificación: se comprueba si las fechas han cambiado, de    *
+               * ser así, se comprueba primero si hay Planning y si alguna    *
+               * de las fechas nuevas incumple el rango de esta, de no ser    *
+               * así, se pasará a comprobar las imputaciones del proyecto,    *
+               * para ver si la fecha de inicio es mayor que la de la primera *
+               * imputación, y si la fecha fin, es menor que la de            *
+               * la última imputación.                                        *
+               ****************************************************************/
 
-                this.getProjectInfo() /*Se obtiene la información del proyecto*/
-                if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
+              let fechaInicioActual = this.proyectoDTO.proyecto.fechaInicio;
+              let fechaFinActual = this.proyectoDTO.proyecto.fechaFin;
 
-                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
-                }
-                else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
-                  ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
-                    (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
-                    (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
-                  )) {
-                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
-                }
-                else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
-                  this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
-                    this.$t('tLackOfData3CreateAProject'), false, false)
-                }
-                //Si el usuario entra en Seguimiento, no introduce datos en las cajas e intenta guardar, se guardará con éxito y solo...
-              //...se mostrará un warning indicando que no se introdujeron valores en las cajas.
-                else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
-                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                }
-                else {
-                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
-                }
-              })
-              .finally(() => {
-                /****************************************************************************************************
-                 * Modificación: para el caso de dar de alta un nuevo proyecto, para cuando se recargue la página,  *
-                 * se habilitan todas las pestañas y que se muestre el estado del proyecto (será Propuesta).        *
-                 ****************************************************************************************************/
-                this.disableEstadoProyecto = true
-                this.proyectoDTO.proyecto.idEstadoProyecto = 3
-                this.creatingProject = false
-                this.disabledTabs = [false, false, false, false, false, false]
-                this.desactivarSpinner()
-                this.getProjectInfo() //Para evitar campos a null en el Eq.Trabajo (concretamente el RT) al recargar tras guardado.
-              })
+              let fechaInicioComprobar = null;
+              let fechaFinComprobar = null;
+
+              if(this.editProyecto == true && (this.fechaInicioOriginal != null && this.fechaFinOriginal != null) && (fechaInicioActual != this.fechaInicioOriginal || fechaFinActual != this.fechaFinOriginal))
+              {
+                proyectoService.comprobarRangoMesesPlanning(this.proyectoDTO.proyecto.idProyecto, userLogged)
+                .then((response) => {
+
+                  let mesesPlanning = response.data;
+
+                  //Se comprobarán las de Planning si ésta existe, y si además alguna de las fechas, o ambas, incumplen.
+                  if(mesesPlanning != null && ((fechaInicioActual > mesesPlanning[0]) || (fechaFinActual < mesesPlanning[1])))
+                  {  
+                    fechaInicioComprobar = mesesPlanning[0];
+                    fechaFinComprobar = mesesPlanning[1];
+                  }                  
+                
+                  proyectoService.comprobarImputacionesProyecto(this.proyectoDTO.proyecto.idProyecto, userLogged)
+                  .then((response) => {
+
+                    let fechasImputaciones = response.data;
+                    
+                    if(mesesPlanning == null) //Solo se cogeran las fechas de las imputaciones en el caso de no haber Planning.
+                    {
+                      fechaInicioComprobar = fechasImputaciones[0];
+                      fechaFinComprobar = fechasImputaciones[1];
+                    }
+
+                    //1- MODIFICACION AMBAS FECHAS
+                    if((fechaInicioActual != this.fechaInicioOriginal) && (fechaFinActual != this.fechaFinOriginal))
+                    {
+                        //Se comprueba si ambas incumplen.
+                        if((fechaInicioActual > fechaInicioComprobar) && (fechaFinActual < fechaFinComprobar))
+                        {        
+                          if(mesesPlanning == null)
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraYSegundaImputacion',  
+                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString(), 
+                            fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)
+                          }
+                          else
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraYSegundaImputacionPlanning',  
+                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString(), 
+                            fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)
+                          }
+
+                          this.desactivarSpinner();
+                        }
+                        //Se comprueba si solo incumple la de inicio.
+                        else if((fechaInicioActual > fechaInicioComprobar) && !(fechaFinActual < fechaFinComprobar))
+                        {
+                          if(mesesPlanning == null)
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacion',  
+                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)
+                          }
+                          else
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacionPlanning',  
+                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)
+                          }
+                          this.desactivarSpinner();
+                        }
+                        //Se comprueba si solo incumple la de fin.
+                        else if(!(fechaInicioActual > fechaInicioComprobar) && (fechaFinActual < fechaFinComprobar))
+                        {
+                          if(mesesPlanning == null)
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacion', 
+                            { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString()}), false, false)
+                          }
+                          else
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacionPlanning', 
+                            { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString()}), false, false)
+                          }
+                          this.desactivarSpinner();
+                        }
+                        //Se comprueba si ambas son correctas, entonces se actualizará el proyecto si no hay problemas con las fechas de 
+                        //las imputaciones.
+                        else
+                        {
+                          //COMPROBACION DE IMPUTACIONES TRAS HABER COMPROBADO FECHAS DE PLANNING.
+                          if((mesesPlanning != null) && (fechasImputaciones != null))
+                          {
+                            fechaInicioComprobar = fechasImputaciones[0];
+                            fechaFinComprobar = fechasImputaciones[1];
+
+                            //Se comprueba si ambas incumplen.
+                            if((fechaInicioActual > fechaInicioComprobar) && (fechaFinActual < fechaFinComprobar))
+                            {      
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraYSegundaImputacion',  
+                              { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString(), 
+                              fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)
+                              
+                              this.desactivarSpinner();
+                            }
+                            //Se comprueba si solo incumple la de inicio.
+                            else if((fechaInicioActual > fechaInicioComprobar) && !(fechaFinActual < fechaFinComprobar))
+                            { 
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacion',  
+                              { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)
+  
+                              this.desactivarSpinner();
+                            }
+                            //Se comprueba si solo incumple la de fin.
+                            else if(!(fechaInicioActual > fechaInicioComprobar) && (fechaFinActual < fechaFinComprobar))
+                            {
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacion', 
+                              { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString()}), false, false)
+
+                              this.desactivarSpinner();
+                            }
+                            else
+                            {
+                              /** Actualizando los demás datos del proyecto.. **/
+                              proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
+                                .then((response) => {                       
+
+                                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                  this.seHaGuardado = true;
+                                  this.proyectoEditado = true
+                                })
+                                .catch((error) => {
+
+                                  this.getProjectInfo()
+                                  if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
+
+                                    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+                                  }
+                                  else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
+                                    ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                                      (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                                      (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
+                                    )) {
+                                    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+                                  }
+                                  else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+                                    this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+                                      this.$t('tLackOfData3CreateAProject'), false, false)
+                                  }
+                                  else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
+                                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                  }
+                                  else {
+                                    this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
+                                  }
+                                })
+                                .finally(() => {
+                                  this.disableEstadoProyecto = true
+                                  this.proyectoDTO.proyecto.idEstadoProyecto = 3
+                                  this.creatingProject = false
+                                  this.disabledTabs = [false, false, false, false, false, false]
+                                  this.desactivarSpinner()
+                                  this.getProjectInfo() 
+                                })
+                            }
+                          }
+                          //SI NO HABIA PLANNING O NO HABIA PROBLEMAS CON SUS FECHAS, SE ACTUALIZA EL PROYECTO TRAS LAS COMPROBACIONES
+                          //CON LAS FECHAS DE IMPUTACIONES.
+                          else
+                          {                          
+                            /** Actualizando los demás datos del proyecto.. **/
+                            proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
+                              .then((response) => {                       
+
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                this.seHaGuardado = true;
+                                this.proyectoEditado = true
+                              })
+                              .catch((error) => {
+
+                                this.getProjectInfo() 
+                                if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
+
+                                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+                                }
+                                else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
+                                  ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                                    (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                                    (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
+                                  )) {
+                                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+                                }
+                                else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+                                  this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+                                    this.$t('tLackOfData3CreateAProject'), false, false)
+                                }
+                                else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
+                                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                }
+                                else {
+                                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
+                                }
+                              })
+                              .finally(() => {
+                                this.disableEstadoProyecto = true
+                                this.proyectoDTO.proyecto.idEstadoProyecto = 3
+                                this.creatingProject = false
+                                this.disabledTabs = [false, false, false, false, false, false]
+                                this.desactivarSpinner()
+                                this.getProjectInfo() 
+                              })
+                          }
+                        }
+                    }
+                    //2- MODIFICACION DE SOLO UNA DE LAS FECHAS
+                    else
+                    {
+                        //Se comprueba si la que se ha editado es la de inicio.
+                        if((fechaInicioActual != this.fechaInicioOriginal) && (fechaInicioActual > fechaInicioComprobar))
+                        {
+                          if(mesesPlanning == null)
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacion',  
+                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)       
+                          }
+                          else
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacionPlanning',  
+                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)   
+                          }                 
+                          this.desactivarSpinner();
+                        }
+                        //Se comprueba si la que se ha editado es la de fin.
+                        else if ((fechaFinActual != this.fechaFinOriginal) && (fechaFinActual < fechaFinComprobar))
+                        {
+                          if(mesesPlanning == null)
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacion',  
+                            { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)  
+                          }
+                          else
+                          {
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacionPlanning',  
+                            { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)  
+                          }
+                          this.desactivarSpinner();
+                        }
+                        //Se comprueba si ambas son correctas, entonces se actualizará el proyecto si no hay problemas con las fechas de 
+                        //las imputaciones.
+                        else
+                        {
+                          //COMPROBACION DE IMPUTACIONES TRAS HABER COMPROBADO FECHAS DE PLANNING.
+                          if((mesesPlanning != null) && (fechasImputaciones != null))
+                          {
+                            fechaInicioComprobar = fechasImputaciones[0];
+                            fechaFinComprobar = fechasImputaciones[1];                          
+
+                            //Se comprueba si la que se ha editado es la de inicio.
+                            if((fechaInicioActual != this.fechaInicioOriginal) && (fechaInicioActual > fechaInicioComprobar))
+                            {
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacion',  
+                              { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)       
+                                             
+                              this.desactivarSpinner();
+                            }
+                            //Se comprueba si la que se ha editado es la de fin.
+                            else if ((fechaFinActual != this.fechaFinOriginal) && (fechaFinActual < fechaFinComprobar))
+                            {      
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacion',  
+                              { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)  
+                              
+                              this.desactivarSpinner();
+                            }
+                            else
+                            {
+                              /** Actualizando los demás datos del proyecto.. **/
+                              proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
+                                .then((response) => {                       
+
+                                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                  this.seHaGuardado = true;
+                                  this.proyectoEditado = true
+                                })
+                                .catch((error) => {
+
+                                  this.getProjectInfo() 
+                                  if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
+
+                                    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+                                  }
+                                  else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
+                                    ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                                      (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                                      (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
+                                    )) {
+                                    this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+                                  }
+                                  else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+                                    this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+                                      this.$t('tLackOfData3CreateAProject'), false, false)
+                                  }
+                                  else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
+                                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                  }
+                                  else {
+                                    this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
+                                  }
+                                })
+                                .finally(() => {
+                                  this.disableEstadoProyecto = true
+                                  this.proyectoDTO.proyecto.idEstadoProyecto = 3
+                                  this.creatingProject = false
+                                  this.disabledTabs = [false, false, false, false, false, false]
+                                  this.desactivarSpinner()
+                                  this.getProjectInfo() 
+                                })
+                            }
+                          }
+                          //SI NO HABIA PLANNING O NO HABIA PROBLEMAS CON SUS FECHAS, SE ACTUALIZA EL PROYECTO TRAS LAS COMPROBACIONES
+                          //CON LAS FECHAS DE IMPUTACIONES.
+                          else
+                          {
+                            /** Actualizando los demás datos del proyecto.. **/
+                            proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
+                              .then((response) => {                       
+
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                this.seHaGuardado = true;
+                                this.proyectoEditado = true
+                              })
+                              .catch((error) => {
+
+                                this.getProjectInfo()
+                                if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
+
+                                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+                                }
+                                else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
+                                  ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                                    (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                                    (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
+                                  )) {
+                                  this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+                                }
+                                else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+                                  this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+                                    this.$t('tLackOfData3CreateAProject'), false, false)
+                                }
+                                else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
+                                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                }
+                                else {
+                                  this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
+                                }
+                              })
+                              .finally(() => {
+                                this.disableEstadoProyecto = true
+                                this.proyectoDTO.proyecto.idEstadoProyecto = 3
+                                this.creatingProject = false
+                                this.disabledTabs = [false, false, false, false, false, false]
+                                this.desactivarSpinner()
+                                this.getProjectInfo() 
+                              })
+                          }
+                        }
+                    }
+                  })
+                })
+              }
+              else
+              {             
+                /** Actualizando los demás datos del proyecto.. **/
+                proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
+                  .then((response) => {                       
+
+                    this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                    this.seHaGuardado = true;
+                    this.proyectoEditado = true
+                  })
+                  .catch((error) => {
+
+                    /***************************************************************************************************
+                     * En el tratamiento del error que surge al actualizar un proyecto, se ha modificado el mensaje    *
+                     * de error en el caso del estado "Pedido". Observando el diagrama de flujo, se puede llegar       *
+                     * a dicho estado por dos vías, pero independientemente del camino escogido, se debe llegar al     *
+                     * estado pedido con dos documentos, el de oferta y el de pedido. Si falta alguno o los dos,       *
+                     * se mostrará el nuevo mensaje de error que indica que se deben adjuntar los dos documentos.      *
+                     ***************************************************************************************************/
+
+                    this.getProjectInfo() /*Se obtiene la información del proyecto*/
+                    if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
+
+                      this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+                    }
+                    else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
+                      ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                        (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                        (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
+                      )) {
+                      this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+                    }
+                    else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+                      this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+                        this.$t('tLackOfData3CreateAProject'), false, false)
+                    }
+                    //Si el usuario entra en Seguimiento, no introduce datos en las cajas e intenta guardar, se guardará con éxito y solo...
+                  //...se mostrará un warning indicando que no se introdujeron valores en las cajas.
+                    else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
+                      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                    }
+                    else {
+                      this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
+                    }
+                  })
+                  .finally(() => {
+                    /****************************************************************************************************
+                     * Modificación: para el caso de dar de alta un nuevo proyecto, para cuando se recargue la página,  *
+                     * se habilitan todas las pestañas y que se muestre el estado del proyecto (será Propuesta).        *
+                     ****************************************************************************************************/
+                    this.disableEstadoProyecto = true
+                    this.proyectoDTO.proyecto.idEstadoProyecto = 3
+                    this.creatingProject = false
+                    this.disabledTabs = [false, false, false, false, false, false]
+                    this.desactivarSpinner()
+                    this.getProjectInfo() //Para evitar campos a null en el Eq.Trabajo (concretamente el RT) al recargar tras guardado.
+                  })
+              }
             }, 2000)
           } else {
             proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre,userLogged)

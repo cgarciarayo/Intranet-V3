@@ -41,7 +41,7 @@
         <v-col xs="16" sm="8" md="2" class="px-6">
         </v-col>
       </v-row>
-      <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEjecutionData') }}</h3></v-row>
+      <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEPlanningData') }}</h3></v-row>
       <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
         <v-data-table
             :key="tablaEjecuciones"

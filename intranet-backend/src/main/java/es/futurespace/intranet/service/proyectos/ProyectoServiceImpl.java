@@ -14,6 +14,7 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.entity.rentabilidad.RtPlanning;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
@@ -22,6 +23,7 @@ import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.*;
+import es.futurespace.intranet.repository.rentabilidad.PlanningRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -99,6 +101,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
 
+    private final PlanningRepository planningRepository;
+
 
     @Autowired
     public ProyectoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
@@ -108,7 +112,8 @@ public class ProyectoServiceImpl implements ProyectoService {
                                ValidadoresService validadoresService, ValidadoresRepository validadoresRepository, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
-                               IaImputacionesProyectosRepository imputacionesProyectosRepository, IaImputacionesHorasRepository imputacionesHorasRepository) {
+                               IaImputacionesProyectosRepository imputacionesProyectosRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
+                               PlanningRepository planningRepository) {
         super();
         this.proyectoRepository = proyectoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
@@ -125,6 +130,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
         this.imputacionesHorasRepository = imputacionesHorasRepository;
+        this.planningRepository = planningRepository;
     }
 
     /**
@@ -601,6 +607,70 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
         }
         return proyectosDTOList;
+    }
+
+    /**
+     * Método que devuelve una lista con las fechas de la
+     * primera y la última imputación de un Proyecto.
+     * @param idProyecto
+     * @return fechasRangoImputaciones
+     */
+    public List<java.util.Date> comprobarImputacionesProyecto(Integer idProyecto) {
+        try {
+            List<java.util.Date> imputaciones = imputacionesHorasRepository.findFechasImputacion(idProyecto);
+            List<java.util.Date> fechasRangoImputaciones = new ArrayList<>();
+
+            if(imputaciones.size() == 0)
+            {
+                fechasRangoImputaciones = new ArrayList<>();
+            }
+            else
+            {
+                java.util.Date primeraImputacion = Collections.min(imputaciones);
+                java.util.Date ultimaImputacion = Collections.max(imputaciones);
+
+                fechasRangoImputaciones.add(primeraImputacion);
+                fechasRangoImputaciones.add(ultimaImputacion);
+            }
+            return fechasRangoImputaciones; //Se devuelve una lista con la fecha de la primera y de la última imputación.
+
+        } catch (Exception e) {
+            throw e;
+        }
+    }
+
+    /**
+     * Método que devuelve las fechas del comienzo y del
+     * final de la Planning de un Proyecto.
+     * @param idProyecto
+     * @return mesesRangoPlanning
+     */
+    public List<java.util.Date> comprobarMesesPlanning(Integer idProyecto) {
+        try {
+            List<Object[]> meses = planningRepository.findMesesPlanning(idProyecto);
+            List<java.util.Date> mesesRangoPlanning = new ArrayList<>();
+
+            if(meses.size() == 0)
+            {
+                mesesRangoPlanning = new ArrayList<>();
+            }
+            else
+            {
+                Object[] minMax = meses.get(0);
+
+                Date fechaMasAntigua = (Date) minMax[0];
+                Date fechaMasNueva = (Date) minMax[1];
+                java.util.Date primerMes = fechaMasAntigua;
+                java.util.Date ultimoMes = fechaMasNueva;
+
+                mesesRangoPlanning.add(primerMes);
+                mesesRangoPlanning.add(ultimoMes);
+            }
+            return mesesRangoPlanning; //Se devuelve una lista con el primer mes y el último.
+
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,

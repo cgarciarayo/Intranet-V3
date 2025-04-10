@@ -27,6 +27,10 @@ public interface ProyectoService {
 
     ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException;
 
+    List<java.util.Date> comprobarImputacionesProyecto(Integer idProyecto) throws IntranetException;
+
+    List<java.util.Date> comprobarMesesPlanning(Integer idProyecto) throws IntranetException;
+
     PrProyectos updateFechaBaja(Integer idProyecto) throws IntranetException;
 
     PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException;

@@ -669,6 +669,7 @@ export default {
           }
         }
       }
+      items[19].name.cellValue = "Horas Imputadas Totales ";
       this.itemsEjecucion = items;
     },
     /**

@@ -21,7 +21,9 @@ export const proyectoService = {
     deleteProyectoVolverCancelar,
    	comprobarFechaImputaciones21, 
     comprobarNombre,
-    comprobarSumaOferta
+    comprobarSumaOferta,
+    comprobarImputacionesProyecto,
+    comprobarRangoMesesPlanning
 }
   
  function comprobarFechaImputaciones21(fechaInicio, fechaFin, idProyectoPadre){  
@@ -343,5 +345,33 @@ function deleteProyectoVolverCancelar (idProyecto, userLogged) {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }
+    })
+}
+
+function comprobarImputacionesProyecto (idProyecto, userLogged){
+    return AXIOS({
+        method: 'get',
+        url: '/api/comprobarImputacionesProyecto/' + idProyecto,
+        params:{
+            userLogged: userLogged
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+          }
+    })
+}
+
+function comprobarRangoMesesPlanning (idProyecto, userLogged){
+    return AXIOS({
+        method: 'get',
+        url: '/api/comprobarMesesPlanning/' + idProyecto,
+        params:{
+            userLogged: userLogged
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+          }
     })
 }

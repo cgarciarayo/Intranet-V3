@@ -132,6 +132,56 @@ public class ProyectosController {
         }
     }
 
+    /**
+     * Método que retorna las fechas de la primera y la última imputación de un Proyecto.
+     * @param idProyecto
+     * @param userLogged
+     * @return
+     * @throws IntranetException
+     */
+    @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_COMPROBARIMPUTACIONES_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<java.util.Date>> comprobarImputacionesProyecto(@PathVariable Integer idProyecto, @RequestParam Integer userLogged) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+        try {
+            return new ResponseEntity<>(proyectoService.comprobarImputacionesProyecto(idProyecto), HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método que retorna la fecha de inicio y de fin de la Planning de un Proyecto.
+     * @param idProyecto
+     * @param userLogged
+     * @return
+     * @throws IntranetException
+     */
+    @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_COMPROBARMESESPLANNING_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<java.util.Date>> comprobarRangoMesesPlanning(@PathVariable Integer idProyecto, @RequestParam Integer userLogged) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+        try {
+            return new ResponseEntity<>(proyectoService.comprobarMesesPlanning(idProyecto), HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @PutMapping(value = ApiConstants.PROYECTOCONTROLLER_ACTUALIZARVARIOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
