@@ -189,12 +189,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
     public String getUrlByNameAndIdOficina(Integer idOficina, String tipoDocumento) {
         try {
-            List<Integer> idsDocumento = documentosRepository.getIdsByName("%"+tipoDocumento+"%");
-
-            if(!idsDocumento.contains(idOficina)){
-                idOficina = 0;
-            }
-
             switch (tipoDocumento) {
                 case ComunicacionConstants.TIPO_CHEQUE:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.CHEQUE).get(0);
