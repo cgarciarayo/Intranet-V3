@@ -111,7 +111,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
     Date obtenerFechaActualServidor();
 
-    @Query("SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado ORDER BY ac.horaFichaje DESC")
+    @Query("SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado ORDER BY ac.horaFichaje ASC")
     List<AcFichajes> obtenerFichajesPorFechasIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
 
     /**
