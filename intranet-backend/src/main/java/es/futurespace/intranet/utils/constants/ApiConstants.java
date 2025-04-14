@@ -1054,6 +1054,17 @@ public class ApiConstants {
      * The constant PROYECTOCONTROLLER_ACTUALIZARVARIOS_PATH.
      */
     public static final String PROYECTOCONTROLLER_ACTUALIZARVARIOS_PATH = PROYECTO_PATH + UPDATE_PATH + PROYECTOS;
+
+    /**
+     * The constant PROYECTOCONTROLLER_COMPROBARIMPUTACIONES_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_COMPROBARIMPUTACIONES_PATH = "/comprobarImputacionesProyecto/{idProyecto}";
+
+    /**
+     * The constant PROYECTOCONTROLLER_COMPROBARMESESPLANNING_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_COMPROBARMESESPLANNING_PATH = "/comprobarMesesPlanning/{idProyecto}";
+
     /**
      * The constant PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH.
      */

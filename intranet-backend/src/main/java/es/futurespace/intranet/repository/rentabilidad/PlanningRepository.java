@@ -59,6 +59,15 @@ public interface PlanningRepository extends JpaRepository<RtPlanning, Integer> {
     List<RtEjecuciones> getEjecucionesByIdProyectoAndIdTipoRentabilidad(@Param("idProyecto") Integer idProyecto,
                                                                         @Param("idTipoRentabilidad") Integer idTipoRentabilidad);
 
+    /**
+     * Query para obtener los meses guardados en la Planning de un proyecto.
+     * @param idProyecto
+     * @return
+     */
+
+    @Query(value = "SELECT MIN(i.mes), MAX(i.mes) FROM RtPlanning i WHERE i.idProyecto = :idProyecto")
+    List<Object[]> findMesesPlanning(@Param("idProyecto") Integer idProyecto);
+
     ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////
 
     /**
