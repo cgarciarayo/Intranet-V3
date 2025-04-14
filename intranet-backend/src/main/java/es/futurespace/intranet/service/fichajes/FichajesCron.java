@@ -205,11 +205,11 @@ public class FichajesCron {
         // día siguiente
         if (tipoFichaje.equals(ESTADO_CONECTADO)) {
             long fin = java.util.Date.from(new Date(inicioJornada).toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-                    .plusDays(1).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()).getTime();
+                    .atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()).getTime();
             tiempoTrabajado += (fin - inicioJornada);
         }
 
-        result = Pair.of(estado, (int) tiempoTrabajado / 1000);
+        result = Pair.of(estado, (int) Math.abs(tiempoTrabajado / 1000));
         return result;
     }
 
