@@ -269,6 +269,12 @@ export default {
       console.log("procedencia: "+tarjeta.procedencia)
       console.log("tarjeta: "+tarjeta.tarjeta)
       console.log("tipoTarjeta: "+tarjeta.tipoTarjeta)
+      if(tarjeta.tipoTarjeta == "Temporal"){
+        tarjeta.tipoTarjeta = 0
+      }
+      else{
+        tarjeta.tipoTarjeta = 1
+      }
       gestionTarjetasService.createGuestCards(tarjeta)
         .then(() => {
           this.getGuestCards()
