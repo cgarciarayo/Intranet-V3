@@ -317,7 +317,7 @@ export default {
       linkToComunication(){
         this.tipoDocumento = 'Comunicación'
 
-        comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
+        comunicacionService.getUrlByNameAndIdOficina(null,this.tipoDocumento)
           .then((response) => {
             this.url = response.data
             this.goTo(this.url)
