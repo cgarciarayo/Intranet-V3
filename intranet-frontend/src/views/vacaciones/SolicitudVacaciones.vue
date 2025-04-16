@@ -454,7 +454,7 @@ export default {
           element.parentElement.className = "day disabled"
         }
         if (dataSourceItem.name === DIA_CADUCIDAD) {
-          element.parentElement.style.backgroundColor = '#001021'
+          element.parentElement.style.backgroundColor = '#909090'
           //element.style.color = '#FFFFFF'
           //element.className = 'bold'
         }
@@ -553,7 +553,7 @@ export default {
           element.parentElement.className = "day disabled"
         }
         if (dataSourceItem.name === DIA_CADUCIDAD) {
-          element.parentElement.style.backgroundColor = '#001021'
+          element.parentElement.style.backgroundColor = '#909090'
           //element.style.color = '#FFFFFF'
           //element.className = 'semibold'
         }
