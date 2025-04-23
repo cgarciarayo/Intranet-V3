@@ -1084,7 +1084,7 @@ export default {
             this.validName = false;
           } else {
             // Comprobar que no termine con un punto
-            this.validName = (!/\.$/.test(value));
+            this.validName = (!/\.$/.test(value.trim()));
           }
           return (
             this.validName || this.$t("lNotEndPoint")
@@ -1790,13 +1790,26 @@ export default {
 
     //Método que muestra los estados de los proyectos según el rol de empleado y el estado actual del proyecto
     estadosProyectoRoles(estadoActual) {
+      const estadosObject = Object.values(this.estadosProyecto).filter(estado => ![1, 8858, 8859].includes(estado.idEstadoProyecto))
+                              .map(estado => estado.idEstadoProyecto);
+      
+      //const estadosPosibles = [1, 3, 4, 5, 6, 7, 351, 352, 8858, 8859];
+      let estadosSiguientes = [];
+
       //Estados siguientes al actual que se pueden ver en el combo de estados
-      const estadosSiguientes = {
-        3: [4, 6, 7],     // PROPUESTA -> ACUERDO, PEDIDO, CIERRE
-        4: [6, 5],        // ACUERDO -> PEDIDO, PERDIDA
-        6: [352, 351],    // PEDIDO -> GARANTIA, FINALIZADO
-        352: [3, 4, 6, 351]        // GARANTIA -> FINALIZADO
-      };
+      if(this.roles.includes("ROLE_ADMIN")){ 
+        estadosSiguientes = {};
+        estadosObject.forEach(posible => {
+          estadosSiguientes[posible] = estadosObject.filter(e => e !== posible)
+        })
+      }else{
+        estadosSiguientes = {
+          3: [4, 6, 7],     // PROPUESTA -> ACUERDO, PEDIDO, CIERRE
+          4: [6, 5],        // ACUERDO -> PEDIDO, PERDIDA
+          6: [352, 351],    // PEDIDO -> GARANTIA, FINALIZADO
+          352: [3, 4, 6, 351]        // GARANTIA -> FINALIZADO
+        };
+      }
 
       //Verificar si el usuario es Administración y/o RRHH solo
       if(sessionStorage.getItem('admin') && !sessionStorage.getItem('director')){
@@ -4390,7 +4403,7 @@ export default {
 
       const computedValidations = {
         computedMaxLength125: this.rules.maxLength125(this.proyectoDTO.proyecto.nombre),
-        computedNotEndPoint: this.rules.notEndPoint(this.proyectoDTO.proyecto.nombre),
+        computedNotEndPoint: this.rules.notEndPoint(this.proyectoDTO.proyecto.nombre.trim()),
         computedNoSpecialCharacters: this.rules.noSpecialCharacters(this.proyectoDTO.proyecto.nombre),
         computedReservedNames: this.rules.reservedNames(this.proyectoDTO.proyecto.nombre),
         computedNotEmptyText: this.rules.val.notEmptyText(this.proyectoDTO.proyecto.nombre)
