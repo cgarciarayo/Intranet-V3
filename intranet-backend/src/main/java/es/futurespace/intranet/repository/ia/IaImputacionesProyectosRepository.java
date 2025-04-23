@@ -679,4 +679,18 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      */
     @Query("SELECT ip FROM IaImputacionesProyectos ip WHERE ip.proyecto.idProyecto = :idProyecto")
     List<IaImputacionesProyectos> findAllByProyectoId(@Param("idProyecto") Integer idProyecto);
+
+    /** * Recupera una lista de imputaciones a proyectos de un empleado en concreto y una fecha pasada por parámetro
+     * * @param fechaImputacion Fecha de imputación
+     * * @param idCiaEmpleado Código de empleado
+     * * @return Devuelve una lista de objetos IaImputacionesProyectos */
+    @Query(value = """        
+            SELECT ip FROM IaImputacionesProyectos ip \
+            JOIN IaImputacionesHoras ih ON ip.idImputacionProyecto = ih.idImputacionProyecto \
+            JOIN IaPeriodoImputaciones pi ON ip.idPeriodoImputacion = pi.idPeriodoImputacion \
+            WHERE ih.fechaImputacion = :fechaImputacion AND ih.horasImputadas > 0 \
+            AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado\
+            """)
+    List<IaImputacionesProyectos> imputacionesPorFechaYEmpleado(@Param("fechaImputacion") java.util.Date fechaImputacion,
+                                                                @Param("idCiaEmpleado") Integer idCiaEmpleado);
 }
