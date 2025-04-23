@@ -1,91 +1,3 @@
-//package es.futurespace.intranet.email.templates;
-//
-//import es.futurespace.intranet.email.templates.tags.MailTagBuilder;
-//import es.futurespace.intranet.utils.enums.HtmlFileEnum;
-//import lombok.extern.log4j.Log4j2;
-//
-//import java.io.BufferedReader;
-//import java.io.File;
-//import java.io.InputStream;
-//import java.io.InputStreamReader;
-//import java.nio.charset.StandardCharsets;
-//import java.util.Map;
-//import java.util.stream.Collectors;
-//
-//@Log4j2
-//public class MailTemplateLoader {
-//
-//    private static final String RESOURCE_FOLDER = "mailtemplates";
-//    private static final String HTML_EXTENSION = ".html";
-//
-//    private MailTemplateLoader() {
-//    }
-//
-//    public static MailBean generateBody(String trId, MailTagBuilder mailTagBuilder) {
-//
-//        /************************************************************************
-//         * MODIFICACION PARA LEER DE BBDD LOS ASUNTOS DE LOS EMAILS:            *
-//         * se pasa cómo parámetro "mailTagBuilder" a la función "loadSubject",  *
-//         * que contiene un mapa con el cuerpo, el asunto y la plantilla html    *
-//         * de la alarma seleccionada en el formulario.                          *
-//         ************************************************************************/
-//
-//        String preSubject = loadSubject(mailTagBuilder/*mailTagBuilder.getHTML_FILE_ENUM()*/);
-//        log.debug("[{}] preSubject = [{}]", trId, preSubject);
-//        String transformedSubject = mailTagBuilder.replaceTags(preSubject);
-//        log.debug("[{}] transformedSubject = [{}]", trId, transformedSubject);
-//        String preBody = loadHtmlBody(mailTagBuilder.getHtmlFileEnum());
-//        String transformedBody = mailTagBuilder.replaceTags(preBody);
-//        return new MailBean(transformedBody, transformedSubject);
-//    }
-//
-//
-//    private static String loadHtmlBody(HtmlFileEnum htmlFileEnum) {
-//        ClassLoader classLoader = MailTemplateLoader.class.getClassLoader();
-//        InputStream inputStream = classLoader.getResourceAsStream(RESOURCE_FOLDER +
-//                File.separator + htmlFileEnum.name() + HTML_EXTENSION);
-//        return new BufferedReader(
-//                new InputStreamReader(inputStream, StandardCharsets.UTF_8))
-//                .lines()
-//                .collect(Collectors.joining("\n"));
-//    }
-//
-//    private static String loadSubject(MailTagBuilder mailTagBuilder/*HtmlFileEnum htmlFileEnum*/) {
-//        Map<String, String> mapTags = mailTagBuilder.getMap();
-//        String subjectRaw = mailTagBuilder.getHtmlFileEnum().name();//mapTags.get("%ID_PROYECTO%");
-//        String[] subjectParts = subjectRaw.split("_");
-//        StringBuilder subject= new StringBuilder();
-//        for(String part: subjectParts){
-//            subject.append(part).append(" ");
-//        }
-//
-//
-//        /**********************************************************************
-//         * MODIFICACION PARA LEER DE BBDD LOS ASUNTOS DE LOS EMAILS:          *
-//         * al recibir "mailTagBuilder", se recibe el mapa asociado a este,    *
-//         * por lo que se busca mediante la "key" el asunto contenido          *
-//         * y se devuelve.                                                     *
-//         **********************************************************************/
-//
-//        ClassLoader classLoader = MailTemplateLoader.class.getClassLoader();
-//        InputStream inputStream = classLoader.getResourceAsStream(RESOURCE_FOLDER +
-//                                  File.separator + subject/*htmlFileEnum.name() + TXT_EXTENSION*/);
-//
-//
-//        /*NOTA: En la variable "InputStream" se añade el asunto del mapa y se quita la plantilla txt que se estaba
-//         leyendo junto con el código siguiente, que realiza un buffer para leer dicha plantilla.*/
-//
-//        /*String body = new BufferedReader(
-//                new InputStreamReader(inputStream, StandardCharsets.UTF_8))
-//                .lines()
-//                .collect(Collectors.joining("\n"));
-//        log.debug("[{}] body found:\n{}", trId, body);*/
-//
-//        return subject.toString()/*body*/;
-//    }
-//
-//}
-
 package es.futurespace.intranet.email.templates;
 
 import com.microsoft.graph.models.FileAttachment;
@@ -141,49 +53,59 @@ public class MailTemplateLoader {
     }
 
     /**
-     * Inserta el encabezado común en el contenido HTML del mensaje.
+     * Este método lee un archivo HTML (el header) y lo inserta dentro de otro HTML más grande (htmlContent),
+     * reemplazando un placeholder (HEADER_HTML) por el contenido real.
      * @param htmlContent el contenido del cuerpo del mensaje
-     * @return HTML con el header insertado
+     * @return Devuelve el archivo HTML con el header insertado.
      */
     private static String insertHeaderFragment(String htmlContent) {
 
         // Busca un archivo como mailtemplates/NOMBRE.html en la ruta de nuestro proyecto --> src/main/resource/
         String fragmentPath = RESOURCE_FOLDER + PATH + "HEADER_IMAGENES_BODY.html";
 
+        //InputStream es una clase base en Java para leer datos en forma de bytes. Lee datos byte a byte
         InputStream inputStream = getInputStream(fragmentPath);
         if (inputStream == null) {
             log.warn("No se encontró el fragmento HTML común para el header.");
             return htmlContent;
         }
 
+        // BufferedReader --> Envuelve el lector para poder leer línea por línea.
         String headerFragment = new BufferedReader(
+                //InputStreamReader --> Transforma el InputStream en un lector de caracteres (texto).
                 new InputStreamReader(inputStream, StandardCharsets.UTF_8))
-                .lines()
+                .lines() // genera un Stream<String> (una secuencia de líneas).
                 .collect(Collectors.joining("\n"));
+                // junta todas las líneas en un solo String, separadas por saltos de línea.
 
         return htmlContent.replace(HEADER_HTML, headerFragment);
     }
 
     /**
-     * Se encarga de insertar el footer con las imágenes adjuntas inline en el cuerpo del mensaje
+     * Este método lee un archivo HTML (el footer) y lo inserta dentro de otro HTML más grande (htmlContent),
+     * reemplazando un placeholder (FOOTER_HTML) por el contenido real.
      * @param htmlContent el contenido del cuerpo del mensaje
-     * @return
+     * @return Devuelve el archivo HTML con el footer añadido.
      */
     private static String insertFooterFragment(String htmlContent) {
 
         // Busca un archivo como mailtemplates/NOMBRE.html en la ruta de nuestro proyecto --> src/main/resource/
         String fragmentPath = RESOURCE_FOLDER + PATH + "FOOTER_IMAGENES_INTRANET.html";
 
+        //InputStream es una clase base en Java para leer datos en forma de bytes. Lee datos byte a byte
         InputStream inputStream = getInputStream(fragmentPath);
         if (inputStream == null) {
             log.warn("No se encontró el fragmento HTML común para el footer.");
             return htmlContent;
         }
 
+        // BufferedReader --> Envuelve el lector para poder leer línea por línea.
         String footerFragment = new BufferedReader(
+                //InputStreamReader --> Transforma el InputStream en un lector de caracteres (texto).
                 new InputStreamReader(inputStream, StandardCharsets.UTF_8))
-                .lines()
+                .lines() // genera un Stream<String> (una secuencia de líneas).
                 .collect(Collectors.joining("\n"));
+                // junta todas las líneas en un solo String, separadas por saltos de línea.
 
         return htmlContent.replace(FOOTER_HTML, footerFragment);
     }
