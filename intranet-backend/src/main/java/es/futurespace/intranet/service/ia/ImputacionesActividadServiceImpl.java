@@ -1108,19 +1108,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionActividadDTO.getFechaInicio(), imputacionActividadDTO.getFechaFin(), imputacionActividadDTO.getIdCiaEmpleado());
 
             //Se obtienen las imputaciones a los proyectos
-//            List<IaImputacionesProyectos> imputacionProyecto =
-//                    imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(
-//                            periodoImputaciones.getIdPeriodoImputacion()
-//                    );
             List<IaImputacionesProyectos> imputacionProyecto =
                     imputacionesProyectosRepository.getImputedProjectsByIdsPeriodoImputaciones(idsPeriodoImputacion);
 
             List<Integer> listaImputacionesProyecto = new ArrayList<>();
 
             for (int i = 0; i < imputacionActividadDTO.getImputaciones().size(); i++) {
-                if(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad() == 1){
-                    continue;
-                }
+//                if(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad() == 1){
+//                    continue;
+//                }
                 IaImputacionesProyectos imputacionesProyectos = new IaImputacionesProyectos();
                 boolean exists = false;
 
