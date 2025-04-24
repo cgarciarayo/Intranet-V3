@@ -552,6 +552,19 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         if (existeImputacionDiaFuture) {
                             continue; // Salta a la siguiente iteración del bucle
                         }
+
+                        // Comprobar si hay imputaciones a otros proyectos este día
+                        List<IaImputacionesProyectos> otrasImputacionesEseDia = imputacionesProyectosRepository
+                                .imputacionesPorFechaYEmpleado(c.getFechaCalendario(), idCiaEmpleado);
+
+                        // Devuelve true si no hay imputaciones a proyecto 0 actividad 13 (Día Future)
+                        boolean haTrabajadoEseDia = otrasImputacionesEseDia.stream().anyMatch(ih ->
+                                ih.getIdTipoActividad() != 13);
+
+                        if (haTrabajadoEseDia) {
+                            continue;  // Salta a la siguiente iteración del bucle y no precarga este día Future
+                        }
+
                         iaFuture.setIdImputacionProyecto(null);
                         iaFuture.setProyecto(proyectosRepository.findByIDProyecto(0));
                         Optional<CtTiposActividad> optionalActividad = tiposActividadRepository.findById(13);
