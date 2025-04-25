@@ -262,6 +262,7 @@ const messages = {
   lInvalidForm: 'Invalid Form',
   lInvalidSigning: 'The employee made two entry or exit entries from different sources',
   lInvalidUrl: 'Invalid URL',
+  lName: "Employee",
   lnoOnlySpecialCharacters: 'Cannot contain only special characters',
   lNoEmployees: 'There are not employees for the indicated filters',
   lNoStartAndEndSpaces: 'Cannot start or end with an espace',

@@ -259,6 +259,7 @@ const messages = {
     lFilterPermissionsOrEmployee: "Filtre por nombre del empleado o el nombre del permiso",
     lClientFilter: 'Filtre por código, nombre, cíf, tipo o sector del cliente',
     lAlarmFilter: 'Filtre por nombre, descripción, periodicidad o tipo de notificación',
+    lName: "Empleado",
     lNoPermissionSelected: "Debe elegir un tipo de permiso",
     lNoPermission:"No existen peticiones de permisos para el empleado y año seleccionado",
     lNoPermissionDaysSelected: "Debe elegir como mínimo un día de permiso",
