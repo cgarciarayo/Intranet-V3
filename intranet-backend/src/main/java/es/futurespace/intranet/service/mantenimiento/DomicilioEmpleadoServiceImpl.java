@@ -112,8 +112,12 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
             else {
                 direccionCompleta.setPiso(updatedAdress.getPiso());
             }
-            direccionCompleta.setFechaInicio(updatedAdress.getFechaInicio().toString());
-            direccionCompleta.setFechaFin(updatedAdress.getFechaFin().toString());
+            if(updatedAdress.getFechaInicio() != null){
+                direccionCompleta.setFechaInicio(updatedAdress.getFechaInicio().toString());
+            }
+            if(updatedAdress.getFechaFin() != null){
+                direccionCompleta.setFechaFin(updatedAdress.getFechaFin().toString());
+            }
             direccionCompleta.setCodigoPostal(updatedAdress.getCodigoPostal());
             direccionCompleta.setLocalidad(updatedAdress.getLocalidad());
             direccionCompleta.setProvincia(provinciaRepository.getNombreProvinciaByIdProvincia(updatedAdress.getIdProvincia()));
@@ -124,7 +128,8 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
             }
             else{
                 EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
-                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,direccionCompleta);
+                String managerEmail = empleadosRepository.findByIdCiaEmpleado(emp.getManager().getIdCiaEmpleado()).get().getEmail();
+                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,direccionCompleta, managerEmail);
             }
 
         } catch (MessagingException e) {
@@ -202,7 +207,8 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
                 emailService.emailAvisoCambioDomicilioHabitual(String.valueOf(userUidCia), emp,direccionCompleta);
             }
             else{
-                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,direccionCompleta);
+                String managerEmail = empleadosRepository.findByIdCiaEmpleado(emp.getManager().getIdCiaEmpleado()).get().getEmail();
+                emailService.emailAvisoCambioDomicilioProvisional(String.valueOf(userUidCia), emp,direccionCompleta,managerEmail);
             }
         } catch (MessagingException e) {
             throw new RuntimeException(e);
