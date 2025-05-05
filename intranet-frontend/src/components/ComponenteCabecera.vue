@@ -22,6 +22,11 @@
                       :label="$t('lFilter')"
                       @input="filterSearchFunction"></v-text-field>
       </v-row>
+      <v-row v-if="flagSearchTarjetas">
+        <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
+                      :label="$t('lFilterTarjetas')"
+                      @input="filterSearchFunction"></v-text-field>
+      </v-row>
       <v-row v-if="flagSearchWithPagination">
         <v-text-field v-model="searchComputed" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon"
                       :label="$t('lFilterCompania')" 
@@ -1204,6 +1209,7 @@ export default {
     exportFunctionHolidays: {type: Function},
     consultFunction: {type: Function},
     flagSearch: {type: Boolean},
+    flagSearchTarjetas: {type: Boolean},
     flagSearchWithPagination: {type: Boolean},
     flagSearchWithPaginationName: {type: Boolean},
     flagSearchWithPaginationCiaCode: {type: Boolean},
