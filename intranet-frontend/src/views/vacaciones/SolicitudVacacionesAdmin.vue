@@ -691,6 +691,13 @@ export default {
 
     },
 
+    /* 
+    ******************************** 29/04/2025 customDayRenderer ********************************
+    De momento dejo comentada la función customDayRenderer, ya que parece que sólo se están usando
+    las funciones customDayRendererLight y customDayRendererDark
+    **********************************************************************************************
+                  
+    
     customDayRenderer: function (element, date) {
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
@@ -748,7 +755,7 @@ export default {
           element.parentElement.className = "day disabled"
         }
       }
-    },
+    },*/
     customDayRendererLight: function (element, date) {
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
@@ -790,9 +797,9 @@ export default {
           element.parentElement.className = "day disabled bold"
         }
         if (dataSourceItem.name === DIA_CADUCIDAD) {
-          element.parentElement.style.backgroundColor = '#001021'
-          element.style.color = '#FFFFFF'
-          element.className = 'bold'
+          element.parentElement.style.backgroundColor = '#909090'
+          //element.style.color = '#FFFFFF'
+          //element.className = 'bold'
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
 
@@ -868,9 +875,9 @@ export default {
           element.parentElement.className = "day disabled bold"
         }
         if (dataSourceItem.name === DIA_CADUCIDAD) {
-          element.parentElement.style.backgroundColor = '#001021'
-          element.style.color = '#FFFFFF'
-          element.className = 'semibold'
+          element.parentElement.style.backgroundColor = '#909090'
+          //element.style.color = '#FFFFFF'
+          //element.className = 'semibold'
         }
         if (dataSourceItem.name === DIA_SELECCIONADO) {
 
