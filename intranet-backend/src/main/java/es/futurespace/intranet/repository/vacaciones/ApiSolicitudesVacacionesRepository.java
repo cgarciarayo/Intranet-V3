@@ -1,0 +1,21 @@
+package es.futurespace.intranet.repository.vacaciones;
+
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface ApiSolicitudesVacacionesRepository extends JpaRepository<VcSolicitudesVacaciones, Integer> {
+    @Query(value = "Select sv from VcSolicitudesVacaciones sv")
+    List<VcSolicitudesVacaciones> getVcSolicitudesVacacionesAll();
+
+    @Query(value = "Select sv from VcSolicitudesVacaciones sv where sv.idCiaEmpleado = :idCiaEmpleado")
+    List<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaEmpleado(@Param("idCiaEmpleado") int idCiaEmpleado);
+
+    @Query(value = "Select sv from VcSolicitudesVacaciones sv where sv.idSolicitudVacaciones = :idSolicitudVacaciones")
+    VcSolicitudesVacaciones getVcSolicitudesVacacionesByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") int idSolicitudVacaciones);
+}
