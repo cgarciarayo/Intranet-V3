@@ -191,6 +191,7 @@ const messages = {
   lFilterProjects: 'Filter by project name or code',
   lFilterCompania: 'Filter by type name or cif',
   lFilterPermissionsOrEmployee: "Filter by Employee or permission",
+  lFilterTarjetas: "Filter by Code, Name, Card or Description",
   lFilterPermisos: "Filter by permission name",
   lFilterCiaCode: 'Filter by Code or Employee',
   lFilterClients: 'Filter by Code, Name, CIF or Country',

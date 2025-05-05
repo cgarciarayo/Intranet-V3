@@ -257,6 +257,7 @@ const messages = {
     lFilterRequests: "Para filtrar escriba el tipo de permiso",
     lFilterPermisos: "Para filtrar escriba el nombre del permiso",
     lFilterPermissionsOrEmployee: "Filtre por nombre del empleado o el nombre del permiso",
+    lFilterTarjetas: "Filtre por código, nombre, tarjeta o descripción",
     lClientFilter: 'Filtre por código, nombre, cíf, tipo o sector del cliente',
     lAlarmFilter: 'Filtre por nombre, descripción, periodicidad o tipo de notificación',
     lName: "Empleado",
