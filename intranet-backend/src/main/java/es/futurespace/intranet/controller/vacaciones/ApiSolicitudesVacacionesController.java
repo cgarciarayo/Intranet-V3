@@ -31,17 +31,15 @@ public class ApiSolicitudesVacacionesController {
             @RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado,
               @RequestParam(name = "idEstadoVacaciones") Integer idEstadoVacaciones,
               @RequestParam(name = "descripcion", required = false) String descripcion,
-              @RequestParam(name = "fechaAlta") Date fechaAlta,
               @RequestParam(name = "idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
-              @RequestParam(name = "fechaModi", required = false) Date fechaModi,
               @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi,
               @RequestParam(name = "diasPasadoConsumidos") Integer diasPasadoConsumidos,
               @RequestParam(name = "diasPresenteConsumidos") Integer diasPresenteConsumidos,
               @RequestParam(name = "diasFuturoConsumidos") Integer diasFuturoConsumidos,
               @RequestParam(name = "diasSobreEsfuerzoConsumidos") Integer diasSobreEsfuerzoConsumidos,
               @RequestParam(name = "correoCodError", required = false) Integer correoCodError) {
-        return apiSolicitudesVacacionesService.createSolicitudVacaciones(idCiaEmpleado, idEstadoVacaciones,descripcion,
-                fechaAlta,idCiaUsuarioAlta,fechaModi, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos,
+        return apiSolicitudesVacacionesService.createSolicitudVacaciones(idCiaEmpleado, idEstadoVacaciones,
+                descripcion, idCiaUsuarioAlta, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos,
                 diasFuturoConsumidos,diasSobreEsfuerzoConsumidos, correoCodError);
     }
 
@@ -52,17 +50,15 @@ public class ApiSolicitudesVacacionesController {
             @RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado,
             @RequestParam(name = "idEstadoVacaciones") Integer idEstadoVacaciones,
             @RequestParam(name = "descripcion", required = false) String descripcion,
-            @RequestParam(name = "fechaAlta") Date fechaAlta,
             @RequestParam(name = "idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
-            @RequestParam(name = "fechaModi", required = false) Date fechaModi,
             @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi,
             @RequestParam(name = "diasPasadoConsumidos") Integer diasPasadoConsumidos,
             @RequestParam(name = "diasPresenteConsumidos") Integer diasPresenteConsumidos,
             @RequestParam(name = "diasFuturoConsumidos") Integer diasFuturoConsumidos,
             @RequestParam(name = "diasSobreEsfuerzoConsumidos") Integer diasSobreEsfuerzoConsumidos,
             @RequestParam(name = "correoCodError", required = false) Integer correoCodError){
-        return apiSolicitudesVacacionesService.updateSolicitudVacaciones(idSolicitudVacaciones,idCiaEmpleado, idEstadoVacaciones,descripcion,
-                fechaAlta,idCiaUsuarioAlta,fechaModi, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos,
+        return apiSolicitudesVacacionesService.updateSolicitudVacaciones(idSolicitudVacaciones,idCiaEmpleado, idEstadoVacaciones,
+                descripcion, idCiaUsuarioAlta, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos,
                 diasFuturoConsumidos,diasSobreEsfuerzoConsumidos, correoCodError);
     }
 }

@@ -28,9 +28,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     public ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones (Integer idCiaEmpleado,
                                                                               Integer idEstadoVacaciones,
                                                                               String descripcion,
-                                                                              Date fechaAlta,
                                                                               Integer idCiaUsuarioAlta,
-                                                                              Date fechaModi,
                                                                               Integer idCiaUsuarioModi,
                                                                               Integer diasPasadoConsumidos,
                                                                               Integer diasPresenteConsumidos,
@@ -41,9 +39,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         solicitud.setIdCiaEmpleado(idCiaEmpleado);
         solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
         solicitud.setDescripcion(descripcion);
-        solicitud.setFechaAlta(fechaAlta);
         solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
-        solicitud.setFechaModi(fechaModi);
         solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
         solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
         solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
@@ -60,9 +56,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
                                                              Integer idCiaEmpleado,
                                                              Integer idEstadoVacaciones,
                                                              String descripcion,
-                                                             Date fechaAlta,
                                                              Integer idCiaUsuarioAlta,
-                                                             Date fechaModi,
                                                              Integer idCiaUsuarioModi,
                                                              Integer diasPasadoConsumidos,
                                                              Integer diasPresenteConsumidos,
@@ -74,9 +68,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         solicitud.setIdCiaEmpleado(idCiaEmpleado);
         solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
         solicitud.setDescripcion(descripcion);
-//        solicitud.setFechaAlta(fechaAlta);
         solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
-//        solicitud.setFechaModi(fechaModi);
         solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
         solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
         solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
