@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -8,10 +9,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.IaPeriodoImputacionesRepository;
-import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
-import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
+import es.futurespace.intranet.repository.ia.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
@@ -21,12 +19,14 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.EmpleadoConstants;
 import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.util.Pair;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
 import java.time.LocalDate;
@@ -39,6 +39,7 @@ import java.util.stream.Stream;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.OUT_OF_TIME_VALIDATION;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.NOT_IMPUTATIONS_IN_PERIOD;
 
 @Service
 @Log4j2
@@ -51,6 +52,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     private final EmpleadosRepository empleadosRepository;
 
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
+
+    private final CtEstadosImputacionesRepository ctEstadosImputacionesRepository;
 
     private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
 
@@ -65,7 +68,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public IaPeriodoImputacionesServiceImpl(IaPeriodoImputacionesRepository iaPeriodoImputacionesRepository,
                                             PeriodoImputacionesRepository periodoImputacionesRepository, EmpleadosRepository empleadosRepository,
                                             IaImputacionesHorasRepository imputacionesHorasRepository, IaImputacionesProyectosRepository imputacionesProyectosRepository,
-                                            ProyectoRepository proyectosRepository, PeriodosVacacionesRepository periodosVacacionesRepository, CalendarioServiceImpl calendarioService) {
+                                            ProyectoRepository proyectosRepository, PeriodosVacacionesRepository periodosVacacionesRepository, CalendarioServiceImpl calendarioService, CtEstadosImputacionesRepository ctEstadosImputacionesRepository) {
         this.iaPeriodoImputacionesRepository = iaPeriodoImputacionesRepository;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
         this.empleadosRepository = empleadosRepository;
@@ -74,6 +77,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         this.proyectosRepository = proyectosRepository;
         this.periodosVacacionesRepository = periodosVacacionesRepository;
         this.calendarioService = calendarioService;
+        this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
     }
 
 
@@ -766,6 +770,99 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 ia.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
                 iaPeriodoImputacionesRepository.save(ia);
             }
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true) // solo lectura
+    public Optional<IaPeriodoImputaciones> findById(Integer id) {
+        log.info("Buscando IaPeriodoImputaciones con id: {}", id);
+        return iaPeriodoImputacionesRepository.findById(id);
+    }
+
+    @Override
+    @Transactional
+    public IaPeriodoImputaciones patch(Integer id, IaPeriodoImputacionesUpdateDTO periodoUpdateDTO) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        log.info("Usuario {} ({}) intentando actualizar IaPeriodoImputaciones con id: {}", userLoggedIn, userUidCia, id);
+
+        // 1. Buscar la entidad existente
+        IaPeriodoImputaciones existingPeriodo = iaPeriodoImputacionesRepository.findById(id)
+                .orElseThrow(() -> {
+                    log.error("IaPeriodoImputaciones con id {} no encontrado para actualizar.", id);
+                    return new IntranetException(NOT_IMPUTATIONS_IN_PERIOD);
+                });
+
+        boolean modified = false; // Para saber si realmente se cambió algo
+
+        // 2. Aplicar cambios SOLO si el campo está presente en el DTO (no es null)
+        if (periodoUpdateDTO.getFechaInicio() != null) {
+            log.debug("[ID:{}] Patching fechaInicio de {} a {}", id, existingPeriodo.getFechaInicio(), periodoUpdateDTO.getFechaInicio());
+            existingPeriodo.setFechaInicio(periodoUpdateDTO.getFechaInicio());
+            modified = true;
+        }
+
+        if (periodoUpdateDTO.getIdCiaEmpleado() != null ) {
+            log.debug("[ID:{}] Patching idCiaEmpleado de {} a {}", id, existingPeriodo.getIdCiaEmpleado(), periodoUpdateDTO.getIdCiaEmpleado());
+            existingPeriodo.setIdCiaEmpleado(periodoUpdateDTO.getIdCiaEmpleado());
+            modified = true;
+        }
+
+        if (periodoUpdateDTO.getFechaFin() != null) {
+            log.debug("[ID:{}] Patching fechaFin de {} a {}", id, existingPeriodo.getFechaFin(), periodoUpdateDTO.getFechaFin());
+            existingPeriodo.setFechaFin(periodoUpdateDTO.getFechaFin());
+            modified = true;
+        }
+
+        if (periodoUpdateDTO.getIdEstadoImputacion() != null) {
+            Optional<CtEstadosImputaciones> estadoOpt = ctEstadosImputacionesRepository.findById(periodoUpdateDTO.getIdEstadoImputacion());
+            if (estadoOpt.isEmpty()) throw new IntranetException("Estado de imputación no válido: " + periodoUpdateDTO.getIdEstadoImputacion());
+
+            log.debug("[ID:{}] Patching idEstadoImputacion de {} a {}", id, existingPeriodo.getIdEstadoImputacion(), periodoUpdateDTO.getIdEstadoImputacion());
+            existingPeriodo.setIdEstadoImputacion(periodoUpdateDTO.getIdEstadoImputacion());
+            modified = true;
+        }
+
+        if (periodoUpdateDTO.getObservaciones() != null) {
+            log.debug("[ID:{}] Patching observaciones", id);
+            existingPeriodo.setObservaciones(periodoUpdateDTO.getObservaciones());
+            modified = true;
+        }
+
+        if (periodoUpdateDTO.getIdCiaUsuarioAlta() != null) {
+            log.debug("[ID:{}] Patching IdCiaUsuarioAlta", id);
+            existingPeriodo.setIdCiaUsuarioAlta(periodoUpdateDTO.getIdCiaUsuarioAlta());
+            modified = true;
+        }
+
+        if (periodoUpdateDTO.getFechaAlta() != null) {
+            log.debug("[ID:{}] Patching Fecha Alta", id);
+            existingPeriodo.setFechaAlta(periodoUpdateDTO.getFechaAlta());
+            modified = true;
+        }
+
+        if (periodoUpdateDTO.getIdCiaValidador() != null) {
+            if (empleadosRepository.findActiveEmployeeById(periodoUpdateDTO.getIdCiaValidador()).isEmpty()) {
+                  throw new IntranetException("Validador no válido o inactivo: " + periodoUpdateDTO.getIdCiaValidador());
+             }
+            log.debug("[ID:{}] Patching idCiaValidador de {} a {}", id, existingPeriodo.getIdCiaValidador(), periodoUpdateDTO.getIdCiaValidador());
+            existingPeriodo.setIdCiaValidador(periodoUpdateDTO.getIdCiaValidador());
+            modified = true;
+        }
+
+        // 3. Actualizar campos de auditoría SOLO si algo cambió
+        if (modified) {
+            log.debug("[ID:{}] Estableciendo campos de auditoría por modificación", id);
+            existingPeriodo.setIdCiaUsuarioModi(userUidCia);
+            existingPeriodo.setFechaModi(new java.util.Date()); // Fecha y hora actual
+            // 4. Guardar la entidad actualizada
+            IaPeriodoImputaciones updatedPeriodo = iaPeriodoImputacionesRepository.save(existingPeriodo);
+            log.info("IaPeriodoImputaciones con id {} actualizado PARCIALMENTE correctamente por usuario {}", id, userLoggedIn);
+            return updatedPeriodo;
+        } else {
+            log.info("IaPeriodoImputaciones con id {} no fue modificado (no se enviaron campos para actualizar)", id);
+            return existingPeriodo; // Devolver la entidad sin cambios
         }
     }
 }

@@ -5,6 +5,7 @@ package es.futurespace.intranet.utils.constants;
  */
 public class ApiConstants {
 
+
     private ApiConstants() {
     }
 
@@ -1855,4 +1856,7 @@ public class ApiConstants {
      * The constant VISTAPLEQUIPOSDETRABAJOCONTROLLER_EXPORTARPLEQUIPOSDETRABAJOEMPLEADO_PATH.
      */
     public static final String VISTAPLEQUIPOSDETRABAJOCONTROLLER_EXPORTARPLEQUIPOSDETRABAJOEMPLEADO_PATH = VISTAPLEQUIPOSDETRABAJOCONTROLLER_PATH + "/exportarEquipo";
+
+    public static final String PERIODO_IMPUTACIONES_PATH = "/periodos-imputaciones";
+
 }
