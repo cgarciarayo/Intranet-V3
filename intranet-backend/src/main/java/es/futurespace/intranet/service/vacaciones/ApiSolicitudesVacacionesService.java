@@ -12,6 +12,8 @@ public interface ApiSolicitudesVacacionesService {
 
     ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado (Integer idCiaEmpleado);
 
+    ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones (Integer idSolicitudVacaciones);
+
     ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones (Integer idCiaEmpleado,
                                                                        Integer idEstadoVacaciones,
                                                                        String descripcion,
@@ -33,4 +35,34 @@ public interface ApiSolicitudesVacacionesService {
                                                       Integer diasFuturoConsumidos,
                                                       Integer diasSobreEsfuerzoConsumidos,
                                                       Integer correoCodError);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateIdEstadoVacacionesSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                       Integer idEstadoVacaciones);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateIdCiaEmpleadoSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                                         Integer idCiaEmpleado);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateDescripcionSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                                    String descripcion);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioAltaSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                                    Integer idCiaUsuarioAlta);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioModiSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                                    Integer idCiaUsuarioModi);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateDiasPasadoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                                         Integer diasPasadoConsumidos);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateDiasPresenteConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                                           Integer diasPresenteConsumidos);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateDiasFuturoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                                           Integer diasFuturoConsumidos);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateDiasSobreEsfuerzoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                                           Integer diasSobreEsfuerzoConsumidos);
+
+    ResponseEntity<VcSolicitudesVacaciones> updateCorreoCodErrorSolicitudVacaciones (Integer idSolicitudVacaciones,
+                                                                                           Integer correoCodError);
 }

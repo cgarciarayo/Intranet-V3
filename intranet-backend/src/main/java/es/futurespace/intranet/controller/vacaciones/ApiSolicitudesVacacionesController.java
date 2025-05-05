@@ -21,8 +21,13 @@ public class ApiSolicitudesVacacionesController {
         return apiSolicitudesVacacionesService.getSolicitudesVacaciones();
     }
 
-    @GetMapping(value = "/getSolicitudesVacacionesByIdCiaEmpleado")
-    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacaciones(@RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado) {
+    @GetMapping(value = "/getSolicitudesVacaciones/idSolicitudVacaciones")
+    ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones(@RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones) {
+        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+    }
+
+    @GetMapping(value = "/getSolicitudesVacaciones/idCiaEmpleado")
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpledo(@RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado) {
         return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado);
     }
 
@@ -61,4 +66,76 @@ public class ApiSolicitudesVacacionesController {
                 descripcion, idCiaUsuarioAlta, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos,
                 diasFuturoConsumidos,diasSobreEsfuerzoConsumidos, correoCodError);
     }
+
+    @PutMapping(value = "updateSolicitudVacaciones/idCiaEmpleado")
+    ResponseEntity<VcSolicitudesVacaciones> updateIdCiaEmpleadoSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado){
+        return apiSolicitudesVacacionesService.updateIdCiaEmpleadoSolicitudVacaciones(idSolicitudVacaciones,idCiaEmpleado);
+    }
+
+    @PutMapping(value = "updateSolicitudVacaciones/idEstadoVacaciones")
+    ResponseEntity<VcSolicitudesVacaciones> updateIdEstadoVacacionesSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "idEstadoVacaciones") Integer idEstadoVacaciones){
+        return apiSolicitudesVacacionesService.updateIdEstadoVacacionesSolicitudVacaciones(idSolicitudVacaciones, idEstadoVacaciones);
+    }
+
+    @PutMapping(value = "updateSolicitudVacaciones/descripcion")
+    ResponseEntity<VcSolicitudesVacaciones> updateDescripcionSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "descripcion", required = false) String descripcion){
+        return apiSolicitudesVacacionesService.updateDescripcionSolicitudVacaciones(idSolicitudVacaciones, descripcion);
+    }
+
+    @PutMapping(value = "updateSolicitudVacaciones/idCiaUsuarioAlta")
+    ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioAltaSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "idCiaUsuarioAlta") Integer idCiaUsuarioAlta){
+        return apiSolicitudesVacacionesService.updateIdCiaUsuarioAltaSolicitudVacaciones(idSolicitudVacaciones,idCiaUsuarioAlta);
+    }
+
+    @PutMapping(value = "updateSolicitudVacaciones/idCiaUsuarioModi")
+    ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioModiSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi){
+        return apiSolicitudesVacacionesService.updateIdCiaUsuarioModiSolicitudVacaciones(idSolicitudVacaciones, idCiaUsuarioModi);
+    }
+
+    @PutMapping(value = "updateSolicitudVacaciones/diasPasadoConsumidos")
+    ResponseEntity<VcSolicitudesVacaciones> updateDiasPasadoConsumidosSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "diasPasadoConsumidos") Integer diasPasadoConsumidos){
+        return apiSolicitudesVacacionesService.updateDiasPasadoConsumidosSolicitudVacaciones(idSolicitudVacaciones, diasPasadoConsumidos);
+    }
+
+    @PutMapping(value = "updateSolicitudVacaciones/diasPresenteConsumidos")
+    ResponseEntity<VcSolicitudesVacaciones> updateDiasPresenteConsumidosSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "diasPresenteConsumidos") Integer diasPresenteConsumidos){
+        return apiSolicitudesVacacionesService.updateDiasPresenteConsumidosSolicitudVacaciones(idSolicitudVacaciones, diasPresenteConsumidos);
+    }
+
+    @PutMapping(value = "updateSolicitudVacaciones/diasFuturoConsumidos")
+    ResponseEntity<VcSolicitudesVacaciones> updateDiasFuturoConsumidosSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "diasFuturoConsumidos") Integer diasFuturoConsumidos){
+        return apiSolicitudesVacacionesService.updateDiasFuturoConsumidosSolicitudVacaciones(idSolicitudVacaciones, diasFuturoConsumidos);
+    }
+
+    @PutMapping(value = "updateSolicitudVacaciones/diasSobreEsfuerzoConsumidos")
+    ResponseEntity<VcSolicitudesVacaciones> updateDiasSobreEsfuerzoConsumidosSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "diasSobreEsfuerzoConsumidos") Integer diasSobreEsfuerzoConsumidos){
+        return apiSolicitudesVacacionesService.updateDiasSobreEsfuerzoConsumidosSolicitudVacaciones(idSolicitudVacaciones, diasSobreEsfuerzoConsumidos);
+    }
+
+    @PutMapping(value = "updateSolicitudVacaciones/correoCodError")
+    ResponseEntity<VcSolicitudesVacaciones> updateCorreoCodErrorSolicitudVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @RequestParam(name = "correoCodError", required = false) Integer correoCodError){
+        return apiSolicitudesVacacionesService.updateCorreoCodErrorSolicitudVacaciones(idSolicitudVacaciones, correoCodError);
+    }
+
+
 }
