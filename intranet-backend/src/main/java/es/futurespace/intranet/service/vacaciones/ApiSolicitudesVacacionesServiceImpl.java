@@ -30,6 +30,29 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         return new ResponseEntity<>(solicitud, HttpStatus.OK);
     }
 
+    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta (String fechaAlta){
+        Date fechaAltaDate = java.sql.Date.valueOf(fechaAlta);
+        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaAlta(fechaAltaDate);
+        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+    }
+
+    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta (Integer idCiaUsuarioAlta){
+        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta);
+        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+    }
+
+    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi (String fechaModi){
+        Date fechaModiDate = java.sql.Date.valueOf(fechaModi);
+        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaModi(fechaModiDate);
+        System.out.println(solicitudes.size());
+        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+    }
+
+    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi (Integer idCiaUsuarioModi){
+        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi);
+        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+    }
+
     public ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones (Integer idCiaEmpleado,
                                                                               Integer idEstadoVacaciones,
                                                                               String descripcion,

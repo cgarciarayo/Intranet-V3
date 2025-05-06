@@ -14,6 +14,14 @@ public interface ApiSolicitudesVacacionesService {
 
     ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones (Integer idSolicitudVacaciones);
 
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta (String fechaAlta);
+
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta (Integer idCiaUsuarioAlta);
+
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi (String fechaModi);
+
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi (Integer idCiaUsuarioModi);
+
     ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones (Integer idCiaEmpleado,
                                                                        Integer idEstadoVacaciones,
                                                                        String descripcion,

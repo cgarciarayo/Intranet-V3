@@ -27,8 +27,28 @@ public class ApiSolicitudesVacacionesController {
     }
 
     @GetMapping(value = "/getSolicitudesVacaciones/idCiaEmpleado")
-    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpledo(@RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado) {
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado(@RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado) {
         return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado);
+    }
+
+    @GetMapping(value = "/getSolicitudesVacaciones/fechaAlta")
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta(@RequestParam(name = "fechaAlta") String fechaAlta) {
+        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaAlta(fechaAlta);
+    }
+
+    @GetMapping(value = "/getSolicitudesVacaciones/idCiaUsuarioAlta")
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta(@RequestParam(name = "idCiaUsuarioAlta") Integer idCiaUsuarioAlta) {
+        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta);
+    }
+
+    @GetMapping(value = "/getSolicitudesVacaciones/fechaModi")
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi(@RequestParam(name = "fechaModi") String fechaModi) {
+        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaModi(fechaModi);
+    }
+
+    @GetMapping(value = "/getSolicitudesVacaciones/idCiaUsuarioModi")
+    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi(@RequestParam(name = "idCiaUsuarioModi") Integer idCiaUsuarioModi) {
+        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi);
     }
 
     @PostMapping(value = "/createSolicitudVacaciones")
