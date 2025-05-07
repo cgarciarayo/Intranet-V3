@@ -1,9 +1,6 @@
 package es.futurespace.intranet.service.ia;
 
-import es.futurespace.intranet.dto.ia.IAsPasadasDTO;
-import es.futurespace.intranet.dto.ia.IaPeriodoImputacionesUpdateDTO;
-import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
-import es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO;
+import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.util.Pair;
@@ -56,6 +53,41 @@ public interface IaPeriodoImputacionesService {
      */
     IaPeriodoImputaciones patch(Integer id, IaPeriodoImputacionesUpdateDTO periodoUpdateDTO) throws IntranetException;
 
-    // IaPeriodoImputaciones update(Integer id, IaPeriodoImputacionesUpdateDTO periodoUpdateDTO) throws IntranetException;
+    /**
+     * Crea un nuevo IaPeriodoImputaciones.
+     * Establece automáticamente los campos de auditoría de creación.
+     * Los campos no proporcionados en el DTO (y que permiten null) serán null.
+     *
+     * @param createDTO DTO con los datos para la creación.
+     * @return El IaPeriodoImputacion recien creado.
+     * @throws IntranetException Si hay errores de valicación o negocio.
+     */
+    IaPeriodoImputaciones create(IaPeriodoImputacionesCreateDTO createDTO) throws IntranetException;
+
+    /**
+     * Busca todos los periodos de imputación para un empleado específico.
+     * @param idCiaEmpleado El ID del empleado.
+     * @return Lista de periodos de imputación del empleado.
+     * @throws IntranetException Si ocurre algún error.
+     */
+    List<IaPeriodoImputaciones> findByIdCiaEmpleado(Integer idCiaEmpleado) throws IntranetException;
+
+    /**
+     * Busca periodos de imputación modificados después de una fecha específica.
+     * @param fecha La fecha límite.
+     * @return Lista de periodos de imputación modificados después de la fecha.
+     * @throws IntranetException Si ocurre algún error.
+     */
+    List<IaPeriodoImputaciones> findByFechaModiAfter(java.util.Date fecha) throws IntranetException;
+
+    /**
+     * Busca periodos de imputación modificados entre dos fechas específicas.
+     * @param fechaInicio Fecha de inicio del rango.
+     * @param fechaFin Fecha de fin del rango.
+     * @return Lista de periodos de imputación modificados dentro del rango.
+     * @throws IntranetException Si ocurre algún error.
+     */
+    List<IaPeriodoImputaciones> findByFechaModiBetween(java.util.Date fechaInicio, java.util.Date fechaFin) throws IntranetException;
+
 }
 

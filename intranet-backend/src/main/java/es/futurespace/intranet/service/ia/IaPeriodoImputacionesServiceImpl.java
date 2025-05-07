@@ -865,4 +865,137 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             return existingPeriodo; // Devolver la entidad sin cambios
         }
     }
+
+    @Override
+    @Transactional
+    public IaPeriodoImputaciones create(IaPeriodoImputacionesCreateDTO createDTO) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        log.info("Usuario {} ({}) intentando crear nuevo IaPeriodoImputaciones", userLoggedIn, userUidCia);
+
+        // Verificar si el empleado existe y está activo
+        empleadosRepository.findActiveEmployeeById(createDTO.getIdCiaEmpleado())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+        // Verificar si el estado (si se proporciona) existe
+        if (createDTO.getIdEstadoImputacion() != null) {
+            ctEstadosImputacionesRepository.findById(createDTO.getIdEstadoImputacion())
+                    .orElseThrow(() -> new IntranetException("Estado de imputación con ID " + createDTO.getIdEstadoImputacion() + " no encontrado."));
+        }
+        // Verificar si el validador (si se proporciona) existe y está activo
+        if (createDTO.getIdCiaValidador() != null) {
+            empleadosRepository.findActiveEmployeeById(createDTO.getIdCiaValidador())
+                    .orElseThrow(() -> new IntranetException(("Validador con ID " + createDTO.getIdCiaValidador() + " no encontrado o inactivo.").getClass(), ErroresEnum.EMPLOYEE_NOT_FOUND));
+        }
+        IaPeriodoImputaciones newPeriodo = new IaPeriodoImputaciones();
+
+        newPeriodo.setIdCiaEmpleado(createDTO.getIdCiaEmpleado());
+        newPeriodo.setFechaInicio(createDTO.getFechaInicio());
+        newPeriodo.setFechaFin(createDTO.getFechaFin());
+        // Campos opcionales: si son null en el DTO, serán null en la entidad
+        newPeriodo.setIdEstadoImputacion(createDTO.getIdEstadoImputacion());
+        newPeriodo.setObservaciones(createDTO.getObservaciones());
+        newPeriodo.setIdCiaValidador(createDTO.getIdCiaValidador());
+
+        // Establecer Campos de Auditoría de Creación
+        newPeriodo.setIdCiaUsuarioAlta(userUidCia);
+        // Establecer Campos de Modificación a null
+        newPeriodo.setIdCiaUsuarioModi(null);
+        newPeriodo.setFechaModi(null);
+
+        try {
+            IaPeriodoImputaciones savedPeriodo = iaPeriodoImputacionesRepository.save(newPeriodo);
+            log.info("Nuevo IaPeriodoImputaciones creado con ID: {}", savedPeriodo.getIdPeriodoImputacion());
+            return savedPeriodo;
+        } catch (Exception e) {
+            log.error("Error al guardar el nuevo IaPeriodoImputaciones: {}", e.getMessage(), e);
+            throw new IntranetException("Error al crear el periodo de imputación en la base de datos.");
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<IaPeriodoImputaciones> findByIdCiaEmpleado(Integer idCiaEmpleado) throws IntranetException {
+        log.info("Buscando periodos de imputación para idCiaEmpleado: {}", idCiaEmpleado);
+        Optional<EmEmpleados> empleadoOpt = empleadosRepository.findActiveEmployeeById(idCiaEmpleado);
+        if (empleadoOpt.isEmpty()) {
+            log.warn("Empleado con idCiaEmpleado {} no encontrado o no activo. No se buscarán periodos.", idCiaEmpleado);
+            throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+        }
+        try {
+            log.debug("Empleado {} encontrado, buscando sus periodos de imputación.", idCiaEmpleado);
+            List<IaPeriodoImputaciones> periodos = iaPeriodoImputacionesRepository.obtenerImputacionesEmpleado(idCiaEmpleado);
+            return periodos;
+        } catch (Exception e) {
+            log.error("Error buscando periodos por idCiaEmpleado {}: {}", idCiaEmpleado, e.getMessage(), e);
+            throw new IntranetException("Error al buscar periodos para el empleado.".getClass(), e);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<IaPeriodoImputaciones> findByFechaModiAfter(java.util.Date fecha) throws IntranetException {
+        if (fecha == null) {
+            throw new IntranetException("La fecha 'modificadoDespues' no puede ser nula.");
+        }
+        // Queremos buscar DESPUÉS de ese día, es decir, >= al día siguiente a las 00:00:00
+        // O, lo que es lo mismo, > fecha a las 23:59:59.999
+        // Por lo tanto, si recibimos 2025-04-29, buscaremos estrictamente después de: 2025-04-29T23:59:59.999 (fin del día)
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(fecha);
+        // Ajustar la hora a 23:59:59.999 del día proporcionado
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
+        java.util.Date fechaFinDelDia = cal.getTime();
+
+        log.info("Buscando periodos de imputación modificados estrictamente después de: {} (fin del día)", fechaFinDelDia);
+        try {
+            return iaPeriodoImputacionesRepository.findByFechaModiAfterQuery(fechaFinDelDia);
+        } catch (Exception e) {
+            log.error("Error buscando periodos modificados después de {}: {}", fechaFinDelDia, e.getMessage(), e);
+            throw new IntranetException("Error al buscar periodos modificados después de una fecha.");
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<IaPeriodoImputaciones> findByFechaModiBetween(java.util.Date fechaInicio, java.util.Date fechaFin) throws IntranetException {
+        if (fechaInicio == null || fechaFin == null) {
+            throw new IntranetException("Las fechas 'modificadoInicio' y 'modificadoFin' no pueden ser nulas para búsqueda por rango.");
+        }
+        if (fechaInicio.after(fechaFin)) {
+            log.warn("La fecha de inicio ({}) es posterior a la fecha de fin ({}) en la búsqueda por fecha de modificación.", fechaInicio, fechaFin);
+            throw new IntranetException("La fecha de inicio no puede ser posterior a la fecha de fin.");
+        }
+
+        // fechaInicio es YYYY-MM-DD (representa inicio de ese día, 00:00:00)
+        // fechaFin es YYYY-MM-DD (representa inicio de ese día, 00:00:00)
+        // Queremos incluir todo el día de fechaFin.
+        // Por lo tanto, el rango es [fechaInicio 00:00:00.000, fechaFin 23:59:59.999]
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(fechaInicio);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        java.util.Date inicioDelRango = cal.getTime();
+
+
+        // Ajustar fechaFin para que sea el final del día
+        cal.setTime(fechaFin);
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
+        java.util.Date finDelRango = cal.getTime();
+
+        log.info("Buscando periodos de imputación modificados entre {} (inicio del día) y {} (fin del día)", inicioDelRango, finDelRango);
+        try {
+            return iaPeriodoImputacionesRepository.findByFechaModiBetweenQuery(inicioDelRango, finDelRango);
+        } catch (Exception e) {
+            log.error("Error buscando periodos modificados entre {} y {}: {}", inicioDelRango, finDelRango, e.getMessage(), e);
+            throw new IntranetException("Error al buscar periodos modificados en un rango de fechas.");
+        }
+    }
 }

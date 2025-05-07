@@ -94,4 +94,23 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
     void actualizarEstadoImputacion(@Param("idEstado") Integer idEstado,
                                     @Param("idPeriodo") Integer idPeriodo);
 
+    /**
+     * Encuentra periodos modificados DESPUÉS de una fecha específica.
+     * Nota: Usa java.util.Date porque fechaModi en la entidad es de ese tipo.
+     * @param fecha La fecha límite (exclusiva).
+     * @return Lista de periodos modificados después de la fecha dada.
+     */
+    @Query("SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaModi > :fecha ORDER BY ia.fechaModi DESC")
+    List<IaPeriodoImputaciones> findByFechaModiAfterQuery(@Param("fecha") java.util.Date fecha);
+
+    /**
+     * Encuentra periodos modificados ENTRE dos fechas específicas (inclusivas).
+     * Nota: Usa java.util.Date porque fechaModi en la entidad es de ese tipo.
+     * @param fechaInicio La fecha de inicio del rango.
+     * @param fechaFin La fecha de fin del rango.
+     * @return Lista de periodos modificados dentro del rango.
+     */
+    @Query("SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaModi BETWEEN :fechaInicio AND :fechaFin ORDER BY ia.fechaModi DESC")
+    List<IaPeriodoImputaciones> findByFechaModiBetweenQuery(@Param("fechaInicio") java.util.Date fechaInicio, @Param("fechaFin") java.util.Date fechaFin);
+
 }
