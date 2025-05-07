@@ -246,16 +246,33 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     // Horas imputadas
                     iColumn++;
                     ldFechaPuntero = ldFechaInicio;
-                    List<String> fechaImputacion = empleado.getFechaImputacion();
 
-                    // Ordenación del listado de fechas, para que todas se inserten bien en el Excel
+                    //Listas de fecha y horas, que posteriormente vamos a ordenar
+                    List<String> fechaImputacion = empleado.getFechaImputacion();
+                    List<Pair<Float, Integer>> horasImputadas = empleado.getHorasImputadas();
+
+                    //Lista conjunta de fecha y horas para que la ordenación sea la misma en ambos casos
+                    List<Map.Entry<String, Pair<Float,Integer>>> imputaciones = new ArrayList<>();
+                    for(int i=0; i < fechaImputacion.size(); i++){
+                        imputaciones.add(new AbstractMap.SimpleEntry<>(fechaImputacion.get(i), horasImputadas.get(i)));
+                    }
+
+                    // Ordenación del listado de fechas y horas, para que todas se inserten bien en el Excel
                     DateTimeFormatter formaFechas = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-                    fechaImputacion.sort(Comparator.comparing(fecha -> LocalDate.parse(fecha, formaFechas)));
+                    imputaciones.sort(Comparator.comparing(fecha -> LocalDate.parse(fecha.getKey(), formaFechas)));
+
+                    //Listas donde se añadirán los registros de fechas y horas ya ordenados.
+                    List<String> fechasOrdenadas = new ArrayList<>();
+                    List<Pair<Float, Integer>> horasOrdenadas = new ArrayList<>();
+
+                    for (Map.Entry<String, Pair<Float,Integer>> entry : imputaciones) {
+                        fechasOrdenadas.add(entry.getKey());
+                        horasOrdenadas.add(entry.getValue());
+                    }
 
                     // Formateo de fechas para la comparación con fechaPuntero (formato dd.MM.yyyy)
-                    fechaImputacion.replaceAll(s -> s.replace("/", "."));
+                    fechasOrdenadas.replaceAll(s -> s.replace("/", "."));
 
-                    List<Pair<Float, Integer>> horasImputadas = empleado.getHorasImputadas();
                     int j = 0;
                     int k = 0;
                     while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
@@ -263,8 +280,8 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                         float horasDia;
                         Cell cellHoras = row.createCell(iColumn);
                         cellHoras.setCellStyle(cellStyleNumber);
-                        if (j < fechaImputacion.size() && fechaPuntero.equals(fechaImputacion.get(j))) {
-                            Pair<Float, Integer> horasImputadasDia = horasImputadas.get(j);
+                        if (j < fechasOrdenadas.size() && fechaPuntero.equals(fechasOrdenadas.get(j))) {
+                            Pair<Float, Integer> horasImputadasDia = horasOrdenadas.get(j);
                             horasDia = horasImputadasDia.getFirst();
                             cellHoras.setCellValue(horasDia);
                             cellHoras.setCellStyle(setBackgroundStyle(horasImputadasDia.getSecond(), workbook));
