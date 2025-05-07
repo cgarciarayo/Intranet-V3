@@ -16,41 +16,83 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     @Autowired
     ApiSolicitudesVacacionesRepository apiSolicitudesVacacionesRepository;
     public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacaciones () {
-        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesAll();
-        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        try {
+            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesAll();
+            return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado (Integer idCiaEmpleado){
-        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado);
-        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        try {
+            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado);
+            return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones (Integer idSolicitudVacaciones){
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta (String fechaAlta){
-        Date fechaAltaDate = java.sql.Date.valueOf(fechaAlta);
-        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaAlta(fechaAltaDate);
-        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        try {
+            Date fechaAltaDate = java.sql.Date.valueOf(fechaAlta);
+            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaAlta(fechaAltaDate);
+            return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta (Integer idCiaUsuarioAlta){
-        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta);
-        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        try {
+            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta);
+            return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi (String fechaModi){
-        Date fechaModiDate = java.sql.Date.valueOf(fechaModi);
-        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaModi(fechaModiDate);
-        System.out.println(solicitudes.size());
-        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        try {
+            Date fechaModiDate = java.sql.Date.valueOf(fechaModi);
+            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaModi(fechaModiDate);
+            return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi (Integer idCiaUsuarioModi){
-        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi);
-        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        try {
+            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi);
+            return new ResponseEntity<>(solicitudes, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones (Integer idCiaEmpleado,
@@ -63,21 +105,27 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
                                                                               Integer diasFuturoConsumidos,
                                                                               Integer diasSobreEsfuerzoConsumidos,
                                                                               Integer correoCodError) {
-        VcSolicitudesVacaciones solicitud = new VcSolicitudesVacaciones();
-        solicitud.setIdCiaEmpleado(idCiaEmpleado);
-        solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
-        solicitud.setDescripcion(descripcion);
-        solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
-        solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
-        solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
-        solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
-        solicitud.setDiasFuturoConsumidos(diasFuturoConsumidos);
-        solicitud.setDiasSobreEsfuerzoConsumidos(diasSobreEsfuerzoConsumidos);
-        solicitud.setCorreoCodError(correoCodError);
+        try {
+            VcSolicitudesVacaciones solicitud = new VcSolicitudesVacaciones();
+            solicitud.setIdCiaEmpleado(idCiaEmpleado);
+            solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
+            solicitud.setDescripcion(descripcion);
+            solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
+            solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
+            solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
+            solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
+            solicitud.setDiasFuturoConsumidos(diasFuturoConsumidos);
+            solicitud.setDiasSobreEsfuerzoConsumidos(diasSobreEsfuerzoConsumidos);
+            solicitud.setCorreoCodError(correoCodError);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.CREATED);
+            return new ResponseEntity<>(solicitud, HttpStatus.CREATED);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
 
     }
     public ResponseEntity<VcSolicitudesVacaciones> updateSolicitudVacaciones (Integer idSolicitudVacaciones,
@@ -91,132 +139,200 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
                                                              Integer diasFuturoConsumidos,
                                                              Integer diasSobreEsfuerzoConsumidos,
                                                              Integer correoCodError) {
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setIdCiaEmpleado(idCiaEmpleado);
-        solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
-        solicitud.setDescripcion(descripcion);
-        solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
-        solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
-        solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
-        solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
-        solicitud.setDiasFuturoConsumidos(diasFuturoConsumidos);
-        solicitud.setDiasSobreEsfuerzoConsumidos(diasSobreEsfuerzoConsumidos);
-        solicitud.setCorreoCodError(correoCodError);
+            solicitud.setIdCiaEmpleado(idCiaEmpleado);
+            solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
+            solicitud.setDescripcion(descripcion);
+            solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
+            solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
+            solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
+            solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
+            solicitud.setDiasFuturoConsumidos(diasFuturoConsumidos);
+            solicitud.setDiasSobreEsfuerzoConsumidos(diasSobreEsfuerzoConsumidos);
+            solicitud.setCorreoCodError(correoCodError);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateIdEstadoVacacionesSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                          Integer idEstadoVacaciones) {
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+            solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
 
-        solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+
         
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateIdCiaEmpleadoSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                     Integer idCiaEmpleado){
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setIdCiaEmpleado(idCiaEmpleado);
+            solicitud.setIdCiaEmpleado(idCiaEmpleado);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateDescripcionSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                   String descripcion){
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setDescripcion(descripcion);
+            solicitud.setDescripcion(descripcion);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioAltaSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                        Integer idCiaUsuarioAlta){
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
+            solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioModiSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                        Integer idCiaUsuarioModi){
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
+            solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateDiasPasadoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                            Integer diasPasadoConsumidos){
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
+            solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateDiasPresenteConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                             Integer diasPresenteConsumidos){VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+                                                                                             Integer diasPresenteConsumidos){
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
+            solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateDiasFuturoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                            Integer diasFuturoConsumidos){
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setDiasFuturoConsumidos(diasFuturoConsumidos);
+            solicitud.setDiasFuturoConsumidos(diasFuturoConsumidos);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateDiasSobreEsfuerzoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                                   Integer diasSobreEsfuerzoConsumidos){
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setDiasSobreEsfuerzoConsumidos(diasSobreEsfuerzoConsumidos);
+            solicitud.setDiasSobreEsfuerzoConsumidos(diasSobreEsfuerzoConsumidos);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     public ResponseEntity<VcSolicitudesVacaciones> updateCorreoCodErrorSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                      Integer correoCodError){
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
+        try {
+            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        solicitud.setCorreoCodError(correoCodError);
+            solicitud.setCorreoCodError(correoCodError);
 
-        apiSolicitudesVacacionesRepository.save(solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
+            return new ResponseEntity<>(solicitud, HttpStatus.OK);
+        }
+        catch(Exception e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+
     }
 }
