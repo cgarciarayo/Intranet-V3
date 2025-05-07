@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
@@ -246,6 +247,10 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     iColumn++;
                     ldFechaPuntero = ldFechaInicio;
                     List<String> fechaImputacion = empleado.getFechaImputacion();
+
+                    // Ordenación del listado de fechas, para que todas se inserten bien en el Excel
+                    DateTimeFormatter formaFechas = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                    fechaImputacion.sort(Comparator.comparing(fecha -> LocalDate.parse(fecha, formaFechas)));
 
                     // Formateo de fechas para la comparación con fechaPuntero (formato dd.MM.yyyy)
                     fechaImputacion.replaceAll(s -> s.replace("/", "."));
