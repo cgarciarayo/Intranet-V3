@@ -16,40 +16,44 @@ public class ApiSolicitudesVacacionesController {
     @Autowired
     private ApiSolicitudesVacacionesService apiSolicitudesVacacionesService;
 
-    @GetMapping(value = "/getSolicitudesVacaciones")
-    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacaciones() {
-        return apiSolicitudesVacacionesService.getSolicitudesVacaciones();
+    @GetMapping("/getSolicitudesVacaciones")
+    public ResponseEntity<?> getSolicitudesVacaciones(
+            @RequestParam(name = "idSolicitudVacaciones", required = false) Integer idSolicitudVacaciones,
+            @RequestParam(name = "idCiaEmpleado", required = false) Integer idCiaEmpleado,
+            @RequestParam(name = "fechaAlta", required = false) String fechaAlta,
+            @RequestParam(name = "idCiaUsuarioAlta", required = false) Integer idCiaUsuarioAlta,
+            @RequestParam(name = "fechaModi", required = false) String fechaModi,
+            @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi
+    ) {
+        int paramsCount = 0;
+        if (idSolicitudVacaciones != null) paramsCount++;
+        if (idCiaEmpleado != null) paramsCount++;
+        if (fechaAlta != null) paramsCount++;
+        if (idCiaUsuarioAlta != null) paramsCount++;
+        if (fechaModi != null) paramsCount++;
+        if (idCiaUsuarioModi != null) paramsCount++;
+
+        if (paramsCount > 1) {
+            return ResponseEntity.badRequest().body("Solo se permite un parámetro de filtro a la vez.");
+        }
+
+        if (idSolicitudVacaciones != null) {
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones));
+        } else if (idCiaEmpleado != null) {
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado));
+        } else if (fechaAlta != null) {
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaAlta(fechaAlta));
+        } else if (idCiaUsuarioAlta != null) {
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta));
+        } else if (fechaModi != null) {
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaModi(fechaModi));
+        } else if (idCiaUsuarioModi != null) {
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi));
+        } else {
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacaciones());
+        }
     }
 
-    @GetMapping(value = "/getSolicitudesVacaciones/idSolicitudVacaciones")
-    ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones(@RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones) {
-        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-    }
-
-    @GetMapping(value = "/getSolicitudesVacaciones/idCiaEmpleado")
-    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado(@RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado) {
-        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado);
-    }
-
-    @GetMapping(value = "/getSolicitudesVacaciones/fechaAlta")
-    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta(@RequestParam(name = "fechaAlta") String fechaAlta) {
-        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaAlta(fechaAlta);
-    }
-
-    @GetMapping(value = "/getSolicitudesVacaciones/idCiaUsuarioAlta")
-    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta(@RequestParam(name = "idCiaUsuarioAlta") Integer idCiaUsuarioAlta) {
-        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta);
-    }
-
-    @GetMapping(value = "/getSolicitudesVacaciones/fechaModi")
-    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi(@RequestParam(name = "fechaModi") String fechaModi) {
-        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaModi(fechaModi);
-    }
-
-    @GetMapping(value = "/getSolicitudesVacaciones/idCiaUsuarioModi")
-    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi(@RequestParam(name = "idCiaUsuarioModi") Integer idCiaUsuarioModi) {
-        return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi);
-    }
 
     @PostMapping(value = "/createSolicitudVacaciones")
     ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones(
