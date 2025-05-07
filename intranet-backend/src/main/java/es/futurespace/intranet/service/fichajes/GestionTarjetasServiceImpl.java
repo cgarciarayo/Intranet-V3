@@ -241,34 +241,12 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public List<AcTarjetasDTO> getAllActiveEmployeeCardsDTO() {
         List<AcTarjetas> tarjetasEmpleados = gestionTarjetasRepository.obtenerTarjetasEmpleadosActivos();
-        List<String> nombresEmpleados = new ArrayList<>();
-
-        /*************************************************************************************************
-         * Modificación: se añade la información del nombre y apellidos del propietario de la tarjeta    *
-         * para mostrarlo en la tabla del front. Se busca el empleado según su número de tarjeta y       *
-         * se guardan en una lista. Recorriendo después la lista de tarjetas se asignan los nombres      *
-         * de los empleados, que ya van en el mismo orden que las tarjetas.                              *
-         *************************************************************************************************/
-
-        for(int i=0; i<tarjetasEmpleados.size(); i++)
-        {
-            List<EmEmpleados> empleado = empleadosRepository.findByCardNumber(tarjetasEmpleados.get(i).getTarjeta());
-
-            String nombreApellidos = empleado.get(0).getNombre().concat(" ")
-                                                                .concat(empleado.get(0).getPrimerApellido())
-                                                                .concat(" ")
-                                                                .concat(empleado.get(0).getSegundoApellido());
-            nombresEmpleados.add(nombreApellidos);
-        }
-
         List<AcTarjetasDTO> tarjetasEmpleadosDTO = new ArrayList<>();
 
-        int j = 0;
         for (AcTarjetas tarjetasEmpleado : tarjetasEmpleados) {
             AcTarjetasDTO dto = new AcTarjetasDTO();
             dto.setTarjeta(tarjetasEmpleado.getTarjeta());
             dto.setIdCiaEmpleado(tarjetasEmpleado.getIdCiaEmpleado());
-            dto.setNombre(nombresEmpleados.get(j));
             dto.setIdUsuario(tarjetasEmpleado.getIdUsuario());
             dto.setDescripcion(tarjetasEmpleado.getDescripcion());
             dto.setAccesoCPD(tarjetasEmpleado.getAccesoCPD());
@@ -285,7 +263,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             );
 
             tarjetasEmpleadosDTO.add(dto);
-            j++;
         }
 
         return tarjetasEmpleadosDTO;
