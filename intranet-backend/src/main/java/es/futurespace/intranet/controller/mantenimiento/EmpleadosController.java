@@ -212,6 +212,16 @@ public class EmpleadosController {
 //            throw e;
 //        }
 //    }
+    /**
+     * Método que devuelve un booleano si el email pasado por parametro ya existe
+     *
+     * @param email String del email en cuestion
+     * @return devuelve un booleano si existe (true) o no (false)
+     */
+    @GetMapping(value = "/empleados/buscarEmail", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> existsByEmail(@RequestParam String email){
+        return new ResponseEntity<>(empleadosService.existsByEmail(email), HttpStatus.OK);
+    };
 
     /**
      * Método para actualizar los datos de un empleado

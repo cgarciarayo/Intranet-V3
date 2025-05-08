@@ -268,6 +268,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
     }
 
+    public Integer existsByEmail(String email){
+        if (empleadosRepository.existsByEmail(email)){
+            return 1;
+        }
+        return 2;
+    }
     /**
      * Valida y prepara los datos del empleado para su creación.
      */
