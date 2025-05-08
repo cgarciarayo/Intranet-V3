@@ -21,6 +21,7 @@ public interface EmpleadosService {
     EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException;
     EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException;
     EmEmpleados updateEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException;
+    Integer existsByEmail(String email);
 //    Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException;
     List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException;
     Page<EmEmpleados> findEmployeesPlMngDir(Pageable pageable, Boolean activos, String userTextFilter);
