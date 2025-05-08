@@ -22,6 +22,8 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.GrantedAuthority;
@@ -914,7 +916,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     @Override
     @Transactional(readOnly = true)
-    public List<IaPeriodoImputaciones> findByIdCiaEmpleado(Integer idCiaEmpleado) throws IntranetException {
+    public Page<IaPeriodoImputaciones> findByIdCiaEmpleadoPage(Integer idCiaEmpleado, Pageable pageable) throws IntranetException {
         log.info("Buscando periodos de imputación para idCiaEmpleado: {}", idCiaEmpleado);
         Optional<EmEmpleados> empleadoOpt = empleadosRepository.findActiveEmployeeById(idCiaEmpleado);
         if (empleadoOpt.isEmpty()) {
@@ -923,7 +925,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
         try {
             log.debug("Empleado {} encontrado, buscando sus periodos de imputación.", idCiaEmpleado);
-            List<IaPeriodoImputaciones> periodos = iaPeriodoImputacionesRepository.obtenerImputacionesEmpleado(idCiaEmpleado);
+            Page<IaPeriodoImputaciones> periodos = iaPeriodoImputacionesRepository.obtenerImputacionesEmpleadoPage(idCiaEmpleado, pageable);
             return periodos;
         } catch (Exception e) {
             log.error("Error buscando periodos por idCiaEmpleado {}: {}", idCiaEmpleado, e.getMessage(), e);
@@ -933,7 +935,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     @Override
     @Transactional(readOnly = true)
-    public List<IaPeriodoImputaciones> findByFechaModiAfter(java.util.Date fecha) throws IntranetException {
+    public Page<IaPeriodoImputaciones> findByFechaModiAfter(java.util.Date fecha, Pageable pageable) throws IntranetException {
         if (fecha == null) {
             throw new IntranetException("La fecha 'modificadoDespues' no puede ser nula.");
         }
@@ -951,7 +953,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         log.info("Buscando periodos de imputación modificados estrictamente después de: {} (fin del día)", fechaFinDelDia);
         try {
-            return iaPeriodoImputacionesRepository.findByFechaModiAfterQuery(fechaFinDelDia);
+            return iaPeriodoImputacionesRepository.findByFechaModiAfterQuery(fechaFinDelDia, pageable);
         } catch (Exception e) {
             log.error("Error buscando periodos modificados después de {}: {}", fechaFinDelDia, e.getMessage(), e);
             throw new IntranetException("Error al buscar periodos modificados después de una fecha.");
@@ -960,7 +962,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     @Override
     @Transactional(readOnly = true)
-    public List<IaPeriodoImputaciones> findByFechaModiBetween(java.util.Date fechaInicio, java.util.Date fechaFin) throws IntranetException {
+    public Page<IaPeriodoImputaciones> findByFechaModiBetween(java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException {
         if (fechaInicio == null || fechaFin == null) {
             throw new IntranetException("Las fechas 'modificadoInicio' y 'modificadoFin' no pueden ser nulas para búsqueda por rango.");
         }
@@ -992,7 +994,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         log.info("Buscando periodos de imputación modificados entre {} (inicio del día) y {} (fin del día)", inicioDelRango, finDelRango);
         try {
-            return iaPeriodoImputacionesRepository.findByFechaModiBetweenQuery(inicioDelRango, finDelRango);
+            return iaPeriodoImputacionesRepository.findByFechaModiBetweenQuery(inicioDelRango, finDelRango, pageable);
         } catch (Exception e) {
             log.error("Error buscando periodos modificados entre {} y {}: {}", inicioDelRango, finDelRango, e.getMessage(), e);
             throw new IntranetException("Error al buscar periodos modificados en un rango de fechas.");

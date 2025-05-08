@@ -3,6 +3,8 @@ package es.futurespace.intranet.service.ia;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 
 import java.sql.Date;
@@ -67,27 +69,30 @@ public interface IaPeriodoImputacionesService {
     /**
      * Busca todos los periodos de imputación para un empleado específico.
      * @param idCiaEmpleado El ID del empleado.
+     * @param pageable Información de paginación y ordenación.
      * @return Lista de periodos de imputación del empleado.
      * @throws IntranetException Si ocurre algún error.
      */
-    List<IaPeriodoImputaciones> findByIdCiaEmpleado(Integer idCiaEmpleado) throws IntranetException;
+    Page<IaPeriodoImputaciones> findByIdCiaEmpleadoPage(Integer idCiaEmpleado, Pageable pageable) throws IntranetException;
 
     /**
      * Busca periodos de imputación modificados después de una fecha específica.
      * @param fecha La fecha límite.
+     * @param pageable Información de paginación y ordenación.
      * @return Lista de periodos de imputación modificados después de la fecha.
      * @throws IntranetException Si ocurre algún error.
      */
-    List<IaPeriodoImputaciones> findByFechaModiAfter(java.util.Date fecha) throws IntranetException;
+    Page<IaPeriodoImputaciones> findByFechaModiAfter(java.util.Date fecha, Pageable pageable) throws IntranetException;
 
     /**
      * Busca periodos de imputación modificados entre dos fechas específicas.
      * @param fechaInicio Fecha de inicio del rango.
      * @param fechaFin Fecha de fin del rango.
+     * @param pageable Información de paginación y ordenación.
      * @return Lista de periodos de imputación modificados dentro del rango.
      * @throws IntranetException Si ocurre algún error.
      */
-    List<IaPeriodoImputaciones> findByFechaModiBetween(java.util.Date fechaInicio, java.util.Date fechaFin) throws IntranetException;
+    Page<IaPeriodoImputaciones> findByFechaModiBetween(java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException;
 
 }
 

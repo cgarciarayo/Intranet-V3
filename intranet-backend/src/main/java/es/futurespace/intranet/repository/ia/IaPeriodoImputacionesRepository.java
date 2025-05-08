@@ -1,6 +1,8 @@
 package es.futurespace.intranet.repository.ia;
 
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -64,9 +66,9 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
 
     /**
      * Obtener todas las imputaciones de un empleado
-     *
      * @param idCiaEmpleado identificador de empleado
-     * @return lista de imputaciones
+     *
+     * @return Página de imputaciones
      */
     @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado ")
     List<IaPeriodoImputaciones> obtenerImputacionesEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
@@ -98,19 +100,30 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
      * Encuentra periodos modificados DESPUÉS de una fecha específica.
      * Nota: Usa java.util.Date porque fechaModi en la entidad es de ese tipo.
      * @param fecha La fecha límite (exclusiva).
+     * @param pageable Información de paginación y ordenación.
      * @return Lista de periodos modificados después de la fecha dada.
      */
     @Query("SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaModi > :fecha ORDER BY ia.fechaModi DESC")
-    List<IaPeriodoImputaciones> findByFechaModiAfterQuery(@Param("fecha") java.util.Date fecha);
+    Page<IaPeriodoImputaciones> findByFechaModiAfterQuery(@Param("fecha") java.util.Date fecha, Pageable pageable);
 
     /**
      * Encuentra periodos modificados ENTRE dos fechas específicas (inclusivas).
      * Nota: Usa java.util.Date porque fechaModi en la entidad es de ese tipo.
      * @param fechaInicio La fecha de inicio del rango.
      * @param fechaFin La fecha de fin del rango.
+     * @param pageable Información de paginación y ordenación.
      * @return Lista de periodos modificados dentro del rango.
      */
     @Query("SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaModi BETWEEN :fechaInicio AND :fechaFin ORDER BY ia.fechaModi DESC")
-    List<IaPeriodoImputaciones> findByFechaModiBetweenQuery(@Param("fechaInicio") java.util.Date fechaInicio, @Param("fechaFin") java.util.Date fechaFin);
+    Page<IaPeriodoImputaciones> findByFechaModiBetweenQuery(@Param("fechaInicio") java.util.Date fechaInicio, @Param("fechaFin") java.util.Date fechaFin, Pageable pageable);
+
+    /**
+     * Obtener todas las imputaciones de un empleado
+     * @param idCiaEmpleado identificador de empleado
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de imputaciones
+     */
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado ")
+    Page<IaPeriodoImputaciones> obtenerImputacionesEmpleadoPage(@Param("idCiaEmpleado") Integer idCiaEmpleado, Pageable pageable);
 
 }

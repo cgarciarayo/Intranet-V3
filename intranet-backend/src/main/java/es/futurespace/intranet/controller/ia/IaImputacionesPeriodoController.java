@@ -11,6 +11,8 @@ import jakarta.validation.Valid;
 import lombok.extern.log4j.Log4j2;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -175,16 +177,19 @@ public class IaImputacionesPeriodoController {
 
     /**
      * GET /api/ia/periodos-imputaciones/por-empleado : Busca periodos de imputación para un empleado específico.
+     * Soporta parámetros de paginación y ordenación estándar (page, size, sort).
      *
      * @param empleadoId ID del empleado para filtrar (obligatorio).
      * @param userLoggedSecure Parámetro de seguridad.
+     * @param pageable Información de paginación y ordenación.
      * @return ResponseEntity con la lista de periodos encontrados y status 200 (OK).
      * @throws IntranetException Si ocurre un error o el empleadoId no se proporciona.
      */
     @GetMapping(value = ApiConstants.PERIODO_IMPUTACIONES_PATH + "/por-empleado", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<IaPeriodoImputaciones>> findPeriodosPorEmpleado(
+    public ResponseEntity<Page<IaPeriodoImputaciones>> findPeriodosPorEmpleado(
             @RequestParam Integer empleadoId,
-            @RequestParam Integer userLoggedSecure
+            @RequestParam Integer userLoggedSecure,
+            Pageable pageable
     ) throws IntranetException {
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
         if (!userIdCiaSecure.equals(userLoggedSecure)) {
@@ -194,12 +199,9 @@ public class IaImputacionesPeriodoController {
 
         log.info("Buscando periodos por empleadoId: {}", empleadoId);
         try {
-            List<IaPeriodoImputaciones> resultados = iaPeriodoImputacionesService.findByIdCiaEmpleado(empleadoId);
-            if (resultados == null) {
-                resultados = Collections.emptyList();
-            }
-            log.info("Encontrados {} periodos de imputación para el empleado {}.", resultados.size(), empleadoId);
-            return ResponseEntity.ok(resultados);
+            Page<IaPeriodoImputaciones> resultadoPage = iaPeriodoImputacionesService.findByIdCiaEmpleadoPage(empleadoId, pageable);
+            log.info("Encontrados {} periodos paginados (página {} de {} para el empleado {}.", resultadoPage.getNumberOfElements(), resultadoPage.getNumber() + 1, resultadoPage.getTotalPages(), empleadoId);
+            return ResponseEntity.ok(resultadoPage);
         } catch (IntranetException e) {
             if (Objects.equals(e.getErrorKey(), ErroresEnum.EMPLOYEE_NOT_FOUND.getCode())) {
                 log.warn("Intento de buscar periodos para empleadoId {} fallido: Empleado no encontrado.", empleadoId);
@@ -209,12 +211,12 @@ public class IaImputacionesPeriodoController {
             throw e;
         } catch (Exception e) {
             log.error("Error inesperado durante la búsqueda de periodos por empleado {}: {}", empleadoId, e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
     /**
-     * GET /api/ia/periodos-imputaciones/por-fecha-modificacion : Busca periodos modificados.
+     * GET /api/ia/periodos-imputaciones/por-fecha-modificacion : Busca periodos modificados paginados.
      * Se puede buscar "después de" una fecha o "entre" dos fechas.
      * Al menos uno de los parámetros de fecha (modificadoDespues o modificadoInicio+modificadoFin) es requerido.
      *
@@ -222,15 +224,17 @@ public class IaImputacionesPeriodoController {
      * @param modificadoInicio Fecha de inicio para buscar periodos modificados en un rango (opcional).
      * @param modificadoFin Fecha de fin para buscar periodos modificados en un rango (opcional, requiere modificadoInicio si se usa).
      * @param userLoggedSecure Parámetro de seguridad.
+     * @param pageable Información de paginación y ordenación.
      * @return ResponseEntity con la lista de periodos encontrados y status 200 (OK).
      * @throws IntranetException Si ocurre un error o los parámetros de fecha son inválidos.
      */
     @GetMapping(value = ApiConstants.PERIODO_IMPUTACIONES_PATH + "/por-fecha-modificacion", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<IaPeriodoImputaciones>> findPeriodosPorFechaModificacion(
+    public ResponseEntity<Page<IaPeriodoImputaciones>> findPeriodosPorFechaModificacion(
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date modificadoDespues,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date modificadoInicio,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date modificadoFin,
-            @RequestParam Integer userLoggedSecure
+            @RequestParam Integer userLoggedSecure,
+            Pageable pageable
     ) throws IntranetException {
 
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -238,7 +242,7 @@ public class IaImputacionesPeriodoController {
             log.warn("Acceso no autorizado intento en findPeriodosPorFechaModificacion por usuario ID {}", userIdCiaSecure);
             throw new IntranetException("Acceso no autorizado");
         }
-        List<IaPeriodoImputaciones> resultados;
+        Page<IaPeriodoImputaciones> resultadoPage;
 
         try {
             if (modificadoInicio != null && modificadoFin != null && modificadoDespues == null) {
@@ -246,9 +250,9 @@ public class IaImputacionesPeriodoController {
                     log.warn("Fecha de inicio ({}) posterior a fecha de fin ({}) en búsqueda por fecha modificación.", modificadoInicio, modificadoFin);
                     throw new IntranetException("La fecha de inicio no puede ser posterior a la fecha de fin.");
                 }
-                resultados = iaPeriodoImputacionesService.findByFechaModiBetween(modificadoInicio, modificadoFin);
+                resultadoPage = iaPeriodoImputacionesService.findByFechaModiBetween(modificadoInicio, modificadoFin, pageable);
             } else if (modificadoDespues != null && modificadoInicio == null && modificadoFin == null) {
-                resultados = iaPeriodoImputacionesService.findByFechaModiAfter(modificadoDespues);
+                resultadoPage = iaPeriodoImputacionesService.findByFechaModiAfter(modificadoDespues, pageable);
             } else if ((modificadoInicio != null  && modificadoFin == null) ||(modificadoInicio == null && modificadoFin != null) ) {
                 log.warn("Se proporcionó modificadoInicio pero no modificadoFin.");
                 throw new IntranetException("Para búsqueda por rango de fechas de modificación, si se proporciona 'modificadoInicio', también se requiere 'modificadoFin'.");
@@ -257,20 +261,18 @@ public class IaImputacionesPeriodoController {
                 throw new IntranetException("Se requiere solamente un filtro de fecha ('modificadoDespues' o 'modificadoInicio' y 'modificadoFin'). Y el formato de la fecha es: yyyy-MM-dd ");
             }
 
-            if (resultados == null) {
-                resultados = Collections.emptyList();
-            }
-
-            log.info("Encontrados {} periodos de imputación por fecha de modificación.", resultados.size());
-            return ResponseEntity.ok(resultados);
+            log.info("Encontrados {} periodos paginados (página {} de {}).",
+                    resultadoPage.getNumberOfElements(), resultadoPage.getNumber() + 1, resultadoPage.getTotalPages());
+            return ResponseEntity.ok(resultadoPage);
 
         } catch (IntranetException e) {
-            log.error("Error de negocio durante la búsqueda de periodos por fecha de modificación: {}", e.getMessage(), e);
+            log.error("Error de negocio durante la búsqueda paginada de periodos por fecha de modificación: {}", e.getMessage(), e);
             throw e;
         } catch (Exception e) {
-            log.error("Error inesperado durante la búsqueda de periodos por fecha de modificación: {}", e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Collections.emptyList());
+            log.error("Error inesperado durante la búsqueda paginada de periodos por fecha de modificación: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-    }
+
+}
