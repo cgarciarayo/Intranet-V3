@@ -161,11 +161,14 @@
                 append-icon="mdi-email-outline"
                 v-model.trim="editedItem.email"
                 type="text"
-                :rules="[rules.maxLength40, rules.validations.email, rules.validations.emailFuture]">
+                :rules="[rules.maxLength40, rules.validations.email, rules.validations.emailFuture]"
+                @blur="verificarEmail(editedItem.email)">
               <template v-slot:label>
                 <div>{{ $t('lEmail') }}<span class="red-text">*</span></div>
               </template>
             </v-text-field>
+            <span class="red-text email-status" v-if="existeEmail == 1">Email Existente</span>
+            <span class="green-text email-status" v-if="existeEmail == 2">Email válido</span>
             </v-col>
             <v-col v-if="flagCompania || flagCliente" :cols="colsCif">
               <v-text-field
@@ -1671,6 +1674,7 @@ export default {
     return {
       mensajeCopiado: false,
       componentKey: 0,
+      existeEmail:0,
       // Fechas
       calendarioFechaInicio: false,
       calendarioFechaFin: false,
@@ -1854,6 +1858,9 @@ export default {
     /*Cuando se cierra el dialogo de elegir un asignamos el cliente al ctContactos*/
     cerrarSelectorCliente() {
       this.dialogListaClientes = false;
+    },
+    verificarEmail(email){
+      this.$emit("verificarEmailEmpleado", email);
     },
     guardarSelectorCliente(cliente) {
       this.dialogListaClientes = false;
@@ -2089,7 +2096,14 @@ export default {
   .v-date-picker-table .v-btn {
     padding: 4px 8px !important;
   }
-
+  .green-text{
+    color:greenyellow
+  }
+  .email-status {
+    margin-top: -20px;
+    display: block;
+    font-size: 0.75rem; 
+  }
   .v-date-picker-table .v-btn:hover {
     background-color: transparent !important;
     box-shadow: none !important;

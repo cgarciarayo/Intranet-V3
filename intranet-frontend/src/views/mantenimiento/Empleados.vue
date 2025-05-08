@@ -20,7 +20,7 @@
       :oficinas="offices" :puestos="positions" :unidadesEjecucion="units" :titulo="itemDialogTitle"
       :decryptedActualBankAccount.sync="decryptedActualBankAccount"
       :fecha-alta-cia="editedItem.fechaAltaCia" @update-fecha-alta-cia="handleFechaAltaCiaUpdate" :key="componentKey"
-      :is-editable="isEditable">
+      :is-editable="isEditable" @verificarEmailEmpleado="verificarEmailEmpleado">
     </componente-dialogo>  
     <ComponenteTablaPaginacionBack :headers="headers" :elements="employees" :call-edit="editItem" 
       :optionsTable="optionsTable" :total-pages="optionsTable.totalPages" :total-items="optionsTable.totalItems" @updateData="actualizarTablaEmpleados">
@@ -414,6 +414,16 @@ export default {
       this.$refs.componenteDialogo.idCiaEditable = false;
       this.dialog = true;
     },
+    verificarEmailEmpleado(email){ 
+      if (this.nuevo) {    
+      empleadosService.existsByEmail(email).then((response) => {
+        this.$refs.componenteDialogo.existeEmail = response.data;
+      })
+        .catch((error) => {
+              console.log(error)
+            })
+          }
+    },
 
 
     /****************************************************************************************
@@ -624,7 +634,9 @@ export default {
         this.editedIndex = -1
         this.editedItem = Object.assign({}, {})
       }
-
+      else{
+        this.$refs.componenteDialogo.existeEmail = 0;
+      }
       this.decryptedActualBankAccount = '';
       this.encryptedActualBankAccount = '';
 
