@@ -126,4 +126,20 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
     @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado ")
     Page<IaPeriodoImputaciones> obtenerImputacionesEmpleadoPage(@Param("idCiaEmpleado") Integer idCiaEmpleado, Pageable pageable);
 
+    /**
+     * Encuentra periodos por fechaInicio (comparación de día), con paginación.
+     * @param fechaInicio La fecha de inicio a buscar (YYYY-MM-DD).
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     */
+    Page<IaPeriodoImputaciones> findByFechaInicio(java.sql.Date fechaInicio, Pageable pageable);
+
+    /**
+     * Encuentra periodos por idCiaValidador, con paginación.
+     * @param idCiaValidador El ID del validador.
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     */
+    Page<IaPeriodoImputaciones> findByIdCiaValidador(Integer idCiaValidador, Pageable pageable);
+
 }

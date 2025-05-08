@@ -1000,4 +1000,43 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             throw new IntranetException("Error al buscar periodos modificados en un rango de fechas.");
         }
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<IaPeriodoImputaciones> findByFechaInicio(java.util.Date fechaInicioUtil, Pageable pageable) throws IntranetException {
+        log.info("Buscando periodos paginados por fechaInicio: {} con paginación: {}", fechaInicioUtil, pageable);
+        if (fechaInicioUtil == null) {
+            throw new IntranetException(ErroresEnum.FECHA_INICIO_NULL);
+        }
+        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicioUtil.getTime());
+        try {
+            return iaPeriodoImputacionesRepository.findByFechaInicio(fechaInicioSql, pageable);
+        } catch (Exception e) {
+            log.error("Error buscando periodos paginados por fechaInicio {}: {}", fechaInicioSql, e.getMessage(), e);
+            throw new IntranetException("Error al buscar periodos paginados por fecha de inicio.".getClass(), e);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<IaPeriodoImputaciones> findByIdCiaValidador(Integer idCiaValidador, Pageable pageable) throws IntranetException {
+        log.info("Buscando periodos paginados por idCiaValidador: {} con paginación: {}", idCiaValidador, pageable);
+        if (idCiaValidador == null) {
+            throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
+        }
+
+        Optional<EmEmpleados> validadorOpt = empleadosRepository.findActiveEmployeeById(idCiaValidador);
+
+        if (validadorOpt.isEmpty()) {
+            log.warn("Validador con idCiaEmpleado {} no encontrado o no activo. No se buscarán periodos validados por él.", idCiaValidador);
+            throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+        }
+        try {
+            log.debug("Validador {} encontrado, buscando periodos validados por él paginados.", idCiaValidador);
+            return iaPeriodoImputacionesRepository.findByIdCiaValidador(idCiaValidador, pageable);
+        } catch (Exception e) {
+            log.error("Error buscando periodos paginados por idCiaValidador {}: {}", idCiaValidador, e.getMessage(), e);
+            throw new IntranetException("Error al buscar periodos paginados por validador.");
+        }
+    }
 }

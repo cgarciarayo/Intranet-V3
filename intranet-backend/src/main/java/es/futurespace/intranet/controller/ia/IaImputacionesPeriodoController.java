@@ -274,5 +274,97 @@ public class IaImputacionesPeriodoController {
         }
     }
 
+    /**
+     * GET /api/ia/periodos-imputaciones/por-fecha-inicio : Busca periodos paginados con una fecha de inicio específica.
+     * Busca solo por el día (ignora la hora). Fecha debe enviarse en formato YYYY-MM-DD.
+     * Soporta parámetros de paginación y ordenación estándar (page, size, sort).
+     *
+     * @param fechaInicio La fecha de inicio a buscar (YYYY-MM-DD, obligatorio).
+     * @param userLoggedSecure Parámetro de seguridad.
+     * @param pageable Información de paginación y ordenación.
+     * @return ResponseEntity con una página de periodos encontrados y status 200 (OK).
+     * @throws IntranetException Si ocurre un error, la fecha no se proporciona o el formato es inválido.
+     */
+    @GetMapping(value = ApiConstants.PERIODO_IMPUTACIONES_PATH + "/por-fecha-inicio", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<IaPeriodoImputaciones>> findPeriodosPorFechaInicio(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaInicio,
+            @RequestParam Integer userLoggedSecure,
+            Pageable pageable
+    ) throws IntranetException {
+        // Control de seguridad
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)) {
+            log.warn("Acceso no autorizado intento en findPeriodosPorFechaInicio por usuario ID {}", userIdCiaSecure);
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        log.info("Buscando periodos paginados por fechaInicio (dia): {} con paginación: {}", fechaInicio, pageable);
+        try {
+            Page<IaPeriodoImputaciones> resultadoPage = iaPeriodoImputacionesService.findByFechaInicio(fechaInicio, pageable);
+
+            log.info("Encontrados {} periodos paginados (página {} de {}) con fecha inicio {}.",
+                    resultadoPage.getNumberOfElements(), resultadoPage.getNumber() + 1, resultadoPage.getTotalPages(), fechaInicio);
+            return ResponseEntity.ok(resultadoPage);
+
+        } catch (IntranetException e) {
+            log.error("Error de negocio durante la búsqueda paginada de periodos por fechaInicio {}: {}", fechaInicio, e.getMessage(), e);
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.FECHA_INICIO_NULL.getCode())) {
+                log.error("La fecha de inicio no puede ser null");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
+            throw e;
+        } catch (Exception e) {
+            log.error("Error inesperado durante la búsqueda paginada de periodos por fechaInicio {}: {}", fechaInicio, e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    /**
+     * GET /api/ia/periodos-imputaciones/por-validador : Busca periodos paginados validados por un empleado específico.
+     * Soporta parámetros de paginación y ordenación estándar (page, size, sort).
+     *
+     * @param validadorId ID del empleado validador para filtrar (obligatorio).
+     * @param userLoggedSecure Parámetro de seguridad.
+     * @param pageable Información de paginación y ordenación.
+     * @return ResponseEntity con una página de periodos encontrados y status 200 (OK).
+     * @throws IntranetException Si ocurre un error, el validadorId no se proporciona, o el validador no existe.
+     */
+    @GetMapping(value = ApiConstants.PERIODO_IMPUTACIONES_PATH + "/por-validador", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<IaPeriodoImputaciones>> findPeriodosPorValidador(
+            @RequestParam Integer validadorId,
+            @RequestParam Integer userLoggedSecure,
+            Pageable pageable
+    ) throws IntranetException {
+        // Control de seguridad
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)) {
+            log.warn("Acceso no autorizado intento en findPeriodosPorValidador por usuario ID {}", userIdCiaSecure);
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        log.info("Buscando periodos paginados por validadorId: {} con paginación: {}", validadorId, pageable);
+        try {
+            Page<IaPeriodoImputaciones> resultadoPage = iaPeriodoImputacionesService.findByIdCiaValidador(validadorId, pageable);
+            log.info("Encontrados {} periodos paginados (página {} de {}) validados por {}.",
+                    resultadoPage.getNumberOfElements(), resultadoPage.getNumber() + 1, resultadoPage.getTotalPages(), validadorId);
+            return ResponseEntity.ok(resultadoPage);
+
+        } catch (IntranetException e) {
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.ID_CIA_EMPLOYEE_NULL.getCode())){
+                log.error("El ID CIA Validador no puede ser null");
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.EMPLOYEE_NOT_FOUND.getCode())) {
+                log.warn("Intento de buscar periodos paginados por validadorId {} fallido: Validador no encontrado.", validadorId);
+                return ResponseEntity.notFound().build();
+            }
+            log.error("Error de negocio durante la búsqueda paginada de periodos por validador {}: {}", validadorId, e.getMessage(), e);
+            throw e;
+        } catch (Exception e) {
+            log.error("Error inesperado durante la búsqueda paginada de periodos por validador {}: {}", validadorId, e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
 
 }

@@ -94,5 +94,20 @@ public interface IaPeriodoImputacionesService {
      */
     Page<IaPeriodoImputaciones> findByFechaModiBetween(java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException;
 
+    /**
+     * Encuentra periodos por fechaInicio (comparación de día), con paginación.
+     * @param fechaInicio La fecha de inicio a buscar (YYYY-MM-DD).
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     */
+    Page<IaPeriodoImputaciones> findByFechaInicio(java.util.Date fechaInicio, Pageable pageable) throws IntranetException ;
+
+    /**
+     * Encuentra periodos por idCiaValidador, con paginación.
+     * @param idCiaValidador El ID del validador.
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     */
+    Page<IaPeriodoImputaciones> findByIdCiaValidador(Integer idCiaValidador, Pageable pageable) throws IntranetException;
 }
 
