@@ -983,8 +983,9 @@ public class EmailService {
         enviarCorreo(to, null, null, trId,
                 new TagSolicitudCambioDomicilio(emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido(),direccion));
     }
-    public void emailAvisoCambioDomicilioProvisional(String trId, EmEmpleados emp, DomicilioEmpleadoEmailDTO direccion) throws MessagingException {
-        List<String> to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), emp.getEmail());
+    public void emailAvisoCambioDomicilioProvisional(String trId, EmEmpleados emp, DomicilioEmpleadoEmailDTO direccion, String managerEmail) throws MessagingException {
+
+        List<String> to = Arrays.asList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH), emp.getEmail(),managerEmail);
 
         log.debug(LogConstants.LOG_MAIL_RESICENSE_UPDATE, trId, to);
         enviarCorreo(to, null, null, trId,
