@@ -15,6 +15,8 @@ public interface IaImputacionesHorasBecaService {
 
     void modificarImputacion(IaImputacionesHoras imputacionModificada);
 
+    void modificarImputacionId(Integer idImputacion, IaImputacionesHoras imputacionModificada);
+
     IaImputacionesHoras obtenerPorId(Integer idImputacion);
 
     IaImputacionesHoras crearImputacion(IaImputacionesHoras nuevaImputacion);

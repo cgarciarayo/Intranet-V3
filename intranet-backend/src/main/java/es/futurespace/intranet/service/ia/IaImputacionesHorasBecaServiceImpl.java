@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Servicio para gestionar las imputaciones de horas.
@@ -62,6 +63,37 @@ public class IaImputacionesHorasBecaServiceImpl implements IaImputacionesHorasBe
             throw new RuntimeException("No existe una imputación con el ID proporcionado: " + imputacionModificada.getIdImputacion());
         }
     }
+
+
+    /**
+     * Modifica una imputación existente en la base de datos.
+     *
+     * @param idImputacion el ID de la imputación que se desea modificar.
+     * @param imputacionModificada el objeto que contiene los nuevos valores para la imputación.
+     * @throws RuntimeException si no se encuentra la imputación con el ID proporcionado.
+     */
+    public void modificarImputacionId(Integer idImputacion, IaImputacionesHoras imputacionModificada) {
+        Optional<IaImputacionesHoras> optionalImputacion = iaImputacionesHorasBecaRepository.findByIdImputacion(idImputacion);
+        if (optionalImputacion.isPresent()) {
+            IaImputacionesHoras imputacionExistente = optionalImputacion.get();
+            // Actualizar los campos
+            imputacionExistente.setIdImputacionProyecto(imputacionModificada.getIdImputacionProyecto());
+            imputacionExistente.setFechaImputacion(imputacionModificada.getFechaImputacion());
+            imputacionExistente.setHorasImputadas(imputacionModificada.getHorasImputadas());
+
+            if (imputacionModificada.getFechaModi() != null) {
+                imputacionExistente.setFechaModi(imputacionModificada.getFechaModi());
+            } else {
+                imputacionExistente.setFechaModi(new Date()); // O la lógica que necesites para la fecha de modificación
+            }
+            if (imputacionModificada.getIdCiaUsuarioModi() != null) {
+                imputacionExistente.setIdCiaUsuarioModi(imputacionModificada.getIdCiaUsuarioModi());
+            }
+            // Guardar los cambios en la base de datos
+            iaImputacionesHorasBecaRepository.save(imputacionExistente);
+        }
+    }
+
 
     /**
      * Obtiene una imputación de horas por su ID.

@@ -87,6 +87,19 @@ public class IaImputacionesHorasBecaController {
         }
     }
 
+    @PutMapping("/modifyImputacion/{idImputacion}")
+    public ResponseEntity<?> modificarImputacionPorId(@PathVariable int idImputacion, @RequestBody IaImputacionesHoras imputacionModificada) {
+        try {
+            iaImputacionesHorasBecaService.modificarImputacionId(idImputacion, imputacionModificada);
+            return ResponseEntity.ok("Imputación modificada exitosamente en la base de datos local");
+        } catch (Exception e) {
+            log.error("Error al modificar la imputación en la base de datos local: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al modificar la imputación");
+        }
+    }
+
+
+
     /**
      * Crea una nueva imputación de horas.
      *
