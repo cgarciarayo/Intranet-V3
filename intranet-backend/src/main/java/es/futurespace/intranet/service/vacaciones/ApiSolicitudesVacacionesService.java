@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -13,9 +14,10 @@ public interface ApiSolicitudesVacacionesService {
 
     ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado (Integer idCiaEmpleado,
                                                                                            Integer pageNumber,
-                                                                                           Integer pageSize);
+                                                                                           Integer pageSize)
+                                                                                            throws IntranetException;
 
-    ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones (Integer idSolicitudVacaciones);
+    ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones (Integer idSolicitudVacaciones) throws IntranetException;
 
     ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta (String fechaAlta,
                                                                                        Integer pageNumber,
@@ -23,7 +25,7 @@ public interface ApiSolicitudesVacacionesService {
 
     ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta (Integer idCiaUsuarioAlta,
                                                                                               Integer pageNumber,
-                                                                                              Integer pageSize);
+                                                                                              Integer pageSize) throws IntranetException;
 
     ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi (String fechaModi,
                                                                                        Integer pageNumber,
@@ -31,7 +33,7 @@ public interface ApiSolicitudesVacacionesService {
 
     ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi (Integer idCiaUsuarioModi,
                                                                                               Integer pageNumber,
-                                                                                              Integer pageSize);
+                                                                                              Integer pageSize) throws IntranetException;
 
     ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones (Integer idCiaEmpleado,
                                                                        Integer idEstadoVacaciones,
@@ -42,7 +44,7 @@ public interface ApiSolicitudesVacacionesService {
                                                                        Integer diasPresenteConsumidos,
                                                                        Integer diasFuturoConsumidos,
                                                                        Integer diasSobreEsfuerzoConsumidos,
-                                                                       Integer correoCodError);
+                                                                       Integer correoCodError) throws IntranetException;
     ResponseEntity<VcSolicitudesVacaciones> updateSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                       Integer idCiaEmpleado,
                                                       Integer idEstadoVacaciones,
@@ -53,22 +55,22 @@ public interface ApiSolicitudesVacacionesService {
                                                       Integer diasPresenteConsumidos,
                                                       Integer diasFuturoConsumidos,
                                                       Integer diasSobreEsfuerzoConsumidos,
-                                                      Integer correoCodError);
+                                                      Integer correoCodError) throws IntranetException;
 
     ResponseEntity<VcSolicitudesVacaciones> updateIdEstadoVacacionesSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                       Integer idEstadoVacaciones);
+                                                                       Integer idEstadoVacaciones) throws IntranetException;
 
     ResponseEntity<VcSolicitudesVacaciones> updateIdCiaEmpleadoSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                         Integer idCiaEmpleado);
+                                                                                         Integer idCiaEmpleado) throws IntranetException;
 
     ResponseEntity<VcSolicitudesVacaciones> updateDescripcionSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                     String descripcion);
 
     ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioAltaSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                    Integer idCiaUsuarioAlta);
+                                                                                    Integer idCiaUsuarioAlta) throws IntranetException;
 
     ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioModiSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                    Integer idCiaUsuarioModi);
+                                                                                    Integer idCiaUsuarioModi) throws IntranetException;
 
     ResponseEntity<VcSolicitudesVacaciones> updateDiasPasadoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                          Integer diasPasadoConsumidos);

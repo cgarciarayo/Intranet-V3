@@ -33,4 +33,13 @@ public interface ApiSolicitudesVacacionesRepository extends JpaRepository<VcSoli
 
     @Query(value = "Select sv from VcSolicitudesVacaciones sv where sv.idCiaUsuarioModi = :idCiaUsuarioModi")
     Page<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaUsuarioModi(@Param("idCiaUsuarioModi") int idCiaUsuarioModi, Pageable pageable);
+
+    @Query(value = "Select em.idCiaEmpleado from EmEmpleados em")
+    List<Integer> getIdsEmpleados();
+
+    @Query(value = "Select sv.idSolicitudVacaciones from VcSolicitudesVacaciones sv")
+    List<Integer> getIdsSolicitudesVacaciones();
+
+    @Query(value = "Select ev.idEstadoVacaciones from CtEstadosVacaciones ev")
+    List<Integer> getIdsEstadoVacaciones();
 }

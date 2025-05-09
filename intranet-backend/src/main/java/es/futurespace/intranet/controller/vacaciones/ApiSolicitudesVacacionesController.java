@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.vacaciones;
 
 
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.vacaciones.ApiSolicitudesVacacionesService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -24,9 +25,9 @@ public class ApiSolicitudesVacacionesController {
             @RequestParam(name = "idCiaUsuarioAlta", required = false) Integer idCiaUsuarioAlta,
             @RequestParam(name = "fechaModi", required = false) String fechaModi,
             @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi,
-            @RequestParam(name = "pageNumber", required = false) Integer pageNumber,
-            @RequestParam(name = "pageSize", required = false) Integer pageSize
-    ) {
+            @RequestParam(name = "pageNumber") Integer pageNumber,
+            @RequestParam(name = "pageSize") Integer pageSize
+    ) throws IntranetException {
         int paramsCount = 0;
         if (idSolicitudVacaciones != null) paramsCount++;
         if (idCiaEmpleado != null) paramsCount++;
@@ -36,33 +37,23 @@ public class ApiSolicitudesVacacionesController {
         if (idCiaUsuarioModi != null) paramsCount++;
 
         if (paramsCount > 1) {
-            return ResponseEntity.badRequest().body("Solo se permite un parámetro de filtro a la vez.");
+            throw new IntranetException("Solo se permite un parámetro de filtro a la vez.");
         }
 
         if (idSolicitudVacaciones != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones));
+            return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
         } else if (idCiaEmpleado != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado,
-                                                                                                            pageNumber,
-                                                                                                            pageSize));
+            return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado, pageNumber, pageSize);
         } else if (fechaAlta != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaAlta(fechaAlta,
-                                                                                                        pageNumber,
-                                                                                                        pageSize));
+            return apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaAlta(fechaAlta, pageNumber, pageSize);
         } else if (idCiaUsuarioAlta != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta,
-                                                                                                                pageNumber,
-                                                                                                                pageSize));
+            return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta, pageNumber, pageSize);
         } else if (fechaModi != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaModi(fechaModi,
-                                                                                                        pageNumber,
-                                                                                                        pageSize));
+            return apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaModi(fechaModi, pageNumber, pageSize);
         } else if (idCiaUsuarioModi != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi,
-                                                                                                                pageNumber,
-                                                                                                                pageSize));
+            return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi, pageNumber, pageSize);
         } else {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacaciones(pageNumber, pageSize));
+            return apiSolicitudesVacacionesService.getSolicitudesVacaciones(pageNumber, pageSize);
         }
     }
 
@@ -78,7 +69,7 @@ public class ApiSolicitudesVacacionesController {
               @RequestParam(name = "diasPresenteConsumidos") Integer diasPresenteConsumidos,
               @RequestParam(name = "diasFuturoConsumidos") Integer diasFuturoConsumidos,
               @RequestParam(name = "diasSobreEsfuerzoConsumidos") Integer diasSobreEsfuerzoConsumidos,
-              @RequestParam(name = "correoCodError", required = false) Integer correoCodError) {
+              @RequestParam(name = "correoCodError", required = false) Integer correoCodError) throws IntranetException {
         return apiSolicitudesVacacionesService.createSolicitudVacaciones(idCiaEmpleado, idEstadoVacaciones,
                 descripcion, idCiaUsuarioAlta, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos,
                 diasFuturoConsumidos,diasSobreEsfuerzoConsumidos, correoCodError);
@@ -97,7 +88,7 @@ public class ApiSolicitudesVacacionesController {
             @RequestParam(name = "diasFuturoConsumidos", required = false) Integer diasFuturoConsumidos,
             @RequestParam(name = "diasSobreEsfuerzoConsumidos", required = false) Integer diasSobreEsfuerzoConsumidos,
             @RequestParam(name = "correoCodError", required = false) Integer correoCodError
-    ) {
+    ) throws IntranetException {
         int paramsCount = 0;
         if (idSolicitudVacaciones != null) paramsCount++;
         if (idCiaEmpleado != null) paramsCount++;
