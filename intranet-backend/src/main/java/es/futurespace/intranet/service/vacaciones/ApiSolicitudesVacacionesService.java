@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -8,7 +9,7 @@ import java.sql.Date;
 import java.util.List;
 
 public interface ApiSolicitudesVacacionesService {
-    ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacaciones ();
+    ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacaciones (Integer pageNumber, Integer pageSize);
 
     ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado (Integer idCiaEmpleado);
 

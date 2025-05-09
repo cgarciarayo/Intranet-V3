@@ -23,7 +23,9 @@ public class ApiSolicitudesVacacionesController {
             @RequestParam(name = "fechaAlta", required = false) String fechaAlta,
             @RequestParam(name = "idCiaUsuarioAlta", required = false) Integer idCiaUsuarioAlta,
             @RequestParam(name = "fechaModi", required = false) String fechaModi,
-            @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi
+            @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi,
+            @RequestParam(name = "pageNumber", required = false) Integer pageNumber,
+            @RequestParam(name = "pageSize", required = false) Integer pageSize
     ) {
         int paramsCount = 0;
         if (idSolicitudVacaciones != null) paramsCount++;
@@ -50,7 +52,7 @@ public class ApiSolicitudesVacacionesController {
         } else if (idCiaUsuarioModi != null) {
             return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi));
         } else {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacaciones());
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacaciones(pageNumber, pageSize));
         }
     }
 
