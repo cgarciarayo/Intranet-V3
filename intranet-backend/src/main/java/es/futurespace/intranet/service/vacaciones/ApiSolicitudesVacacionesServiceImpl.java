@@ -19,6 +19,11 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     @Autowired
     ApiSolicitudesVacacionesRepository apiSolicitudesVacacionesRepository;
 
+    /*
+    Lanza una IntranetException en caso de no existir el idSolicitudVacaciones
+    @param idSolicitudVacaciones
+    @throws: IntrantetException con mensaje de error
+    */
     private void throwIdSolicitudVacacionesException(Integer idSolicitudVacaciones) throws IntranetException {
         List<Integer> idsSolicitudesVacaciones = apiSolicitudesVacacionesRepository.getIdsSolicitudesVacaciones();
         if (!idsSolicitudesVacaciones.contains(idSolicitudVacaciones)) {
@@ -26,6 +31,12 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         }
     }
 
+    /*
+    Lanza una IntranetException en caso de no existir el idCiaEmpleado
+    @param idCiaEmpleado
+    @param nombre: Sirve para personalizar el mensaje de error con el nombre del idCia que no existe
+    @throws: IntrantetException con mensaje de error
+    */
     private void throwIdCiaEmpleadoException(Integer idCiaEmpleado, String nombre) throws IntranetException {
         List<Integer> idsCiaEmpleado = apiSolicitudesVacacionesRepository.getIdsEmpleados();
         if (!idsCiaEmpleado.contains(idCiaEmpleado)){
@@ -33,6 +44,11 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         }
     }
 
+    /*
+    Lanza una IntranetException en caso de no existir el idEstadoVacaciones
+    @param idEstadoVacaciones
+    @throws: IntrantetException con mensaje de error
+    */
     private void throwIdEstadoVacacionesException(Integer idEstadoVacaciones) throws IntranetException {
         List<Integer> idsEstadoVacaciones = apiSolicitudesVacacionesRepository.getIdsEstadoVacaciones();
         if (!idsEstadoVacaciones.contains(idEstadoVacaciones)){
@@ -40,6 +56,19 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         }
     }
 
+    /*
+    Actualiza los diferentes campos de una solicitud de vacaciones y la guarda en la tabla VC_SOLICITUDES_VACACIONES
+    @param idCiaEmpleado
+    @param idEstadoVacaciones
+    @param descripcion (OPCIONAL)
+    @param idCiaUsuarioAlta
+    @param idCiaUsuarioModi (OPCIONAL)
+    @param diasPasadoConsumidos
+    @param diasPresenteConsumidos
+    @param diasFuturoConsumidos
+    @param diasSobreEsfuerzoConsumidos
+    @param correoCodError
+    */
     private void setContenidoSolicitud(Integer idCiaEmpleado, Integer idEstadoVacaciones, String descripcion, Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Integer diasPasadoConsumidos, Integer diasPresenteConsumidos, Integer diasFuturoConsumidos, Integer diasSobreEsfuerzoConsumidos, Integer correoCodError, VcSolicitudesVacaciones solicitud) {
         solicitud.setIdCiaEmpleado(idCiaEmpleado);
         solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
@@ -55,6 +84,11 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         apiSolicitudesVacacionesRepository.save(solicitud);
     }
 
+    /*
+    Busca todos los registros de la tabla VC_SOLICITUDES_VACACIONES
+    @param pageNumber: Número de página
+    @param pageSize: Tamaño de página
+    */
     public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacaciones (Integer pageNumber, Integer pageSize) {
 
         Pageable pageable = PageRequest.of(pageNumber,pageSize);
@@ -67,6 +101,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Busca todos los registros de la tabla VC_SOLICITUDES_VACACIONES con un idCiaEmpleado
+    @param idCiaEmpleado
+    @param pageNumber: Número de página
+    @param pageSize: Tamaño de página
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado (Integer idCiaEmpleado,
                                                                                                   Integer pageNumber,
                                                                                                   Integer pageSize)
@@ -83,6 +124,11 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Busca todos una solicitud vacaciones por su id
+    @param idSolicitudVacaciones
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones (Integer idSolicitudVacaciones) throws IntranetException {
         throwIdSolicitudVacacionesException(idSolicitudVacaciones);
         VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
@@ -91,6 +137,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Busca todos los registros de la tabla VC_SOLICITUDES_VACACIONES con una fechaAlta
+    @param fechaAlta
+    @param pageNumber: Número de página
+    @param pageSize: Tamaño de página
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta (String fechaAlta,
                                                                                               Integer pageNumber,
                                                                                               Integer pageSize){
@@ -105,6 +158,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Busca todos los registros de la tabla VC_SOLICITUDES_VACACIONES con un idCiaUsuarioAlta
+    @param idCiaUsuarioAlta
+    @param pageNumber: Número de página
+    @param pageSize: Tamaño de página
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta (Integer idCiaUsuarioAlta,
                                                                                                      Integer pageNumber,
                                                                                                      Integer pageSize) throws IntranetException {
@@ -119,6 +179,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Busca todos los registros de la tabla VC_SOLICITUDES_VACACIONES con una fechaModi
+    @param fechaModi
+    @param pageNumber: Número de página
+    @param pageSize: Tamaño de página
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi (String fechaModi,
                                                                                               Integer pageNumber,
                                                                                               Integer pageSize){
@@ -133,6 +200,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Busca todos los registros de la tabla VC_SOLICITUDES_VACACIONES con una idCiaUsuarioModi
+    @param idCiaUsuarioModi
+    @param pageNumber: Número de página
+    @param pageSize: Tamaño de página
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi (Integer idCiaUsuarioModi,
                                                                                                      Integer pageNumber,
                                                                                                      Integer pageSize) throws IntranetException {
@@ -148,6 +222,21 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Crea un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idCiaEmpleado
+    @param idEstadoVacaciones
+    @param descripcion
+    @param idCiaUsuarioAlta
+    @param idCiaUsuarioModi
+    @param diasPasadoConsumidos
+    @param diasPresenteConsumidos
+    @param diasFuturoConsumidos
+    @param diasSobreEsfuerzoConsumidos
+    @param correoCodError
+    @return: la solicitud pedida
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones (Integer idCiaEmpleado,
                                                                               Integer idEstadoVacaciones,
                                                                               String descripcion,
@@ -172,6 +261,24 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     }
 
 
+    /*
+    Actualiza un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param idCiaEmpleado
+    @param idEstadoVacaciones
+    @param descripcion
+    @param idCiaUsuarioAlta
+    @param idCiaUsuarioModi
+    @param diasPasadoConsumidos
+    @param diasPresenteConsumidos
+    @param diasFuturoConsumidos
+    @param diasSobreEsfuerzoConsumidos
+    @param correoCodError
+    Si se especifica solo un parametro opcional, actualiza ese parametro
+    Para actualizar mas de un parametro se deben especificar todos los parametros
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
 
     public ResponseEntity<VcSolicitudesVacaciones> updateSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                              Integer idCiaEmpleado,
@@ -200,6 +307,14 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Actualiza el idEstadoVacaciones de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param idEstadoVacaciones
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
+
     public ResponseEntity<VcSolicitudesVacaciones> updateIdEstadoVacacionesSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                          Integer idEstadoVacaciones) throws IntranetException {
         throwIdSolicitudVacacionesException(idSolicitudVacaciones);
@@ -214,6 +329,14 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         
     }
 
+    /*
+    Actualiza el idCiaEmpleado de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param idCiaEmpleado
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
+
     public ResponseEntity<VcSolicitudesVacaciones> updateIdCiaEmpleadoSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                     Integer idCiaEmpleado) throws IntranetException {
 
@@ -226,6 +349,14 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
 
     }
+
+    /*
+    Actualiza la descripcion de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param descripcion
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
 
     public ResponseEntity<VcSolicitudesVacaciones> updateDescripcionSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                   String descripcion){
@@ -241,6 +372,14 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Actualiza el idCiaUsuarioAlta de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param idCiaUsuarioAlta
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
+
     public ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioAltaSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                        Integer idCiaUsuarioAlta) throws IntranetException {
 
@@ -254,6 +393,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Actualiza el idCiaUsuarioModi de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param idCiaUsuarioModi
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
 
     public ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioModiSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                        Integer idCiaUsuarioModi) throws IntranetException {
@@ -266,6 +412,14 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         return new ResponseEntity<>(solicitud, HttpStatus.OK);
 
     }
+
+    /*
+    Actualiza el diasPasadoConsumidos de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param diasPasadoConsumidos
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
 
     public ResponseEntity<VcSolicitudesVacaciones> updateDiasPasadoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                            Integer diasPasadoConsumidos){
@@ -281,6 +435,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Actualiza el diasPresenteConsumidos de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param diasPresenteConsumidos
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<VcSolicitudesVacaciones> updateDiasPresenteConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                              Integer diasPresenteConsumidos){
         try {
@@ -296,6 +457,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Actualiza el diasFuturoConsumidos de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param diasFuturoConsumidos
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<VcSolicitudesVacaciones> updateDiasFuturoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                            Integer diasFuturoConsumidos){
         try {
@@ -310,6 +478,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
+    /*
+    Actualiza el diasSobreEsfuerzoConsumidos de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param diasSobreEsfuerzoConsumidos
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<VcSolicitudesVacaciones> updateDiasSobreEsfuerzoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                                   Integer diasSobreEsfuerzoConsumidos){
         try {
@@ -323,6 +498,14 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         }
 
     }
+
+    /*
+    Actualiza el correoCodError de un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param correoCodError
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
 
     public ResponseEntity<VcSolicitudesVacaciones> updateCorreoCodErrorSolicitudVacaciones (Integer idSolicitudVacaciones,
                                                                                      Integer correoCodError){

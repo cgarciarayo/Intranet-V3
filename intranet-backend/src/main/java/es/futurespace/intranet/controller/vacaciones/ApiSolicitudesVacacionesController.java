@@ -17,6 +17,20 @@ public class ApiSolicitudesVacacionesController {
     @Autowired
     private ApiSolicitudesVacacionesService apiSolicitudesVacacionesService;
 
+    /*
+    Busca registros en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones (OPCIONAL): Si se desea buscar una solicitud concreta
+    @param idCiaEmpleado (OPCIONAL): Si se desean buscar las solicitudes por idCiaEmpleado
+    @param fechaAlta (OPCIONAL): Si se desean buscar las solicitudes de una fechaAlta concreta
+    @param idCiaUsuarioAlta (OPCIONAL): Si se desean buscar las solicitudes por idCiaUsuarioAlta
+    @param fechaModi (OPCIONAL): Si se desean buscar las solicitudes de una fechaModi concreta
+    @param idCiaUsuarioModi (OPCIONAL): Si se desean buscar las solicitudes por idCiaUsuarioModi
+    @param pageNumber: Número de página
+    @param pageSize: Tamaño de página
+    Si no especifica ninguno de los params opcionales se hace un select all
+    @return: la solicitud pedida
+    @throws: IntrantetException con mensaje de error
+    */
     @GetMapping("/getSolicitudesVacaciones")
     public ResponseEntity<?> getSolicitudesVacaciones(
             @RequestParam(name = "idSolicitudVacaciones", required = false) Integer idSolicitudVacaciones,
@@ -57,23 +71,57 @@ public class ApiSolicitudesVacacionesController {
         }
     }
 
+    /*
+    Crea un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idCiaEmpleado
+    @param idEstadoVacaciones
+    @param descripcion
+    @param idCiaUsuarioAlta
+    @param idCiaUsuarioModi
+    @param diasPasadoConsumidos
+    @param diasPresenteConsumidos
+    @param diasFuturoConsumidos
+    @param diasSobreEsfuerzoConsumidos
+    @param correoCodError
+    @return: la solicitud pedida
+    @throws: IntrantetException con mensaje de error
+    */
 
     @PostMapping(value = "/createSolicitudVacaciones")
     ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones(
             @RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado,
               @RequestParam(name = "idEstadoVacaciones") Integer idEstadoVacaciones,
-              @RequestParam(name = "descripcion", required = false) String descripcion,
+              @RequestParam(name = "descripcion") String descripcion,
               @RequestParam(name = "idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
-              @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi,
+              @RequestParam(name = "idCiaUsuarioModi") Integer idCiaUsuarioModi,
               @RequestParam(name = "diasPasadoConsumidos") Integer diasPasadoConsumidos,
               @RequestParam(name = "diasPresenteConsumidos") Integer diasPresenteConsumidos,
               @RequestParam(name = "diasFuturoConsumidos") Integer diasFuturoConsumidos,
               @RequestParam(name = "diasSobreEsfuerzoConsumidos") Integer diasSobreEsfuerzoConsumidos,
-              @RequestParam(name = "correoCodError", required = false) Integer correoCodError) throws IntranetException {
+              @RequestParam(name = "correoCodError") Integer correoCodError) throws IntranetException {
         return apiSolicitudesVacacionesService.createSolicitudVacaciones(idCiaEmpleado, idEstadoVacaciones,
                 descripcion, idCiaUsuarioAlta, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos,
                 diasFuturoConsumidos,diasSobreEsfuerzoConsumidos, correoCodError);
     }
+
+    /*
+    Actualiza un registro en la tabla VC_SOLICITUDES_VACACIONES
+    @param idSolicitudVacaciones
+    @param idCiaEmpleado (OPCIONAL)
+    @param idEstadoVacaciones (OPCIONAL)
+    @param descripcion (OPCIONAL)
+    @param idCiaUsuarioAlta (OPCIONAL)
+    @param idCiaUsuarioModi (OPCIONAL)
+    @param diasPasadoConsumidos (OPCIONAL)
+    @param diasPresenteConsumidos (OPCIONAL)
+    @param diasFuturoConsumidos (OPCIONAL)
+    @param diasSobreEsfuerzoConsumidos (OPCIONAL)
+    @param correoCodError (OPCIONAL)
+    Si se especifica solo un parametro opcional, actualiza ese parametro
+    Para actualizar mas de un parametro se deben especificar todos los parametros
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
 
     @PutMapping("updateSolicitudVacaciones")
     public ResponseEntity<?> updateSolicitudVacaciones(
@@ -138,7 +186,7 @@ public class ApiSolicitudesVacacionesController {
                 return apiSolicitudesVacacionesService.updateCorreoCodErrorSolicitudVacaciones(idSolicitudVacaciones, correoCodError);
             }
         }
-        return ResponseEntity.badRequest().body("Número de argumentos incorrecto");
+        throw new IntranetException("Número incorrecto de argumentos");
     }
 
 
