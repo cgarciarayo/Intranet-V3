@@ -42,15 +42,25 @@ public class ApiSolicitudesVacacionesController {
         if (idSolicitudVacaciones != null) {
             return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones));
         } else if (idCiaEmpleado != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado));
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado,
+                                                                                                            pageNumber,
+                                                                                                            pageSize));
         } else if (fechaAlta != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaAlta(fechaAlta));
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaAlta(fechaAlta,
+                                                                                                        pageNumber,
+                                                                                                        pageSize));
         } else if (idCiaUsuarioAlta != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta));
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta,
+                                                                                                                pageNumber,
+                                                                                                                pageSize));
         } else if (fechaModi != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaModi(fechaModi));
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaModi(fechaModi,
+                                                                                                        pageNumber,
+                                                                                                        pageSize));
         } else if (idCiaUsuarioModi != null) {
-            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi));
+            return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi,
+                                                                                                                pageNumber,
+                                                                                                                pageSize));
         } else {
             return ResponseEntity.ok(apiSolicitudesVacacionesService.getSolicitudesVacaciones(pageNumber, pageSize));
         }

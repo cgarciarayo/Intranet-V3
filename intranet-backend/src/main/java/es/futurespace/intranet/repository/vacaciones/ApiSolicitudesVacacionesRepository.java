@@ -17,20 +17,20 @@ public interface ApiSolicitudesVacacionesRepository extends JpaRepository<VcSoli
     Page<VcSolicitudesVacaciones> getVcSolicitudesVacacionesAll(Pageable pageable);
 
     @Query(value = "Select sv from VcSolicitudesVacaciones sv where sv.idCiaEmpleado = :idCiaEmpleado")
-    List<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaEmpleado(@Param("idCiaEmpleado") int idCiaEmpleado);
+    Page<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaEmpleado(@Param("idCiaEmpleado") int idCiaEmpleado, Pageable pageable);
 
     @Query(value = "Select sv from VcSolicitudesVacaciones sv where sv.idSolicitudVacaciones = :idSolicitudVacaciones")
     VcSolicitudesVacaciones getVcSolicitudesVacacionesByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") int idSolicitudVacaciones);
 
     @Query(value = "Select sv from VcSolicitudesVacaciones sv where FUNCTION('DATE', sv.fechaAlta) = :fechaAlta")
-    List<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByFechaAlta(@Param("fechaAlta") Date fechaAlta);
+    Page<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByFechaAlta(@Param("fechaAlta") Date fechaAlta, Pageable pageable);
 
     @Query(value = "Select sv from VcSolicitudesVacaciones sv where sv.idCiaUsuarioAlta = :idCiaUsuarioAlta")
-    List<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaUsuarioAlta(@Param("idCiaUsuarioAlta") int idCiaUsuarioAlta);
+    Page<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaUsuarioAlta(@Param("idCiaUsuarioAlta") int idCiaUsuarioAlta, Pageable pageable);
 
     @Query(value = "Select sv from VcSolicitudesVacaciones sv where FUNCTION('DATE', sv.fechaModi) = :fechaModi")
-    List<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByFechaModi(@Param("fechaModi") Date fechaModi);
+    Page<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByFechaModi(@Param("fechaModi") Date fechaModi, Pageable pageable);
 
     @Query(value = "Select sv from VcSolicitudesVacaciones sv where sv.idCiaUsuarioModi = :idCiaUsuarioModi")
-    List<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaUsuarioModi(@Param("idCiaUsuarioModi") int idCiaUsuarioModi);
+    Page<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaUsuarioModi(@Param("idCiaUsuarioModi") int idCiaUsuarioModi, Pageable pageable);
 }

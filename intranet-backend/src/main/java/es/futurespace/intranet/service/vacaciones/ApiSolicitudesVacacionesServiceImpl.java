@@ -30,9 +30,12 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
-    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado (Integer idCiaEmpleado){
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado (Integer idCiaEmpleado,
+                                                                                                  Integer pageNumber,
+                                                                                                  Integer pageSize){
         try {
-            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado);
+            Pageable pageable = PageRequest.of(pageNumber,pageSize);
+            Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado,pageable);
             return new ResponseEntity<>(solicitudes, HttpStatus.OK);
         }
         catch(Exception e) {
@@ -53,10 +56,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
-    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta (String fechaAlta){
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta (String fechaAlta,
+                                                                                              Integer pageNumber,
+                                                                                              Integer pageSize){
         try {
+            Pageable pageable = PageRequest.of(pageNumber,pageSize);
             Date fechaAltaDate = java.sql.Date.valueOf(fechaAlta);
-            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaAlta(fechaAltaDate);
+            Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaAlta(fechaAltaDate,pageable);
             return new ResponseEntity<>(solicitudes, HttpStatus.OK);
         }
         catch(Exception e) {
@@ -65,9 +71,12 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
-    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta (Integer idCiaUsuarioAlta){
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta (Integer idCiaUsuarioAlta,
+                                                                                                     Integer pageNumber,
+                                                                                                     Integer pageSize){
         try {
-            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta);
+            Pageable pageable = PageRequest.of(pageNumber,pageSize);
+            Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta,pageable);
             return new ResponseEntity<>(solicitudes, HttpStatus.OK);
         }
         catch(Exception e) {
@@ -76,10 +85,13 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
-    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi (String fechaModi){
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi (String fechaModi,
+                                                                                              Integer pageNumber,
+                                                                                              Integer pageSize){
         try {
+            Pageable pageable = PageRequest.of(pageNumber,pageSize);
             Date fechaModiDate = java.sql.Date.valueOf(fechaModi);
-            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaModi(fechaModiDate);
+            Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaModi(fechaModiDate,pageable);
             return new ResponseEntity<>(solicitudes, HttpStatus.OK);
         }
         catch(Exception e) {
@@ -88,9 +100,12 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     }
 
-    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi (Integer idCiaUsuarioModi){
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi (Integer idCiaUsuarioModi,
+                                                                                                     Integer pageNumber,
+                                                                                                     Integer pageSize){
         try {
-            List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi);
+            Pageable pageable = PageRequest.of(pageNumber,pageSize);
+            Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi,pageable);
             return new ResponseEntity<>(solicitudes, HttpStatus.OK);
         }
         catch(Exception e) {
