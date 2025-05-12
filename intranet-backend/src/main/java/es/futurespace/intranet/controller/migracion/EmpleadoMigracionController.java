@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.migracion.EmpleadoMigracionService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -40,9 +41,11 @@ public class EmpleadoMigracionController {
      * @return una serie de empleados en una página
      */
     @GetMapping(path = "/migracion/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<EmEmpleados>> getEmpleados(Pageable p, @RequestParam(required = false)
-    @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaModi) {
-        Page<EmEmpleados> empleados = empleadoMigracionService.findAll(p, fechaModi);
+    public ResponseEntity<Page<EmEmpleados>> getEmpleados(
+            Pageable p,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaModi,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaAlta) {
+        Page<EmEmpleados> empleados = empleadoMigracionService.findAll(p, fechaModi, fechaAlta);
         return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
@@ -52,8 +55,9 @@ public class EmpleadoMigracionController {
      * @return el empleado después de la creación
      */
     @PostMapping(path = "/migracion/empleados", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> createEmpleado(@RequestBody EmEmpleados entity) {
-        EmEmpleados empleado = empleadoMigracionService.create(entity);
+    public ResponseEntity<EmEmpleados> createEmpleado(@RequestBody EmEmpleados entity) throws IntranetException {
+        Integer usuarioAlta = SecurityUtils.getCurrentUserUidCia();
+        EmEmpleados empleado = empleadoMigracionService.create(entity, usuarioAlta);
         return new ResponseEntity<>(empleado, HttpStatus.OK);
     }
 
@@ -79,8 +83,9 @@ public class EmpleadoMigracionController {
      */
     @PutMapping(path = "/migracion/empleados/{id}", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> updateEmpleado(@PathVariable Long id,
-                                                                @RequestBody EmEmpleados entity) throws IntranetException {
-        EmEmpleados empleado = empleadoMigracionService.update(id, entity);
+                                                        @RequestBody EmEmpleados entity) throws IntranetException {
+        Integer usuarioModi = SecurityUtils.getCurrentUserUidCia();
+        EmEmpleados empleado = empleadoMigracionService.update(id, entity, usuarioModi);
         return new ResponseEntity<>(empleado, HttpStatus.OK);
     }
 
@@ -95,7 +100,8 @@ public class EmpleadoMigracionController {
     @PatchMapping(path = "/migracion/empleados/{id}", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> patchEmpleado(@PathVariable Long id,
                                                       @RequestBody Map<String, Object> entity) throws IntranetException, JsonMappingException {
-        EmEmpleados empleado = empleadoMigracionService.patch(id, entity);
+        Integer usuarioModi = SecurityUtils.getCurrentUserUidCia();
+        EmEmpleados empleado = empleadoMigracionService.patch(id, entity, usuarioModi);
         return new ResponseEntity<>(empleado, HttpStatus.OK);
     }
 }

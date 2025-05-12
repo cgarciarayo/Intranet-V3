@@ -15,4 +15,8 @@ public interface EmpleadoMigracionRepository extends JpaRepository<EmEmpleados, 
     Optional<EmEmpleados> findByIdCiaEmpleado(Long id);
 
     Page<EmEmpleados> findByFechaModiAfter(Date date, Pageable p);
+
+    Page<EmEmpleados> findByFechaModiAfterAndFechaAltaAfter(Date fechaModificacion, Date fechaAlta, Pageable p);
+
+    Page<EmEmpleados> findByFechaAltaAfter(Date fechaAlta, Pageable p);
 }
