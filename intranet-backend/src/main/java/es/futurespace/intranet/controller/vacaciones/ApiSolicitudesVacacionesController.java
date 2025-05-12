@@ -25,9 +25,10 @@ public class ApiSolicitudesVacacionesController {
     @param idCiaUsuarioAlta (OPCIONAL): Si se desean buscar las solicitudes por idCiaUsuarioAlta
     @param fechaModi (OPCIONAL): Si se desean buscar las solicitudes de una fechaModi concreta
     @param idCiaUsuarioModi (OPCIONAL): Si se desean buscar las solicitudes por idCiaUsuarioModi
-    @param pageNumber: Número de página
-    @param pageSize: Tamaño de página
-    Si no especifica ninguno de los params opcionales se hace un select all
+    @param pageNumber (OPCIONAL): Número de página
+    @param pageSize (OPCIONAL): Tamaño de página
+    Para buscar una solicitud de vacaciones por su id NO se debe especificar pageNumber y pageSize
+    Si se especifica solo pageNumber y pageSize se hace un select all
     @return: la solicitud pedida
     @throws: IntrantetException con mensaje de error
     */
@@ -39,8 +40,8 @@ public class ApiSolicitudesVacacionesController {
             @RequestParam(name = "idCiaUsuarioAlta", required = false) Integer idCiaUsuarioAlta,
             @RequestParam(name = "fechaModi", required = false) String fechaModi,
             @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi,
-            @RequestParam(name = "pageNumber") Integer pageNumber,
-            @RequestParam(name = "pageSize") Integer pageSize
+            @RequestParam(name = "pageNumber", required = false) Integer pageNumber,
+            @RequestParam(name = "pageSize", required = false) Integer pageSize
     ) throws IntranetException {
         int paramsCount = 0;
         if (idSolicitudVacaciones != null) paramsCount++;
@@ -54,7 +55,7 @@ public class ApiSolicitudesVacacionesController {
             throw new IntranetException("Solo se permite un parámetro de filtro a la vez.");
         }
 
-        if (idSolicitudVacaciones != null) {
+        if (idSolicitudVacaciones != null && pageNumber == null && pageSize == null) {
             return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
         } else if (idCiaEmpleado != null) {
             return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado, pageNumber, pageSize);

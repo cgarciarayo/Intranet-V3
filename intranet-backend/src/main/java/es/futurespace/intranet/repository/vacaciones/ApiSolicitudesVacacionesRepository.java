@@ -34,7 +34,7 @@ public interface ApiSolicitudesVacacionesRepository extends JpaRepository<VcSoli
     /*
     Busca un registro de la tabla VC_SOLICITUDES_VACACIONES por su id
     @param idSolicitudVacaciones
-    @return: Lista paginada con los registros
+    @return: El registro pedido
     */
     @Query(value = "Select sv from VcSolicitudesVacaciones sv where sv.idSolicitudVacaciones = :idSolicitudVacaciones")
     VcSolicitudesVacaciones getVcSolicitudesVacacionesByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") int idSolicitudVacaciones);

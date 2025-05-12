@@ -125,7 +125,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     }
 
     /*
-    Busca todos una solicitud vacaciones por su id
+    Busca una solicitud vacaciones por su id
     @param idSolicitudVacaciones
     @throws: IntrantetException con mensaje de error
     */
