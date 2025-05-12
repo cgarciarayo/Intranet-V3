@@ -1,0 +1,107 @@
+package es.futurespace.intranet.controller.migracion;
+
+import com.fasterxml.jackson.databind.JsonMappingException;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.service.migracion.EmpleadoMigracionService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.ApiConstants;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+
+/**
+ * Controlador utilizado para la migración al dataverso.
+ * Maneja las peticiones relacionadas con las operaciones CRUD sobre empleados.
+ */
+@RestController
+@RequestMapping(ApiConstants.API_PATH)
+@Log4j2
+public class EmpleadoMigracionController {
+
+    private final EmpleadoMigracionService empleadoMigracionService;
+
+    @Autowired
+    public EmpleadoMigracionController(EmpleadoMigracionService empleadoMigracionService) {
+        this.empleadoMigracionService = empleadoMigracionService;
+    }
+
+    /**
+     * Endpoint de recogida múltiple de empleados
+     * @param p objeto de paginación, contiene el inicio y tamaño de la página
+     * @return una serie de empleados en una página
+     */
+    @GetMapping(path = "/migracion/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmEmpleados>> getEmpleados(
+            Pageable p,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaModi,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaAlta) {
+        Page<EmEmpleados> empleados = empleadoMigracionService.findAll(p, fechaModi, fechaAlta);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint de creación de empleado
+     * @param entity empleado a crear
+     * @return el empleado después de la creación
+     */
+    @PostMapping(path = "/migracion/empleados", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> createEmpleado(@RequestBody EmEmpleados entity) throws IntranetException {
+        Integer usuarioAlta = SecurityUtils.getCurrentUserUidCia();
+        EmEmpleados empleado = empleadoMigracionService.create(entity, usuarioAlta);
+        return new ResponseEntity<>(empleado, HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint de búsqueda de un empleado por el idCia
+     * @param id el idCia del empleado
+     * @return el empleado con el idCia especificado
+     * @throws IntranetException lanza esta excepción en caso de que no exista el empleado
+     */
+    @GetMapping(path = "/migracion/empleados/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> getEmpleadoCia(@PathVariable Long id) throws IntranetException {
+        EmEmpleados empleado = empleadoMigracionService.findById(id);
+
+        return new ResponseEntity<>(empleado, HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint de reemplazo de un empleado
+     * @param id el idCia del empleado
+     * @param entity el nuevo empleado
+     * @return el empleado después de reemplazarlo
+     * @throws IntranetException lanza esta excepción si no se encuentra el empleado
+     */
+    @PutMapping(path = "/migracion/empleados/{id}", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> updateEmpleado(@PathVariable Long id,
+                                                        @RequestBody EmEmpleados entity) throws IntranetException {
+        Integer usuarioModi = SecurityUtils.getCurrentUserUidCia();
+        EmEmpleados empleado = empleadoMigracionService.update(id, entity, usuarioModi);
+        return new ResponseEntity<>(empleado, HttpStatus.OK);
+    }
+
+    /**
+     * Endpoint de edición parcial del un empleado
+     * @param id el idCia del empleado
+     * @param entity los campos que cambian en la petición
+     * @return el empleado una vez cambiado
+     * @throws IntranetException Lanza esta excepción si no existe el empleado
+     * @throws JsonMappingException Lanza esta excepción si se intenta cambiar un campo que no existe
+     */
+    @PatchMapping(path = "/migracion/empleados/{id}", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> patchEmpleado(@PathVariable Long id,
+                                                      @RequestBody Map<String, Object> entity) throws IntranetException, JsonMappingException {
+        Integer usuarioModi = SecurityUtils.getCurrentUserUidCia();
+        EmEmpleados empleado = empleadoMigracionService.patch(id, entity, usuarioModi);
+        return new ResponseEntity<>(empleado, HttpStatus.OK);
+    }
+}
