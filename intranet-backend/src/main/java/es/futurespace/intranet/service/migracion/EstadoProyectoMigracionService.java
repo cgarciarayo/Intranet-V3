@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public interface EstadoProyectoMigracionService {
 
-    List<CtEstadosProyecto> findAll(Date fechaModificacion, Integer usuarioModification);
+    List<CtEstadosProyecto> findAll(Date fechaModificacion, Date fechaAlta);
 
     CtEstadosProyecto findById(Integer id) throws IntranetException;
 

@@ -15,6 +15,6 @@ import java.util.List;
 @Transactional
 public interface EstadoProyectoMigracionRepository  extends JpaRepository<CtEstadosProyecto, Integer> {
     List<CtEstadosProyecto> findByFechaModiAfter(Date fechaModificacion);
-    List<CtEstadosProyecto> findByIdCiaUsuarioModi(Integer usuarioModificacion);
-    List<CtEstadosProyecto> findByFechaModiAfterAndIdCiaUsuarioModi(Date fechaModificacion, Integer usuarioModificacion);
+    List<CtEstadosProyecto> findByFechaModiAfterAndFechaAltaAfter(Date fechaModificacion, Date fechaAlta);
+    List<CtEstadosProyecto> findByFechaAltaAfter(Date fechaAlta);
 }

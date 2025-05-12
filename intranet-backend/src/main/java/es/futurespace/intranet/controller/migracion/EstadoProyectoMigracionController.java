@@ -37,12 +37,13 @@ public class EstadoProyectoMigracionController {
     /**
      * Búsqueda de varios registros al mismo tiempo.
      * @param fechaModi la fecha de modificación mínima para los registros devueltos.
-     * @param usuarioModi el usuario que ha modificado por última vez los usuarios resueltos.
+     * @param fechaAlta la fecha de creación mínima para los registros devueltos.
      * @return Una lista con los estados de proyecto que cumplen los filtros establecidos.
      */
     @GetMapping(path = "/migracion/estados-proyecto", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtEstadosProyecto>> getEstadosProyecto(@RequestParam(required = false)  @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaModi, @RequestParam(required = false) Integer usuarioModi){
-        List<CtEstadosProyecto> estadosProyecto = estadoProyectoMigracionService.findAll(fechaModi, usuarioModi);
+    public ResponseEntity<List<CtEstadosProyecto>> getEstadosProyecto(@RequestParam(required = false)  @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaModi,
+                                                                      @RequestParam(required = false)  @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaAlta){
+        List<CtEstadosProyecto> estadosProyecto = estadoProyectoMigracionService.findAll(fechaModi, fechaAlta);
         return new ResponseEntity<>(estadosProyecto, HttpStatus.OK);
     }
 

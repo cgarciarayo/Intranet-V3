@@ -39,18 +39,19 @@ public class EstadoProyectoMigracionServiceImpl implements  EstadoProyectoMigrac
 
     /**
      * Busca multiples estados de proyecto, si no se establecen parámetros, devuelve todos los registros.
-     * @param fechaModificacion la fecha de modificación a partir de la que se muestran los registros
-     * @param usuarioModificacion el idCia del usuario que ha modificado los registros devueltos
+     *
+     * @param fechaModificacion   la fecha de modificación a partir de la que se muestran los registros
+     * @param fechaAlta la fecha de creación a partir de la que se muestran los registros.
      * @return Una lista con los estados de proyecto que cumplen los filtros establecidos.
      */
     @Override
-    public List<CtEstadosProyecto> findAll(Date fechaModificacion, Integer usuarioModificacion) {
-        if (fechaModificacion != null && usuarioModificacion != null) {
-            return repository.findByFechaModiAfterAndIdCiaUsuarioModi(fechaModificacion, usuarioModificacion);
+    public List<CtEstadosProyecto> findAll(Date fechaModificacion, Date fechaAlta) {
+        if (fechaModificacion != null && fechaAlta != null) {
+            return repository.findByFechaModiAfterAndFechaAltaAfter(fechaModificacion, fechaAlta);
         } else if (fechaModificacion != null) {
             return repository.findByFechaModiAfter(fechaModificacion);
-        } else if (usuarioModificacion != null) {
-            return repository.findByIdCiaUsuarioModi(usuarioModificacion);
+        } else if (fechaAlta != null) {
+            return repository.findByFechaAltaAfter(fechaAlta);
         } else {
             return repository.findAll();
         }
