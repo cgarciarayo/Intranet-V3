@@ -317,7 +317,7 @@
                             <version>1.18.32</version>
                         </path>
                     </annotationProcessorPaths>
-                    <release>${java.version}</release>
+                    <release>17</release>
                 </configuration>
             </plugin>
             <plugin>
