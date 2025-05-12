@@ -34,6 +34,9 @@ public class CtLineasNegocio {
     @Column(name = "fechaBaja", nullable = false, insertable = false,updatable = false)
     private Date fechaBaja;
 
+    @Column(name = "fechaModi", nullable = false, insertable = false,updatable = false)
+    private Date fechaModi;
+
     @Column(name = "idCiaUsuarioModi", length = 11, nullable = false)
     private Integer idCiaUsuarioModi;
 

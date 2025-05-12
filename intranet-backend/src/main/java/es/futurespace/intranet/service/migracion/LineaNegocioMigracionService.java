@@ -1,0 +1,20 @@
+package es.futurespace.intranet.service.migracion;
+
+import com.fasterxml.jackson.databind.JsonMappingException;
+import es.futurespace.intranet.entity.mantenimiento.CtLineasNegocio;
+import es.futurespace.intranet.exception.IntranetException;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Interfaz del servicio de líneas de negocio para la migración al dataverso
+ */
+public interface LineaNegocioMigracionService{
+    List<CtLineasNegocio> findAll(Date fechaModi, Date fechaAlta);
+    CtLineasNegocio create(CtLineasNegocio entity, Integer idUsuarioCreate);
+    CtLineasNegocio findById(Integer id) throws IntranetException;
+    CtLineasNegocio update(Integer id, CtLineasNegocio entity, Integer idUsuarioMod) throws IntranetException;
+    CtLineasNegocio patch(Integer id, Map<String, Object> updates, Integer idUsuarioMod) throws IntranetException, JsonMappingException;
+}
