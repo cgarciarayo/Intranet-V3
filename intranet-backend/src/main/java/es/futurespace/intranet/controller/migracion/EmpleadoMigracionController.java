@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -41,10 +42,40 @@ public class EmpleadoMigracionController {
      */
     @GetMapping(path = "/migracion/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmEmpleados>> getEmpleados(
-            Pageable p,
+            Pageable p) {
+        Page<EmEmpleados> empleados = empleadoMigracionService.findAll(p);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byFecha", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getByFecha(
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaModi,
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaAlta) {
-        Page<EmEmpleados> empleados = empleadoMigracionService.findAll(p, fechaModi, fechaAlta);
+        List<EmEmpleados> empleados = empleadoMigracionService.findByFecha(fechaModi, fechaAlta);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byPuesto", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getByPuesto(@RequestParam Integer idPuesto) {
+        List<EmEmpleados> empleados = empleadoMigracionService.findByPuesto(idPuesto);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byUnidadEjecucion", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getByUnidadEjecucion(@RequestParam Integer idUnidadEjecucion) {
+        List<EmEmpleados> empleados = empleadoMigracionService.findByUnidadEjecucion(idUnidadEjecucion);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byEmail", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> getByEmail(@RequestParam String email) throws IntranetException {
+        EmEmpleados empleados = empleadoMigracionService.findByEmail(email);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byNombre", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getByNombre(@RequestParam String nombre) {
+        List<EmEmpleados> empleados = empleadoMigracionService.findByNombre(nombre);
         return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 

@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
@@ -47,25 +48,29 @@ public class EmpleadoMigracionServiceImpl implements EmpleadoMigracionService {
     /**
      * Devuelve de la base de datos todos los empleados, separándolos por páginas para reducir el tamaño de las respuestas.
      *
-     * @param p                 objeto de paginación, contiene el comienzo y tamaño de la página
      * @param fechaModificacion filtro para buscar los empleados que han sido modificados a partir de una cierta fecha
      * @param fechaAlta filtro para buscar los empleados dados de alta a partir de una fecha
      * @return Una página con los empleados pedidos
      */
     @Override
-    public Page<EmEmpleados> findAll(Pageable p, Date fechaModificacion, Date fechaAlta) {
+    public List<EmEmpleados> findByFecha(Date fechaModificacion, Date fechaAlta) {
 
         if (fechaModificacion != null && fechaAlta != null) {
-            return empleadoMigracionRepository.findByFechaModiAfterAndFechaAltaAfter(fechaModificacion, fechaAlta, p);
+            return empleadoMigracionRepository.findByFechaModiAfterAndFechaAltaAfter(fechaModificacion, fechaAlta);
         }
         if (fechaAlta != null) {
-            return empleadoMigracionRepository.findByFechaAltaAfter(fechaAlta, p);
+            return empleadoMigracionRepository.findByFechaAltaAfter(fechaAlta);
         }
         if (fechaModificacion != null) {
-            return this.empleadoMigracionRepository.findByFechaModiAfter(fechaModificacion, p);
+            return this.empleadoMigracionRepository.findByFechaModiAfter(fechaModificacion);
         } else {
-            return this.empleadoMigracionRepository.findAll(p);
+            return this.empleadoMigracionRepository.findAll();
         }
+    }
+
+    @Override
+    public Page<EmEmpleados> findAll(Pageable p) {
+        return empleadoMigracionRepository.findAll(p);
     }
 
     /**
@@ -139,6 +144,26 @@ public class EmpleadoMigracionServiceImpl implements EmpleadoMigracionService {
         existingEmployee.setIdCiaUsuarioModi(usuarioModi);
 
         return empleadoMigracionRepository.save(existingEmployee);
+    }
+
+    @Override
+    public List<EmEmpleados> findByUnidadEjecucion(Integer idUnidadEjecucion) {
+        return empleadoMigracionRepository.findByIdUnidadEjecucion(idUnidadEjecucion);
+    }
+
+    @Override
+    public EmEmpleados findByEmail(String email) throws IntranetException {
+        return empleadoMigracionRepository.findByEmail(email).orElseThrow(()-> new IntranetException(EMPLOYEE_NOT_FOUND));
+    }
+
+    @Override
+    public List<EmEmpleados> findByNombre(String nombre) {
+        return empleadoMigracionRepository.findByNombre(nombre);
+    }
+
+    @Override
+    public List<EmEmpleados> findByPuesto(Integer idPuesto) {
+        return empleadoMigracionRepository.findByIdPuesto(idPuesto);
     }
 
     private void validateEmployee(EmEmpleados empleado, String userLoggedIn) throws IntranetException {
