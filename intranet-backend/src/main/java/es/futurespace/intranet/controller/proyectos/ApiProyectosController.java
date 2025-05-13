@@ -1,14 +1,12 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import es.futurespace.intranet.dto.proyectos.ApiPrPoyectosDTO;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.ApiProyectosService;
-import es.futurespace.intranet.service.vacaciones.ApiSolicitudesVacacionesService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
@@ -69,11 +67,11 @@ public class ApiProyectosController {
             @RequestParam(name = "fechaAlta", required = false) String fechaAlta,
             @RequestParam(name = "idCiaUsuarioAlta", required = false) Integer idCiaUsuarioAlta,
             @RequestParam(name = "fechaModi", required = false) String fechaModi,
+            @RequestParam(name = "fechaModiGE", required = false) String fechaModiGE,
             @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi,
             @RequestParam(name = "idCompania", required = false) Integer idCompania,
             @RequestParam(name = "fechaArranqueProyecto", required = false) String fechaArranqueProyecto,
             @RequestParam(name = "fechaBaja", required = false) String fechaBaja,
-            
             @RequestParam(name = "pageNumber", required = false) Integer pageNumber,
             @RequestParam(name = "pageSize", required = false) Integer pageSize
     ) throws IntranetException {
@@ -82,10 +80,7 @@ public class ApiProyectosController {
         if (idProyecto != null) paramsCount++;
         if (idProyectoPadre != null) paramsCount++;
         if (idUnidadEjecucion != null) paramsCount++;
-        if (idLineasNegocio != null) {
-            System.out.println("Hola");
-            paramsCount++;
-        }
+        if (idLineasNegocio != null) paramsCount++;
         if (fechaInicio != null) paramsCount++;
         if (fechaFin != null) paramsCount++;
         if (fechaGarantia != null) paramsCount++;
@@ -101,6 +96,7 @@ public class ApiProyectosController {
         if (fechaAlta != null) paramsCount++;
         if (idCiaUsuarioAlta != null) paramsCount++;
         if (fechaModi != null) paramsCount++;
+        if (fechaModiGE != null) paramsCount++;
         if (idCiaUsuarioModi != null) paramsCount++;
         if (idCompania != null) paramsCount++;
         if (fechaArranqueProyecto != null) paramsCount++;
@@ -150,6 +146,8 @@ public class ApiProyectosController {
             return apiProyectosService.getProyectosByIdCiaUsuarioAlta(idCiaUsuarioAlta, pageNumber, pageSize);
         } else if (fechaModi != null) {
             return apiProyectosService.getProyectosByFechaModi(fechaModi, pageNumber, pageSize);
+        } else if (fechaModiGE != null) {
+            return apiProyectosService.getProyectosByFechaModiGE(fechaModiGE, pageNumber, pageSize);
         } else if (idCiaUsuarioModi != null) {
             return apiProyectosService.getProyectosByIdCiaUsuarioModi(idCiaUsuarioModi, pageNumber, pageSize);
         } else if (idCompania != null) {
@@ -159,7 +157,20 @@ public class ApiProyectosController {
         } else if (fechaBaja != null) {
             return apiProyectosService.getProyectosByFechaBaja(fechaBaja, pageNumber, pageSize);
         } else {
-            return apiProyectosService.getSolicitudesVacaciones(pageNumber,pageSize);
+            return apiProyectosService.getProyectos(pageNumber,pageSize);
         }
     }
+
+    @PostMapping(value = "/createProyecto")
+    ResponseEntity<PrProyectos> createProyecto(@RequestBody ApiPrPoyectosDTO proyectoDTO) throws IntranetException {
+        return apiProyectosService.createProyecto(proyectoDTO);
+    }
+
+    @PatchMapping(value = "/updateProyecto/{idProyecto}")
+    ResponseEntity<PrProyectos> patchProyecto(
+            @PathVariable Integer idProyecto,
+            @RequestBody ApiPrPoyectosDTO proyectoDTO) throws IntranetException {
+        return apiProyectosService.patchProyecto(idProyecto, proyectoDTO);
+    }
+
 }

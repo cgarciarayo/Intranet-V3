@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.sql.Date;
+import java.util.List;
 
 public interface ApiProyectosRepository extends JpaRepository<PrProyectos, Integer> {
     /*
@@ -190,6 +191,15 @@ public interface ApiProyectosRepository extends JpaRepository<PrProyectos, Integ
     Page<PrProyectos> getAllPrProyectosByFechaModi(Date fechaModi, Pageable pageable);
 
     /*
+    Busca todos los registros de la tabla PR_PROYECTOS posteriores a una fechaModi
+    @param fechaModi
+    @param pageable: Para paginar el resultado
+    @return: Lista paginada con los registros
+    */
+    @Query(value = "Select pr from PrProyectos pr where FUNCTION('DATE', pr.fechaModi) >= :fechaModi")
+    Page<PrProyectos> getAllPrProyectosByFechaModiGE(Date fechaModi, Pageable pageable);
+
+    /*
     Busca todos los registros de la tabla PR_PROYECTOS con un idCiaUsuarioModi
     @param idCiaUsuarioModi
     @param pageable: Para paginar el resultado
@@ -224,6 +234,76 @@ public interface ApiProyectosRepository extends JpaRepository<PrProyectos, Integ
     */
     @Query(value = "Select pr from PrProyectos pr where FUNCTION('DATE', pr.fechaBaja) = :fechaBaja")
     Page<PrProyectos> getAllPrProyectosByFechaBaja(Date fechaBaja, Pageable pageable);
+
+    /*
+    Busca todos los ids de empleados de la tabla EM_EMPLEADOS
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select em.idCiaEmpleado from EmEmpleados em")
+    List<Integer> getIdsEmpleados();
+
+    /*
+    Busca todos los ids de proyecyos de la tabla PR_PROYECTOS
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select pr.idProyecto from PrProyectos pr")
+    List<Integer> getIdsProyectos();
+
+    /*
+    Busca todos los ids de las unidades de ejecicion de la tabla CT_UNIDADES_EJECUCION
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select ue.idUnidadEjecucion from CtUnidadesEjecucion ue")
+    List<Integer> getIdsUnidadesEjecucion();
+
+    /*
+    Busca todos los ids de las lineas de negocio de la tabla CT_LINEAS_NEGOCIO
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select lin.idLineaNegocio from CtLineasNegocio lin")
+    List<Integer> getIdsLineasNegocio();
+
+    /*
+    Busca todos los ids de los estados de proyecto de la tabla CT_ESTADOS_PROYECTO
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select ep.idEstadoProyecto from CtEstadosProyecto ep")
+    List<Integer> getIdsEstadosProyecto();
+
+    /*
+    Busca todos los ids de los tipos de proyecto de la tabla CT_TIPOS_PROYECTO
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select tp.idTipoProyecto from CtTiposProyecto tp")
+    List<Integer> getIdsTiposProyecto();
+
+    /*
+    Busca todos los ids de los tipos de desarrollo de la tabla CT_TIPOS_DESARROLLO
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select td.idTipoDesarrollo from CtTiposDesarrollo td")
+    List<Integer> getIdsTiposDesarrollo();
+
+    /*
+    Busca todos los ids de clientes de la tabla CL_CLIENTES
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select cl.idCiaEmpleadoTamSdm from ClClientes cl")
+    List<Integer> getIdsClientes();
+
+    /*
+    Busca todos los ids de tipos de gestor documenal de la tabla CT_TIPOS_GESTOR_DOCUMENTAL
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select tgd.id from CtTiposGestorDocumental tgd")
+    List<Integer> getIdsTiposGestorDocumental();
+
+    /*
+    Busca todos los ids de las companias de la tabla CO_COMPANIA
+    @return: Lista con los ids de los empleados
+    */
+    @Query(value = "Select com.idCompania from CoCompania com")
+    List<Integer> getIdsCompania();
 
     
 
