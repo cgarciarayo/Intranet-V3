@@ -857,7 +857,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
 
     /**
-     * Busca los empleados que tienen el rol Responsable Técnico
+     * Busca los empleados que tienen el rol Responsable Técnico sin fecha de baja
      *
      * @param idCiaRtsByRol los idCias de los empleados que tienen el rol
      * @return una lista de RTs
@@ -868,8 +868,21 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             """)
     List<EmEmpleados> getAllRts(@Param("idCiaRtsByRol") List<Integer> idCiaRtsByRol);
 
+
     /**
-     * Busca los empleados que tienen el rol Responsable Comercial
+     * Busca los empleados que tienen el rol Responsable Técnico con o sin fecha de baja
+     *
+     * @param idCiaRtsByRol los idCias de los empleados que tienen el rol
+     * @return una lista de RTs
+     */
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.idPuesto, e.puesto)\
+            FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idCiaRtsByRol)\
+            """)
+    List<EmEmpleados> getAllRtsAltaOBaja(@Param("idCiaRtsByRol") List<Integer> idCiaRtsByRol);
+
+    /**
+     * Busca los empleados que tienen el rol Responsable Comercial sin fecha de baja
      *
      * @param idCiaRcsByRol los idCias de los empleados que tienen el rol
      * @return una lista de RCs
@@ -879,6 +892,18 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND e.idCiaEmpleado IN (:idCiaRcsByRol)\
             """)
     List<EmEmpleados> getAllRcs(@Param("idCiaRcsByRol") List<Integer> idCiaRcsByRol);
+
+    /**
+     * Busca los empleados que tienen el rol Responsable Comercial con o sin fecha de baja
+     *
+     * @param idCiaRcsByRol los idCias de los empleados que tienen el rol
+     * @return una lista de RCs
+     */
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.idPuesto, e.puesto)\
+            FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idCiaRcsByRol)\
+            """)
+    List<EmEmpleados> getAllRcsAltaOBaja(@Param("idCiaRcsByRol") List<Integer> idCiaRcsByRol);
 
     @Query(value = """
             SELECT e.idCiaEmpleado FROM EmEmpleados as e \
