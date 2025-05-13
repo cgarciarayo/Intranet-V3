@@ -39,8 +39,22 @@ public class LineaNegocioMigracionController {
      * @return una serie de líneas de negocio estructuradas en páginas
      */
     @GetMapping(path = "/migracion/lineas-negocio", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtLineasNegocio>> getLineasNegocio(@RequestParam(required = false)  @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaModi, @RequestParam(required = false)  @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaAlta){
-        List<CtLineasNegocio> lineas = lineaNegocioMigracionService.findAll(fechaModi, fechaAlta);
+    public ResponseEntity<List<CtLineasNegocio>> getLineasNegocio(){
+        List<CtLineasNegocio> lineas = lineaNegocioMigracionService.findAll();
+        return new ResponseEntity<>(lineas, HttpStatus.OK);
+    }
+
+
+    @GetMapping(path = "/migracion/lineas-negocio/byFecha", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtLineasNegocio>> getByFecha(@RequestParam(required = false)  @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaModi, @RequestParam(required = false)  @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaAlta){
+        List<CtLineasNegocio> lineas = lineaNegocioMigracionService.findByFecha(fechaModi, fechaAlta);
+        return new ResponseEntity<>(lineas, HttpStatus.OK);
+    }
+
+
+    @GetMapping(path = "/migracion/lineas-negocio/byUnidadEjecucion", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtLineasNegocio>> getLineasNegocioByUnidadEjecucion(@RequestParam Integer idUnidadEjecucion){
+        List<CtLineasNegocio> lineas = lineaNegocioMigracionService.findByUnidadEjecucion(idUnidadEjecucion);
         return new ResponseEntity<>(lineas, HttpStatus.OK);
     }
 

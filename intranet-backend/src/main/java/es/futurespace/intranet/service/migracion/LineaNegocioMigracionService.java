@@ -12,9 +12,12 @@ import java.util.Map;
  * Interfaz del servicio de líneas de negocio para la migración al dataverso
  */
 public interface LineaNegocioMigracionService{
-    List<CtLineasNegocio> findAll(Date fechaModi, Date fechaAlta);
+    List<CtLineasNegocio> findAll();
     CtLineasNegocio create(CtLineasNegocio entity, Integer idUsuarioCreate);
     CtLineasNegocio findById(Integer id) throws IntranetException;
     CtLineasNegocio update(Integer id, CtLineasNegocio entity, Integer idUsuarioMod) throws IntranetException;
     CtLineasNegocio patch(Integer id, Map<String, Object> updates, Integer idUsuarioMod) throws IntranetException, JsonMappingException;
+
+    List<CtLineasNegocio> findByFecha(Date fechaModi, Date fechaAlta);
+    List<CtLineasNegocio> findByUnidadEjecucion(Integer unidadEjecucionId);
 }

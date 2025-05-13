@@ -43,7 +43,12 @@ public class LineaNegocioMigracionServiceImpl implements LineaNegocioMigracionSe
      * @return una lista con todas las líneas de negocio
      */
     @Override
-    public List<CtLineasNegocio> findAll(Date fechaModi, Date fechaAlta) {
+    public List<CtLineasNegocio> findAll() {
+        return repository.findAll();
+    }
+
+    @Override
+    public List<CtLineasNegocio> findByFecha(Date fechaModi, Date fechaAlta) {
         if (fechaModi != null && fechaAlta != null) {
             return repository.findByFechaModiAfterAndFechaAltaAfter(fechaModi, fechaAlta);
         } else if (fechaModi != null) {
@@ -53,6 +58,11 @@ public class LineaNegocioMigracionServiceImpl implements LineaNegocioMigracionSe
         } else {
             return repository.findAll();
         }
+    }
+
+    @Override
+    public List<CtLineasNegocio> findByUnidadEjecucion(Integer unidadEjecucionId) {
+        return repository.findByIdUnidadEjecucion(unidadEjecucionId);
     }
 
     /**

@@ -18,4 +18,6 @@ public interface LineaNegocioMigracionRepository extends JpaRepository<CtLineasN
     List<CtLineasNegocio> findByFechaModiAfterAndFechaAltaAfter(Date fechaModi, Date fechaAlta);
 
     List<CtLineasNegocio> findByFechaAltaAfter(Date fechaAlta);
+
+    List<CtLineasNegocio> findByIdUnidadEjecucion(Integer unidadEjecucionId);
 }
