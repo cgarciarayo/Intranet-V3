@@ -1,5 +1,7 @@
 package es.futurespace.intranet.service.vacaciones;
 
+import es.futurespace.intranet.dto.vacaciones.ApiSolicitudesVacacionesDTO;
+import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.vacaciones.ApiSolicitudesVacacionesRepository;
@@ -14,7 +16,7 @@ import org.springframework.stereotype.Service;
 import java.sql.Date;
 import java.util.List;
 @Service
-public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacacionesService{
+public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacacionesService {
 
     @Autowired
     ApiSolicitudesVacacionesRepository apiSolicitudesVacacionesRepository;
@@ -39,7 +41,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     */
     private void throwIdCiaEmpleadoException(Integer idCiaEmpleado, String nombre) throws IntranetException {
         List<Integer> idsCiaEmpleado = apiSolicitudesVacacionesRepository.getIdsEmpleados();
-        if (!idsCiaEmpleado.contains(idCiaEmpleado)){
+        if (!idsCiaEmpleado.contains(idCiaEmpleado)) {
             throw new IntranetException("El " + nombre + " no existe");
         }
     }
@@ -51,7 +53,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     */
     private void throwIdEstadoVacacionesException(Integer idEstadoVacaciones) throws IntranetException {
         List<Integer> idsEstadoVacaciones = apiSolicitudesVacacionesRepository.getIdsEstadoVacaciones();
-        if (!idsEstadoVacaciones.contains(idEstadoVacaciones)){
+        if (!idsEstadoVacaciones.contains(idEstadoVacaciones)) {
             throw new IntranetException("El idEstadoVacaciones no existe");
         }
     }
@@ -89,12 +91,12 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     @param pageNumber: Número de página
     @param pageSize: Tamaño de página
     */
-    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacaciones (Integer pageNumber, Integer pageSize) {
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacaciones(Integer pageNumber, Integer pageSize) {
 
-        Pageable pageable = PageRequest.of(pageNumber,pageSize);
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
         Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesAll(pageable);
-        if (solicitudes.getContent().isEmpty()){
-            return new ResponseEntity<>(solicitudes,HttpStatus.NO_CONTENT);
+        if (solicitudes.getContent().isEmpty()) {
+            return new ResponseEntity<>(solicitudes, HttpStatus.NO_CONTENT);
         }
         return new ResponseEntity<>(solicitudes, HttpStatus.OK);
 
@@ -108,18 +110,17 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     @param pageSize: Tamaño de página
     @throws: IntrantetException con mensaje de error
     */
-    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado (Integer idCiaEmpleado,
-                                                                                                  Integer pageNumber,
-                                                                                                  Integer pageSize)
-    throws IntranetException {
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaEmpleado(Integer idCiaEmpleado,
+                                                                                                 Integer pageNumber,
+                                                                                                 Integer pageSize)
+            throws IntranetException {
         throwIdCiaEmpleadoException(idCiaEmpleado, "idCiaEmpleado");
-        Pageable pageable = PageRequest.of(pageNumber,pageSize);
-        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado,pageable);
-        if (solicitudes.getContent().isEmpty()){
-            return new ResponseEntity<>(solicitudes,HttpStatus.NO_CONTENT);
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
+        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaEmpleado(idCiaEmpleado, pageable);
+        if (solicitudes.getContent().isEmpty()) {
+            return new ResponseEntity<>(solicitudes, HttpStatus.NO_CONTENT);
         }
         return new ResponseEntity<>(solicitudes, HttpStatus.OK);
-
 
 
     }
@@ -129,7 +130,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     @param idSolicitudVacaciones
     @throws: IntrantetException con mensaje de error
     */
-    public ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones (Integer idSolicitudVacaciones) throws IntranetException {
+    public ResponseEntity<VcSolicitudesVacaciones> getSolicitudesVacacionesByIdSolicitudVacaciones(Integer idSolicitudVacaciones) throws IntranetException {
         throwIdSolicitudVacacionesException(idSolicitudVacaciones);
         VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
         return new ResponseEntity<>(solicitud, HttpStatus.OK);
@@ -144,15 +145,15 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     @param pageSize: Tamaño de página
     @throws: IntrantetException con mensaje de error
     */
-    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta (String fechaAlta,
-                                                                                              Integer pageNumber,
-                                                                                              Integer pageSize){
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaAlta(String fechaAlta,
+                                                                                             Integer pageNumber,
+                                                                                             Integer pageSize) {
 
-        Pageable pageable = PageRequest.of(pageNumber,pageSize);
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
         Date fechaAltaDate = java.sql.Date.valueOf(fechaAlta);
-        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaAlta(fechaAltaDate,pageable);
-        if (solicitudes.getContent().isEmpty()){
-            return new ResponseEntity<>(solicitudes,HttpStatus.NO_CONTENT);
+        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaAlta(fechaAltaDate, pageable);
+        if (solicitudes.getContent().isEmpty()) {
+            return new ResponseEntity<>(solicitudes, HttpStatus.NO_CONTENT);
         }
         return new ResponseEntity<>(solicitudes, HttpStatus.OK);
 
@@ -165,14 +166,14 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     @param pageSize: Tamaño de página
     @throws: IntrantetException con mensaje de error
     */
-    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta (Integer idCiaUsuarioAlta,
-                                                                                                     Integer pageNumber,
-                                                                                                     Integer pageSize) throws IntranetException {
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioAlta(Integer idCiaUsuarioAlta,
+                                                                                                    Integer pageNumber,
+                                                                                                    Integer pageSize) throws IntranetException {
         throwIdCiaEmpleadoException(idCiaUsuarioAlta, "idCiaUsuarioAlta");
-        Pageable pageable = PageRequest.of(pageNumber,pageSize);
-        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta,pageable);
-        if (solicitudes.getContent().isEmpty()){
-            return new ResponseEntity<>(solicitudes,HttpStatus.NO_CONTENT);
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
+        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioAlta(idCiaUsuarioAlta, pageable);
+        if (solicitudes.getContent().isEmpty()) {
+            return new ResponseEntity<>(solicitudes, HttpStatus.NO_CONTENT);
         }
         return new ResponseEntity<>(solicitudes, HttpStatus.OK);
 
@@ -186,14 +187,14 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     @param pageSize: Tamaño de página
     @throws: IntrantetException con mensaje de error
     */
-    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi (String fechaModi,
-                                                                                              Integer pageNumber,
-                                                                                              Integer pageSize){
-        Pageable pageable = PageRequest.of(pageNumber,pageSize);
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByFechaModi(String fechaModi,
+                                                                                             Integer pageNumber,
+                                                                                             Integer pageSize) {
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
         Date fechaModiDate = java.sql.Date.valueOf(fechaModi);
-        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaModi(fechaModiDate,pageable);
-        if (solicitudes.getContent().isEmpty()){
-            return new ResponseEntity<>(solicitudes,HttpStatus.NO_CONTENT);
+        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByFechaModi(fechaModiDate, pageable);
+        if (solicitudes.getContent().isEmpty()) {
+            return new ResponseEntity<>(solicitudes, HttpStatus.NO_CONTENT);
         }
         return new ResponseEntity<>(solicitudes, HttpStatus.OK);
 
@@ -207,15 +208,15 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     @param pageSize: Tamaño de página
     @throws: IntrantetException con mensaje de error
     */
-    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi (Integer idCiaUsuarioModi,
-                                                                                                     Integer pageNumber,
-                                                                                                     Integer pageSize) throws IntranetException {
+    public ResponseEntity<Page<VcSolicitudesVacaciones>> getSolicitudesVacacionesByIdCiaUsuarioModi(Integer idCiaUsuarioModi,
+                                                                                                    Integer pageNumber,
+                                                                                                    Integer pageSize) throws IntranetException {
 
         throwIdCiaEmpleadoException(idCiaUsuarioModi, "idCiaUsuarioModi");
-        Pageable pageable = PageRequest.of(pageNumber,pageSize);
-        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi,pageable);
-        if (solicitudes.getContent().isEmpty()){
-            return new ResponseEntity<>(solicitudes,HttpStatus.NO_CONTENT);
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
+        Page<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi, pageable);
+        if (solicitudes.getContent().isEmpty()) {
+            return new ResponseEntity<>(solicitudes, HttpStatus.NO_CONTENT);
         }
         return new ResponseEntity<>(solicitudes, HttpStatus.OK);
 
@@ -224,300 +225,120 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     /*
     Crea un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idCiaEmpleado
-    @param idEstadoVacaciones
-    @param descripcion
-    @param idCiaUsuarioAlta
-    @param idCiaUsuarioModi
-    @param diasPasadoConsumidos
-    @param diasPresenteConsumidos
-    @param diasFuturoConsumidos
-    @param diasSobreEsfuerzoConsumidos
-    @param correoCodError
-    @return: la solicitud pedida
+    @param solicitudDTO: DTo de la solicitud de vacaciones a crear
+    @return: la solicitud creada
     @throws: IntrantetException con mensaje de error
     */
-    public ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones (Integer idCiaEmpleado,
-                                                                              Integer idEstadoVacaciones,
-                                                                              String descripcion,
-                                                                              Integer idCiaUsuarioAlta,
-                                                                              Integer idCiaUsuarioModi,
-                                                                              Integer diasPasadoConsumidos,
-                                                                              Integer diasPresenteConsumidos,
-                                                                              Integer diasFuturoConsumidos,
-                                                                              Integer diasSobreEsfuerzoConsumidos,
-                                                                              Integer correoCodError) throws IntranetException {
 
-        throwIdCiaEmpleadoException(idCiaEmpleado,"idCiaEmpleado");
-        throwIdCiaEmpleadoException(idCiaUsuarioAlta,"idCiaUsuarioAlta");
-        throwIdCiaEmpleadoException(idCiaUsuarioModi,"idCiaUsuarioModi");
-        throwIdEstadoVacacionesException(idEstadoVacaciones);
-
+    public ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones(
+            ApiSolicitudesVacacionesDTO solicitudDTO) throws IntranetException {
         VcSolicitudesVacaciones solicitud = new VcSolicitudesVacaciones();
-        setContenidoSolicitud(idCiaEmpleado, idEstadoVacaciones, descripcion, idCiaUsuarioAlta, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos, diasFuturoConsumidos, diasSobreEsfuerzoConsumidos, correoCodError, solicitud);
+        if (solicitudDTO.getIdCiaEmpleado() != null) {
+            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaEmpleado(), "idCiaEmpleado");
+            solicitud.setIdCiaEmpleado(solicitudDTO.getIdCiaEmpleado());
+        }
+        if (solicitudDTO.getIdEstadoVacaciones() != null) {
+            throwIdEstadoVacacionesException(solicitudDTO.getIdEstadoVacaciones());
+            solicitud.setIdEstadoVacaciones(solicitudDTO.getIdEstadoVacaciones());
+        }
+        if (solicitudDTO.getDescripcion() != null) {
+            solicitud.setDescripcion(solicitudDTO.getDescripcion());
+        }
+        if (solicitudDTO.getFechaAlta() != null) {
+            solicitud.setFechaAlta(solicitudDTO.getFechaAlta());
+        }
+        if (solicitudDTO.getIdCiaUsuarioAlta() != null) {
+            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioAlta(), "idCiaUsuarioAlta");
+            solicitud.setIdCiaUsuarioAlta(solicitudDTO.getIdCiaUsuarioAlta());
+        }
+        if (solicitudDTO.getFechaModi() != null) {
+            solicitud.setFechaModi(solicitudDTO.getFechaModi());
+        }
+        if (solicitudDTO.getIdCiaUsuarioModi() != null) {
+            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioModi(), "idCiaUsuarioModi");
+            solicitud.setIdCiaUsuarioModi(solicitudDTO.getIdCiaUsuarioModi());
+        }
+        if (solicitudDTO.getDiasPasadoConsumidos() != null) {
+            solicitud.setDiasPasadoConsumidos(solicitudDTO.getDiasPasadoConsumidos());
+        }
+        if (solicitudDTO.getDiasPresenteConsumidos() != null) {
+            solicitud.setDiasPresenteConsumidos(solicitudDTO.getDiasPresenteConsumidos());
+        }
+        if (solicitudDTO.getDiasFuturoConsumidos() != null) {
+            solicitud.setDiasFuturoConsumidos(solicitudDTO.getDiasFuturoConsumidos());
+        }
+        if (solicitudDTO.getDiasSobreEsfuerzoConsumidos() != null) {
+            solicitud.setDiasSobreEsfuerzoConsumidos(solicitudDTO.getDiasSobreEsfuerzoConsumidos());
+        }
+        if (solicitudDTO.getCorreoCodError() != null) {
+            solicitud.setCorreoCodError(solicitudDTO.getCorreoCodError());
+        }
+
+        apiSolicitudesVacacionesRepository.save(solicitud);
 
         return new ResponseEntity<>(solicitud, HttpStatus.CREATED);
-
     }
-
+//
 
     /*
     Actualiza un registro en la tabla VC_SOLICITUDES_VACACIONES
     @param idSolicitudVacaciones
-    @param idCiaEmpleado
-    @param idEstadoVacaciones
-    @param descripcion
-    @param idCiaUsuarioAlta
-    @param idCiaUsuarioModi
-    @param diasPasadoConsumidos
-    @param diasPresenteConsumidos
-    @param diasFuturoConsumidos
-    @param diasSobreEsfuerzoConsumidos
-    @param correoCodError
-    Si se especifica solo un parametro opcional, actualiza ese parametro
-    Para actualizar mas de un parametro se deben especificar todos los parametros
+    @param solicitudDTO: DTO de la solicitud de vacaciones a actualizar
     @return: la solicitud actualizada
     @throws: IntrantetException con mensaje de error
     */
 
-    public ResponseEntity<VcSolicitudesVacaciones> updateSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                             Integer idCiaEmpleado,
-                                                             Integer idEstadoVacaciones,
-                                                             String descripcion,
-                                                             Integer idCiaUsuarioAlta,
-                                                             Integer idCiaUsuarioModi,
-                                                             Integer diasPasadoConsumidos,
-                                                             Integer diasPresenteConsumidos,
-                                                             Integer diasFuturoConsumidos,
-                                                             Integer diasSobreEsfuerzoConsumidos,
-                                                             Integer correoCodError) throws IntranetException {
-
-        throwIdCiaEmpleadoException(idCiaEmpleado,"idCiaEmpleado");
-        throwIdCiaEmpleadoException(idCiaUsuarioAlta,"idCiaUsuarioAlta");
-        throwIdCiaEmpleadoException(idCiaUsuarioModi,"idCiaUsuarioModi");
-        throwIdEstadoVacacionesException(idEstadoVacaciones);
+    public ResponseEntity<VcSolicitudesVacaciones> updateSolicitudVacaciones(Integer idSolicitudVacaciones,
+                                                                             ApiSolicitudesVacacionesDTO solicitudDTO) throws IntranetException {
         throwIdSolicitudVacacionesException(idSolicitudVacaciones);
-
         VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        setContenidoSolicitud(idCiaEmpleado, idEstadoVacaciones, descripcion, idCiaUsuarioAlta, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos, diasFuturoConsumidos, diasSobreEsfuerzoConsumidos, correoCodError, solicitud);
+        if (solicitudDTO.getIdCiaEmpleado() != null) {
+            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaEmpleado(), "idCiaEmpleado");
+            solicitud.setIdCiaEmpleado(solicitudDTO.getIdCiaEmpleado());
+        }
+        if (solicitudDTO.getIdEstadoVacaciones() != null) {
+            throwIdEstadoVacacionesException(solicitudDTO.getIdEstadoVacaciones());
+            solicitud.setIdEstadoVacaciones(solicitudDTO.getIdEstadoVacaciones());
+        }
+        if (solicitudDTO.getDescripcion() != null) {
+            solicitud.setDescripcion(solicitudDTO.getDescripcion());
+        }
+        if (solicitudDTO.getFechaAlta() != null) {
+            solicitud.setFechaAlta(solicitudDTO.getFechaAlta());
+        }
+        if (solicitudDTO.getIdCiaUsuarioAlta() != null) {
+            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioAlta(), "idCiaUsuarioAlta");
+            solicitud.setIdCiaUsuarioAlta(solicitudDTO.getIdCiaUsuarioAlta());
+        }
+        if (solicitudDTO.getFechaModi() != null) {
+            solicitud.setFechaModi(solicitudDTO.getFechaModi());
+        }
+        if (solicitudDTO.getIdCiaUsuarioModi() != null) {
+            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioModi(), "idCiaUsuarioModi");
+            solicitud.setIdCiaUsuarioModi(solicitudDTO.getIdCiaUsuarioModi());
+        }
+        if (solicitudDTO.getDiasPasadoConsumidos() != null) {
+            solicitud.setDiasPasadoConsumidos(solicitudDTO.getDiasPasadoConsumidos());
+        }
+        if (solicitudDTO.getDiasPresenteConsumidos() != null) {
+            solicitud.setDiasPresenteConsumidos(solicitudDTO.getDiasPresenteConsumidos());
+        }
+        if (solicitudDTO.getDiasFuturoConsumidos() != null) {
+            solicitud.setDiasFuturoConsumidos(solicitudDTO.getDiasFuturoConsumidos());
+        }
+        if (solicitudDTO.getDiasSobreEsfuerzoConsumidos() != null) {
+            solicitud.setDiasSobreEsfuerzoConsumidos(solicitudDTO.getDiasSobreEsfuerzoConsumidos());
+        }
+        if (solicitudDTO.getCorreoCodError() != null) {
+            solicitud.setCorreoCodError(solicitudDTO.getCorreoCodError());
+        }
 
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
-
-
-    }
-
-    /*
-    Actualiza el idEstadoVacaciones de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param idEstadoVacaciones
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-
-    public ResponseEntity<VcSolicitudesVacaciones> updateIdEstadoVacacionesSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                         Integer idEstadoVacaciones) throws IntranetException {
-        throwIdSolicitudVacacionesException(idSolicitudVacaciones);
-        throwIdEstadoVacacionesException(idEstadoVacaciones);
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-        solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
         apiSolicitudesVacacionesRepository.save(solicitud);
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
 
-
-
-        
-    }
-
-    /*
-    Actualiza el idCiaEmpleado de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param idCiaEmpleado
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-
-    public ResponseEntity<VcSolicitudesVacaciones> updateIdCiaEmpleadoSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                    Integer idCiaEmpleado) throws IntranetException {
-
-        throwIdSolicitudVacacionesException(idSolicitudVacaciones);
-        throwIdCiaEmpleadoException(idCiaEmpleado, "idCiaEmpleado");
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-        solicitud.setIdCiaEmpleado(idCiaEmpleado);
-        apiSolicitudesVacacionesRepository.save(solicitud);
         return new ResponseEntity<>(solicitud, HttpStatus.OK);
 
 
     }
 
-    /*
-    Actualiza la descripcion de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param descripcion
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-
-    public ResponseEntity<VcSolicitudesVacaciones> updateDescripcionSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                  String descripcion){
-        try {
-            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-            solicitud.setDescripcion(descripcion);
-            apiSolicitudesVacacionesRepository.save(solicitud);
-            return new ResponseEntity<>(solicitud, HttpStatus.OK);
-        }
-        catch(Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
-
-    }
-
-    /*
-    Actualiza el idCiaUsuarioAlta de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param idCiaUsuarioAlta
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-
-    public ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioAltaSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                       Integer idCiaUsuarioAlta) throws IntranetException {
-
-        throwIdSolicitudVacacionesException(idSolicitudVacaciones);
-        throwIdCiaEmpleadoException(idCiaUsuarioAlta, "idCiaUsuarioAlta");
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-        solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
-        apiSolicitudesVacacionesRepository.save(solicitud);
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
-
-
-    }
-
-    /*
-    Actualiza el idCiaUsuarioModi de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param idCiaUsuarioModi
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-
-    public ResponseEntity<VcSolicitudesVacaciones> updateIdCiaUsuarioModiSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                       Integer idCiaUsuarioModi) throws IntranetException {
-
-        throwIdSolicitudVacacionesException(idSolicitudVacaciones);
-        throwIdCiaEmpleadoException(idCiaUsuarioModi, "idCiaUsuarioModi");
-        VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-        solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
-        apiSolicitudesVacacionesRepository.save(solicitud);
-        return new ResponseEntity<>(solicitud, HttpStatus.OK);
-
-    }
-
-    /*
-    Actualiza el diasPasadoConsumidos de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param diasPasadoConsumidos
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-
-    public ResponseEntity<VcSolicitudesVacaciones> updateDiasPasadoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                           Integer diasPasadoConsumidos){
-        try {
-            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-            solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
-            apiSolicitudesVacacionesRepository.save(solicitud);
-            return new ResponseEntity<>(solicitud, HttpStatus.OK);
-        }
-        catch(Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
-
-    }
-
-    /*
-    Actualiza el diasPresenteConsumidos de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param diasPresenteConsumidos
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-    public ResponseEntity<VcSolicitudesVacaciones> updateDiasPresenteConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                             Integer diasPresenteConsumidos){
-        try {
-            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-            solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
-            apiSolicitudesVacacionesRepository.save(solicitud);
-            return new ResponseEntity<>(solicitud, HttpStatus.OK);
-        }
-        catch(Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
-
-
-    }
-
-    /*
-    Actualiza el diasFuturoConsumidos de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param diasFuturoConsumidos
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-    public ResponseEntity<VcSolicitudesVacaciones> updateDiasFuturoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                           Integer diasFuturoConsumidos){
-        try {
-            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-            solicitud.setDiasFuturoConsumidos(diasFuturoConsumidos);
-            apiSolicitudesVacacionesRepository.save(solicitud);
-            return new ResponseEntity<>(solicitud, HttpStatus.OK);
-        }
-        catch(Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
-
-    }
-
-    /*
-    Actualiza el diasSobreEsfuerzoConsumidos de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param diasSobreEsfuerzoConsumidos
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-    public ResponseEntity<VcSolicitudesVacaciones> updateDiasSobreEsfuerzoConsumidosSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                                  Integer diasSobreEsfuerzoConsumidos){
-        try {
-            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-            solicitud.setDiasSobreEsfuerzoConsumidos(diasSobreEsfuerzoConsumidos);
-            apiSolicitudesVacacionesRepository.save(solicitud);
-            return new ResponseEntity<>(solicitud, HttpStatus.OK);
-        }
-        catch(Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
-
-    }
-
-    /*
-    Actualiza el correoCodError de un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idSolicitudVacaciones
-    @param correoCodError
-    @return: la solicitud actualizada
-    @throws: IntrantetException con mensaje de error
-    */
-
-    public ResponseEntity<VcSolicitudesVacaciones> updateCorreoCodErrorSolicitudVacaciones (Integer idSolicitudVacaciones,
-                                                                                     Integer correoCodError){
-        try {
-            VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
-            solicitud.setCorreoCodError(correoCodError);
-            apiSolicitudesVacacionesRepository.save(solicitud);
-            return new ResponseEntity<>(solicitud, HttpStatus.OK);
-        }
-        catch(Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
-
-    }
 }

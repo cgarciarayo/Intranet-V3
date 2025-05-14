@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.vacaciones;
 
 
+import es.futurespace.intranet.dto.vacaciones.ApiSolicitudesVacacionesDTO;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.vacaciones.ApiSolicitudesVacacionesService;
@@ -74,121 +75,31 @@ public class ApiSolicitudesVacacionesController {
 
     /*
     Crea un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param idCiaEmpleado
-    @param idEstadoVacaciones
-    @param descripcion
-    @param idCiaUsuarioAlta
-    @param idCiaUsuarioModi
-    @param diasPasadoConsumidos
-    @param diasPresenteConsumidos
-    @param diasFuturoConsumidos
-    @param diasSobreEsfuerzoConsumidos
-    @param correoCodError
-    @return: la solicitud pedida
+    @param solicitudDTO: DTo de la solicitud de vacaciones a crear
+    @return: la solicitud creada
     @throws: IntrantetException con mensaje de error
     */
 
     @PostMapping(value = "/createSolicitudVacaciones")
     ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones(
-            @RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado,
-              @RequestParam(name = "idEstadoVacaciones") Integer idEstadoVacaciones,
-              @RequestParam(name = "descripcion") String descripcion,
-              @RequestParam(name = "idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
-              @RequestParam(name = "idCiaUsuarioModi") Integer idCiaUsuarioModi,
-              @RequestParam(name = "diasPasadoConsumidos") Integer diasPasadoConsumidos,
-              @RequestParam(name = "diasPresenteConsumidos") Integer diasPresenteConsumidos,
-              @RequestParam(name = "diasFuturoConsumidos") Integer diasFuturoConsumidos,
-              @RequestParam(name = "diasSobreEsfuerzoConsumidos") Integer diasSobreEsfuerzoConsumidos,
-              @RequestParam(name = "correoCodError") Integer correoCodError) throws IntranetException {
-        return apiSolicitudesVacacionesService.createSolicitudVacaciones(idCiaEmpleado, idEstadoVacaciones,
-                descripcion, idCiaUsuarioAlta, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos,
-                diasFuturoConsumidos,diasSobreEsfuerzoConsumidos, correoCodError);
+            @RequestBody ApiSolicitudesVacacionesDTO solicitudDTO) throws IntranetException {
+        return apiSolicitudesVacacionesService.createSolicitudVacaciones(solicitudDTO);
     }
 
     /*
     Actualiza un registro en la tabla VC_SOLICITUDES_VACACIONES
     @param idSolicitudVacaciones
-    @param idCiaEmpleado (OPCIONAL)
-    @param idEstadoVacaciones (OPCIONAL)
-    @param descripcion (OPCIONAL)
-    @param idCiaUsuarioAlta (OPCIONAL)
-    @param idCiaUsuarioModi (OPCIONAL)
-    @param diasPasadoConsumidos (OPCIONAL)
-    @param diasPresenteConsumidos (OPCIONAL)
-    @param diasFuturoConsumidos (OPCIONAL)
-    @param diasSobreEsfuerzoConsumidos (OPCIONAL)
-    @param correoCodError (OPCIONAL)
-    Si se especifica solo un parametro opcional, actualiza ese parametro
-    Para actualizar mas de un parametro se deben especificar todos los parametros
+    @param solicitudDTO: DTO de la solicitud de vacaciones a actualizar
     @return: la solicitud actualizada
     @throws: IntrantetException con mensaje de error
     */
 
-    @PutMapping("updateSolicitudVacaciones")
-    public ResponseEntity<?> updateSolicitudVacaciones(
-            @RequestParam(name = "idSolicitudVacaciones") Integer idSolicitudVacaciones,
-            @RequestParam(name = "idCiaEmpleado", required = false) Integer idCiaEmpleado,
-            @RequestParam(name = "idEstadoVacaciones", required = false) Integer idEstadoVacaciones,
-            @RequestParam(name = "descripcion", required = false) String descripcion,
-            @RequestParam(name = "idCiaUsuarioAlta", required = false) Integer idCiaUsuarioAlta,
-            @RequestParam(name = "idCiaUsuarioModi", required = false) Integer idCiaUsuarioModi,
-            @RequestParam(name = "diasPasadoConsumidos", required = false) Integer diasPasadoConsumidos,
-            @RequestParam(name = "diasPresenteConsumidos", required = false) Integer diasPresenteConsumidos,
-            @RequestParam(name = "diasFuturoConsumidos", required = false) Integer diasFuturoConsumidos,
-            @RequestParam(name = "diasSobreEsfuerzoConsumidos", required = false) Integer diasSobreEsfuerzoConsumidos,
-            @RequestParam(name = "correoCodError", required = false) Integer correoCodError
-    ) throws IntranetException {
-        int paramsCount = 0;
-        if (idSolicitudVacaciones != null) paramsCount++;
-        if (idCiaEmpleado != null) paramsCount++;
-        if (idEstadoVacaciones != null) paramsCount++;
-        if (descripcion != null) paramsCount++;
-        if (idCiaUsuarioAlta != null) paramsCount++;
-        if (idCiaUsuarioModi != null) paramsCount++;
-        if (diasPasadoConsumidos != null) paramsCount++;
-        if (diasPresenteConsumidos != null) paramsCount++;
-        if (diasFuturoConsumidos != null) paramsCount++;
-        if (diasSobreEsfuerzoConsumidos != null) paramsCount++;
-        if (correoCodError != null) paramsCount++;
-
-        if (paramsCount == 11) {
-            return apiSolicitudesVacacionesService.updateSolicitudVacaciones(idSolicitudVacaciones,idCiaEmpleado, idEstadoVacaciones,
-                    descripcion, idCiaUsuarioAlta, idCiaUsuarioModi, diasPasadoConsumidos, diasPresenteConsumidos,
-                    diasFuturoConsumidos,diasSobreEsfuerzoConsumidos, correoCodError);
-        } else if (paramsCount == 2) {
-            if (idCiaEmpleado != null) {
-                return apiSolicitudesVacacionesService.updateIdCiaEmpleadoSolicitudVacaciones(idSolicitudVacaciones,idCiaEmpleado);
-            }
-            else if (idEstadoVacaciones != null) {
-                return apiSolicitudesVacacionesService.updateIdEstadoVacacionesSolicitudVacaciones(idSolicitudVacaciones, idEstadoVacaciones);
-            }
-            else if (descripcion != null) {
-                return apiSolicitudesVacacionesService.updateDescripcionSolicitudVacaciones(idSolicitudVacaciones, descripcion);
-            }
-            else if (idCiaUsuarioAlta != null) {
-                return apiSolicitudesVacacionesService.updateIdCiaUsuarioAltaSolicitudVacaciones(idSolicitudVacaciones,idCiaUsuarioAlta);
-            }
-            else if (idCiaUsuarioModi != null) {
-                return apiSolicitudesVacacionesService.updateIdCiaUsuarioModiSolicitudVacaciones(idSolicitudVacaciones, idCiaUsuarioModi);
-            }
-            else if (diasPasadoConsumidos != null) {
-                return apiSolicitudesVacacionesService.updateDiasPasadoConsumidosSolicitudVacaciones(idSolicitudVacaciones, diasPasadoConsumidos);
-            }
-            else if (diasPresenteConsumidos != null) {
-                return apiSolicitudesVacacionesService.updateDiasPresenteConsumidosSolicitudVacaciones(idSolicitudVacaciones, diasPresenteConsumidos);
-            }
-            else if (diasFuturoConsumidos != null) {
-                return apiSolicitudesVacacionesService.updateDiasFuturoConsumidosSolicitudVacaciones(idSolicitudVacaciones, diasFuturoConsumidos);
-            }
-            else if (diasSobreEsfuerzoConsumidos != null) {
-                return apiSolicitudesVacacionesService.updateDiasSobreEsfuerzoConsumidosSolicitudVacaciones(idSolicitudVacaciones, diasSobreEsfuerzoConsumidos);
-            }
-            else if (correoCodError != null) {
-                return apiSolicitudesVacacionesService.updateCorreoCodErrorSolicitudVacaciones(idSolicitudVacaciones, correoCodError);
-            }
-        }
-        throw new IntranetException("Número incorrecto de argumentos");
+    @PatchMapping("updateSolicitudVacaciones/{idSolicitudVacaciones}")
+    public ResponseEntity<VcSolicitudesVacaciones> updateSolicitudVacaciones(
+            @PathVariable Integer idSolicitudVacaciones,
+            @RequestBody ApiSolicitudesVacacionesDTO solicitudDTO)
+            throws IntranetException{
+        return apiSolicitudesVacacionesService.updateSolicitudVacaciones(idSolicitudVacaciones, solicitudDTO);
     }
-
 
 }
