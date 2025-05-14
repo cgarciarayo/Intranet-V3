@@ -60,31 +60,56 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
 
     /*
     Actualiza los diferentes campos de una solicitud de vacaciones y la guarda en la tabla VC_SOLICITUDES_VACACIONES
-    @param idCiaEmpleado
-    @param idEstadoVacaciones
-    @param descripcion (OPCIONAL)
-    @param idCiaUsuarioAlta
-    @param idCiaUsuarioModi (OPCIONAL)
-    @param diasPasadoConsumidos
-    @param diasPresenteConsumidos
-    @param diasFuturoConsumidos
-    @param diasSobreEsfuerzoConsumidos
-    @param correoCodError
+    @param solicitudDTO: DTO de la solicitud con los datos a modificar
+    @param solicitud: solicitud a modificar
+    @throws IntrantetExcepction con mensaje de error
     */
-    private void setContenidoSolicitud(Integer idCiaEmpleado, Integer idEstadoVacaciones, String descripcion, Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Integer diasPasadoConsumidos, Integer diasPresenteConsumidos, Integer diasFuturoConsumidos, Integer diasSobreEsfuerzoConsumidos, Integer correoCodError, VcSolicitudesVacaciones solicitud) {
-        solicitud.setIdCiaEmpleado(idCiaEmpleado);
-        solicitud.setIdEstadoVacaciones(idEstadoVacaciones);
-        solicitud.setDescripcion(descripcion);
-        solicitud.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
-        solicitud.setIdCiaUsuarioModi(idCiaUsuarioModi);
-        solicitud.setDiasPasadoConsumidos(diasPasadoConsumidos);
-        solicitud.setDiasPresenteConsumidos(diasPresenteConsumidos);
-        solicitud.setDiasFuturoConsumidos(diasFuturoConsumidos);
-        solicitud.setDiasSobreEsfuerzoConsumidos(diasSobreEsfuerzoConsumidos);
-        solicitud.setCorreoCodError(correoCodError);
+
+    private void setContenidoSolicitud(ApiSolicitudesVacacionesDTO solicitudDTO, VcSolicitudesVacaciones solicitud) throws IntranetException {
+        if (solicitudDTO.getIdCiaEmpleado() != null) {
+            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaEmpleado(), "idCiaEmpleado");
+            solicitud.setIdCiaEmpleado(solicitudDTO.getIdCiaEmpleado());
+        }
+        if (solicitudDTO.getIdEstadoVacaciones() != null) {
+            throwIdEstadoVacacionesException(solicitudDTO.getIdEstadoVacaciones());
+            solicitud.setIdEstadoVacaciones(solicitudDTO.getIdEstadoVacaciones());
+        }
+        if (solicitudDTO.getDescripcion() != null) {
+            solicitud.setDescripcion(solicitudDTO.getDescripcion());
+        }
+        if (solicitudDTO.getFechaAlta() != null) {
+            solicitud.setFechaAlta(solicitudDTO.getFechaAlta());
+        }
+        if (solicitudDTO.getIdCiaUsuarioAlta() != null) {
+            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioAlta(), "idCiaUsuarioAlta");
+            solicitud.setIdCiaUsuarioAlta(solicitudDTO.getIdCiaUsuarioAlta());
+        }
+        if (solicitudDTO.getFechaModi() != null) {
+            solicitud.setFechaModi(solicitudDTO.getFechaModi());
+        }
+        if (solicitudDTO.getIdCiaUsuarioModi() != null) {
+            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioModi(), "idCiaUsuarioModi");
+            solicitud.setIdCiaUsuarioModi(solicitudDTO.getIdCiaUsuarioModi());
+        }
+        if (solicitudDTO.getDiasPasadoConsumidos() != null) {
+            solicitud.setDiasPasadoConsumidos(solicitudDTO.getDiasPasadoConsumidos());
+        }
+        if (solicitudDTO.getDiasPresenteConsumidos() != null) {
+            solicitud.setDiasPresenteConsumidos(solicitudDTO.getDiasPresenteConsumidos());
+        }
+        if (solicitudDTO.getDiasFuturoConsumidos() != null) {
+            solicitud.setDiasFuturoConsumidos(solicitudDTO.getDiasFuturoConsumidos());
+        }
+        if (solicitudDTO.getDiasSobreEsfuerzoConsumidos() != null) {
+            solicitud.setDiasSobreEsfuerzoConsumidos(solicitudDTO.getDiasSobreEsfuerzoConsumidos());
+        }
+        if (solicitudDTO.getCorreoCodError() != null) {
+            solicitud.setCorreoCodError(solicitudDTO.getCorreoCodError());
+        }
 
         apiSolicitudesVacacionesRepository.save(solicitud);
     }
+
 
     /*
     Busca todos los registros de la tabla VC_SOLICITUDES_VACACIONES
@@ -233,48 +258,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
     public ResponseEntity<VcSolicitudesVacaciones> createSolicitudVacaciones(
             ApiSolicitudesVacacionesDTO solicitudDTO) throws IntranetException {
         VcSolicitudesVacaciones solicitud = new VcSolicitudesVacaciones();
-        if (solicitudDTO.getIdCiaEmpleado() != null) {
-            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaEmpleado(), "idCiaEmpleado");
-            solicitud.setIdCiaEmpleado(solicitudDTO.getIdCiaEmpleado());
-        }
-        if (solicitudDTO.getIdEstadoVacaciones() != null) {
-            throwIdEstadoVacacionesException(solicitudDTO.getIdEstadoVacaciones());
-            solicitud.setIdEstadoVacaciones(solicitudDTO.getIdEstadoVacaciones());
-        }
-        if (solicitudDTO.getDescripcion() != null) {
-            solicitud.setDescripcion(solicitudDTO.getDescripcion());
-        }
-        if (solicitudDTO.getFechaAlta() != null) {
-            solicitud.setFechaAlta(solicitudDTO.getFechaAlta());
-        }
-        if (solicitudDTO.getIdCiaUsuarioAlta() != null) {
-            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioAlta(), "idCiaUsuarioAlta");
-            solicitud.setIdCiaUsuarioAlta(solicitudDTO.getIdCiaUsuarioAlta());
-        }
-        if (solicitudDTO.getFechaModi() != null) {
-            solicitud.setFechaModi(solicitudDTO.getFechaModi());
-        }
-        if (solicitudDTO.getIdCiaUsuarioModi() != null) {
-            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioModi(), "idCiaUsuarioModi");
-            solicitud.setIdCiaUsuarioModi(solicitudDTO.getIdCiaUsuarioModi());
-        }
-        if (solicitudDTO.getDiasPasadoConsumidos() != null) {
-            solicitud.setDiasPasadoConsumidos(solicitudDTO.getDiasPasadoConsumidos());
-        }
-        if (solicitudDTO.getDiasPresenteConsumidos() != null) {
-            solicitud.setDiasPresenteConsumidos(solicitudDTO.getDiasPresenteConsumidos());
-        }
-        if (solicitudDTO.getDiasFuturoConsumidos() != null) {
-            solicitud.setDiasFuturoConsumidos(solicitudDTO.getDiasFuturoConsumidos());
-        }
-        if (solicitudDTO.getDiasSobreEsfuerzoConsumidos() != null) {
-            solicitud.setDiasSobreEsfuerzoConsumidos(solicitudDTO.getDiasSobreEsfuerzoConsumidos());
-        }
-        if (solicitudDTO.getCorreoCodError() != null) {
-            solicitud.setCorreoCodError(solicitudDTO.getCorreoCodError());
-        }
-
-        apiSolicitudesVacacionesRepository.save(solicitud);
+        setContenidoSolicitud(solicitudDTO, solicitud);
 
         return new ResponseEntity<>(solicitud, HttpStatus.CREATED);
     }
@@ -293,48 +277,7 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         throwIdSolicitudVacacionesException(idSolicitudVacaciones);
         VcSolicitudesVacaciones solicitud = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-        if (solicitudDTO.getIdCiaEmpleado() != null) {
-            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaEmpleado(), "idCiaEmpleado");
-            solicitud.setIdCiaEmpleado(solicitudDTO.getIdCiaEmpleado());
-        }
-        if (solicitudDTO.getIdEstadoVacaciones() != null) {
-            throwIdEstadoVacacionesException(solicitudDTO.getIdEstadoVacaciones());
-            solicitud.setIdEstadoVacaciones(solicitudDTO.getIdEstadoVacaciones());
-        }
-        if (solicitudDTO.getDescripcion() != null) {
-            solicitud.setDescripcion(solicitudDTO.getDescripcion());
-        }
-        if (solicitudDTO.getFechaAlta() != null) {
-            solicitud.setFechaAlta(solicitudDTO.getFechaAlta());
-        }
-        if (solicitudDTO.getIdCiaUsuarioAlta() != null) {
-            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioAlta(), "idCiaUsuarioAlta");
-            solicitud.setIdCiaUsuarioAlta(solicitudDTO.getIdCiaUsuarioAlta());
-        }
-        if (solicitudDTO.getFechaModi() != null) {
-            solicitud.setFechaModi(solicitudDTO.getFechaModi());
-        }
-        if (solicitudDTO.getIdCiaUsuarioModi() != null) {
-            throwIdCiaEmpleadoException(solicitudDTO.getIdCiaUsuarioModi(), "idCiaUsuarioModi");
-            solicitud.setIdCiaUsuarioModi(solicitudDTO.getIdCiaUsuarioModi());
-        }
-        if (solicitudDTO.getDiasPasadoConsumidos() != null) {
-            solicitud.setDiasPasadoConsumidos(solicitudDTO.getDiasPasadoConsumidos());
-        }
-        if (solicitudDTO.getDiasPresenteConsumidos() != null) {
-            solicitud.setDiasPresenteConsumidos(solicitudDTO.getDiasPresenteConsumidos());
-        }
-        if (solicitudDTO.getDiasFuturoConsumidos() != null) {
-            solicitud.setDiasFuturoConsumidos(solicitudDTO.getDiasFuturoConsumidos());
-        }
-        if (solicitudDTO.getDiasSobreEsfuerzoConsumidos() != null) {
-            solicitud.setDiasSobreEsfuerzoConsumidos(solicitudDTO.getDiasSobreEsfuerzoConsumidos());
-        }
-        if (solicitudDTO.getCorreoCodError() != null) {
-            solicitud.setCorreoCodError(solicitudDTO.getCorreoCodError());
-        }
-
-        apiSolicitudesVacacionesRepository.save(solicitud);
+        setContenidoSolicitud(solicitudDTO, solicitud);
 
         return new ResponseEntity<>(solicitud, HttpStatus.OK);
 
