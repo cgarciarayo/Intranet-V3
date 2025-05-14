@@ -876,33 +876,41 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         log.info("Usuario {} ({}) intentando crear nuevo IaPeriodoImputaciones", userLoggedIn, userUidCia);
 
         // Verificar si el empleado existe y está activo
-        empleadosRepository.findActiveEmployeeById(createDTO.getIdCiaEmpleado())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+        /*empleadosRepository.findActiveEmployeeById(createDTO.getIdCiaEmpleado())
+                .orElseThrow(() -> {
+                    log.warn("Intento de crear periodo de imputación para empleado inexistente o inactivo {}",createDTO.getIdCiaEmpleado());
+                    return new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+                });*/
+        // Verificar si el usuairo de alta (idCiaUsuarioAlta) existe y está activo
+        /*empleadosRepository.findActiveEmployeeById(createDTO.getIdCiaUsuarioAlta())
+                .orElseThrow(() -> {
+                    log.warn("Intento de crear periodo de imputación con usuario de alta inexistente o inactivo {}",createDTO.getIdCiaEmpleado());
+                    return new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+                });*/
         // Verificar si el estado (si se proporciona) existe
-        if (createDTO.getIdEstadoImputacion() != null) {
+        /*if (createDTO.getIdEstadoImputacion() != null) {
             ctEstadosImputacionesRepository.findById(createDTO.getIdEstadoImputacion())
-                    .orElseThrow(() -> new IntranetException("Estado de imputación con ID " + createDTO.getIdEstadoImputacion() + " no encontrado."));
-        }
+                    .orElseThrow(() -> {
+                        log.warn("Intento de crear periodo de imputación con estado de imputación inexistente: {}", createDTO.getIdEstadoImputacion());
+                        return new IntranetException("Estado de imputación con ID "+createDTO.getIdEstadoImputacion() + " no encontrado.");
+                    });*/
         // Verificar si el validador (si se proporciona) existe y está activo
-        if (createDTO.getIdCiaValidador() != null) {
+        /*if (createDTO.getIdCiaValidador() != null) {
             empleadosRepository.findActiveEmployeeById(createDTO.getIdCiaValidador())
                     .orElseThrow(() -> new IntranetException(("Validador con ID " + createDTO.getIdCiaValidador() + " no encontrado o inactivo.").getClass(), ErroresEnum.EMPLOYEE_NOT_FOUND));
-        }
+        }*/
         IaPeriodoImputaciones newPeriodo = new IaPeriodoImputaciones();
 
         newPeriodo.setIdCiaEmpleado(createDTO.getIdCiaEmpleado());
         newPeriodo.setFechaInicio(createDTO.getFechaInicio());
         newPeriodo.setFechaFin(createDTO.getFechaFin());
-        // Campos opcionales: si son null en el DTO, serán null en la entidad
         newPeriodo.setIdEstadoImputacion(createDTO.getIdEstadoImputacion());
         newPeriodo.setObservaciones(createDTO.getObservaciones());
         newPeriodo.setIdCiaValidador(createDTO.getIdCiaValidador());
-
-        // Establecer Campos de Auditoría de Creación
-        newPeriodo.setIdCiaUsuarioAlta(userUidCia);
-        // Establecer Campos de Modificación a null
-        newPeriodo.setIdCiaUsuarioModi(null);
-        newPeriodo.setFechaModi(null);
+        newPeriodo.setIdCiaUsuarioAlta(createDTO.getIdCiaUsuarioAlta());
+        newPeriodo.setFechaAlta(createDTO.getFechaAlta());
+        newPeriodo.setIdCiaUsuarioModi(createDTO.getIdCiaUsuarioModi());
+        newPeriodo.setFechaModi(createDTO.getFechaModi());
 
         try {
             IaPeriodoImputaciones savedPeriodo = iaPeriodoImputacionesRepository.save(newPeriodo);
@@ -1037,6 +1045,87 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         } catch (Exception e) {
             log.error("Error buscando periodos paginados por idCiaValidador {}: {}", idCiaValidador, e.getMessage(), e);
             throw new IntranetException("Error al buscar periodos paginados por validador.");
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<IaPeriodoImputaciones> findByIdCiaEmpleadoAndFechaInicioAndFechaFin(
+            Integer idCiaEmpleado, java.util.Date fechaInicioUtil, java.util.Date fechaFinUtil, Pageable pageable) throws IntranetException {
+
+        log.info("Buscando periodos paginados por idCiaEmpleado: {}, fechaInicio: {}, fechaFin: {} con paginación: {}",
+                idCiaEmpleado, fechaInicioUtil, fechaFinUtil, pageable);
+
+        // Validaciones de parámetros obligatorios
+        if (idCiaEmpleado == null) {
+            log.warn("idCiaEmpleado es nulo en la búsqueda por tres campos.");
+            throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
+        }
+        if (fechaInicioUtil == null) {
+            log.warn("fechaInicio es nula en la búsqueda por tres campos para empleado {}.", idCiaEmpleado);
+            throw new IntranetException(ErroresEnum.FECHA_INICIO_NULL);
+        }
+        if (fechaFinUtil == null) {
+            log.warn("fechaFin es nula en la búsqueda por tres campos para empleado {} con fechaInicio {}.", idCiaEmpleado, fechaInicioUtil);
+            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
+        }
+
+        Optional<EmEmpleados> empleadoOpt = empleadosRepository.findActiveEmployeeById(idCiaEmpleado);
+        if (empleadoOpt.isEmpty()) {
+            log.warn("Empleado con idCiaEmpleado {} no encontrado o no activo. No se buscarán periodos por tres campos.", idCiaEmpleado);
+            throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+        }
+        if (fechaInicioUtil.after(fechaFinUtil)) {
+            log.warn("Fecha de inicio ({}) es posterior a fecha de fin ({}) en búsqueda por tres campos para empleado {}.", fechaInicioUtil, fechaFinUtil, idCiaEmpleado);
+            throw new IntranetException("La fecha de inicio no puede ser posterior a la fecha de fin");
+        }
+        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicioUtil.getTime());
+        java.sql.Date fechaFinSql = new java.sql.Date(fechaFinUtil.getTime());
+
+        try {
+            log.debug("Buscando periodos paginados por idCiaEmpleado {}, fechaInicio {} y fechaFin {}.", idCiaEmpleado, fechaInicioSql, fechaFinSql);
+            return iaPeriodoImputacionesRepository.findByIdCiaEmpleadoAndFechaInicioAndFechaFin(idCiaEmpleado, fechaInicioSql, fechaFinSql, pageable);
+        } catch (Exception e) {
+            log.error("Error buscando periodos paginados por idCiaEmpleado {}, fechaInicio {} y fechaFin {}: {}",
+                    idCiaEmpleado, fechaInicioSql, fechaFinSql, e.getMessage(), e);
+            throw new IntranetException("Error al buscar periodos paginados por empleado y rango de fechas.".getClass(), e);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<IaPeriodoImputaciones> findByFechaInicioAndFechaFin(
+            java.util.Date fechaInicioUtil, java.util.Date fechaFinUtil, Pageable pageable) throws IntranetException {
+
+        log.info("Buscando periodos paginados por fechaInicio (util): {} y fechaFin (util): {} con paginación: {}",
+                fechaInicioUtil, fechaFinUtil, pageable);
+
+        if (fechaInicioUtil == null) {
+            log.warn("fechaInicio es nula en la búsqueda por rango de fechas.");
+            throw new IntranetException(ErroresEnum.FECHA_INICIO_NULL);
+        }
+        if (fechaFinUtil == null) {
+            log.warn("fechaFin es nula en la búsqueda por rango de fechas con fechaInicio {}.", fechaInicioUtil);
+            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
+        }
+
+        if (fechaInicioUtil.after(fechaFinUtil)) {
+            log.warn("Fecha de inicio ({}) es posterior a fecha de fin ({}) en búsqueda por rango de fechas.", fechaInicioUtil, fechaFinUtil);
+            throw new IntranetException("La fecha de inicio no puede ser posterior a la fecha de fin.");
+        }
+
+        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicioUtil.getTime());
+        java.sql.Date fechaFinSql = new java.sql.Date(fechaFinUtil.getTime());
+
+
+        log.debug("Buscando periodos paginados por fechaInicio (sql): {} y fechaFin (sql): {}",
+                fechaInicioSql, fechaFinSql);
+        try {
+            return iaPeriodoImputacionesRepository.findByFechaInicioAndFechaFin(fechaInicioSql, fechaFinSql, pageable);
+        } catch (Exception e) {
+            log.error("Error buscando periodos paginados por fechaInicio {} y fechaFin {}: {}",
+                    fechaInicioSql, fechaFinSql, e.getMessage(), e);
+            throw new IntranetException("Error al buscar periodos paginados por rango de fechas.");
         }
     }
 }

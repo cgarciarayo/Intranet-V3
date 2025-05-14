@@ -20,7 +20,7 @@ public class CtTiposProyecto {
     
     private String nombre;
 
-    @Column(name = "fechaAlta",insertable = false,nullable = false,updatable = false)
+    @Column(name = "fechaAlta",nullable = false,updatable = false)
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)

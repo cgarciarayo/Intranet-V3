@@ -142,4 +142,23 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
      */
     Page<IaPeriodoImputaciones> findByIdCiaValidador(Integer idCiaValidador, Pageable pageable);
 
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado ")
+    Page<IaPeriodoImputaciones> findByIdCiaEmpleadoPage(@Param("idCiaEmpleado") Integer idCiaEmpleado, Pageable pageable);
+
+
+    /**
+     * Busca periodos de imputación paginados por idCiaEmpleado, fechaInicio y fechaFin.
+     * @param idCiaEmpleado El ID del empleado.
+     * @param fechaInicio La fecha de inicio (YYYY-MM-DD).
+     * @param fechaFin La fecha de fin (YYYY-MM-DD).
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     */
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado AND ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin")
+    Page<IaPeriodoImputaciones> findByIdCiaEmpleadoAndFechaInicioAndFechaFin(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                             @Param("fechaInicio") java.sql.Date fechaInicio,
+                                                                             @Param("fechaFin") java.sql.Date fechaFin,
+                                                                             Pageable pageable);
+
+    Page<IaPeriodoImputaciones> findByFechaInicioAndFechaFin(java.sql.Date fechaInicio, java.sql.Date fechaFin, Pageable pageable);
 }

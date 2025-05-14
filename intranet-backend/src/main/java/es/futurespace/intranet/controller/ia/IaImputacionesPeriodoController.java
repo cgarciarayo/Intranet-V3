@@ -366,5 +366,116 @@ public class IaImputacionesPeriodoController {
         }
     }
 
+    /**
+     * GET /api/ia/periodos-imputaciones/por-empleado-rango-fechas : Busca periodos paginados para un empleado con fechas de inicio y fin exactas.
+     * Las fechas deben enviarse en formato YYYY-MM-DD.
+     * Soporta parámetros de paginación y ordenación estándar (page, size, sort).
+     *
+     * @param empleadoId ID del empleado (obligatorio).
+     * @param fechaInicio La fecha de inicio exacta a buscar (YYYY-MM-DD, obligatorio).
+     * @param fechaFin La fecha de fin exacta a buscar (YYYY-MM-DD, obligatorio).
+     * @param userLoggedSecure Parámetro de seguridad.
+     * @param pageable Información de paginación y ordenación.
+     * @return ResponseEntity con una página de periodos encontrados y status 200 (OK).
+     * @throws IntranetException Si faltan parámetros obligatorios, el formato de fecha es inválido, el empleado no existe, o hay un error.
+     */
+    @GetMapping(value = ApiConstants.PERIODO_IMPUTACIONES_PATH + "/por-empleado-rango-fechas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<IaPeriodoImputaciones>> findPeriodosPorEmpleadoYRangoFechas(
+            @RequestParam Integer empleadoId, // Obligatorio
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaInicio,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaFin,
+            @RequestParam Integer userLoggedSecure,
+            Pageable pageable
+    ) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)) {
+            log.warn("Acceso no autorizado intento en findPeriodosPorEmpleadoYRangoFechas por usuario ID {}", userIdCiaSecure);
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        log.info("Petición GET paginada por empleado: {}, fechaInicio: {}, fechaFin: {} con paginación: {}",
+                empleadoId, fechaInicio, fechaFin, pageable);
+        try {
+            Page<IaPeriodoImputaciones> resultadoPage = iaPeriodoImputacionesService.findByIdCiaEmpleadoAndFechaInicioAndFechaFin(empleadoId, fechaInicio, fechaFin, pageable);
+
+            log.info("Encontrados {} periodos paginados (página {} de {}) para empleado {}, fechaInicio {}, fechaFin {}.",
+                    resultadoPage.getNumberOfElements(), resultadoPage.getNumber() + 1, resultadoPage.getTotalPages(), empleadoId, fechaInicio, fechaFin);
+            return ResponseEntity.ok(resultadoPage);
+
+        } catch (IntranetException e) {
+            log.error("Error de negocio durante la búsqueda paginada por empleado y rango de fechas: {}", e.getMessage(), e);
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.FECHA_INICIO_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.FECHA_FIN_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.ID_CIA_EMPLOYEE_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.EMPLOYEE_NOT_FOUND.getCode())) {
+                log.warn("Empleado con idCiaEmpleado {} no encontrado para búsqueda por rango de fechas.", empleadoId);
+                return ResponseEntity.notFound().build();
+            }
+            throw e;
+        } catch (Exception e) {
+            log.error("Error inesperado durante la búsqueda paginada por empleado y rango de fechas: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    /**
+     * GET /api/ia/periodos-imputaciones/por-rango-fechas : Busca periodos paginados con fechas de inicio y fin exactas.
+     * Las fechas deben enviarse en formato YYYY-MM-DD.
+     * Soporta parámetros de paginación y ordenación estándar (page, size, sort).
+     *
+     * @param fechaInicio La fecha de inicio exacta a buscar (YYYY-MM-DD, obligatorio).
+     * @param fechaFin La fecha de fin exacta a buscar (YYYY-MM-DD, obligatorio).
+     * @param userLoggedSecure Parámetro de seguridad.
+     * @param pageable Información de paginación y ordenación.
+     * @return ResponseEntity con una página de periodos encontrados y status 200 (OK).
+     * @throws IntranetException Si faltan parámetros obligatorios, el formato de fecha es inválido, o hay un error.
+     */
+    @GetMapping(value = ApiConstants.PERIODO_IMPUTACIONES_PATH + "/por-rango-fechas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<IaPeriodoImputaciones>> findPeriodosPorRangoFechasExactas(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaInicio,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaFin,
+            @RequestParam Integer userLoggedSecure,
+            Pageable pageable
+    ) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)) {
+            log.warn("Acceso no autorizado intento en findPeriodosPorRangoFechasExactas por usuario ID {}", userIdCiaSecure);
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        log.info("Petición GET paginada por fechaInicio: {} y fechaFin: {} con paginación: {}",
+                fechaInicio, fechaFin, pageable);
+        try {
+            Page<IaPeriodoImputaciones> resultadoPage = iaPeriodoImputacionesService.findByFechaInicioAndFechaFin(fechaInicio, fechaFin, pageable);
+
+            log.info("Encontrados {} periodos paginados (página {} de {}) con fecha inicio {} y fecha fin {}.",
+                    resultadoPage.getNumberOfElements(), resultadoPage.getNumber() + 1, resultadoPage.getTotalPages(), fechaInicio, fechaFin);
+            return ResponseEntity.ok(resultadoPage);
+
+        } catch (IntranetException e) {
+            log.error("Error de negocio durante la búsqueda paginada por rango de fechas: {}", e.getMessage(), e);
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.FECHA_INICIO_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.FECHA_FIN_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.ID_CIA_EMPLOYEE_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            throw e;
+        } catch (Exception e) {
+            log.error("Error inesperado durante la búsqueda paginada por rango de fechas: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+
 
 }

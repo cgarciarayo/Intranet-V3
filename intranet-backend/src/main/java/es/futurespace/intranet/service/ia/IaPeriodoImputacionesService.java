@@ -109,5 +109,27 @@ public interface IaPeriodoImputacionesService {
      * @return Página de periodos.
      */
     Page<IaPeriodoImputaciones> findByIdCiaValidador(Integer idCiaValidador, Pageable pageable) throws IntranetException;
+
+    /**
+     * Busca todos los periodos de imputación paginados para un empleado con fechas de inicio y fin exactas.
+     * @param idCiaEmpleado El ID del empleado.
+     * @param fechaInicio La fecha de inicio (YYYY-MM-DD).
+     * @param fechaFin La fecha de fin (YYYY-MM-DD).
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     * @throws IntranetException Si faltan parámetros obligatorios o ocurre un error.
+     */
+    Page<IaPeriodoImputaciones> findByIdCiaEmpleadoAndFechaInicioAndFechaFin(Integer idCiaEmpleado, java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException;
+
+    /**
+     * Busca todos los periodos de imputación paginados con fechas de inicio y fin exactas.
+     * Recibe fechas como java.util.Date y las convierte a java.sql.Date para la búsqueda.
+     * @param fechaInicio La fecha de inicio (YYYY-MM-DD, como java.util.Date).
+     * @param fechaFin La fecha de fin (YYYY-MM-DD, como java.util.Date).
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     * @throws IntranetException Si faltan parámetros obligatorios o ocurre un error.
+     */
+    Page<IaPeriodoImputaciones> findByFechaInicioAndFechaFin(java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException;
 }
 

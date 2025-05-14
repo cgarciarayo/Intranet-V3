@@ -19,19 +19,17 @@ public class IaPeriodoImputacionesCreateDTO {
     @NotNull(message = "La fecha de fin es obligatoria")
     private java.sql.Date fechaFin;
 
+    @NotNull(message = "El ID del usuario de alta (idCiaUsuarioAlta) es obligatorio")
+    private Integer idCiaUsuarioAlta;
+
+    @NotNull(message = "La fecha de alta (fechaAlta) es obligatoria")
+    private java.util.Date fechaAlta;
+
     // Campos Opcionales
     // Si no se proporcionan, serán null en el DTO y luego en la entidad
     private Integer idEstadoImputacion;
     private String observaciones;
     private Integer idCiaValidador;
-
-    // Campos NO Incluidos (Se manejan automáticamente o no aplican en creación)
-    // idPeriodoImputacion: Lo genera la base de datos.
-    // empleado: Relación ManyToOne, manejada por idCiaEmpleado.
-    // estadoImputacion: Relación ManyToOne, manejada por idEstadoImputacion.
-    // validador: Relación ManyToOne, manejada por idCiaValidador.
-    // idCiaUsuarioAlta: Se obtiene del usuario logueado.
-    // fechaAlta: Se establece automáticamente.
-    // idCiaUsuarioModi: No aplica en creación (es null).
-    // fechaModi: No aplica en creación (es null).
+    private Integer idCiaUsuarioModi;
+    private java.util.Date fechaModi;
 }
