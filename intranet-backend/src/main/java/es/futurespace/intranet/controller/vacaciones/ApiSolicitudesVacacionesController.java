@@ -75,7 +75,7 @@ public class ApiSolicitudesVacacionesController {
 
     /*
     Crea un registro en la tabla VC_SOLICITUDES_VACACIONES
-    @param solicitudDTO: DTo de la solicitud de vacaciones a crear
+    @param solicitudDTO: DTO de la solicitud de vacaciones a crear
     @return: la solicitud creada
     @throws: IntrantetException con mensaje de error
     */

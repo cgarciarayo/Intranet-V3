@@ -677,17 +677,30 @@ public class ApiProyectosServiceImpl implements ApiProyectosService {
         return new ResponseEntity<>(proyectos, HttpStatus.OK);
     }
 
-    public ResponseEntity<Page<PrProyectos>> getProyectosByFechaModiGE (String fechaModi, Integer pageNumber, Integer pageSize){
+    /*
+    Busca todos los registros de la tabla VC_SOLICITUDES_VACACIONES con un fechaModiGE
+    @param fechaModiGE
+    @param pageNumber: Número de página
+    @param pageSize: Tamaño de página
+    @return lista paginada de PrProyecto con el idProyectoPadre
+    @throws: IntrantetException con mensaje de error
+    */
+    public ResponseEntity<Page<PrProyectos>> getProyectosByFechaModiGE (String fechaModiGE, Integer pageNumber, Integer pageSize){
         Pageable pageable = PageRequest.of(pageNumber, pageSize);
-        Date fechaModiDate = java.sql.Date.valueOf(fechaModi);
-        Page<PrProyectos> proyectos = apiProyectosRepository.getAllPrProyectosByFechaModiGE(fechaModiDate, pageable);
+        Date fechaModiGEDate = java.sql.Date.valueOf(fechaModiGE);
+        Page<PrProyectos> proyectos = apiProyectosRepository.getAllPrProyectosByFechaModiGE(fechaModiGEDate, pageable);
         if (proyectos.getContent().isEmpty()) {
             return new ResponseEntity<>(proyectos, HttpStatus.NO_CONTENT);
         }
         return new ResponseEntity<>(proyectos, HttpStatus.OK);
     }
 
-
+    /*
+    Crea un registro en la tabla PR_PROYECTOS
+    @param proyectoDTO: DTO de la solicitud de vacaciones a crear
+    @return: el proyecto creado
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<PrProyectos> createProyecto(ApiPrPoyectosDTO proyectoDTO) throws IntranetException {
         PrProyectos proyecto = new PrProyectos();
 
@@ -696,6 +709,12 @@ public class ApiProyectosServiceImpl implements ApiProyectosService {
         return new ResponseEntity<>(proyecto, HttpStatus.CREATED);
     }
 
+    /*
+    Actualiza un registro en la tabla PR_PROYECTOS
+    @param proyectoDTO: DTO de la solicitud de vacaciones a actualizar
+    @return: el proyecto actualizado
+    @throws: IntrantetException con mensaje de error
+    */
     public ResponseEntity<PrProyectos> patchProyecto(Integer idProyecto, ApiPrPoyectosDTO proyectoDTO) throws IntranetException {
         throwIdProyectoException(idProyecto,"idProyecto");
         PrProyectos proyecto = apiProyectosRepository.getPrProyectosByIdProyecto(idProyecto);

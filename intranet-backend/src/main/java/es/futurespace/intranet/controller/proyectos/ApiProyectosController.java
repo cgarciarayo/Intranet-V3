@@ -30,9 +30,12 @@ public class ApiProyectosController {
     @param idTipoProyecto (OPCIONAL): Si se desean buscar los proyectos por idTipoProyecto
     @param idTipoDesarrollo (OPCIONAL): Si se desean buscar los proyectos por idTipoDesarrollo
     @param idCliente(OPCIONAL): Si se desean buscar los proyectos por idCliente
+    @param lugar(OPCIONAL): Si se desean buscar los proyectos por idCliente
+    @param idTipoGestorDocumental(OPCIONAL): Si se desean buscar los proyectos por idTipoGestorDocumental
     @param fechaAlta (OPCIONAL): Si se desean buscar los proyectos de una fechaAlta
     @param idCiaUsuarioAlta (OPCIONAL): Si se desean buscar los proyectos por idCiaUsuarioAlta
     @param fechaModi (OPCIONAL): Si se desean buscar los proyectos de una fechaModi
+    @param fechaModiGE (OPCIONAL): Si se desean buscar los proyectos de una fechaModiGE
     @param idCiaUsuarioModi (OPCIONAL): Si se desean buscar los proyectos por idCiaUsuarioModi
     @param idCompania (OPCIONAL): Si se desean buscar los proyectos por idCompania
     @param fechaArranqueProyecto (OPCIONAL): Si se desean buscar los proyectos de una fechaArranqueProyecto
@@ -161,11 +164,23 @@ public class ApiProyectosController {
         }
     }
 
+    /*
+    Crea un registro en la tabla PR_PROYECTOS
+    @param proyectoDTO: DTO de la solicitud de vacaciones a crear
+    @return: el proyecto creado
+    @throws: IntrantetException con mensaje de error
+    */
     @PostMapping(value = "/createProyecto")
     ResponseEntity<PrProyectos> createProyecto(@RequestBody ApiPrPoyectosDTO proyectoDTO) throws IntranetException {
         return apiProyectosService.createProyecto(proyectoDTO);
     }
 
+    /*
+    Actualiza un registro en la tabla PR_PROYECTOS
+    @param proyectoDTO: DTO de la solicitud de vacaciones a actualizar
+    @return: el proyecto actualizado
+    @throws: IntrantetException con mensaje de error
+    */
     @PatchMapping(value = "/updateProyecto/{idProyecto}")
     ResponseEntity<PrProyectos> patchProyecto(
             @PathVariable Integer idProyecto,
