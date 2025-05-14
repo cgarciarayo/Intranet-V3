@@ -42,7 +42,7 @@ public class ApiProyectosServiceImpl implements ApiProyectosService {
     @throws: IntrantetException con mensaje de error
     */
     private void throwIdProyectoException(Integer idProyecto, String nombre) throws IntranetException {
-        List<Integer> idsProyecto = apiProyectosRepository.getIdsEmpleados();
+        List<Integer> idsProyecto = apiProyectosRepository.getIdsProyectos();
         if (!idsProyecto.contains(idProyecto)){
             throw new IntranetException("El " + nombre + " no existe");
         }
@@ -122,7 +122,7 @@ public class ApiProyectosServiceImpl implements ApiProyectosService {
     private void throwIdClienteException(Integer idCliente) throws IntranetException {
         List<Integer> idsClientes = apiProyectosRepository.getIdsClientes();
         if (!idsClientes.contains(idCliente)){
-            throw new IntranetException("El tipo proyecto no existe");
+            throw new IntranetException("El cliente no existe");
         }
     }
 
@@ -135,7 +135,7 @@ public class ApiProyectosServiceImpl implements ApiProyectosService {
     private void throwIdTipoGestorDocumentalException(Integer idTipoGestorDocumental) throws IntranetException {
         List<Integer> idsTiposGestorDocumental = apiProyectosRepository.getIdsTiposGestorDocumental();
         if (!idsTiposGestorDocumental.contains(idTipoGestorDocumental)){
-            throw new IntranetException("El tipo proyecto no existe");
+            throw new IntranetException("El tipo gestor documental no existe");
         }
     }
 
@@ -148,90 +148,105 @@ public class ApiProyectosServiceImpl implements ApiProyectosService {
     private void throwIdCompaniaException(Integer idCompania) throws IntranetException {
         List<Integer> idsCompania = apiProyectosRepository.getIdsCompania();
         if (!idsCompania.contains(idCompania)){
-            throw new IntranetException("El tipo proyecto no existe");
+            throw new IntranetException("El idCompania no existe");
         }
     }
     
 
     /*
-    Hace set de todos los campos de un nuevo registro en la tabla PR_PROYECTOS y los guarda
-    @param proyecto
-    @param nombre
-    @param idProyectoPadre
-    @param idUnidadEjecucion
-    @param idLineasNegocio
-    @param fechaInicio
-    @param fechaFin
-    @param fechaGarantia
-    @param idCiaRT
-    @param idCiaSegundoRT
-    @param idCiaRC
-    @param idEstadoProyecto
-    @param idTipoProyecto
-    @param idTipoDesarrollo
-    @param idCliente
-    @param lugar
-    @param idTipoGestorDocumental
-    @param observaciones
-    @param fechaAlta
-    @param idCiaUsuarioAlta
-    @param fechaModi
-    @param idCiaUsuarioModi
-    @param idCompania
-    @param fechaArranqueProyecto
-    @param fechaBaja
+    Hace set de todos los campos de un registro en la tabla PR_PROYECTOS y los guarda
+    @param proyectoDTO: DTO con los datos a actualizar
+    @param proyecto: proyecto a actualizar
     */
 
-    private void setContenidoProyecto(PrProyectos proyecto,
-                                      String nombre,
-                                      Integer idProyectoPadre,
-                                      Integer idUnidadEjecucion,
-                                      Integer idLineasNegocio,
-                                      Date fechaInicio,
-                                      Date fechaFin,
-                                      Date fechaGarantia,
-                                      Integer idCiaRT,
-                                      Integer idCiaSegundoRT,
-                                      Integer idCiaRC,
-                                      Integer idEstadoProyecto,
-                                      Integer idTipoProyecto,
-                                      Integer idTipoDesarrollo,
-                                      Integer idCliente,
-                                      String lugar,
-                                      Integer idTipoGestorDocumental,
-                                      String observaciones,
-                                      Date fechaAlta,
-                                      Integer idCiaUsuarioAlta,
-                                      Date fechaModi,
-                                      Integer idCiaUsuarioModi,
-                                      Integer idCompania,
-                                      Date fechaArranqueProyecto,
-                                      Date fechaBaja) {
-        proyecto.setNombre(nombre);
-        proyecto.setIdProyectoPadre(idProyectoPadre);
-        proyecto.setIdUnidadEjecucion(idUnidadEjecucion);
-        proyecto.setIdLineasNegocio(idLineasNegocio);
-        proyecto.setFechaInicio(fechaInicio);
-        proyecto.setFechaFin(fechaFin);
-        proyecto.setFechaGarantia(fechaGarantia);
-        proyecto.setIdCiaRT(idCiaRT);
-        proyecto.setIdCiaSegundoRT(idCiaSegundoRT);
-        proyecto.setIdCiaRC(idCiaRC);
-        proyecto.setIdEstadoProyecto(idEstadoProyecto);
-        proyecto.setIdTipoProyecto(idTipoProyecto);
-        proyecto.setIdTipoDesarrollo(idTipoDesarrollo);
-        proyecto.setIdCliente(idCliente);
-        proyecto.setLugar(lugar);
-        proyecto.setIdTipoGestorDocumental(idTipoGestorDocumental);
-        proyecto.setObservaciones(observaciones);
-        proyecto.setFechaAlta(fechaAlta);
-        proyecto.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
-        proyecto.setFechaModi(fechaModi);
-        proyecto.setIdCiaUsuarioModi(idCiaUsuarioModi);
-        proyecto.setIdCompania(idCompania);
-        proyecto.setFechaArranqueProyecto(fechaArranqueProyecto);
-        proyecto.setFechaBaja(fechaBaja);
 
+    private void setContenidoProyecto(ApiPrPoyectosDTO proyectoDTO, PrProyectos proyecto) throws IntranetException {
+        if (proyectoDTO.getNombre() != null) {
+            proyecto.setNombre(proyectoDTO.getNombre());
+        }
+        if (proyectoDTO.getIdProyectoPadre() != null) {
+            throwIdProyectoException(proyectoDTO.getIdProyectoPadre(), "idProyectoPadre");
+            proyecto.setIdProyectoPadre(proyectoDTO.getIdProyectoPadre());
+        }
+        if (proyectoDTO.getIdUnidadEjecucion() != null) {
+            throwIdUnidadEjecucionException(proyectoDTO.getIdUnidadEjecucion());
+            proyecto.setIdUnidadEjecucion(proyectoDTO.getIdUnidadEjecucion());
+        }
+        if (proyectoDTO.getIdLineasNegocio() != null) {
+            throwIdLineasNegocioException(proyectoDTO.getIdLineasNegocio());
+            proyecto.setIdLineasNegocio(proyectoDTO.getIdLineasNegocio());
+        }
+        if (proyectoDTO.getFechaInicio() != null) {
+            proyecto.setFechaInicio(proyectoDTO.getFechaInicio());
+        }
+        if (proyectoDTO.getFechaFin() != null) {
+            proyecto.setFechaFin(proyectoDTO.getFechaFin());
+        }
+        if (proyectoDTO.getFechaGarantia() != null) {
+            proyecto.setFechaGarantia(proyectoDTO.getFechaGarantia());
+        }
+        if (proyectoDTO.getIdCiaRT() != null) {
+            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaRT(), "idCiaRT");
+            proyecto.setIdCiaRT(proyectoDTO.getIdCiaRT());
+        }
+        if (proyectoDTO.getIdCiaSegundoRT() != null) {
+            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaSegundoRT(), "idCiaSegundoRT");
+            proyecto.setIdCiaSegundoRT(proyectoDTO.getIdCiaSegundoRT());
+        }
+        if (proyectoDTO.getIdCiaRC() != null) {
+            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaRC(), "idCiaRC");
+            proyecto.setIdCiaRC(proyectoDTO.getIdCiaRC());
+        }
+        if (proyectoDTO.getIdEstadoProyecto() != null) {
+            throwIdEstadoProyectoException(proyectoDTO.getIdEstadoProyecto());
+            proyecto.setIdEstadoProyecto(proyectoDTO.getIdEstadoProyecto());
+        }
+        if (proyectoDTO.getIdTipoProyecto() != null) {
+            throwIdTipoProyectoException(proyectoDTO.getIdTipoProyecto());
+            proyecto.setIdTipoProyecto(proyectoDTO.getIdTipoProyecto());
+        }
+        if (proyectoDTO.getIdTipoDesarrollo() != null) {
+            throwIdTipoDesarrolloException(proyectoDTO.getIdTipoDesarrollo());
+            proyecto.setIdTipoDesarrollo(proyectoDTO.getIdTipoDesarrollo());
+        }
+        if (proyectoDTO.getIdCliente() != null) {
+            throwIdClienteException(proyectoDTO.getIdCliente());
+            proyecto.setIdCliente(proyectoDTO.getIdCliente());
+        }
+        if (proyectoDTO.getLugar() != null) {
+            proyecto.setLugar(proyectoDTO.getLugar());
+        }
+        if (proyectoDTO.getIdTipoGestorDocumental() != null) {
+            throwIdTipoGestorDocumentalException(proyectoDTO.getIdTipoGestorDocumental());
+            proyecto.setIdTipoGestorDocumental(proyectoDTO.getIdTipoGestorDocumental());
+        }
+        if (proyectoDTO.getObservaciones() != null) {
+            proyecto.setObservaciones(proyectoDTO.getObservaciones());
+        }
+        if (proyectoDTO.getFechaAlta() != null) {
+            proyecto.setFechaAlta(proyectoDTO.getFechaAlta());
+        }
+        if (proyectoDTO.getIdCiaUsuarioAlta() != null) {
+            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaUsuarioAlta(), "idCiaUsuarioAlta");
+            proyecto.setIdCiaUsuarioAlta(proyectoDTO.getIdCiaUsuarioAlta());
+        }
+        if (proyectoDTO.getFechaModi() != null) {
+            proyecto.setFechaModi(proyectoDTO.getFechaModi());
+        }
+        if (proyectoDTO.getIdCiaUsuarioModi() != null) {
+            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaUsuarioModi(), "idCiaUsuarioModi");
+            proyecto.setIdCiaUsuarioModi(proyectoDTO.getIdCiaUsuarioModi());
+        }
+        if (proyectoDTO.getIdCompania() != null) {
+            throwIdCompaniaException(proyectoDTO.getIdCompania());
+            proyecto.setIdCompania(proyectoDTO.getIdCompania());
+        }
+        if (proyectoDTO.getFechaArranqueProyecto() != null) {
+            proyecto.setFechaArranqueProyecto(proyectoDTO.getFechaArranqueProyecto());
+        }
+        if (proyectoDTO.getFechaBaja() != null) {
+            proyecto.setFechaBaja(proyectoDTO.getFechaBaja());
+        }
         apiProyectosRepository.save(proyecto);
     }
 
@@ -675,47 +690,8 @@ public class ApiProyectosServiceImpl implements ApiProyectosService {
 
     public ResponseEntity<PrProyectos> createProyecto(ApiPrPoyectosDTO proyectoDTO) throws IntranetException {
         PrProyectos proyecto = new PrProyectos();
-        throwIdProyectoException(proyectoDTO.getIdProyectoPadre(), "idProyectoPadre");
-        throwIdUnidadEjecucionException(proyectoDTO.getIdUnidadEjecucion());
-        throwIdLineasNegocioException(proyectoDTO.getIdLineasNegocio());
-        throwIdCiaEmpleadoException(proyectoDTO.getIdCiaRT(), "idCiaRT");
-        throwIdCiaEmpleadoException(proyectoDTO.getIdCiaSegundoRT(), "idCiaSegundoRT");
-        throwIdCiaEmpleadoException(proyectoDTO.getIdCiaRC(), "idCiaRC");
-        throwIdEstadoProyectoException(proyectoDTO.getIdEstadoProyecto());
-        throwIdTipoProyectoException(proyectoDTO.getIdTipoProyecto());
-        throwIdTipoDesarrolloException(proyectoDTO.getIdTipoDesarrollo());
-        throwIdClienteException(proyectoDTO.getIdCliente());
-        throwIdTipoGestorDocumentalException(proyectoDTO.getIdTipoGestorDocumental());
-        throwIdCiaEmpleadoException(proyectoDTO.getIdCiaUsuarioAlta(), "idCiaUsuarioAlta");
-        throwIdCiaEmpleadoException(proyectoDTO.getIdCiaUsuarioModi(), "idCiaUsuarioModi");
-        throwIdCompaniaException(proyectoDTO.getIdCompania());
 
-        setContenidoProyecto(
-                proyecto,
-                proyectoDTO.getNombre(),
-                proyectoDTO.getIdProyectoPadre(),
-                proyectoDTO.getIdUnidadEjecucion(),
-                proyectoDTO.getIdLineasNegocio(),
-                proyectoDTO.getFechaInicio(),
-                proyectoDTO.getFechaFin(),
-                proyectoDTO.getFechaGarantia(),
-                proyectoDTO.getIdCiaRT(),
-                proyectoDTO.getIdCiaSegundoRT(),
-                proyectoDTO.getIdCiaRC(),
-                proyectoDTO.getIdEstadoProyecto(),
-                proyectoDTO.getIdTipoProyecto(),
-                proyectoDTO.getIdTipoDesarrollo(),
-                proyectoDTO.getIdCliente(),
-                proyectoDTO.getLugar(),
-                proyectoDTO.getIdTipoGestorDocumental(),
-                proyectoDTO.getObservaciones(),
-                proyectoDTO.getFechaAlta(),
-                proyectoDTO.getIdCiaUsuarioAlta(),
-                proyectoDTO.getFechaModi(),
-                proyectoDTO.getIdCiaUsuarioModi(),
-                proyectoDTO.getIdCompania(),
-                proyectoDTO.getFechaArranqueProyecto(),
-                proyectoDTO.getFechaBaja());
+        setContenidoProyecto(proyectoDTO, proyecto);
 
         return new ResponseEntity<>(proyecto, HttpStatus.CREATED);
     }
@@ -724,93 +700,7 @@ public class ApiProyectosServiceImpl implements ApiProyectosService {
         throwIdProyectoException(idProyecto,"idProyecto");
         PrProyectos proyecto = apiProyectosRepository.getPrProyectosByIdProyecto(idProyecto);
 
-        if (proyectoDTO.getNombre() != null) {
-            proyecto.setNombre(proyectoDTO.getNombre());
-        }
-        if (proyectoDTO.getIdProyectoPadre() != null) {
-            throwIdProyectoException(proyectoDTO.getIdProyectoPadre(), "idProyectoPadre");
-            proyecto.setIdProyectoPadre(proyectoDTO.getIdProyectoPadre());
-        }
-        if (proyectoDTO.getIdUnidadEjecucion() != null) {
-            throwIdUnidadEjecucionException(proyectoDTO.getIdUnidadEjecucion());
-            proyecto.setIdUnidadEjecucion(proyectoDTO.getIdUnidadEjecucion());
-        }
-        if (proyectoDTO.getIdLineasNegocio() != null) {
-            throwIdLineasNegocioException(proyectoDTO.getIdLineasNegocio());
-            proyecto.setIdLineasNegocio(proyectoDTO.getIdLineasNegocio());
-        }
-        if (proyectoDTO.getFechaInicio() != null) {
-            proyecto.setFechaInicio(proyectoDTO.getFechaInicio());
-        }
-        if (proyectoDTO.getFechaFin() != null) {
-            proyecto.setFechaFin(proyectoDTO.getFechaFin());
-        }
-        if (proyectoDTO.getFechaGarantia() != null) {
-            proyecto.setFechaGarantia(proyectoDTO.getFechaGarantia());
-        }
-        if (proyectoDTO.getIdCiaRT() != null) {
-            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaRT(), "idCiaRT");
-            proyecto.setIdCiaRT(proyectoDTO.getIdCiaRT());
-        }
-        if (proyectoDTO.getIdCiaSegundoRT() != null) {
-            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaSegundoRT(), "idCiaSegundoRT");
-            proyecto.setIdCiaSegundoRT(proyectoDTO.getIdCiaSegundoRT());
-        }
-        if (proyectoDTO.getIdCiaRC() != null) {
-            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaRC(), "idCiaRC");
-            proyecto.setIdCiaRC(proyectoDTO.getIdCiaRC());
-        }
-        if (proyectoDTO.getIdEstadoProyecto() != null) {
-            throwIdEstadoProyectoException(proyectoDTO.getIdEstadoProyecto());
-            proyecto.setIdEstadoProyecto(proyectoDTO.getIdEstadoProyecto());
-        }
-        if (proyectoDTO.getIdTipoProyecto() != null) {
-            throwIdTipoProyectoException(proyectoDTO.getIdTipoProyecto());
-            proyecto.setIdTipoProyecto(proyectoDTO.getIdTipoProyecto());
-        }
-        if (proyectoDTO.getIdTipoDesarrollo() != null) {
-            throwIdTipoDesarrolloException(proyectoDTO.getIdTipoDesarrollo());
-            proyecto.setIdTipoDesarrollo(proyectoDTO.getIdTipoDesarrollo());
-        }
-        if (proyectoDTO.getIdCliente() != null) {
-            throwIdClienteException(proyectoDTO.getIdCliente());
-            proyecto.setIdCliente(proyectoDTO.getIdCliente());
-        }
-        if (proyectoDTO.getLugar() != null) {
-            proyecto.setLugar(proyectoDTO.getLugar());
-        }
-        if (proyectoDTO.getIdTipoGestorDocumental() != null) {
-            throwIdTipoGestorDocumentalException(proyectoDTO.getIdTipoGestorDocumental());
-            proyecto.setIdTipoGestorDocumental(proyectoDTO.getIdTipoGestorDocumental());
-        }
-        if (proyectoDTO.getObservaciones() != null) {
-            proyecto.setObservaciones(proyectoDTO.getObservaciones());
-        }
-        if (proyectoDTO.getFechaAlta() != null) {
-            proyecto.setFechaAlta(proyectoDTO.getFechaAlta());
-        }
-        if (proyectoDTO.getIdCiaUsuarioAlta() != null) {
-            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaUsuarioAlta(), "idCiaUsuarioAlta");
-            proyecto.setIdCiaUsuarioAlta(proyectoDTO.getIdCiaUsuarioAlta());
-        }
-        if (proyectoDTO.getFechaModi() != null) {
-            proyecto.setFechaModi(proyectoDTO.getFechaModi());
-        }
-        if (proyectoDTO.getIdCiaUsuarioModi() != null) {
-            throwIdCiaEmpleadoException(proyectoDTO.getIdCiaUsuarioModi(), "idCiaUsuarioModi");
-            proyecto.setIdCiaUsuarioModi(proyectoDTO.getIdCiaUsuarioModi());
-        }
-        if (proyectoDTO.getIdCompania() != null) {
-            throwIdCompaniaException(proyectoDTO.getIdCompania());
-            proyecto.setIdCompania(proyectoDTO.getIdCompania());
-        }
-        if (proyectoDTO.getFechaArranqueProyecto() != null) {
-            proyecto.setFechaArranqueProyecto(proyectoDTO.getFechaArranqueProyecto());
-        }
-        if (proyectoDTO.getFechaBaja() != null) {
-            proyecto.setFechaBaja(proyectoDTO.getFechaBaja());
-        }
-        apiProyectosRepository.save(proyecto);
+        setContenidoProyecto(proyectoDTO, proyecto);
 
         return new ResponseEntity<>(proyecto, HttpStatus.OK);
     }

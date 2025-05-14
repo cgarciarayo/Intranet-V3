@@ -288,7 +288,7 @@ public interface ApiProyectosRepository extends JpaRepository<PrProyectos, Integ
     Busca todos los ids de clientes de la tabla CL_CLIENTES
     @return: Lista con los ids de los empleados
     */
-    @Query(value = "Select cl.idCiaEmpleadoTamSdm from ClClientes cl")
+    @Query(value = "Select cl.idCliente from ClClientes cl")
     List<Integer> getIdsClientes();
 
     /*
