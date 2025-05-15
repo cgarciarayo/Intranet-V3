@@ -16,7 +16,6 @@ public class CtTiposDesarrollo {
     private Integer idTipoDesarrollo;
 
     @Column(name = "nombre", length = 50, nullable = false)
-    
     private String nombre;
 
     @Column(name = "fechaAlta",nullable = false)
@@ -32,7 +31,6 @@ public class CtTiposDesarrollo {
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi", length = 11)
-    
     private Integer idCiaUsuarioModi;
 
     @Column(name = "fechaBaja")
@@ -40,6 +38,5 @@ public class CtTiposDesarrollo {
     private Date fechaBaja;
 
     @Column(name = "idCiaUsuarioBaja", length = 11)
-    
     private Integer idCiaUsuarioBaja;
 }
