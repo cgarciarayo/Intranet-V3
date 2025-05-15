@@ -73,7 +73,7 @@ public class CtTiposDesarrolloController {
         return tds.buscarPorFechaModiMayorIgual(fechaModi, pageable);
     }
 
-    ///PATCH///
+    ///PATCH/////
     @PatchMapping("/tiposDesarrollo/{id}")
     public ResponseEntity<CtTiposDesarrollo> patchTipoDesarrollo(@PathVariable Integer id,
                                                                  @RequestBody CtTiposDesarrollo nuevosDatos) {
