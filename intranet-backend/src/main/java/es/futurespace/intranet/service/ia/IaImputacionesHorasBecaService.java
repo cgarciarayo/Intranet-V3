@@ -20,4 +20,6 @@ public interface IaImputacionesHorasBecaService {
     IaImputacionesHoras obtenerPorId(Integer idImputacion);
 
     IaImputacionesHoras crearImputacion(IaImputacionesHoras nuevaImputacion);
+
+    List<IaImputacionesHoras> consultarPorFechaModiMayorOIgual(LocalDate fechaModi);
 }

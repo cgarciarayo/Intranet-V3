@@ -76,7 +76,7 @@ public class IaImputacionesHorasBecaServiceImpl implements IaImputacionesHorasBe
         Optional<IaImputacionesHoras> optionalImputacion = iaImputacionesHorasBecaRepository.findByIdImputacion(idImputacion);
         if (optionalImputacion.isPresent()) {
             IaImputacionesHoras imputacionExistente = optionalImputacion.get();
-            // Actualizar los campos
+            
             imputacionExistente.setIdImputacionProyecto(imputacionModificada.getIdImputacionProyecto());
             imputacionExistente.setFechaImputacion(imputacionModificada.getFechaImputacion());
             imputacionExistente.setHorasImputadas(imputacionModificada.getHorasImputadas());
@@ -84,16 +84,19 @@ public class IaImputacionesHorasBecaServiceImpl implements IaImputacionesHorasBe
             if (imputacionModificada.getFechaModi() != null) {
                 imputacionExistente.setFechaModi(imputacionModificada.getFechaModi());
             } else {
-                imputacionExistente.setFechaModi(new Date()); // O la lógica que necesites para la fecha de modificación
+                imputacionExistente.setFechaModi(new Date());
             }
             if (imputacionModificada.getIdCiaUsuarioModi() != null) {
                 imputacionExistente.setIdCiaUsuarioModi(imputacionModificada.getIdCiaUsuarioModi());
             }
-            // Guardar los cambios en la base de datos
+
             iaImputacionesHorasBecaRepository.save(imputacionExistente);
         }
     }
 
+    public List<IaImputacionesHoras> consultarPorFechaModiMayorOIgual(LocalDate fechaModi) {
+         return iaImputacionesHorasBecaRepository.findByFechaModiGreaterThanEqual(fechaModi);
+    }
 
     /**
      * Obtiene una imputación de horas por su ID.

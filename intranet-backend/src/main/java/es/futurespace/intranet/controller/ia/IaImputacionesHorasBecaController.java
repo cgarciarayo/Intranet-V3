@@ -55,6 +55,18 @@ public class IaImputacionesHorasBecaController {
     }
 
     /**
+     * Consulta las imputaciones de horas cuya fecha de modificación (fechaModi) sea mayor o igual que la fecha especificada.
+     *
+     * @param fechaModi Fecha de modificación en formato YYYY-MM-DD.
+     * @return Lista de imputaciones de horas cuya fechaModi sea mayor o igual que la fecha especificada.
+     */
+    @GetMapping("/selectFechaModi/{fechaModi}")
+    public List<IaImputacionesHoras> consultarPorFechaModiMayorOIgual(@PathVariable("fechaModi") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaModi) {
+        return iaImputacionesHorasBecaService.consultarPorFechaModiMayorOIgual(fechaModi);
+    }
+
+
+    /**
      * Obtiene una imputación de horas por su ID.
      *
      * @param idImputacion ID de la imputación.
@@ -76,7 +88,7 @@ public class IaImputacionesHorasBecaController {
      * @param imputacionModificada La imputación de horas modificada.
      * @return Respuesta indicando el éxito o fracaso de la operación.
      */
-    @PutMapping("/modifyImputacion")
+    @PatchMapping("/modifyImputacion")
     public ResponseEntity<?> modificarImputacionPropio(@RequestBody IaImputacionesHoras imputacionModificada) {
         try {
             iaImputacionesHorasBecaService.modificarImputacion(imputacionModificada);
@@ -87,7 +99,7 @@ public class IaImputacionesHorasBecaController {
         }
     }
 
-    @PutMapping("/modifyImputacion/{idImputacion}")
+    @PatchMapping("/modifyImputacion/{idImputacion}")
     public ResponseEntity<?> modificarImputacionPorId(@PathVariable int idImputacion, @RequestBody IaImputacionesHoras imputacionModificada) {
         try {
             iaImputacionesHorasBecaService.modificarImputacionId(idImputacion, imputacionModificada);
@@ -97,8 +109,6 @@ public class IaImputacionesHorasBecaController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al modificar la imputación");
         }
     }
-
-
 
     /**
      * Crea una nueva imputación de horas.

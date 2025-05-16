@@ -26,4 +26,10 @@ public interface IaImputacionesHorasBecaRepository extends JpaRepository<IaImput
     List<IaImputacionesHoras> consultaFechas(@Param("startDate") LocalDate startDate,
                                              @Param("endDate") LocalDate endDate);
 
+
+    @Query(value = "SELECT * FROM INTRANET_V3.IA_IMPUTACIONES_HORAS " +
+            "WHERE fechaModi >= :fechaModi", nativeQuery = true)
+    List<IaImputacionesHoras> findByFechaModiGreaterThanEqual(@Param("fechaModi") LocalDate fechaModi);
+
+
 }
