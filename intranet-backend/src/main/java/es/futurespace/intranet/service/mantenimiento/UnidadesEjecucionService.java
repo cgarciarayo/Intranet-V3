@@ -3,10 +3,12 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -27,4 +29,15 @@ public interface UnidadesEjecucionService {
     EmEmpleados findEmpleadoDirector(UnidadesEjecucionDTO u) throws IntranetException;
     List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion);
     Page<UnidadesEjecucionDTO> setEmpleadosPaginados(Page<CtUnidadesEjecucion> unidadesEjecucion);
+    //API - DATAVERSO
+    public Page <UnidadesEjecucionDTO> getAll_UnidadesEjecucion(Pageable pageable);
+    public CtUnidadesEjecucion getByIdUnidadEjecucion(Integer id);
+    public List<UnidadesEjecucionDTO> findFechaModi(LocalDate fModi);
+    public List<UnidadesEjecucionDTO> findByIdCiaDirector(Integer id);
+
+    public List<UnidadesEjecucionDTO> idCiaUsuarioModi(Integer idCiaUsuarioModi);
+
+    public List<UnidadesEjecucionDTO> idCiaUsuarioAlta(Integer idCiaUsuarioAlta);
+
+    public CtUnidadesEjecucion addUnidadEjecucion (CtUnidadesEjecucion uniE);
 }

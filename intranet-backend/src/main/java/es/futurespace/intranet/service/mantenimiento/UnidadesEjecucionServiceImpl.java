@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
@@ -16,9 +17,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Clase que implementa interfaz UnidadesEjecucionService para la gestion de operaciones relativas a Unidades de Ejecucion
@@ -89,7 +93,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
                 listUnidadesEjecucion = unidadEjecucionRepository.findAll();
             }
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_UNIDADEJECUCION,e.getMessage(),vistaOrigen);
+            log.error(LogConstants.LOG_ERROR_GET_UNIDADEJECUCION, e.getMessage(), vistaOrigen);
             throw e;
         }
         return listUnidadesEjecucion;
@@ -99,9 +103,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     public Page<UnidadesEjecucionDTO> getUnidadesEjecicion(Boolean activos, Pageable pageable, String userTextFilter) {
         Page<UnidadesEjecucionDTO> unidadesEjecucionDTOPage;
         Page<CtUnidadesEjecucion> unidadesEjecucions;
-        if(Boolean.TRUE.equals(activos)){
+        if (Boolean.TRUE.equals(activos)) {
             unidadesEjecucions = unidadEjecucionRepository.getUnidadesEjecucionActivas(pageable, userTextFilter);
-        }else{
+        } else {
             unidadesEjecucions = unidadEjecucionRepository.getTodasLasUnidadesEjecucion(pageable, userTextFilter);
         }
         unidadesEjecucionDTOPage = this.setEmpleadosPaginados(unidadesEjecucions);
@@ -226,5 +230,56 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             }
         }
         return new PageImpl<>(unidadesEjecucionDTOList, unidadesEjecucion.getPageable(), unidadesEjecucion.getTotalElements());
+    }
+
+    //
+    public Page<UnidadesEjecucionDTO> getAll_UnidadesEjecucion(Pageable pageable) {
+        return unidadEjecucionRepository.findAll_UnidadesEjecucion(pageable);
+
+    }
+
+    @Override
+    public CtUnidadesEjecucion getByIdUnidadEjecucion(Integer id) {
+        Optional<CtUnidadesEjecucion> existingUnidadEjecucion = unidadEjecucionRepository.findById(id); // Busca la unidad de ejecucion  por su id
+        if (existingUnidadEjecucion.isPresent()) {
+            return existingUnidadEjecucion.orElse(null);
+        }
+        return null;// Devuelve la unidad de Ejecucion , o null si no se encuentra
+
+    }
+
+    @Override
+    public List<UnidadesEjecucionDTO> findFechaModi(LocalDate fModi) {
+        return unidadEjecucionRepository.findFechaModi(fModi);
+    }
+
+    @Override
+    public List<UnidadesEjecucionDTO> findByIdCiaDirector(Integer id) {
+        return unidadEjecucionRepository.findByIdCiaDirector(id);
+    }
+
+    @Override
+    public List<UnidadesEjecucionDTO> idCiaUsuarioModi(Integer idCiaUsuarioModi) {
+        return unidadEjecucionRepository.findByidCiaUsuarioModi(idCiaUsuarioModi);
+    }
+
+    @Override
+    public List<UnidadesEjecucionDTO> idCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
+        return unidadEjecucionRepository.findByidCiaUsuarioAlta(idCiaUsuarioAlta);
+    }
+
+    @Override
+    public CtUnidadesEjecucion addUnidadEjecucion(CtUnidadesEjecucion uniE) {
+        log.info("Adding svp to Database ....  ");
+
+        if (uniE.getIdUnidadEjecucion() != null && unidadEjecucionRepository.existsById(uniE.getIdUnidadEjecucion())) {
+            log.info("Error: SolicitudVacacionesProyecto with ID {} already exists", uniE.getIdUnidadEjecucion());
+            return null;
+        }
+
+        CtUnidadesEjecucion saved_uniE = unidadEjecucionRepository.save(uniE);
+        log.info("Added svp to Database with ID {}", saved_uniE.getIdUnidadEjecucion());
+        return saved_uniE;
+
     }
 }

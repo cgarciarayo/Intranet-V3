@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
+import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import jakarta.transaction.Transactional;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -21,6 +23,7 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
     @NonNull
     @Query("SELECT p FROM CtUnidadesEjecucion p ORDER BY p.nombre ASC")
     List<CtUnidadesEjecucion> findAll();
+
 
     // Busca una Unidad de Ejecución por nombre y que no esté dada de baja
     @Query("SELECT p FROM CtUnidadesEjecucion p WHERE (p.fechaBaja IS NULL OR p.fechaBaja > CURRENT_TIMESTAMP) AND p.nombre LIKE %:userTextFilter% ORDER BY p.nombre ASC")
@@ -46,4 +49,27 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
     List<Integer> findIdUnidadEjecucionByIdCiaDirector(@Param("idCiaDirector") Integer idCiaDirector);
 
     boolean existsByNombre(String nombre);
+
+    //API - DATAVERSO
+    @Query("SELECT ue FROM CtUnidadesEjecucion ue")
+    Page<UnidadesEjecucionDTO> findAll_UnidadesEjecucion(Pageable pageable);
+
+
+    @Query("""
+           SELECT ue FROM CtUnidadesEjecucion ue WHERE DATE(ue.fechaModi) =:fechaModi
+            """)
+    List<UnidadesEjecucionDTO> findFechaModi(LocalDate fechaModi);
+
+    @Query("SELECT ue FROM CtUnidadesEjecucion ue WHERE ue.idCiaDirector = :idCiaDirector")
+    List<UnidadesEjecucionDTO> findByIdCiaDirector(@Param("idCiaDirector") Integer idCiaDirector);
+
+    @Query("SELECT ue FROM CtUnidadesEjecucion ue WHERE ue.idCiaUsuarioModi = :idCiaUsuarioModi")
+    List<UnidadesEjecucionDTO> findByidCiaUsuarioModi(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+
+    @Query("SELECT ue FROM CtUnidadesEjecucion ue WHERE ue.idCiaUsuarioAlta = :idCiaUsuarioAlta")
+    List<UnidadesEjecucionDTO> findByidCiaUsuarioAlta(@Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta);
+
+
+
 }

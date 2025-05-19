@@ -2,7 +2,8 @@ package es.futurespace.intranet.repository.vacaciones;
 
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -10,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
+
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -78,7 +81,7 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
     List<PrProyectos> getProyectosByIdSolicitudAndIdEstado(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones, @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 
     /**
-    * Query para obtener los iDproyectos a los que está asignado un empleado por su idCiaEmpleado
+     * Query para obtener los iDproyectos a los que está asignado un empleado por su idCiaEmpleado
      **/
     @Query(value = "SELECT vsp.idProyecto FROM VcSolicitudesVacacionesProyecto vsp WHERE vsp.idCiaUsuarioAlta=:idCiaUsuarioAlta")
     List<Integer> findIdProyectosByIdCiaUsuarioAlta(@Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta);
@@ -91,5 +94,55 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
      */
     @Query("SELECT pr.idCiaRT FROM PrProyectos pr WHERE pr.idProyecto IN (:idsProyecto)")
     List<Integer> getIdCiaRTByidProyecto(@Param("idsProyecto") List<Integer> idsProyecto);
+
+
+    //
+
+    /**
+     * Query para obtener Solicitudes VacacionesProyecto dado un determinado id de solicitud
+     *
+     * @param idSolicitudVacaciones el id de la solicitud en cuestión
+     * @return VcSolicitudesVacacionesProyecto
+     */
+    @Query("""
+           SELECT vsp FROM VcSolicitudesVacacionesProyecto vsp WHERE vsp.idSolicitudVacaciones =:idSolicitudVacaciones
+            """)
+    List<VcSolicitudesVacacionesProyecto> findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
+
+
+    /**
+     * Query para obtener Solicitudes id de proyecto dado un determinado id de solicitud
+     *
+     * @param idProyecto el id de la solicitud en cuestión
+     * @return VcSolicitudesVacacionesProyecto
+     */
+    @Query("""
+           SELECT vsp FROM VcSolicitudesVacacionesProyecto vsp WHERE vsp.idProyecto =:idProyecto
+            """)
+    List<VcSolicitudesVacacionesProyecto> findByIdProyecto(@Param("idProyecto") Integer idProyecto);
+
+
+    /**
+     * Query para obtener Solicitudes por fecha de modificacion dado un determinada fecha de solicitud
+     *
+     * @param fechaModi el id de la solicitud en cuestión
+     * @return VcSolicitudesVacacionesProyecto
+     */
+    @Query("""
+           SELECT vsp FROM VcSolicitudesVacacionesProyecto vsp WHERE DATE(vsp.fechaModi) =:fechaModi
+            """)
+    List<VcSolicitudesVacacionesProyecto> findFechaModi(@Param("fechaModi") LocalDate fechaModi);
+
+
+    /**
+     * Query para obtener todas las Solicitudes
+     *
+     *
+     * @return VcSolicitudesVacacionesProyecto
+     */
+    Page<VcSolicitudesVacacionesProyecto> findAll(Pageable pageable);
+
+
 
 }

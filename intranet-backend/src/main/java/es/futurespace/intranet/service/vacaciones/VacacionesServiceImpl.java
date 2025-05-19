@@ -2299,4 +2299,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
     }
 
+
+    
+
 }

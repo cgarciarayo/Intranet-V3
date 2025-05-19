@@ -71,15 +71,12 @@ public class UnidadesEjecucionController {
      * método que devuelve la lista con todas las unidades de ejecucion
      **/
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERPAGINAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<UnidadesEjecucionDTO>> getUnidadesEjecucion(
-            Pageable pageable,
-            Boolean activos,
-            @RequestParam(required = false,
-                    defaultValue = "") String userTextFilter)
+    public ResponseEntity<Page<UnidadesEjecucionDTO>> getUnidadesEjecucion(Pageable pageable, Boolean activos, @RequestParam(required = false, defaultValue = "") String userTextFilter)
             throws IntranetException {
 
         return new ResponseEntity<>(unidadesEjecucionService.getUnidadesEjecicion(activos, pageable, userTextFilter), HttpStatus.OK);
     }
+
 
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_EMPLEADOS_LISTAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getAllUnidadesEjecucion(String vistaOrigen)
