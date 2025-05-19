@@ -609,6 +609,7 @@ const messages = {
     lSaving: 'Guardando datos...',
     lShowMoreFilters: 'Mostrar más filtros',
     lHideFilters: 'Ocultar filtros',
+    lUpdateWorkTeam: 'Recuerde guardar el proyecto para aplicar los cambios en el Equipo de Trabajo',
     lUpdating: 'Actualizando datos...',
     lUserSessionExpired:'El tiempo de espera ha superado el permitido. Vuelve a iniciar sesión para acceder\n' +
         '          nuevamente a ella. Si no puedes acceder ponte en contacto con',

@@ -502,6 +502,7 @@ const messages = {
   lUnitOrganizationPlanningDescription: 'Hours dedicated by managers to activities related to the organization and planning of their Business or Execution Units. Eg Strategic Plan and strategic initiatives, Unit meetings.',
   lUnassignedTime: 'Unassigned time (not chargeable to project)',
   lUnassignedTimeDescription: 'Hours that are not assigned to any of the listed activities.',
+  lUpdateWorkTeam: 'Remember to save the project to apply the changes in the Work Team',
   lUrl: 'URL',
   lUser: 'User',
   lInvalidCIF: 'Invalid CIF',
