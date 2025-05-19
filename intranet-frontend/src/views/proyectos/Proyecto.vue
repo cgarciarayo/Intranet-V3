@@ -2493,8 +2493,9 @@ export default {
                 this.proyectoDTO.empleadosEquipo.push(empleadoEdit)
               })
               .catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.forceRerender();
+                this.gestionAvisos('warning', this.$t('tWarning'),
+                  this.$t('lUpdateWorkTeam'), false, false)
               })
         }
 
