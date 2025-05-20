@@ -1,9 +1,9 @@
 package es.futurespace.intranet.service.rentabilidad;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesRentApiDTO;
 import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesTentApiMapper;
-import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecucionesRent;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRentApiRepository;
@@ -17,10 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -32,10 +29,12 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     private final EjecucionesRentApiRepository repository;
     private final RtEjecucionesTentApiMapper ejecucionesMapper;
+    private final ObjectMapper objectMapper;
 
-    public EjecucionesRentApiServiceImpl(EjecucionesRentApiRepository repository, RtEjecucionesTentApiMapper ejecucionesMapper) {
+    public EjecucionesRentApiServiceImpl(EjecucionesRentApiRepository repository, RtEjecucionesTentApiMapper ejecucionesMapper, ObjectMapper objectMapper) {
         this.repository = repository;
         this.ejecucionesMapper = ejecucionesMapper;
+        this.objectMapper = objectMapper;
     }
 
     //Transformación del DTO
@@ -269,19 +268,32 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
     }
 
     @Override
-    public RtEjecucionesRent patch(Map<String, Object> updates, Integer id, Integer userModi) throws IntranetException, JsonMappingException {
-        RtEjecucionesRent oldEjecucion = repository.findById(id).orElseThrow(()-> new IntranetException(EJ_NOT_FOUND));
+    public ResponseEntity<String> patch(Map<String, Object> updates, Integer id, Integer userModi) throws IntranetException, JsonMappingException {
 
-        // Aplicar cambios en los campos permitidos
-        for (String campo : CAMPOS_IGNORADOS) {
-            updates.remove(campo);
+
+
+        try {
+            Optional<RtEjecucionesRent> oldEjecucion = repository.findById(id);
+
+            // Aplicar cambios en los campos permitidos
+            for (String campo : CAMPOS_IGNORADOS) {
+                updates.remove(campo);
+            }
+            objectMapper.updateValue(oldEjecucion, updates);
+
+            oldEjecucion.get().setIdCiaUsuarioModi(userModi);
+            oldEjecucion.get().setFechaModi(new Date());
+
+
+            this.repository.save(oldEjecucion);
+            return new ResponseEntity<>("Ejecución creada", HttpStatus.OK);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error");
         }
-        objectMapper.updateValue(oldOferta, updates);
-
-        oldOferta.setIdCiaUsuarioModi(userModi);
-        oldOferta.setFechaModi(new Date());
-
-        return repository.save(oldOferta);
     }
 
 }
