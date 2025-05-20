@@ -30,6 +30,8 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
     private final EjecucionesRentApiRepository repository;
     private final RtEjecucionesTentApiMapper ejecucionesMapper;
     private final ObjectMapper objectMapper;
+    private static final String[] CAMPOS_IGNORADOS = {"idEjecucion", "fechaAlta", "idCiaUsuarioAlta", "fechaModi", "idCiaUsuarioModi"};
+
 
     public EjecucionesRentApiServiceImpl(EjecucionesRentApiRepository repository, RtEjecucionesTentApiMapper ejecucionesMapper, ObjectMapper objectMapper) {
         this.repository = repository;
@@ -269,11 +271,10 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     @Override
     public ResponseEntity<String> patch(Map<String, Object> updates, Integer id, Integer userModi) throws IntranetException, JsonMappingException {
-
-
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Optional<RtEjecucionesRent> oldEjecucion = repository.findById(id);
+            RtEjecucionesRent oldEjecucion = repository.findById(id).orElseThrow();
 
             // Aplicar cambios en los campos permitidos
             for (String campo : CAMPOS_IGNORADOS) {
@@ -281,8 +282,8 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
             }
             objectMapper.updateValue(oldEjecucion, updates);
 
-            oldEjecucion.get().setIdCiaUsuarioModi(userModi);
-            oldEjecucion.get().setFechaModi(new Date());
+            oldEjecucion.setIdCiaUsuarioModi(userModi);
+            oldEjecucion.setFechaModi(new Date());
 
 
             this.repository.save(oldEjecucion);

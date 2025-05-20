@@ -59,7 +59,7 @@ public interface EjecucionesRentApiService {
     ResponseEntity<String> publicarEjecucion(RtEjecucionesRent ejecucionesRent, Integer idCiaAlta) throws IntranetException;
 
     //patcheo
-    ResponseEntity<String> patch(Map<String, Object> updates, Integer id, Integer userModi) throws IntranetException, JsonMappingException
+    ResponseEntity<String> patch(Map<String, Object> updates, Integer id, Integer userModi) throws IntranetException, JsonMappingException;
 
     //Tranformar el objeto en DTO
     RtEjecucionesRentApiDTO mapEjecucionesDTO(RtEjecucionesRent ejecucionesRent);
