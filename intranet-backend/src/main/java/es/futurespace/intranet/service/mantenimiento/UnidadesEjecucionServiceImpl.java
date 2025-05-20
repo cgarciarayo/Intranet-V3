@@ -282,4 +282,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         return saved_uniE;
 
     }
+
+    @Override
+    public CtUnidadesEjecucion save(CtUnidadesEjecucion uniE) {
+        return unidadEjecucionRepository.save(uniE);
+    }
 }

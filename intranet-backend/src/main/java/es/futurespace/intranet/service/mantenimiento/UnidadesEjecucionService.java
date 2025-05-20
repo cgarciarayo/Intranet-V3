@@ -30,14 +30,16 @@ public interface UnidadesEjecucionService {
     List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion);
     Page<UnidadesEjecucionDTO> setEmpleadosPaginados(Page<CtUnidadesEjecucion> unidadesEjecucion);
     //API - DATAVERSO
-    public Page <UnidadesEjecucionDTO> getAll_UnidadesEjecucion(Pageable pageable);
-    public CtUnidadesEjecucion getByIdUnidadEjecucion(Integer id);
-    public List<UnidadesEjecucionDTO> findFechaModi(LocalDate fModi);
-    public List<UnidadesEjecucionDTO> findByIdCiaDirector(Integer id);
+     Page <UnidadesEjecucionDTO> getAll_UnidadesEjecucion(Pageable pageable);
+     CtUnidadesEjecucion getByIdUnidadEjecucion(Integer id);
+     List<UnidadesEjecucionDTO> findFechaModi(LocalDate fModi);
+     List<UnidadesEjecucionDTO> findByIdCiaDirector(Integer id);
 
-    public List<UnidadesEjecucionDTO> idCiaUsuarioModi(Integer idCiaUsuarioModi);
+     List<UnidadesEjecucionDTO> idCiaUsuarioModi(Integer idCiaUsuarioModi);
 
-    public List<UnidadesEjecucionDTO> idCiaUsuarioAlta(Integer idCiaUsuarioAlta);
+     List<UnidadesEjecucionDTO> idCiaUsuarioAlta(Integer idCiaUsuarioAlta);
 
-    public CtUnidadesEjecucion addUnidadEjecucion (CtUnidadesEjecucion uniE);
+     CtUnidadesEjecucion addUnidadEjecucion (CtUnidadesEjecucion uniE);
+
+     CtUnidadesEjecucion save(CtUnidadesEjecucion uniE);
 }

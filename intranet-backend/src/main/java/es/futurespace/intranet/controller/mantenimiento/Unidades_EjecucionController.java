@@ -84,6 +84,17 @@ public class Unidades_EjecucionController {
         }
     }
 
+    @GetMapping("/unidadesEjecucion/idCiaDirector/{idCiaDirector}")
+    @ResponseBody
+    public ResponseEntity<?>getidCiaDirector(@PathVariable ("idCiaDirector")  Integer idCiaDirector ) throws IntranetException {
+        log.info("Recuperando la informacion");
+        try {
+            return ResponseEntity.ok(unidadesEjecucionService.findByIdCiaDirector(idCiaDirector));
+        } catch (Exception e) {
+            throw new IntranetException(e.getMessage());
+        }
+    }
+
     @PostMapping("/unidadesEjecucion/addUnidadEjecucion")
     public ResponseEntity<?>addUnidadEjecucion(@Valid @RequestBody CtUnidadesEjecucion uniE)  throws IntranetException {
         log.info("Agregando la informacion");
@@ -96,7 +107,38 @@ public class Unidades_EjecucionController {
         }
     }
 
+    @PatchMapping("/unidadesEjecucion/updateUnidadEjecucion/{id}")
+    public ResponseEntity<?> patchUnidadEjecucion(@PathVariable Integer id, @RequestBody UnidadesEjecucionDTO dto) throws IntranetException {
+        try {
+            CtUnidadesEjecucion unidad = unidadesEjecucionService.getByIdUnidadEjecucion(id);
+            if (unidad == null) {
+                return ResponseEntity.notFound().build();
+            }
 
+            // Aplicamos los cambios solo si vienen en el DTO
+            if (dto.getNombre() != null) {
+                unidad.setNombre(dto.getNombre());
+            }
+
+            if (dto.getIdCiaDirector() != null) {
+                unidad.setIdCiaDirector(dto.getIdCiaDirector());
+            }
+
+            if (dto.getIdCiaPM() != null) {
+                unidad.setIdCiaPM(dto.getIdCiaPM());
+            }
+
+            if (dto.getFechaBaja() != null) {
+                unidad.setFechaBaja(dto.getFechaBaja());
+            }
+
+            CtUnidadesEjecucion unidadActualizada = unidadesEjecucionService.save(unidad);
+            return ResponseEntity.ok(new UnidadesEjecucionDTO(unidadActualizada));
+
+        } catch (Exception e) {
+            throw new IntranetException("Error al actualizar parcialmente la unidad de ejecución: " + e.getMessage());
+        }
+    }
 
 
 
