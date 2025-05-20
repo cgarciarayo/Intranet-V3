@@ -12,6 +12,8 @@ import java.util.List;
 
 public interface EjecucionesRentApiRepository extends JpaRepository<RtEjecucionesRent, Integer> {
 
+    //---LECTURA
+
     //All con páginas
     Page<RtEjecucionesRent> findAll(Pageable pageable);
 
@@ -22,7 +24,7 @@ public interface EjecucionesRentApiRepository extends JpaRepository<RtEjecucione
     List<RtEjecucionesRent> findByIdProyecto(Integer id);
 
     //Por id de rentabilidad
-    List<RtEjecucionesRent> findByIdTipoCalculoRentabilidad(Integer id);
+    Page<RtEjecucionesRent> findByIdTipoCalculoRentabilidad(Pageable pageable,Integer id);
 
     //Por id de usuario alta
     List<RtEjecucionesRent> findByIdCiaUsuarioAlta(Integer id);
@@ -53,4 +55,6 @@ public interface EjecucionesRentApiRepository extends JpaRepository<RtEjecucione
     //Previo fecha de mod
     @Query("SELECT rt FROM RtEjecucionesRent rt WHERE rt.fechaModi <=:fecha")
     List<RtEjecucionesRent> findByFechaModiPrevia(@Param("fecha")Date fecha);
+
+    //---ESCRITURA
 }

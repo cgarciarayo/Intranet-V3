@@ -1,5 +1,7 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesRentApiDTO;
+import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesTentApiMapper;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecucionesRent;
 import es.futurespace.intranet.exception.IntranetException;
@@ -8,12 +10,16 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import jakarta.transaction.Transactional;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
@@ -23,20 +29,40 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
 public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     private final EjecucionesRentApiRepository repository;
+    private final RtEjecucionesTentApiMapper ejecucionesMapper;
 
-    public EjecucionesRentApiServiceImpl(EjecucionesRentApiRepository repository) {
+    public EjecucionesRentApiServiceImpl(EjecucionesRentApiRepository repository, RtEjecucionesTentApiMapper ejecucionesMapper) {
         this.repository = repository;
+        this.ejecucionesMapper = ejecucionesMapper;
     }
 
-    //Lectura de datos
+    //Transformación del DTO
+    public RtEjecucionesRentApiDTO mapEjecucionesDTO(RtEjecucionesRent ejecucionesRent){
+        RtEjecucionesRentApiDTO devolucion = new RtEjecucionesRentApiDTO(ejecucionesRent.getIdEjecucion(),
+                                                                        ejecucionesRent.getIdProyecto(),
+                                                                        ejecucionesRent.getIdTipoCalculoRentabilidad(),
+                                                                        ejecucionesRent.getMes(),
+                                                                        ejecucionesRent.getValor(),
+                                                                        ejecucionesRent.getFechaAlta(),
+                                                                        ejecucionesRent.getIdCiaUsuarioAlta(),
+                                                                        ejecucionesRent.getFechaModi(),
+                                                                        ejecucionesRent.getIdCiaUsuarioModi(),
+                                                                        ejecucionesRent.getEditable());
+
+        return devolucion;
+    }
+
+    //--Lectura de datos
+
     @Override
-    public List<RtEjecucionesRent> getAllEjecuciones() {
-        return this.repository.findAll();
+    public List<RtEjecucionesRentApiDTO> getAllEjecuciones() {
+        return this.repository.findAll().stream().map(ejecucionesMapper).collect(Collectors.toList());
     }
 
     @Override
-    public Page<RtEjecucionesRent> getAllEjecucionesPageable(Pageable pageable){
-        return this.repository.findAll(pageable);
+    public Page<RtEjecucionesRentApiDTO> getAllEjecucionesPageable(Integer page, Integer size){
+        Pageable pageable = PageRequest.of(page, size);
+        return this.repository.findAll(pageable).map(ejecucionesMapper);
     }
 
     //Por id de EJECUCION
@@ -56,12 +82,12 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por id de PROYECTO
     @Override
-    public List<RtEjecucionesRent> getEjecucionByIdProyecto(Integer id) throws IntranetException{
+    public List<RtEjecucionesRentApiDTO> getEjecucionByIdProyecto(Integer id) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
 
-            return this.repository.findByIdProyecto(id);
+            return this.repository.findByIdProyecto(id).stream().map(ejecucionesMapper).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -71,12 +97,12 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por id de tipo de rentabilidad
     @Override
-    public List<RtEjecucionesRent> getEjecucionByIdRentabilidad(Integer id) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByIdRentabilidad(Integer page, Integer size,Integer id) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-
-            return this.repository.findByIdTipoCalculoRentabilidad(id);
+            Pageable pageable = PageRequest.of(page, size);
+            return this.repository.findByIdTipoCalculoRentabilidad(pageable, id).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -86,12 +112,12 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por id cia usuario alta
     @Override
-    public List<RtEjecucionesRent> getEjecucionByIdCiaAlta(Integer id) throws IntranetException{
+    public List<RtEjecucionesRentApiDTO> getEjecucionByIdCiaAlta(Integer id) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
 
-            return this.repository.findByIdCiaUsuarioAlta(id);
+            return this.repository.findByIdCiaUsuarioAlta(id).stream().map(ejecucionesMapper).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -101,12 +127,12 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por id cia usuario alta
     @Override
-    public List<RtEjecucionesRent> getEjecucionByIdCiaModi(Integer id) throws IntranetException{
+    public List<RtEjecucionesRentApiDTO> getEjecucionByIdCiaModi(Integer id) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
 
-            return this.repository.findByIdCiaUsuarioModi(id);
+            return this.repository.findByIdCiaUsuarioModi(id).stream().map(ejecucionesMapper).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -116,19 +142,17 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por id cia usuario alta
     @Override
-    public List<RtEjecucionesRent> getEjecucionByFechaAlta(Integer anio, Integer mes, Integer dia) throws IntranetException{
+    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaAlta(Date inicio) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Date inicio = new Date(anio,mes,dia);
-
             Calendar cal = Calendar.getInstance();
             cal.setTime(inicio);
             cal.add(Calendar.DATE, 1);
 
             Date fin = cal.getTime();
 
-            return this.repository.findByFechaAltaAnioMesDia(inicio, fin);
+            return this.repository.findByFechaAltaAnioMesDia(inicio, fin).stream().map(ejecucionesMapper).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -138,14 +162,12 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha alta posterior a la introducida
     @Override
-    public List<RtEjecucionesRent> getEjecucionByFechaAltaPosterior(Integer anio, Integer mes, Integer dia) throws IntranetException{
+    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPosterior(Date inicio) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Date fecha = new Date(anio,mes,dia);
 
-
-            return this.repository.findByFechaAltaPosterior(fecha);
+            return this.repository.findByFechaAltaPosterior(inicio).stream().map(ejecucionesMapper).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -155,14 +177,12 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha alta previa a la introducida
     @Override
-    public List<RtEjecucionesRent> getEjecucionByFechaAltaPrevia(Integer anio, Integer mes, Integer dia) throws IntranetException{
+    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPrevia(Date inicio) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Date fecha = new Date(anio,mes,dia);
 
-
-            return this.repository.findByFechaAltaPrevia(fecha);
+            return this.repository.findByFechaAltaPrevia(inicio).stream().map(ejecucionesMapper).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -172,11 +192,10 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha modificacion
     @Override
-    public List<RtEjecucionesRent> getEjecucionByFechaModi(Integer anio, Integer mes, Integer dia) throws IntranetException{
+    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaModi(Date inicio) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Date inicio = new Date(anio,mes,dia);
 
             Calendar cal = Calendar.getInstance();
             cal.setTime(inicio);
@@ -184,7 +203,7 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
             Date fin = cal.getTime();
 
-            return this.repository.findByFechaModiAnioMesDia(inicio, fin);
+            return this.repository.findByFechaModiAnioMesDia(inicio, fin).stream().map(ejecucionesMapper).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -194,14 +213,12 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha modificacion posterior a la introducida
     @Override
-    public List<RtEjecucionesRent> getEjecucionByFechaModiPosterior(Integer anio, Integer mes, Integer dia) throws IntranetException{
+    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPosterior(Date inicio) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Date fecha = new Date(anio,mes,dia);
 
-
-            return this.repository.findByFechaModiPosterior(fecha);
+            return this.repository.findByFechaModiPosterior(inicio).stream().map(ejecucionesMapper).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -211,18 +228,41 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha modificacion previa a la introducida
     @Override
-    public List<RtEjecucionesRent> getEjecucionByFechaModiPrevia(Integer anio, Integer mes, Integer dia) throws IntranetException{
+    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPrevia(Date inicio) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Date fecha = new Date(anio,mes,dia);
 
-
-            return this.repository.findByFechaModiPrevia(fecha);
+            return this.repository.findByFechaModiPrevia(inicio).stream().map(ejecucionesMapper).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
+        }
+    }
+
+    //--Escritura
+    @Override
+    public ResponseEntity<String> publicarEjecucion(RtEjecucionesRent ejecucionesRent, Integer idCiaAlta) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+
+            Date hoy = new Date();
+
+            ejecucionesRent.setIdCiaUsuarioAlta(idCiaAlta);
+            ejecucionesRent.setFechaAlta(hoy);
+            ejecucionesRent.setFechaModi(null);
+            ejecucionesRent.setIdCiaUsuarioModi(null);
+
+            this.repository.save(ejecucionesRent);
+            return new ResponseEntity<>("Ejecución creada", HttpStatus.OK);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error");
         }
     }
 }

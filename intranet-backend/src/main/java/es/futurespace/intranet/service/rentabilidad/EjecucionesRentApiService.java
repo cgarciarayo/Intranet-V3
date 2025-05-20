@@ -1,50 +1,62 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesRentApiDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecucionesRent;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 
+import java.util.Date;
 import java.util.List;
 
 public interface EjecucionesRentApiService {
 
     //Todas las ejecuciones
-    List<RtEjecucionesRent> getAllEjecuciones();
+    List<RtEjecucionesRentApiDTO> getAllEjecuciones();
 
     //Todas las ejecuciones paginadas
-    Page<RtEjecucionesRent> getAllEjecucionesPageable(Pageable pageable);
+    Page<RtEjecucionesRentApiDTO> getAllEjecucionesPageable(Integer page, Integer size);
 
     //Ejecucion por id de Ejecucion
     RtEjecucionesRent getEjecucionById(Integer id) throws IntranetException;
 
     //Ejecucion por id de proyecto
-    List<RtEjecucionesRent> getEjecucionByIdProyecto(Integer id) throws IntranetException;
+    List<RtEjecucionesRentApiDTO> getEjecucionByIdProyecto(Integer id) throws IntranetException;
 
     //Ejecucion por id de tipo de rentabilidad
-    List<RtEjecucionesRent> getEjecucionByIdRentabilidad(Integer id) throws IntranetException;
+    Page<RtEjecucionesRentApiDTO> getEjecucionByIdRentabilidad(Integer page, Integer size, Integer id) throws IntranetException;
 
     //Ejecucion por id cia de alta
-    List<RtEjecucionesRent> getEjecucionByIdCiaAlta(Integer id) throws IntranetException;
+    List<RtEjecucionesRentApiDTO> getEjecucionByIdCiaAlta(Integer id) throws IntranetException;
 
     //Ejecucion por id cia de modi
-    List<RtEjecucionesRent> getEjecucionByIdCiaModi(Integer id) throws IntranetException;
+    List<RtEjecucionesRentApiDTO> getEjecucionByIdCiaModi(Integer id) throws IntranetException;
 
     //Ejecucion por fecha de alta
-    List<RtEjecucionesRent> getEjecucionByFechaAlta(Integer anio, Integer mes, Integer dia) throws IntranetException;
+    List<RtEjecucionesRentApiDTO> getEjecucionByFechaAlta(Date inicio) throws IntranetException;
 
     //Ejecucion por fecha de modificacion
-    List<RtEjecucionesRent> getEjecucionByFechaAltaPosterior(Integer anio, Integer mes, Integer dia) throws IntranetException;
+    List<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPosterior(Date inicio) throws IntranetException;
 
     //Ejecucion por fecha de modificacion
-    List<RtEjecucionesRent> getEjecucionByFechaAltaPrevia(Integer anio, Integer mes, Integer dia) throws IntranetException;
+    List<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPrevia(Date inicio) throws IntranetException;
 
     //Ejecucion por fecha de modificacion
-    List<RtEjecucionesRent> getEjecucionByFechaModi(Integer anio, Integer mes, Integer dia) throws IntranetException;
+    List<RtEjecucionesRentApiDTO> getEjecucionByFechaModi(Date inicio) throws IntranetException;
 
     //Ejecucion por fecha de modificacion
-    List<RtEjecucionesRent> getEjecucionByFechaModiPosterior(Integer anio, Integer mes, Integer dia) throws IntranetException;
+    List<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPosterior(Date inicio) throws IntranetException;
 
     //Ejecucion por fecha de modificacion
-    List<RtEjecucionesRent> getEjecucionByFechaModiPrevia(Integer anio, Integer mes, Integer dia) throws IntranetException;
+    List<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPrevia(Date inicio) throws IntranetException;
+
+    //--ESCRITURA
+
+    //Escritura de un objeto completo
+    ResponseEntity<String> publicarEjecucion(RtEjecucionesRent ejecucionesRent, Integer idCiaAlta) throws IntranetException;
+
+    //Tranformar el objeto en DTO
+    RtEjecucionesRentApiDTO mapEjecucionesDTO(RtEjecucionesRent ejecucionesRent);
 }
+
