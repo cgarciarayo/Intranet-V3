@@ -1128,4 +1128,136 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             throw new IntranetException("Error al buscar periodos paginados por rango de fechas.");
         }
     }
+
+    @Override
+    @Transactional
+    public List<IaPeriodoImputaciones> batchPatchByEmpleadoAndFechaModi(
+            Integer empleadoId, java.util.Date fechaModiInicioUtil, java.util.Date fechaModiFinUtil, IaPeriodoImputacionesUpdateDTO updateDTO) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        log.info("Usuario {} ({}) intentando actualizar masivamente periodos para empleado ID: {} con rango fechaModi: {} - {}",
+                userLoggedIn, userUidCia, empleadoId, fechaModiInicioUtil, fechaModiFinUtil);
+
+        //Validar parámetros de búsqueda
+        if (empleadoId == null) {
+            log.warn("idCiaEmpleado es nulo en la actualización masiva.");
+            throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
+        }
+        if (fechaModiInicioUtil == null) {
+            log.warn("Fecha de inicio es nula en la actualización masiva para empleado {}.", empleadoId);
+            throw new IntranetException(ErroresEnum.FECHA_INICIO_NULL);
+        }
+        if (fechaModiFinUtil == null) {
+            log.warn("Fecha de fin de fechaModi es nula en la actualización masiva para empleado {}.", empleadoId);
+            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
+        }
+
+        if (fechaModiInicioUtil.after(fechaModiFinUtil)) {
+            log.warn("Fecha de inicio ({}) es posterior a fecha de fin ({}) en la actualización masiva para empleado {}.", fechaModiInicioUtil, fechaModiFinUtil, empleadoId);
+            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
+        }
+
+        Optional<EmEmpleados> empleadoOpt = empleadosRepository.findActiveEmployeeById(empleadoId);
+        if (empleadoOpt.isEmpty()) {
+            log.warn("Empleado con idCiaEmpleado {} no encontrado o no activo. No se realizará actualización masiva.", empleadoId);
+            throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+        }
+
+        if (updateDTO == null) {
+            log.warn("DTO de actualización es nulo en la actualización masiva para empleado {} y rango de fechaModi.", empleadoId);
+            throw new IntranetException("El DTO no puede ser null");
+        }
+        Calendar calInicio = Calendar.getInstance();
+        calInicio.setTime(fechaModiInicioUtil);
+        calInicio.set(Calendar.HOUR_OF_DAY, 0);
+        calInicio.set(Calendar.MINUTE, 0);
+        calInicio.set(Calendar.SECOND, 0);
+        calInicio.set(Calendar.MILLISECOND, 0);
+        java.util.Date inicioDelRangoUtil = calInicio.getTime();
+
+        Calendar calFin = Calendar.getInstance();
+        calFin.setTime(fechaModiFinUtil);
+        calFin.set(Calendar.HOUR_OF_DAY, 23);
+        calFin.set(Calendar.MINUTE, 59);
+        calFin.set(Calendar.SECOND, 59);
+        calFin.set(Calendar.MILLISECOND, 999);
+        java.util.Date finDelRangoUtil = calFin.getTime();
+
+        List<IaPeriodoImputaciones> periodosToUpdate;
+        try {
+            periodosToUpdate = iaPeriodoImputacionesRepository.findByIdCiaEmpleadoAndFechaModiBetween(empleadoId, inicioDelRangoUtil, finDelRangoUtil);
+            log.info("Encontrados {} periodos para actualizar masivamente con criterios empleado {} y fechaModi {} - {}",
+                    periodosToUpdate.size(), empleadoId, inicioDelRangoUtil, finDelRangoUtil);
+        } catch (Exception e) {
+            log.error("Error buscando periodos para actualización masiva: {}", e.getMessage(), e);
+            throw new IntranetException("Error al buscar periodos para la actualización masiva.");
+        }
+
+        if (periodosToUpdate.isEmpty()) {
+            log.warn("No se encontraron periodos para actualizar masivamente con criterios empleado {} y fechaModi {} - {}",
+                    empleadoId, inicioDelRangoUtil, finDelRangoUtil);
+            return periodosToUpdate; //Devuelve 0 registros actualizados si no se encontraron para empezar
+        }
+
+
+        //Aplicar los cambios del DTO a cada registro encontrado
+        boolean anyModifiedInBatch = false; // Flag para saber si AL MENOS un registro fue modificado en la lista
+
+        for (IaPeriodoImputaciones periodo : periodosToUpdate) {
+            boolean currentPeriodModified = false; // Flag para saber si ESTE registro fue modificado
+
+            if (updateDTO.getFechaInicio() != null) {
+                periodo.setFechaInicio(updateDTO.getFechaInicio());
+                currentPeriodModified = true;
+            }
+            if (updateDTO.getFechaFin() != null) {
+                periodo.setFechaFin(updateDTO.getFechaFin());
+                currentPeriodModified = true;
+            }
+            if (updateDTO.getIdEstadoImputacion() != null) {
+                /*Optional<CtEstadosImputaciones> estadoOpt = ctEstadosImputacionesRepository.findById(updateDTO.getIdEstadoImputacion());
+                if (estadoOpt.isEmpty()) throw new IntranetException("Estado de imputación no válido");*/
+                periodo.setIdEstadoImputacion(updateDTO.getIdEstadoImputacion());
+                currentPeriodModified = true;
+            }
+            if (updateDTO.getObservaciones() != null) {
+                periodo.setObservaciones(updateDTO.getObservaciones());
+                currentPeriodModified = true;
+            }
+            if (updateDTO.getIdCiaValidador() != null) {
+                /*if (empleadosRepository.findActiveEmployeeById(updateDTO.getIdCiaValidador()).isEmpty()) {
+                    throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+                }*/
+                periodo.setIdCiaValidador(updateDTO.getIdCiaValidador());
+                currentPeriodModified = true;
+            }
+
+            //Actualizar campos de auditoría de modificación en CADA registro modificado
+            if (currentPeriodModified) {
+                if (userUidCia == null) {
+                    log.error("Usuario logueado ID (userUidCia) es null al intentar registrar modificación en batch patch.");
+                }
+                periodo.setIdCiaUsuarioModi(userUidCia);
+                periodo.setFechaModi(new java.util.Date());
+                anyModifiedInBatch = true; // Marcar que al menos uno fue modificado
+            }
+        }
+
+        //Guardar los registros modificados
+        //Solo guardamos si al menos un registro tuvo campos marcados para modificación en el DTO
+        if (anyModifiedInBatch) {
+            try {
+                iaPeriodoImputacionesRepository.saveAll(periodosToUpdate); // saveAll es más eficiente
+                log.info("Guardados {} periodos en la actualización masiva para empleado ID: {}", periodosToUpdate.size(), empleadoId);
+            } catch (Exception e) {
+                log.error("Error al guardar los periodos en la actualización masiva: {}", e.getMessage(), e);
+                throw new IntranetException("Error al guardar los periodos actualizados masivamente.");
+            }
+        } else {
+            log.info("Ningún campo del DTO fue marcado para modificación, o no se encontraron periodos. No se guardaron cambios en la base de datos.");
+        }
+        return periodosToUpdate;
+    }
 }

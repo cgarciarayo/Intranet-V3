@@ -161,4 +161,18 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
                                                                              Pageable pageable);
 
     Page<IaPeriodoImputaciones> findByFechaInicioAndFechaFin(java.sql.Date fechaInicio, java.sql.Date fechaFin, Pageable pageable);
+
+    /**
+     * Busca periodos por idCiaEmpleado y rango de fechaModi (inclusivo), sin paginación.
+     * Usado para encontrar registros para una actualización masiva.
+     * @param idCiaEmpleado El ID del empleado.
+     * @param fechaModiInicio La fecha/hora de inicio del rango de modificación.
+     * @param fechaModiFin La fecha/hora de fin del rango de modificación.
+     * @return Lista de periodos que cumplen los criterios.
+     */
+    @Query("SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado AND ia.fechaModi BETWEEN :fechaModiInicio AND :fechaModiFin")
+    List<IaPeriodoImputaciones> findByIdCiaEmpleadoAndFechaModiBetween(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                       @Param("fechaModiInicio") java.util.Date fechaModiInicio,
+                                                                       @Param("fechaModiFin") java.util.Date fechaModiFin);
+
 }

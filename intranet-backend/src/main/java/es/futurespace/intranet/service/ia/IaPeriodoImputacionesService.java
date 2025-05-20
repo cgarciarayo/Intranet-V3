@@ -131,5 +131,17 @@ public interface IaPeriodoImputacionesService {
      * @throws IntranetException Si faltan parámetros obligatorios o ocurre un error.
      */
     Page<IaPeriodoImputaciones> findByFechaInicioAndFechaFin(java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException;
+
+    /**
+     * Actualiza campos específicos de múltiples periodos de imputación
+     * encontrados por idCiaEmpleado y un rango de fechaModi.
+     * @param empleadoId ID del empleado.
+     * @param fechaModiInicio Fecha de inicio del rango de fechaModi (YYYY-MM-DD).
+     * @param fechaModiFin Fecha de fin del rango de fechaModi (YYYY-MM-DD).
+     * @param updateDTO DTO con los campos a modificar en los registros encontrados.
+     * @return Lista de los periodos que fueron actualizados.
+     * @throws IntranetException Si faltan parámetros, formato de fecha inválido, empleado no existe, o hay un error.
+     */
+    List<IaPeriodoImputaciones> batchPatchByEmpleadoAndFechaModi(Integer empleadoId, java.util.Date fechaModiInicio, java.util.Date fechaModiFin, IaPeriodoImputacionesUpdateDTO updateDTO) throws IntranetException;
 }
 

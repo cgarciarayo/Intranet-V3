@@ -476,6 +476,67 @@ public class IaImputacionesPeriodoController {
         }
     }
 
+    /**
+     * PATCH /api/ia/periodos-imputaciones/batch : Actualiza masivamente periodos de imputación
+     * encontrados por idCiaEmpleado y un rango de fechaModi.
+     * Los campos a actualizar se especifican en el cuerpo de la petición.
+     * Devuelve el número de registros que fueron modificados.
+     *
+     * @param empleadoId ID del empleado (obligatorio).
+     * @param modificadoInicio Fecha de inicio del rango de fechaModi (YYYY-MM-DD, obligatorio).
+     * @param modificadoFin Fecha de fin del rango de fechaModi (YYYY-MM-DD, obligatorio).
+     * @param updateDTO DTO con los campos a modificar.
+     * @param userLoggedSecure Parámetro de seguridad.
+     * @return ResponseEntity con la lista de los periodos que fueron actualizados (200 ok).
+     * @throws IntranetException Si faltan parámetros, formato de fecha inválido, empleado no existe, o hay un error.
+     */
+    @PatchMapping(value = ApiConstants.PERIODO_IMPUTACIONES_PATH + "/batch",
+            produces = MediaType.APPLICATION_JSON_VALUE,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<IaPeriodoImputaciones>> batchPatchPeriodos(
+                                                       @RequestParam Integer empleadoId,
+                                                       @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date modificadoInicio,
+                                                       @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date modificadoFin,
+                                                       @RequestBody IaPeriodoImputacionesUpdateDTO updateDTO,
+                                                       @RequestParam Integer userLoggedSecure
+    ) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)) {
+            log.warn("Acceso no autorizado intento en batchPatchPeriodos por usuario ID {}", userIdCiaSecure);
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        log.info("Petición PATCH masiva para periodos de empleado: {}, fechaModi: {} - {}",
+                empleadoId, modificadoInicio, modificadoFin);
+        try {
+            List<IaPeriodoImputaciones> updatedPeriodos = iaPeriodoImputacionesService.batchPatchByEmpleadoAndFechaModi(
+                    empleadoId, modificadoInicio, modificadoFin, updateDTO);
+
+            log.info("Actualización masiva completada. Número de periodos modificados: {}", updatedPeriodos.size());
+            return ResponseEntity.ok(updatedPeriodos);
+
+        } catch (IntranetException e) {
+            log.error("Error de negocio durante la actualización masiva de periodos: {}", e.getMessage(), e);
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.FECHA_FIN_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.FECHA_INICIO_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.INIT_DATE_AFTER_FINAL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.EMPLOYEE_NOT_FOUND.getCode())) {
+                log.warn("Empleado con idCiaEmpleado {} no encontrado para actualización masiva.", empleadoId);
+                return ResponseEntity.notFound().build();
+            }
+            throw e;
+        } catch (Exception e) {
+            log.error("Error inesperado durante la actualización masiva de periodos: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
 
 
 }
