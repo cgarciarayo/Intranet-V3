@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
 import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesRentApiDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecucionesRent;
 import es.futurespace.intranet.exception.IntranetException;
@@ -10,12 +11,14 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping(ApiConstants.EJECUCIONES_API)
@@ -222,4 +225,12 @@ public class EjecucionesRentApiController {
 
         return this.ejecucionesRentApiService.publicarEjecucion(rtEjecucionesRent, userLogged);
     }
+
+    @PatchMapping(path = "/migracion/ofertas/{id}")
+    public ResponseEntity<String> updateOferta(@RequestBody Map<String, Object> updates, @PathVariable Integer id) throws IntranetException, JsonMappingException {
+        Integer userModi = SecurityUtils.getCurrentUserUidCia();
+        RtEjecucionesRent rtEjecucionesRent = this.ejecucionesRentApiService.patch(updates, id, userModi);
+        return new ResponseEntity<>("Modificación realizada", HttpStatus.OK);
+    }
+
 }

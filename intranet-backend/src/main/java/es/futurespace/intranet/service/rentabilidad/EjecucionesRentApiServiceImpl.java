@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
 import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesRentApiDTO;
 import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesTentApiMapper;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -265,4 +267,21 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
                     .body("Error");
         }
     }
+
+    @Override
+    public RtEjecucionesRent patch(Map<String, Object> updates, Integer id, Integer userModi) throws IntranetException, JsonMappingException {
+        RtEjecucionesRent oldEjecucion = repository.findById(id).orElseThrow(()-> new IntranetException(EJ_NOT_FOUND));
+
+        // Aplicar cambios en los campos permitidos
+        for (String campo : CAMPOS_IGNORADOS) {
+            updates.remove(campo);
+        }
+        objectMapper.updateValue(oldOferta, updates);
+
+        oldOferta.setIdCiaUsuarioModi(userModi);
+        oldOferta.setFechaModi(new Date());
+
+        return repository.save(oldOferta);
+    }
+
 }
