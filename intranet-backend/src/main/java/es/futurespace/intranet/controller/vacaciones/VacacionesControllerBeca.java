@@ -219,6 +219,10 @@ public class VacacionesControllerBeca {
         return ResponseEntity.ok(result);
     }
 
+    /**
+     * Patch /api-beca/periodo/
+     *  Actualiza campos especificos
+     */
     @PatchMapping("/{id}")
     public ResponseEntity<?> patchPeriodo(
             @PathVariable Integer id,
