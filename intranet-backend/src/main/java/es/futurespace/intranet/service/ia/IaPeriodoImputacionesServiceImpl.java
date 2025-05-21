@@ -1233,6 +1233,15 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 periodo.setIdCiaValidador(updateDTO.getIdCiaValidador());
                 currentPeriodModified = true;
             }
+            if (updateDTO.getIdCiaUsuarioAlta() != null) {
+                periodo.setIdCiaUsuarioAlta(updateDTO.getIdCiaUsuarioAlta());
+                currentPeriodModified = true;
+            }
+
+            if (updateDTO.getFechaAlta() != null) {
+                periodo.setFechaAlta(updateDTO.getFechaAlta());
+                currentPeriodModified = true;
+            }
 
             //Actualizar campos de auditoría de modificación en CADA registro modificado
             if (currentPeriodModified) {
