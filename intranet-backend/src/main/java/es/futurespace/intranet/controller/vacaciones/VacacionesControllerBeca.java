@@ -204,7 +204,7 @@ public class VacacionesControllerBeca {
      */
     @GetMapping("/modified")
     public ResponseEntity<List<VcPeriodosVacaciones>> getPeriodosModificados(
-            @RequestParam Date since,
+            @RequestParam java.sql.Date since,
             @RequestParam Integer userLogged) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -218,6 +218,27 @@ public class VacacionesControllerBeca {
         List<VcPeriodosVacaciones> result = periodosService.findByFechaModiAfter(since);
         return ResponseEntity.ok(result);
     }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<?> patchPeriodo(
+            @PathVariable Integer id,
+            @RequestBody Map<String, Object> updates,
+            @RequestParam Integer userLogged) throws IntranetException {
+
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        if (!userUidCia.equals(userLogged)) {
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        log.info("Usuario {} está aplicando un PATCH al periodo con ID {}", userLogin, id);
+
+        return periodosService.patchPeriodo(id, updates)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
 
 
 }

@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -52,6 +53,24 @@ public class PeriodosVacacionesService {
 
     public List<VcPeriodosVacaciones> findByFechaModiAfter(java.util.Date since) {
         return repository.findByFechaModiAfter(since);
+    }
+
+    public Optional<VcPeriodosVacaciones> patchPeriodo(Integer id, Map<String, Object> updates) {
+        Optional<VcPeriodosVacaciones> optionalPeriodo = repository.findById(id);
+        if (optionalPeriodo.isEmpty()) return Optional.empty();
+
+        VcPeriodosVacaciones existing = optionalPeriodo.get();
+
+        updates.forEach((key, value) -> {
+            switch (key) {
+                case "idSolicitudVacaciones" -> existing.setIdSolicitudVacaciones((Integer) value);
+                case "idCiaEmpleado" -> existing.setIdCiaEmpleado((Integer) value);
+                case "fechaInicio" -> existing.setFechaInicio(java.sql.Date.valueOf(value.toString()));
+                case "fechaFin" -> existing.setFechaFin(java.sql.Date.valueOf(value.toString()));
+                case "idCiaUsuarioModi" -> existing.setIdCiaUsuarioModi((Integer) value);
+            }
+        });
+        return Optional.of(repository.save(existing));
     }
 
 
