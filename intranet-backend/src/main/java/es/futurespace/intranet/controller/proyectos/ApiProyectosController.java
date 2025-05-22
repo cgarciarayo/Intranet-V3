@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/pr/proyectos")
 public class ApiProyectosController {
     @Autowired
     private ApiProyectosService apiProyectosService;
@@ -159,8 +159,10 @@ public class ApiProyectosController {
             return apiProyectosService.getProyectosByFechaArranqueProyecto(fechaArranqueProyecto, pageNumber, pageSize);
         } else if (fechaBaja != null) {
             return apiProyectosService.getProyectosByFechaBaja(fechaBaja, pageNumber, pageSize);
-        } else {
+        } else if (paramsCount == 0) {
             return apiProyectosService.getProyectos(pageNumber,pageSize);
+        } else {
+            throw new IntranetException("Consulta no válida");
         }
     }
 
