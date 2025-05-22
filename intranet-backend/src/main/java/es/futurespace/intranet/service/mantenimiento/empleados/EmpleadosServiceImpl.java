@@ -1145,7 +1145,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         try {
             log.info(LogConstants.LOG_GET_RT, userLoggedIn);
             List<Integer> idCiaRtsByRol = rolesEmpleadoRepository.findIdCiaRtsByRol();
-            return empleadosRepository.getAllRtsAltaOBaja(idCiaRtsByRol);
+            return empleadosRepository.getAllRts(idCiaRtsByRol);
 
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -1169,7 +1169,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         try {
             log.info(LogConstants.LOG_GET_RC, userLoggedIn);
             List<Integer> idCiaRcsByRol = rolesEmpleadoRepository.findIdCiaRcsByRol();
-            return empleadosRepository.getAllRcsAltaOBaja(idCiaRcsByRol);
+            return empleadosRepository.getAllRcs(idCiaRcsByRol);
 
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
