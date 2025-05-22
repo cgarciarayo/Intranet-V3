@@ -17,8 +17,10 @@ import jakarta.mail.MessagingException;
 public interface GestionTarjetasService {
     List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia, String userLogged) throws IntranetException, ParseException;
     AcTarjetas createExternalUserCard(AcTarjetas acTarjetas) throws IntranetException;
+    void createEmployeeCard(EmEmpleados empleado) throws IntranetException;
     AcTarjetas createTemporaryEmployeeCard(AcTarjetas acTarjetas) throws IntranetException;
     AcTarjetas updateExternalUserCard(AcTarjetas acTarjetas) throws IntranetException;
+
     AcTarjetas updateEmployeeCard(AcTarjetas acTarjetas) throws IntranetException;
     List<AcTarjetasDTO> getAllActiveExternalUserCards();
     List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys() throws IntranetException, ParseException;

@@ -422,6 +422,57 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
     }
 
+
+    /**
+     * Método para dar de alta tarjetas a empleados
+     *
+     * @param empleado Objeto empleado con los datos de la tarjeta a almacenar
+     */
+    public void createEmployeeCard(EmEmpleados empleado) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_EMPLOYEE_CARD, userLoggedIn);
+
+        AcTarjetas nuevaTarjeta = new AcTarjetas();
+
+        try {
+            nuevaTarjeta.setTarjeta(empleado.getTarjeta());
+            nuevaTarjeta.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            nuevaTarjeta.setFechaAltaTarjeta(new Date());
+            nuevaTarjeta.setTipoTarjeta(TarjetasConstants.TIPO_TARJETA_1);
+            nuevaTarjeta.setIdUsuario(null);
+            nuevaTarjeta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            nuevaTarjeta.setAccesoAlmacen(empleado.isAccesoAlmacen());
+            nuevaTarjeta.setAccesoCPD(empleado.isAccesoCPD());
+
+            //validación
+            AcTarjetas deleteTarjeta = gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(nuevaTarjeta.getIdCiaEmpleado());
+
+
+            //Borra la tarjeta permanente de la tabla AC_TARJETAS y de la raspberry en caso de que existiera
+            if (deleteTarjeta != null) {
+
+                deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+                //Borra la tarjeta de la raspberry
+                String idCiaEmpleadoRaspberry = Integer.toString(deleteTarjeta.getIdCiaEmpleado());
+                deleteCardFromRaspBerry(idCiaEmpleadoRaspberry, deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
+
+                gestionTarjetasRepository.delete(deleteTarjeta);
+                log.info(LogConstants.LOG_INFO_DELETE_EMPLOYEE, nuevaTarjeta.getIdCiaEmpleado());
+
+            }
+            //Añade la tarjeta a la raspberry indicada
+            addCard2RaspBerry(Integer.toString(nuevaTarjeta.getIdCiaEmpleado()), nuevaTarjeta.getTarjeta(), nuevaTarjeta.getProcedencia(), userLoggedIn);
+            //Guarda la tarjeta en base de datos
+            gestionTarjetasRepository.save(nuevaTarjeta);
+
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     /**
      * Método para modificar las tarjetas de usuarios externos
      *
@@ -574,9 +625,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
             log.info(LogConstants.LOG_INFO_DELETE_EXTERNAL_USER, idCiaEmpleado);
-
-            deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-
+            //deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             //Borra la tarjeta de la raspberry
             this.deleteCardFromRaspBerry(Integer.toString(deleteTarjeta.getIdCiaEmpleado()), deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
 

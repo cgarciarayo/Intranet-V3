@@ -222,11 +222,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             if (empleado.getTarjeta() != null) {
                 try {
                     // Manejar la sincronización de la tarjeta (si aplica)
+
                     boolean isCardSynchronized = handleCardSynchronization(empleado, userLoggedIn);
 
                     if (!isCardSynchronized) {
                         log.warn("Sincronización de tarjeta fallida para el empleado con ID: {}. Continuando con el registro del empleado.", empleado.getIdCiaEmpleado());
                     }
+                    gestionTarjetasService.createEmployeeCard(empleado);
                 } catch (Exception e) {
                     log.error("Error al sincronizar con Raspberry Pi para el empleado con ID: {}. Detalles: {}", empleado.getIdCiaEmpleado(), e.getMessage());
                 }
@@ -486,8 +488,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
             // Actualizar datos principales del empleado
             updateEmployeeMainData(empleado, userUidCia);
-            if(!empleadoSinActualizar.getTarjeta().equals(empleado.getTarjeta())) {
-                updateCard(empleado, procedenciaNombre, userLoggedIn, userUidCia);
+            if (empleadoSinActualizar.getTarjeta()== null){
+                if(empleado.getTarjeta()!= null){
+                    updateCard(empleado, procedenciaNombre, userLoggedIn, userUidCia);
+                }
+            }
+            else{
+                if(!empleadoSinActualizar.getTarjeta().equals(empleado.getTarjeta())) {
+                    updateCard(empleado, procedenciaNombre, userLoggedIn, userUidCia);
+                }
             }
             // Enviar notificaciones si aplica
             sendNotificationsIfNeeded(empleado, empleadoSinActualizar, userLoggedIn);
