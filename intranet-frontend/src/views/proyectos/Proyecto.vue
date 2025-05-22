@@ -2106,7 +2106,33 @@ export default {
           }
           else
           {
-            this.responsablesComerciales = response.data
+            const currentId = this.proyectoDTO.proyecto.idCiaRC
+            const lista = response.data
+            const existe = lista.some(rc => rc.idCiaEmpleado === currentId)
+
+            if (!existe && currentId) { //Al poner currentId comprobamos si es truthy (que no sea 0, null, undefined, etc...)
+              
+              //Si el RC no existe en la lista (por tener fecha de baja), hacemos llamada para después incluirlo y que no aparezca el nombre vacío.
+              empleadosService.getEmployeesByIdCia(currentId, this.userLogging.idCiaEmpleado).then((responseEmployee) => {
+
+                const empleado = responseEmployee.data;
+                
+                  lista.unshift({ //Lo añadimos a la lista, especificando los datos necesarios y dejándolo deshabilitado.
+                    idCiaEmpleado: currentId,
+                    nombre: empleado.nombre,
+                    primerApellido: empleado.primerApellido,
+                    segundoApellido: empleado.segundoApellido,
+                    disabled: true
+                  })
+                  lista.sort((a, b) => a.idCiaEmpleado - b.idCiaEmpleado) //Lista ordenada por idCiaEmpleado
+                  this.responsablesComerciales = lista
+              })
+              .catch((error) => {
+                this.responsablesComerciales = lista
+              })
+            }else {
+              this.responsablesComerciales = lista
+            }
           }
         })
         .catch((error) => {
@@ -2167,7 +2193,34 @@ export default {
             }
 
             if (this.editandoProyecto) {
-                this.cancelWorkTeam();
+                const currentId = this.proyectoDTO.proyecto.idCiaRT
+                const lista = response.data
+                const existe = lista.some(rt => rt.idCiaEmpleado === currentId)
+
+                if (!existe && currentId) { //Al poner currentId comprobamos si es truthy (que no sea 0, null, undefined, etc...)
+                  
+                  //Si el RT no existe en la lista (por tener fecha de baja), hacemos llamada para después incluirlo y que no aparezca el nombre vacío.
+                  empleadosService.getEmployeesByIdCia(currentId, this.userLogging.idCiaEmpleado).then((responseEmployee) => {
+
+                    const empleado = responseEmployee.data;
+                    
+                      lista.unshift({ //Lo añadimos a la lista, especificando los datos necesarios y dejándolo deshabilitado.
+                        idCiaEmpleado: currentId,
+                        nombre: empleado.nombre,
+                        primerApellido: empleado.primerApellido,
+                        segundoApellido: empleado.segundoApellido,
+                        disabled: true
+                      })
+                      lista.sort((a, b) => a.idCiaEmpleado - b.idCiaEmpleado) //Lista ordenada por idCiaEmpleado
+                      this.responsablesTecnicos = lista
+                  })
+                  .catch((error) => {
+                    this.responsablesTecnicos = lista
+                  })
+                }else {
+                  this.responsablesTecnicos = lista
+                }
+              this.cancelWorkTeam();
             }
 
             this.forceRerender();
@@ -2175,7 +2228,7 @@ export default {
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
           this.$t('e' + error.response.headers["errorKey"]), false, false)
-        });
+      });
     },
 
     getProjectTypes() {
