@@ -17,9 +17,11 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
@@ -47,7 +49,12 @@ public class EmpleadoMigracionServiceImpl implements EmpleadoMigracionService {
 
     @Override
     public Page<EmEmpleados> findByFechaAltaDesde(Date fechaAlta, Pageable pageable) {
-        return empleadoMigracionRepository.findByFechaAltaAfter(fechaAlta, pageable);
+        return empleadoMigracionRepository.findByFechaAltaGreaterThanEqual(fechaAlta, pageable);
+    }
+
+    @Override
+    public Page<EmEmpleados> findByFechaModiDesde(Date fechaModi, Pageable pageable) {
+        return empleadoMigracionRepository.findByFechaModiGreaterThanEqual(fechaModi, pageable);
     }
 
     @Override
@@ -219,6 +226,47 @@ public class EmpleadoMigracionServiceImpl implements EmpleadoMigracionService {
             log.error(LogConstants.LOG_ID_MANAGER_NULL, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_NULL);
         }
+    }
+
+    @Override
+    public Page<EmEmpleados> findByIdAndFechaAltaBetween(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Pageable pageable) {
+        return empleadoMigracionRepository.findByIdCiaEmpleadoAndFechaAltaBetween(idCiaEmpleado, fechaInicio, fechaFin, pageable);
+    }
+
+    @Override
+    public EmEmpleados patchEmpleado(Integer idCiaUsuario, Date fechaModi, EmEmpleados cambios) {
+
+        LocalDate localDate = fechaModi.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        Date fechaModiTruncada = java.sql.Date.valueOf(localDate);
+
+        EmEmpleados empleado = empleadoMigracionRepository
+                .findFirstByIdCiaUsuarioAltaAndFechaModiGreaterThanEqual(idCiaUsuario, fechaModiTruncada);
+
+        if (empleado == null) {
+            throw new RuntimeException("Empleado no encontrado para idCiaUsuario=" + idCiaUsuario +
+                    " y fechaModi=" + fechaModi);
+        }
+
+        if (cambios.getEmail() != null) empleado.setEmail(cambios.getEmail());
+        if (cambios.getNombre() != null) empleado.setNombre(cambios.getNombre());
+        if (cambios.getPrimerApellido() != null) empleado.setPrimerApellido(cambios.getPrimerApellido());
+        if (cambios.getSegundoApellido() != null) empleado.setSegundoApellido(cambios.getSegundoApellido());
+        if (cambios.getHorasSemanales() != null) empleado.setHorasSemanales(cambios.getHorasSemanales());
+        if (cambios.getIdUnidadEjecucion() != null) empleado.setIdUnidadEjecucion(cambios.getIdUnidadEjecucion());
+        if (cambios.getIdPuesto() != null) empleado.setIdPuesto(cambios.getIdPuesto());
+        if (cambios.getFechaAltaCia() != null) empleado.setFechaAltaCia(cambios.getFechaAltaCia());
+        if (cambios.getFechaBajaCia() != null) empleado.setFechaBajaCia(cambios.getFechaBajaCia());
+        if (cambios.getDiasVacacionesPasado() != null) empleado.setDiasVacacionesPasado(cambios.getDiasVacacionesPasado());
+        if (cambios.getDiasVacacionesPresente() != null) empleado.setDiasVacacionesPresente(cambios.getDiasVacacionesPresente());
+        if (cambios.getDiasVacacionesFuturo() != null) empleado.setDiasVacacionesFuturo(cambios.getDiasVacacionesFuturo());
+        if (cambios.getDiasSobreesfuerzo() != null) empleado.setDiasSobreesfuerzo(cambios.getDiasSobreesfuerzo());
+        if (cambios.getCuentaBancaria() != null) empleado.setCuentaBancaria(cambios.getCuentaBancaria());
+        if (cambios.getIdOficina() != null) empleado.setIdOficina(cambios.getIdOficina());
+        if (cambios.getTarjeta() != null) empleado.setTarjeta(cambios.getTarjeta());
+        if (cambios.getIdCiaUsuarioModi() != null) empleado.setIdCiaUsuarioModi(cambios.getIdCiaUsuarioModi());
+        if (cambios.getFechaBaja() != null) empleado.setFechaBaja(cambios.getFechaBaja());
+
+        return empleadoMigracionRepository.save(empleado);
     }
 
 }

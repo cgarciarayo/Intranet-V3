@@ -19,9 +19,9 @@ import java.util.Optional;
 public interface EmpleadoMigracionRepository extends JpaRepository<EmEmpleados, Long> {
     Optional<EmEmpleados> findByIdCiaEmpleado(Long id);
 
-    List<EmEmpleados> findByFechaModiAfter(Date date);
+    Page<EmEmpleados> findByFechaAltaGreaterThanEqual(Date fechaAlta, Pageable pageable);
 
-    Page<EmEmpleados> findByFechaAltaAfter(Date fechaAlta, Pageable pageable);
+    Page<EmEmpleados> findByFechaModiGreaterThanEqual(Date fechaModi, Pageable pageable);
 
     List<EmEmpleados> findByIdUnidadEjecucion(Integer idUnidadEjecucion);
 
@@ -31,4 +31,8 @@ public interface EmpleadoMigracionRepository extends JpaRepository<EmEmpleados, 
     List<EmEmpleados> findByNombre(@Param("nombreCompleto") String nombreCompleto);
 
     List<EmEmpleados> findByIdPuesto(Integer idPuesto);
+    Page<EmEmpleados> findByIdCiaEmpleadoAndFechaAltaBetween(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Pageable pageable);
+
+    EmEmpleados findFirstByIdCiaUsuarioAltaAndFechaModiGreaterThanEqual(Integer idCiaUsuario, Date fechaModi);
+
 }

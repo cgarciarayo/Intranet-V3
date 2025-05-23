@@ -17,6 +17,7 @@ public interface EmpleadoMigracionService {
         Page<EmEmpleados> findAll(Pageable p);
 
         Page<EmEmpleados> findByFechaAltaDesde(Date fechaAlta, Pageable pageable);
+        Page<EmEmpleados> findByFechaModiDesde(Date fechaModi, Pageable pageable);
 
         EmEmpleados findById(Long id) throws IntranetException;
 
@@ -33,4 +34,7 @@ public interface EmpleadoMigracionService {
         List<EmEmpleados> findByNombre(String nombre);
 
         List<EmEmpleados> findByPuesto(Integer idPuesto);
+        Page<EmEmpleados> findByIdAndFechaAltaBetween(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Pageable pageable);
+
+        EmEmpleados patchEmpleado(Integer idCiaUsuario, Date fechaModi, EmEmpleados cambios) throws RuntimeException;
 }
