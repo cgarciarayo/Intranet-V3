@@ -590,6 +590,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             tarjetaEditada.setTarjeta(empleado.getTarjeta());
             tarjetaEditada.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
             tarjetaEditada.setTipoTarjeta(1);
+            tarjetaEditada.setFechaAltaTarjeta(new java.util.Date());
             tarjetaEditada.setProcedencia(procedenciaNombre);
             tarjetaEditada.setAccesoCPD(empleado.isAccesoCPD());
             tarjetaEditada.setAccesoAlmacen(empleado.isAccesoAlmacen());
