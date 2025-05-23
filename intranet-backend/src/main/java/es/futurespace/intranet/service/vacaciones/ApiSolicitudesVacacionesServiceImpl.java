@@ -280,8 +280,32 @@ public class ApiSolicitudesVacacionesServiceImpl implements ApiSolicitudesVacaci
         setContenidoSolicitud(solicitudDTO, solicitud);
 
         return new ResponseEntity<>(solicitud, HttpStatus.OK);
+    }
+
+    /*
+    Actualiza todos los registros en la tabla VC_SOLICITUDES_VACACIONES que tengan el mismo idCiaEmpleado y la misma fechaModi
+    @param idCiaEmpleado
+    @param fechaModi
+    @param solicitudDTO: DTO de la solicitud de vacaciones a actualizar
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
+    public ResponseEntity<List<VcSolicitudesVacaciones>> updateSolicitudVacacionesByIdCiaEmpleadoAndFechaModi(Integer idCiaEmpleado,
+                                                                                                 String fechaModi,
+                                                                                                 ApiSolicitudesVacacionesDTO solicitudDTO) throws IntranetException{
+        throwIdCiaEmpleadoException(idCiaEmpleado, "idCiaEmpleado");
+        Date fechaModiDate = java.sql.Date.valueOf(fechaModi);
+        List<VcSolicitudesVacaciones> solicitudes = apiSolicitudesVacacionesRepository.getVcSolicitudesVacacionesByIdCiaEmpleadoAndFechaModi(idCiaEmpleado,fechaModiDate);
+        if (solicitudes.isEmpty()) {
+            return new ResponseEntity<>(solicitudes, HttpStatus.NO_CONTENT);
+        }
+        for (VcSolicitudesVacaciones solicitud : solicitudes) {
+            setContenidoSolicitud(solicitudDTO, solicitud);
+            apiSolicitudesVacacionesRepository.save(solicitud);
+        }
 
 
+        return new ResponseEntity<>(solicitudes, HttpStatus.OK);
     }
 
 }

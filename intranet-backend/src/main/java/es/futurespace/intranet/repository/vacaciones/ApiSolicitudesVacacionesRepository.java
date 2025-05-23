@@ -76,6 +76,17 @@ public interface ApiSolicitudesVacacionesRepository extends JpaRepository<VcSoli
     Page<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaUsuarioModi(@Param("idCiaUsuarioModi") int idCiaUsuarioModi, Pageable pageable);
 
     /*
+    Busca todos los registros de la tabla VC_SOLICITUDES_VACACIONES con un idCiaEmpleado y fechaModi
+    @param idCiaEmpleado
+    @param fechaModi
+    @return: Lista con los registros
+    */
+    @Query(value = "Select sv from VcSolicitudesVacaciones sv where sv.idCiaEmpleado = :idCiaEmpleado and " +
+            "FUNCTION('DATE', sv.fechaModi) = :fechaModi")
+    List<VcSolicitudesVacaciones> getVcSolicitudesVacacionesByIdCiaEmpleadoAndFechaModi(int idCiaEmpleado,
+                                                                                        Date fechaModi);
+
+    /*
     Busca todos los ids de empleados de la tabla EM_EMPLEADOS
     @return: Lista con los ids de los empleados
     */

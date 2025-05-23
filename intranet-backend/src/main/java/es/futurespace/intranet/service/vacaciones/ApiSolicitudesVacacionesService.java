@@ -41,4 +41,8 @@ public interface ApiSolicitudesVacacionesService {
     ResponseEntity<VcSolicitudesVacaciones> updateSolicitudVacaciones(Integer idSolicitudVacaciones,
                                                                       ApiSolicitudesVacacionesDTO solicitudDTO) throws IntranetException;
 
+    ResponseEntity<List<VcSolicitudesVacaciones>> updateSolicitudVacacionesByIdCiaEmpleadoAndFechaModi(Integer idCiaEmpleado,
+                                                                      String fechaModi,
+                                                                      ApiSolicitudesVacacionesDTO solicitudDTO) throws IntranetException;
+
 }

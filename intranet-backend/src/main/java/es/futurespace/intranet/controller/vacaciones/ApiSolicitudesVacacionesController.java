@@ -13,7 +13,7 @@ import java.sql.Date;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/vc/solicitudes-vacaciones")
 public class ApiSolicitudesVacacionesController {
     @Autowired
     private ApiSolicitudesVacacionesService apiSolicitudesVacacionesService;
@@ -68,8 +68,10 @@ public class ApiSolicitudesVacacionesController {
             return apiSolicitudesVacacionesService.getSolicitudesVacacionesByFechaModi(fechaModi, pageNumber, pageSize);
         } else if (idCiaUsuarioModi != null) {
             return apiSolicitudesVacacionesService.getSolicitudesVacacionesByIdCiaUsuarioModi(idCiaUsuarioModi, pageNumber, pageSize);
-        } else {
+        } else if (paramsCount == 0) {
             return apiSolicitudesVacacionesService.getSolicitudesVacaciones(pageNumber, pageSize);
+        } else {
+            throw new IntranetException("Consulta no valida");
         }
     }
 
@@ -100,6 +102,23 @@ public class ApiSolicitudesVacacionesController {
             @RequestBody ApiSolicitudesVacacionesDTO solicitudDTO)
             throws IntranetException{
         return apiSolicitudesVacacionesService.updateSolicitudVacaciones(idSolicitudVacaciones, solicitudDTO);
+    }
+
+    /*
+    Actualiza todos los registros en la tabla VC_SOLICITUDES_VACACIONES que tengan el mismo idCiaEmpleado y la misma fechaModi
+    @param idCiaEmpleado
+    @param fechaModi
+    @param solicitudDTO: DTO de la solicitud de vacaciones a actualizar
+    @return: la solicitud actualizada
+    @throws: IntrantetException con mensaje de error
+    */
+    @PatchMapping("updateSolicitudVacaciones")
+    public ResponseEntity<List<VcSolicitudesVacaciones>> updateSolicitudVacacionesByIdCiaEmpleadoAndFechaModi(
+            @RequestParam(name = "idCiaEmpleado") Integer idCiaEmpleado,
+            @RequestParam(name = "fechaModi") String fechaModi,
+            @RequestBody ApiSolicitudesVacacionesDTO solicitudDTO)
+            throws IntranetException{
+        return apiSolicitudesVacacionesService.updateSolicitudVacacionesByIdCiaEmpleadoAndFechaModi(idCiaEmpleado, fechaModi, solicitudDTO);
     }
 
 }
