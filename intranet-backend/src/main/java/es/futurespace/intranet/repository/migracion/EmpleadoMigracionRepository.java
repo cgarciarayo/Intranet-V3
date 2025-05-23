@@ -1,6 +1,8 @@
 package es.futurespace.intranet.repository.migracion;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,9 +21,7 @@ public interface EmpleadoMigracionRepository extends JpaRepository<EmEmpleados, 
 
     List<EmEmpleados> findByFechaModiAfter(Date date);
 
-    List<EmEmpleados> findByFechaModiAfterAndFechaAltaAfter(Date fechaModificacion, Date fechaAlta);
-
-    List<EmEmpleados> findByFechaAltaAfter(Date fechaAlta);
+    Page<EmEmpleados> findByFechaAltaAfter(Date fechaAlta, Pageable pageable);
 
     List<EmEmpleados> findByIdUnidadEjecucion(Integer idUnidadEjecucion);
 

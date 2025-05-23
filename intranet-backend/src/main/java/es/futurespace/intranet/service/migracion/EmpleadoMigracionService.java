@@ -16,7 +16,7 @@ import java.util.Map;
 public interface EmpleadoMigracionService {
         Page<EmEmpleados> findAll(Pageable p);
 
-        List<EmEmpleados> findByFecha(Date fechaModificacion, Date fechaAlta);
+        Page<EmEmpleados> findByFechaAltaDesde(Date fechaAlta, Pageable pageable);
 
         EmEmpleados findById(Long id) throws IntranetException;
 

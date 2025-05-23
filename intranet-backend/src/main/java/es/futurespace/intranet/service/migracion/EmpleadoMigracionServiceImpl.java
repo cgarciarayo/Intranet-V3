@@ -45,27 +45,9 @@ public class EmpleadoMigracionServiceImpl implements EmpleadoMigracionService {
         this.objectMapper = objectMapper;
     }
 
-    /**
-     * Devuelve de la base de datos todos los empleados, separándolos por páginas para reducir el tamaño de las respuestas.
-     *
-     * @param fechaModificacion filtro para buscar los empleados que han sido modificados a partir de una cierta fecha
-     * @param fechaAlta filtro para buscar los empleados dados de alta a partir de una fecha
-     * @return Una página con los empleados pedidos
-     */
     @Override
-    public List<EmEmpleados> findByFecha(Date fechaModificacion, Date fechaAlta) {
-
-        if (fechaModificacion != null && fechaAlta != null) {
-            return empleadoMigracionRepository.findByFechaModiAfterAndFechaAltaAfter(fechaModificacion, fechaAlta);
-        }
-        if (fechaAlta != null) {
-            return empleadoMigracionRepository.findByFechaAltaAfter(fechaAlta);
-        }
-        if (fechaModificacion != null) {
-            return this.empleadoMigracionRepository.findByFechaModiAfter(fechaModificacion);
-        } else {
-            return this.empleadoMigracionRepository.findAll();
-        }
+    public Page<EmEmpleados> findByFechaAltaDesde(Date fechaAlta, Pageable pageable) {
+        return empleadoMigracionRepository.findByFechaAltaAfter(fechaAlta, pageable);
     }
 
     @Override

@@ -7,6 +7,7 @@ import es.futurespace.intranet.service.migracion.EmpleadoMigracionService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -16,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -47,11 +49,14 @@ public class EmpleadoMigracionController {
         return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
-    @GetMapping(path = "/migracion/empleados/byFecha", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getByFecha(
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaModi,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaAlta) {
-        List<EmEmpleados> empleados = empleadoMigracionService.findByFecha(fechaModi, fechaAlta);
+    @GetMapping(path = "/migracion/empleados/byFecha/{fechaAlta}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmEmpleados>> getByFechaAlta(
+            @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaAlta,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<EmEmpleados> empleados = empleadoMigracionService.findByFechaAltaDesde(fechaAlta, pageable);
         return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
