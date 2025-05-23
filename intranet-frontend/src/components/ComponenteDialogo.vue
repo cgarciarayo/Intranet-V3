@@ -168,7 +168,6 @@
               </template>
             </v-text-field>
             <span class="red-text email-status" v-if="existeEmail == 1">Email Existente</span>
-            <span class="green-text email-status" v-if="existeEmail == 2">Email válido</span>
             </v-col>
             <v-col v-if="flagCompania || flagCliente" :cols="colsCif">
               <v-text-field
