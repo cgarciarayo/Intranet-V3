@@ -164,7 +164,6 @@ public class EmpleadoMigracionController {
         return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
-    //
     @PatchMapping(path = "/migracion/empleados/{idCiaUsuarioAlta}/{fechaModi}",
             produces = MediaType.APPLICATION_JSON_VALUE,
             consumes = MediaType.APPLICATION_JSON_VALUE)
