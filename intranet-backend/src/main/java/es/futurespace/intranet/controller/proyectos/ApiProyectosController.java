@@ -105,9 +105,7 @@ public class ApiProyectosController {
         if (fechaArranqueProyecto != null) paramsCount++;
         if (fechaBaja != null) paramsCount++;
 
-        System.out.println(paramsCount);
         if (paramsCount > 1) {
-
             throw new IntranetException("Solo se permite un parámetro de filtro a la vez.");
         }
 

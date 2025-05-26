@@ -243,64 +243,64 @@ public interface ApiProyectosRepository extends JpaRepository<PrProyectos, Integ
     List<Integer> getIdsEmpleados();
 
     /*
-    Busca todos los ids de proyecyos de la tabla PR_PROYECTOS
-    @return: Lista con los ids de los empleados
+    Busca todos los ids de proyectos de la tabla PR_PROYECTOS
+    @return: Lista con los ids de los proyectos
     */
     @Query(value = "Select pr.idProyecto from PrProyectos pr")
     List<Integer> getIdsProyectos();
 
     /*
     Busca todos los ids de las unidades de ejecicion de la tabla CT_UNIDADES_EJECUCION
-    @return: Lista con los ids de los empleados
+    @return: Lista con los ids de las unidades de ejecicion
     */
     @Query(value = "Select ue.idUnidadEjecucion from CtUnidadesEjecucion ue")
     List<Integer> getIdsUnidadesEjecucion();
 
     /*
     Busca todos los ids de las lineas de negocio de la tabla CT_LINEAS_NEGOCIO
-    @return: Lista con los ids de los empleados
+    @return: Lista con los ids de las lineas de negocio
     */
     @Query(value = "Select lin.idLineaNegocio from CtLineasNegocio lin")
     List<Integer> getIdsLineasNegocio();
 
     /*
     Busca todos los ids de los estados de proyecto de la tabla CT_ESTADOS_PROYECTO
-    @return: Lista con los ids de los empleados
+    @return: Lista con los ids de los estados de proyecto
     */
     @Query(value = "Select ep.idEstadoProyecto from CtEstadosProyecto ep")
     List<Integer> getIdsEstadosProyecto();
 
     /*
     Busca todos los ids de los tipos de proyecto de la tabla CT_TIPOS_PROYECTO
-    @return: Lista con los ids de los empleados
+    @return: Lista con los ids de los tipos de proyecto
     */
     @Query(value = "Select tp.idTipoProyecto from CtTiposProyecto tp")
     List<Integer> getIdsTiposProyecto();
 
     /*
     Busca todos los ids de los tipos de desarrollo de la tabla CT_TIPOS_DESARROLLO
-    @return: Lista con los ids de los empleados
+    @return: Lista con los ids de los tipos de desarrollo
     */
     @Query(value = "Select td.idTipoDesarrollo from CtTiposDesarrollo td")
     List<Integer> getIdsTiposDesarrollo();
 
     /*
     Busca todos los ids de clientes de la tabla CL_CLIENTES
-    @return: Lista con los ids de los empleados
+    @return: Lista con los ids de los clientes
     */
     @Query(value = "Select cl.idCliente from ClClientes cl")
     List<Integer> getIdsClientes();
 
     /*
     Busca todos los ids de tipos de gestor documenal de la tabla CT_TIPOS_GESTOR_DOCUMENTAL
-    @return: Lista con los ids de los empleados
+    @return: Lista con los ids de los tipos de gestor documenal
     */
     @Query(value = "Select tgd.id from CtTiposGestorDocumental tgd")
     List<Integer> getIdsTiposGestorDocumental();
 
     /*
     Busca todos los ids de las companias de la tabla CO_COMPANIA
-    @return: Lista con los ids de los empleados
+    @return: Lista con los ids de las companias
     */
     @Query(value = "Select com.idCompania from CoCompania com")
     List<Integer> getIdsCompania();
