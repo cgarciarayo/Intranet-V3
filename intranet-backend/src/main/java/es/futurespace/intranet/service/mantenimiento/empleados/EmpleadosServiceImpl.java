@@ -595,6 +595,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             tarjetaEditada.setAccesoCPD(empleado.isAccesoCPD());
             tarjetaEditada.setAccesoAlmacen(empleado.isAccesoAlmacen());
             tarjetaEditada.setIdCiaUsuarioAlta(userUidCia);
+            if(tarjetaExistente != null){
+                gestionTarjetasRepository.delete(tarjetaExistente);
+            }
             gestionTarjetasRepository.save(tarjetaEditada);
 
             try {
