@@ -139,6 +139,53 @@ public class PrValidadoresDataVerseController {
         catch (Exception e) { return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build(); }
     }
 
+    @GetMapping(value = "/por-rango-fechas-exactas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<PrValidadores>> findValidadoresPorRangoFechasExactas(
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaInicio,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaFin,
+            @RequestParam Integer userLoggedSecure,
+            Pageable pageable) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)) throw new IntranetException("Acceso no autorizado");
+
+        log.info("Petición GET paginada para PrValidadores por fechaInicio: {} y fechaFin: {} con paginación: {}", fechaInicio, fechaFin, pageable);
+        try {
+            return ResponseEntity.ok(prValidadoresService.findByFechaInicioAndFechaFin(fechaInicio, fechaFin, pageable));
+        } catch (IntranetException e) {
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.INIT_DATE_AFTER_ACTUAL.getCode())) return ResponseEntity.badRequest().body(null);
+            throw e;
+        } catch (Exception e) {
+            log.error("Error inesperado buscando PrValidadores por rango de fechas: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    @GetMapping(value = "/por-empleado-fecha-modi", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<PrValidadores>> findValidadoresPorEmpleadoYFechaModi(
+            @RequestParam Integer idCiaEmpleado,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date modificadoInicio,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date modificadoFin,
+            @RequestParam Integer userLoggedSecure,
+            Pageable pageable) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)) throw new IntranetException("Acceso no autorizado");
+
+        log.info("Petición GET paginada para PrValidadores por empleado {}, fechaModi entre {} y {} con paginación: {}",
+                idCiaEmpleado, modificadoInicio, modificadoFin, pageable);
+        try {
+            Page<PrValidadores> resultadoPage = prValidadoresService.findByIdCiaEmpleadoAndFechaModiBetween(
+                    idCiaEmpleado, modificadoInicio, modificadoFin, pageable);
+            return ResponseEntity.ok(resultadoPage);
+        } catch (IntranetException e) {
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.INIT_DATE_AFTER_ACTUAL.getCode())) return ResponseEntity.badRequest().body(null);
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.EMPLOYEE_NOT_FOUND.getCode())) return ResponseEntity.notFound().build();
+            throw e;
+        } catch (Exception e) {
+            log.error("Error inesperado buscando PrValidadores por empleado y fecha de modificación: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
     @GetMapping(value = "/por-fecha-alta", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<PrValidadores>> findValidadoresPorFechaAlta(
             @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaAlta,
@@ -219,7 +266,7 @@ public class PrValidadoresDataVerseController {
         } catch (Exception e) { return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build(); }
     }
 
-    @PatchMapping(value = "", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping(value = "/batch", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrValidadores>> batchPatchValidadores(
             @RequestParam Integer empleadoId,
             @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date modificadoInicio,
@@ -238,5 +285,48 @@ public class PrValidadoresDataVerseController {
             if (Objects.equals(e.getErrorKey(), ErroresEnum.ID_CIA_EMPLOYEE_NULL.getCode())) return ResponseEntity.notFound().build();
             throw e;
         } catch (Exception e) { return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build(); }
+    }
+
+    @GetMapping(value = "/por-empleado-fechas-exactas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<PrValidadores>> findValidadoresPorEmpleadoYFechasExactas(
+            @RequestParam Integer idCiaEmpleado,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaInicio,
+            @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaFin,
+            @RequestParam Integer userLoggedSecure,
+            Pageable pageable
+    ) throws IntranetException {
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)) {
+            log.warn("Acceso no autorizado intento en findValidadoresPorEmpleadoYFechasExactas por usuario ID {}", userIdCiaSecure);
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        log.info("Petición GET paginada por empleado: {}, fechaInicio: {}, fechaFin: {} con paginación: {}",
+                idCiaEmpleado, fechaInicio, fechaFin, pageable);
+        try {
+            Page<PrValidadores> resultadoPage = prValidadoresService.findByIdCiaEmpleadoAndFechaInicioAndFechaFin(idCiaEmpleado, fechaInicio, fechaFin, pageable);
+            log.info("Encontrados {} validadores paginados para empleado {}, fechaInicio {}, fechaFin {}.",
+                    resultadoPage.getNumberOfElements(), idCiaEmpleado, fechaInicio, fechaFin);
+            return ResponseEntity.ok(resultadoPage);
+
+        } catch (IntranetException e) {
+            log.error("Error de negocio durante la búsqueda paginada por empleado y rango de fechas exactas: {}", e.getMessage(), e);
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.FECHA_INICIO_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.FECHA_FIN_NULL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.INIT_DATE_AFTER_FINAL.getCode())) {
+                return ResponseEntity.badRequest().build();
+            }
+            if (Objects.equals(e.getErrorKey(), ErroresEnum.EMPLOYEE_NOT_FOUND.getCode())) {
+                return ResponseEntity.notFound().build();
+            }
+            throw e;
+        } catch (Exception e) {
+            log.error("Error inesperado durante la búsqueda paginada por empleado y rango de fechas exactas: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 }

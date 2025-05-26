@@ -204,12 +204,51 @@ public class PrValidadoresDataVerseServiceImpl implements PrValidadoresDataVerse
         if (fechaFinUtil == null) throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
         return prValidadoresRepository.findByFechaFin(convertUtilDateToSqlDate(adjustDateToDayStart(fechaFinUtil)), pageable);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PrValidadores> findByFechaInicioAndFechaFin(java.util.Date fechaInicioUtil, java.util.Date fechaFinUtil, Pageable pageable) throws IntranetException {
+        if (fechaInicioUtil == null || fechaFinUtil == null) {
+            throw new IntranetException("Las fechas de inicio y fin son obligatorias.");
+        }
+        if (fechaInicioUtil.after(fechaFinUtil)) {
+            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
+        }
+
+        java.sql.Date inicioSql = convertUtilDateToSqlDate(fechaInicioUtil);
+        java.sql.Date finSql = convertUtilDateToSqlDate(fechaFinUtil);
+
+        log.info("Buscando PrValidadores paginados por fechaInicio: {} y fechaFin: {} con paginación: {}",
+                inicioSql, finSql, pageable);
+        try {
+            return prValidadoresRepository.findByFechaInicioAndFechaFin(inicioSql, finSql, pageable);
+        } catch (Exception e) {
+            log.error("Error buscando PrValidadores por fechaInicio {} y fechaFin {}: {}",
+                    inicioSql, finSql, e.getMessage(), e);
+            throw new IntranetException("Error al buscar validadores por rango de fechas de inicio y fin.");
+        }
+    }
+
     @Override
     @Transactional(readOnly = true)
     public Page<PrValidadores> findByFechaAlta(java.util.Date fechaAltaUtil, Pageable pageable) throws IntranetException {
-        if (fechaAltaUtil == null) throw new IntranetException(ErroresEnum.INVALID_DATES);
-        return prValidadoresRepository.findByFechaAlta(adjustDateToDayStart(fechaAltaUtil), pageable);
+        if (fechaAltaUtil == null) {
+            throw new IntranetException("La fecha de alta es obligatoria para la búsqueda.");
+        }
+        java.util.Date inicioDelDia = adjustDateToDayStart(fechaAltaUtil);
+        java.util.Date finDelDia = adjustDateToDayEnd(fechaAltaUtil);
+
+        log.info("Buscando PrValidadores paginados por fechaAlta entre {} y {} con paginación: {}",
+                inicioDelDia, finDelDia, pageable);
+        try {
+            return prValidadoresRepository.findByFechaAltaBetween(inicioDelDia, finDelDia, pageable);
+        } catch (Exception e) {
+            log.error("Error buscando PrValidadores paginados por fechaAlta entre {} y {}: {}",
+                    inicioDelDia, finDelDia, e.getMessage(), e);
+            throw new IntranetException("Error al buscar validadores por fecha de alta.");
+        }
     }
+
     @Override
     @Transactional(readOnly = true)
     public Page<PrValidadores> findByFechaModiAfter(java.util.Date fechaUtil, Pageable pageable) throws IntranetException {
@@ -234,6 +273,36 @@ public class PrValidadoresDataVerseServiceImpl implements PrValidadoresDataVerse
     public Page<PrValidadores> findByIdCiaUsuarioModi(Integer idCiaUsuarioModi, Pageable pageable) throws IntranetException {
         if (idCiaUsuarioModi == null) throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
         return prValidadoresRepository.findByIdCiaUsuarioModi(idCiaUsuarioModi, pageable);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PrValidadores> findByIdCiaEmpleadoAndFechaModiBetween(
+            Integer idCiaEmpleado, java.util.Date fechaModiInicioUtil, java.util.Date fechaModiFinUtil, Pageable pageable) throws IntranetException {
+
+        if (idCiaEmpleado == null || fechaModiInicioUtil == null || fechaModiFinUtil == null) {
+            throw new IntranetException("Parámetros obligatorios incompletos.");
+        }
+        if (fechaModiInicioUtil.after(fechaModiFinUtil)) {
+            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
+        }
+        if (empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado).isEmpty()) {
+            throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+        }
+
+        java.util.Date inicioDelRango = adjustDateToDayStart(fechaModiInicioUtil);
+        java.util.Date finDelRango = adjustDateToDayEnd(fechaModiFinUtil);
+
+        log.info("Buscando PrValidadores paginados por empleado {}, fechaModi entre {} y {} con paginación: {}",
+                idCiaEmpleado, inicioDelRango, finDelRango, pageable);
+        try {
+            return prValidadoresRepository.findByIdCiaEmpleadoAndFechaModiBetween(idCiaEmpleado, inicioDelRango, finDelRango, pageable);
+        } catch (Exception e) {
+            log.error("Error buscando PrValidadores por empleado {} y fechaModi entre {} y {}: {}",
+                    idCiaEmpleado, inicioDelRango, finDelRango, e.getMessage(), e);
+            throw new IntranetException("Error al buscar validadores por empleado y rango de fecha de modificación.");
+        }
     }
 
     @Override
@@ -302,6 +371,7 @@ public class PrValidadoresDataVerseServiceImpl implements PrValidadoresDataVerse
 
             // Fechas de inicio/fin
             if (updateDTO.getFechaInicio() != null) { validador.setFechaInicio(updateDTO.getFechaInicio()); currentValidadorModified = true; }
+            if (updateDTO.getIdProyecto() != null) { validador.setIdProyecto(updateDTO.getIdProyecto()); currentValidadorModified = true; }
             if (updateDTO.getFechaFin() != null) { validador.setFechaFin(updateDTO.getFechaFin()); currentValidadorModified = true; }
             if (updateDTO.getFechaAlta() != null) { validador.setFechaAlta(updateDTO.getFechaAlta()); currentValidadorModified = true; }
             if (updateDTO.getIdCiaUsuarioAlta() != null) { validador.setIdCiaUsuarioAlta(updateDTO.getIdCiaUsuarioAlta()); currentValidadorModified = true; }
@@ -328,5 +398,48 @@ public class PrValidadoresDataVerseServiceImpl implements PrValidadoresDataVerse
             log.info("Ningún campo fue marcado para modificación en el DTO o ningún validador fue encontrado. No se guardaron cambios.");
         }
         return validadoresToUpdate;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<PrValidadores> findByIdCiaEmpleadoAndFechaInicioAndFechaFin(
+            Integer idCiaEmpleado, java.util.Date fechaInicioUtil, java.util.Date fechaFinUtil, Pageable pageable) throws IntranetException {
+
+        log.info("Buscando validadores paginados por idCiaEmpleado: {}, fechaInicio (util): {}, fechaFin (util): {} con paginación: {}",
+                idCiaEmpleado, fechaInicioUtil, fechaFinUtil, pageable);
+
+        if (idCiaEmpleado == null) {
+            log.warn("idCiaEmpleado es nulo en la búsqueda por tres campos.");
+            throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
+        }
+        if (fechaInicioUtil == null) {
+            log.warn("fechaInicio es nula en la búsqueda por tres campos para empleado {}.", idCiaEmpleado);
+            throw new IntranetException(ErroresEnum.FECHA_INICIO_NULL);
+        }
+        if (fechaFinUtil == null) {
+            log.warn("fechaFin es nula en la búsqueda por tres campos para empleado {} con fechaInicio {}.", idCiaEmpleado, fechaInicioUtil);
+            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
+        }
+        if (fechaInicioUtil.after(fechaFinUtil)) {
+            log.warn("Fecha de inicio ({}) es posterior a fecha de fin ({}) en búsqueda por tres campos para empleado {}.", fechaInicioUtil, fechaFinUtil, idCiaEmpleado);
+            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
+        }
+        Optional<EmEmpleados> empleadoOpt = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+        if (empleadoOpt.isEmpty()) {
+            log.warn("Empleado con idCiaEmpleado {} no encontrado. No se buscarán validadores por tres campos.", idCiaEmpleado);
+            throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+        }
+        java.sql.Date fechaInicioSql = convertUtilDateToSqlDate(fechaInicioUtil);
+        java.sql.Date fechaFinSql = convertUtilDateToSqlDate(fechaFinUtil);
+
+        log.debug("Buscando validadores paginados por idCiaEmpleado {}, fechaInicio (sql): {}, fechaFin (sql): {}",
+                idCiaEmpleado, fechaInicioSql, fechaFinSql);
+        try {
+            return prValidadoresRepository.findByIdCiaEmpleadoAndFechaInicioAndFechaFin(idCiaEmpleado, fechaInicioSql, fechaFinSql, pageable);
+        } catch (Exception e) {
+            log.error("Error buscando validadores paginados por idCiaEmpleado {}, fechaInicio {} y fechaFin {}: {}",
+                    idCiaEmpleado, fechaInicioSql, fechaFinSql, e.getMessage(), e);
+            throw new IntranetException("Error al buscar validadores paginados por empleado y rango de fechas.");
+        }
     }
 }

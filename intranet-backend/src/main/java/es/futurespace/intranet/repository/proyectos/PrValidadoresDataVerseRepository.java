@@ -48,13 +48,18 @@ public interface PrValidadoresDataVerseRepository extends JpaRepository<PrValida
      */
     Page<PrValidadores> findByFechaFin(java.sql.Date fechaFin, Pageable pageable);
 
+    Page<PrValidadores> findByFechaInicioAndFechaFin(java.sql.Date fechaInicio, java.sql.Date fechaFin, Pageable pageable);
+
+
     /**
-     * Busca validadores por fechaAlta (día exacto), con paginación.
-     * @param fechaAlta La fecha de alta a buscar (YYYY-MM-DD).
+     * Busca validadores por fechaAlta (considerando el día completo), con paginación.
+     * @param fechaAltaInicio El inicio del día para fechaAlta (YYYY-MM-DD 00:00:00.000).
+     * @param fechaAltaFin El fin del día para fechaAlta (YYYY-MM-DD 23:59:59:999).
      * @param pageable Información de paginación y ordenación.
      * @return Página de validadores.
      */
-    Page<PrValidadores> findByFechaAlta(java.util.Date fechaAlta, Pageable pageable);
+    @Query("SELECT pv FROM PrValidadores pv WHERE pv.fechaAlta BETWEEN :fechaAltaInicio AND :fechaAltaFin")
+    Page<PrValidadores> findByFechaAltaBetween(@Param("fechaAltaInicio") java.util.Date fechaAltaInicio, @Param("fechaAltaFin") java.util.Date fechaAltaFin, Pageable pageable);
 
     /**
      * Busca validadores por fechaModi (después de una fecha), con paginación.
@@ -102,6 +107,15 @@ public interface PrValidadoresDataVerseRepository extends JpaRepository<PrValida
     Page<PrValidadores> findByIdCiaEmpleadoAndIdProyectoAndFechaInicioAndFechaFin(
             Integer idCiaEmpleado, Integer idProyecto, java.sql.Date fechaInicio, java.sql.Date fechaFin, Pageable pageable);
 
+    /**
+     * Busca validadores por idCiaEmpleado y rango de fechaModi (paginado).
+     * @param idCiaEmpleado ID del empleado.
+     * @param fechaModiInicio Fecha de inicio del rango de modificación.
+     * @param fechaModiFin Fecha de fin del rango de modificación.
+     * @param pageable Información de paginación.
+     * @return Página de validadores.
+     */
+    Page<PrValidadores> findByIdCiaEmpleadoAndFechaModiBetween(Integer idCiaEmpleado, java.util.Date fechaModiInicio, java.util.Date fechaModiFin, Pageable pageable);
 
     /**
      * Busca validadores por idCiaEmpleado y rango de fechaModi (sin paginar, para batch update).
@@ -111,4 +125,14 @@ public interface PrValidadoresDataVerseRepository extends JpaRepository<PrValida
      * @return Lista de validadores.
      */
     List<PrValidadores> findByIdCiaEmpleadoAndFechaModiBetween(Integer idCiaEmpleado, java.util.Date fechaModiInicio, java.util.Date fechaModiFin);
+
+    /**
+     * Busca validadores por idCiaEmpleado, fechaInicio y fechaFin exactas, con paginación.
+     * @param idCiaEmpleado ID del empleado.
+     * @param fechaInicio La fecha de inicio (YYYY-MM-DD).
+     * @param fechaFin La fecha de fin (YYYY-MM-DD).
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de validadores.
+     */
+    Page<PrValidadores> findByIdCiaEmpleadoAndFechaInicioAndFechaFin(Integer idCiaEmpleado, java.sql.Date fechaInicio, java.sql.Date fechaFin, Pageable pageable);
 }

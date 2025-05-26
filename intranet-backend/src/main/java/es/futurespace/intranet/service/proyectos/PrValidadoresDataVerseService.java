@@ -50,6 +50,7 @@ public interface PrValidadoresDataVerseService {
     Page<PrValidadores> findByIdProyecto(Integer idProyecto, Pageable pageable) throws IntranetException;
     Page<PrValidadores> findByFechaInicio(java.util.Date fechaInicio, Pageable pageable) throws IntranetException;
     Page<PrValidadores> findByFechaFin(java.util.Date fechaFin, Pageable pageable) throws IntranetException;
+    Page<PrValidadores> findByFechaInicioAndFechaFin(java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException;
     Page<PrValidadores> findByFechaAlta(java.util.Date fechaAlta, Pageable pageable) throws IntranetException;
     Page<PrValidadores> findByFechaModiAfter(java.util.Date fecha, Pageable pageable) throws IntranetException;
     Page<PrValidadores> findByFechaModiBetween(java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException;
@@ -69,6 +70,7 @@ public interface PrValidadoresDataVerseService {
     Page<PrValidadores> findByIdCiaEmpleadoAndIdProyectoAndFechaInicioAndFechaFin(
             Integer idCiaEmpleado, Integer idProyecto, java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException;
 
+    Page<PrValidadores> findByIdCiaEmpleadoAndFechaModiBetween(Integer idCiaEmpleado, java.util.Date fechaModiInicio, java.util.Date fechaModiFin, Pageable pageable) throws IntranetException;
     /**
      * Actualiza campos específicos de múltiples validadores
      * encontrados por idCiaEmpleado y un rango de fechaModi.
@@ -80,4 +82,15 @@ public interface PrValidadoresDataVerseService {
      * @throws IntranetException Si faltan parámetros, formato de fecha inválido, empleado no existe, o hay un error.
      */
     List<PrValidadores> batchPatchByEmpleadoAndFechaModi(Integer empleadoId, java.util.Date fechaModiInicio, java.util.Date fechaModiFin, PrValidadoresUpdateDTO updateDTO) throws IntranetException;
+
+    /**
+     * Busca validadores paginados por idCiaEmpleado, fechaInicio y fechaFin exactas.
+     * @param idCiaEmpleado ID del empleado.
+     * @param fechaInicio La fecha de inicio (YYYY-MM-DD, como java.util.Date).
+     * @param fechaFin La fecha de fin (YYYY-MM-DD, como java.util.Date).
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de validadores.
+     * @throws IntranetException Si faltan parámetros obligatorios o ocurre un error.
+     */
+    Page<PrValidadores> findByIdCiaEmpleadoAndFechaInicioAndFechaFin(Integer idCiaEmpleado, java.util.Date fechaInicio, java.util.Date fechaFin, Pageable pageable) throws IntranetException;
 }
