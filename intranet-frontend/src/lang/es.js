@@ -1526,7 +1526,7 @@ const messages = {
     e1342: 'La información del proyecto está vacía',
     e1343: 'El proyecto no se ha encontrado y no se pueden obtener los validadores',
     e1344: 'Uno de los validadores asignados al proyecto ha sido dado de baja y no se puede asignar, revise la lista de validadores antes de guardar',
-    e1345: 'El empleado asignado como RT ha sido dado de baja, por favor, elija otro empleado',
+    e1345: 'El empleado asignado como PL ha sido dado de baja, por favor, elija otro empleado',
     e1346: 'El empleado asignado como RC ha sido dado de baja, por favor, elija otro empleado',
     e1347: 'Uno de los validadores no tiene el rol de validador, revise la lista de validadores antes de guardar',
     e1348: 'El empleado asignado como RT no tiene el rol de jefe de proyecto, por favor, elija otro empleado',

@@ -1255,7 +1255,7 @@ const messages = {
   e1342: 'The project data is empty',
   e1343: 'Project not found and can not get its validators',
   e1344: 'One validator assigned to this project has been discharged an can not be assigned as validator. Check list of validators before saving',
-  e1345: 'Employee assigned as RT to this project has been discharged an can not be assigned as RT',
+  e1345: 'Employee assigned as PL to this project has been discharged an can not be assigned as PL',
   e1346: 'Employee assigned as RC to this project has been discharged an can not be assigned as RC',
   e1347: 'One validator assigned to this project has no validator role. Check list of validators before saving',
   e1348: 'Employee assigned as RT to this project has no project leader role',
