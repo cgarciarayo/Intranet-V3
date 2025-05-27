@@ -2963,68 +2963,72 @@ export default {
       Date.prototype.GetDaysOfWeek = function(actual) {
         let fechas = [];
         if (actual) {
+
+          const fecha = new Date(this);
+          fecha.setHours(12,0,0,0);
+
           fechas[0] = new Date(
-            this.setDate(
-              this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1)
+            fecha.setDate(
+              fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1)
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[1] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 1
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[2] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 2
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[3] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 3
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[4] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 4
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[5] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 5
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[6] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 6
             )
           )
@@ -3032,70 +3036,70 @@ export default {
             .substring(0, 10);
         } else {
           fechas[0] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) -
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) -
                 7
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[1] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 1
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[2] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 2
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[3] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 3
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[4] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 4
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[5] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 5
             )
           )
             .toISOString()
             .substring(0, 10);
           fechas[6] = new Date(
-            this.setDate(
-              this.getDate() -
-                this.getDay() +
-                (this.getDay() === 0 ? -6 : 1) +
+            fecha.setDate(
+              fecha.getDate() -
+                fecha.getDay() +
+                (fecha.getDay() === 0 ? -6 : 1) +
                 6
             )
           )
