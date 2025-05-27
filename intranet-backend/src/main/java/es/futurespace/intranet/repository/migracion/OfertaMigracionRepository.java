@@ -20,5 +20,9 @@ public interface OfertaMigracionRepository extends JpaRepository<PrOfertas, Inte
 
     List<PrOfertas> findByIdProyecto(Integer idProyecto);
 
+    List<PrOfertas> findByFechaAltaAndIdCiaUsuarioAlta(Date fechaAlta, Integer idCiaUsuarioAlta);
+
+    List<PrOfertas> findByFechaModiAndIdCiaUsuarioModi(Date fechaModi, Integer idCiaUsuarioModi);
+
     List<PrOfertas> findByIdResponsableComercial(Integer idResponsable);
 }
