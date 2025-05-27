@@ -74,7 +74,7 @@ public class EjecucionesRentApiController {
 
     //La ejecucion con el id de proyecto
     @GetMapping(ApiConstants.EJECUCIONES_API_IDPROYECTO)
-    public List<RtEjecucionesRentApiDTO> getEjecucionByIdProyecto(@RequestParam Integer idProyecto, @RequestParam Integer userLogged) throws IntranetException {
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByIdProyecto(Integer page, Integer size,@RequestParam Integer idProyecto, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -83,7 +83,7 @@ public class EjecucionesRentApiController {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        return this.ejecucionesRentApiService.getEjecucionByIdProyecto(idProyecto);
+        return this.ejecucionesRentApiService.getEjecucionByIdProyecto(idProyecto, page, size);
     }
 
     //La ejecucion con el id de tipo rentabilidad
@@ -102,7 +102,7 @@ public class EjecucionesRentApiController {
 
     //La ejecucion con el id cia alta
     @GetMapping(ApiConstants.EJECUCIONES_API_IDCIAALTA)
-    public List<RtEjecucionesRentApiDTO> getEjecucionByIdCiaAlta(@RequestParam Integer idCiaAlta, @RequestParam Integer userLogged) throws IntranetException {
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByIdCiaAlta(Integer page, Integer size,@RequestParam Integer idCiaAlta, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -111,12 +111,12 @@ public class EjecucionesRentApiController {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        return this.ejecucionesRentApiService.getEjecucionByIdCiaAlta(idCiaAlta);
+        return this.ejecucionesRentApiService.getEjecucionByIdCiaAlta(idCiaAlta, page, size);
     }
 
     //La ejecucion con el id cia modi
     @GetMapping(ApiConstants.EJECUCIONES_API_IDCIAMODI)
-    public List<RtEjecucionesRentApiDTO> getEjecucionByIdCiaModi(@RequestParam Integer idCiaModi, @RequestParam Integer userLogged) throws IntranetException {
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByIdCiaModi(Integer page, Integer size,@RequestParam Integer idCiaModi, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -125,12 +125,12 @@ public class EjecucionesRentApiController {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        return this.ejecucionesRentApiService.getEjecucionByIdCiaModi(idCiaModi);
+        return this.ejecucionesRentApiService.getEjecucionByIdCiaModi(idCiaModi, page, size);
     }
 
     //La ejecucion con la fecha de alta
     @GetMapping(ApiConstants.EJECUCIONES_API_FECHAALTA)
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaAlta(@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaAlta(Integer page, Integer size, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -139,12 +139,12 @@ public class EjecucionesRentApiController {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        return this.ejecucionesRentApiService.getEjecucionByFechaAlta(fecha);
+        return this.ejecucionesRentApiService.getEjecucionByFechaAlta(fecha, page, size);
     }
 
     //La ejecucion con la fecha de modi
     @GetMapping(ApiConstants.EJECUCIONES_API_FECHAMODI)
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaModi(@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaModi(Integer page, Integer size,@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -153,12 +153,12 @@ public class EjecucionesRentApiController {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        return this.ejecucionesRentApiService.getEjecucionByFechaModi(fecha);
+        return this.ejecucionesRentApiService.getEjecucionByFechaModi(fecha, page, size);
     }
 
     //La ejecucion con la fecha de alta
     @GetMapping(ApiConstants.EJECUCIONES_API_FECHAALTA_POSTERIOR)
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPosterior(@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPosterior(Integer page, Integer size,@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -167,12 +167,40 @@ public class EjecucionesRentApiController {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        return this.ejecucionesRentApiService.getEjecucionByFechaAltaPosterior(fecha);
+        return this.ejecucionesRentApiService.getEjecucionByFechaAltaPosterior(fecha,page, size);
+    }
+
+    //La ejecucion con la fecha y el Id de alta
+    @GetMapping(ApiConstants.EJECUCIONES_API_FECHAALTA_IDALTA)
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaIdAlta(Integer page, Integer size,@RequestParam Integer idCiaAlta, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+
+        if(!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        return this.ejecucionesRentApiService.getEjecucionByFechaAltaIdCiaAlta(fecha, idCiaAlta, page, size);
+    }
+
+    //La ejecucion con la fecha y el Id de modi
+    @GetMapping(ApiConstants.EJECUCIONES_API_FECHAMODI_IDMODI)
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaIdModi(Integer page, Integer size,@RequestParam Integer idCiaModi, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+
+        if(!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        return this.ejecucionesRentApiService.getEjecucionByFechaModiIdCiaModi(fecha, idCiaModi, page, size);
     }
 
     //La ejecucion con la fecha de modi
     @GetMapping(ApiConstants.EJECUCIONES_API_FECHAMODI_POSTERIOR)
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPosterior(@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPosterior(Integer page, Integer size, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -181,12 +209,12 @@ public class EjecucionesRentApiController {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        return this.ejecucionesRentApiService.getEjecucionByFechaModiPosterior(fecha);
+        return this.ejecucionesRentApiService.getEjecucionByFechaModiPosterior(fecha, page, size);
     }
 
     //La ejecucion con la fecha de alta
     @GetMapping(ApiConstants.EJECUCIONES_API_FECHAALTA_PREVIA)
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPrevia(@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPrevia(Integer page, Integer size,@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -195,12 +223,12 @@ public class EjecucionesRentApiController {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        return this.ejecucionesRentApiService.getEjecucionByFechaAltaPrevia(fecha);
+        return this.ejecucionesRentApiService.getEjecucionByFechaAltaPrevia(fecha, page, size);
     }
 
     //La ejecucion con la fecha de modi
     @GetMapping(ApiConstants.EJECUCIONES_API_FECHAMODI_PREVIA)
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPrevia(@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPrevia(Integer page, Integer size,@RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
@@ -209,12 +237,14 @@ public class EjecucionesRentApiController {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        return this.ejecucionesRentApiService.getEjecucionByFechaModiPrevia(fecha);
+        return this.ejecucionesRentApiService.getEjecucionByFechaModiPrevia(fecha, page, size);
     }
+
+
 
     //Escritura
     @PostMapping("/GuardarEjecucion")
-    public ResponseEntity<String> publicarEjecucion(@RequestBody RtEjecucionesRent rtEjecucionesRent, @RequestParam Integer userLogged) throws IntranetException{
+    public ResponseEntity<RtEjecucionesRent> publicarEjecucion(@RequestBody RtEjecucionesRent rtEjecucionesRent, @RequestParam Integer userLogged) throws IntranetException{
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
 
@@ -227,10 +257,16 @@ public class EjecucionesRentApiController {
     }
 
     @PatchMapping(path = "/modificarEjecucion/{id}")
-    public ResponseEntity<String> updateOferta(@RequestBody Map<String, Object> updates, @PathVariable Integer id) throws IntranetException, JsonMappingException {
+    public ResponseEntity<String> updateEjecucion(@RequestBody Map<String, Object> updates, @PathVariable Integer id) throws IntranetException, JsonMappingException {
         Integer userModi = SecurityUtils.getCurrentUserUidCia();
         this.ejecucionesRentApiService.patch(updates, id, userModi);
         return new ResponseEntity<>("Modificación realizada", HttpStatus.OK);
+    }
+
+    @PutMapping("/modificarPorFechaId")
+    public Page<RtEjecucionesRentApiDTO> updatePorIdYFecha(@RequestBody RtEjecucionesRentApiDTO ejecucion, @RequestParam Integer id, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestParam Integer userLogged)throws IntranetException{
+        Integer userModi = SecurityUtils.getCurrentUserUidCia();
+        return this.ejecucionesRentApiService.updatePorIdYFecha(ejecucion,id,fecha,userLogged);
     }
 
 }

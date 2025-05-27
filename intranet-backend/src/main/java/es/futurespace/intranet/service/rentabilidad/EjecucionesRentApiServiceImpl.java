@@ -75,8 +75,14 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
         try {
 
-            return this.repository.findByIdEjecucion(id);
+            RtEjecucionesRent ejecucion =this.repository.findByIdEjecucion(id);
 
+            if (ejecucion == null) {
+                log.warn("No se encontró ejecución con id {}", id);
+                throw new IntranetException("Ejecución no encontrada con ID: " + id);
+            }
+
+            return ejecucion;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
@@ -85,12 +91,13 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por id de PROYECTO
     @Override
-    public List<RtEjecucionesRentApiDTO> getEjecucionByIdProyecto(Integer id) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByIdProyecto(Integer id, Integer page, Integer size) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
 
-            return this.repository.findByIdProyecto(id).stream().map(ejecucionesMapper).collect(Collectors.toList());
+            return this.repository.findByIdProyecto(id, pagina).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -102,6 +109,7 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
     @Override
     public Page<RtEjecucionesRentApiDTO> getEjecucionByIdRentabilidad(Integer page, Integer size,Integer id) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
             Pageable pageable = PageRequest.of(page, size);
@@ -115,12 +123,13 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por id cia usuario alta
     @Override
-    public List<RtEjecucionesRentApiDTO> getEjecucionByIdCiaAlta(Integer id) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByIdCiaAlta(Integer id, Integer page, Integer size) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
 
-            return this.repository.findByIdCiaUsuarioAlta(id).stream().map(ejecucionesMapper).collect(Collectors.toList());
+            return this.repository.findByIdCiaUsuarioAlta(id, pagina).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -130,12 +139,13 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por id cia usuario alta
     @Override
-    public List<RtEjecucionesRentApiDTO> getEjecucionByIdCiaModi(Integer id) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByIdCiaModi(Integer id, Integer page, Integer size) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
 
-            return this.repository.findByIdCiaUsuarioModi(id).stream().map(ejecucionesMapper).collect(Collectors.toList());
+            return this.repository.findByIdCiaUsuarioModi(id, pagina).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -145,8 +155,9 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por id cia usuario alta
     @Override
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaAlta(Date inicio) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaAlta(Date inicio, Integer page, Integer size) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
             Calendar cal = Calendar.getInstance();
@@ -155,7 +166,7 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
             Date fin = cal.getTime();
 
-            return this.repository.findByFechaAltaAnioMesDia(inicio, fin).stream().map(ejecucionesMapper).collect(Collectors.toList());
+            return this.repository.findByFechaAltaAnioMesDia(inicio, fin, pagina).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -165,12 +176,29 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha alta posterior a la introducida
     @Override
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPosterior(Date inicio) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPosterior(Date inicio, Integer page, Integer size) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
 
-            return this.repository.findByFechaAltaPosterior(inicio).stream().map(ejecucionesMapper).collect(Collectors.toList());
+            return this.repository.findByFechaAltaPosterior(inicio, pagina).map(ejecucionesMapper);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    //Por fecha alta posterior a la introducida y su id de alta
+    @Override
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaIdCiaAlta(Date inicio,Integer idCiaAlta, Integer page, Integer size) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
+
+        try {
+
+            return this.repository.findByFechaAltaAndIdAlta(inicio,idCiaAlta, pagina).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -180,12 +208,13 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha alta previa a la introducida
     @Override
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPrevia(Date inicio) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaAltaPrevia(Date inicio, Integer page, Integer size) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
 
-            return this.repository.findByFechaAltaPrevia(inicio).stream().map(ejecucionesMapper).collect(Collectors.toList());
+            return this.repository.findByFechaAltaPrevia(inicio, pagina).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -195,8 +224,9 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha modificacion
     @Override
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaModi(Date inicio) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaModi(Date inicio, Integer page, Integer size) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
 
@@ -206,7 +236,7 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
             Date fin = cal.getTime();
 
-            return this.repository.findByFechaModiAnioMesDia(inicio, fin).stream().map(ejecucionesMapper).collect(Collectors.toList());
+            return this.repository.findByFechaModiAnioMesDia(inicio, fin, pagina).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -216,12 +246,13 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha modificacion posterior a la introducida
     @Override
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPosterior(Date inicio) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPosterior(Date inicio, Integer page, Integer size) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
 
-            return this.repository.findByFechaModiPosterior(inicio).stream().map(ejecucionesMapper).collect(Collectors.toList());
+            return this.repository.findByFechaModiPosterior(inicio, pagina).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -231,12 +262,29 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //Por fecha modificacion previa a la introducida
     @Override
-    public List<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPrevia(Date inicio) throws IntranetException{
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaModiPrevia(Date inicio, Integer page, Integer size) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
 
         try {
 
-            return this.repository.findByFechaModiPrevia(inicio).stream().map(ejecucionesMapper).collect(Collectors.toList());
+            return this.repository.findByFechaModiPrevia(inicio, pagina).map(ejecucionesMapper);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    //Por fecha alta posterior a la introducida y su id de alta
+    @Override
+    public Page<RtEjecucionesRentApiDTO> getEjecucionByFechaModiIdCiaModi(Date inicio,Integer idCiaModi, Integer page, Integer size) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Pageable pagina = PageRequest.of(page,size);
+
+        try {
+
+            return this.repository.findByFechaModiAndIdModi(inicio,idCiaModi, pagina).map(ejecucionesMapper);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -246,7 +294,7 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     //--Escritura
     @Override
-    public ResponseEntity<String> publicarEjecucion(RtEjecucionesRent ejecucionesRent, Integer idCiaAlta) throws IntranetException{
+    public ResponseEntity<RtEjecucionesRent> publicarEjecucion(RtEjecucionesRent ejecucionesRent, Integer idCiaAlta) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -258,19 +306,20 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
             ejecucionesRent.setFechaModi(null);
             ejecucionesRent.setIdCiaUsuarioModi(null);
 
-            this.repository.save(ejecucionesRent);
-            return new ResponseEntity<>("Ejecución creada", HttpStatus.OK);
+           RtEjecucionesRent ejecucion = this.repository.save(ejecucionesRent);
+
+            return new ResponseEntity<>(ejecucion, HttpStatus.OK);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error");
+                    .body(null);
         }
     }
 
     @Override
-    public ResponseEntity<String> patch(Map<String, Object> updates, Integer id, Integer userModi) throws IntranetException, JsonMappingException {
+    public ResponseEntity<RtEjecucionesRent> patch(Map<String, Object> updates, Integer id, Integer userModi) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -286,14 +335,35 @@ public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
             oldEjecucion.setFechaModi(new Date());
 
 
-            this.repository.save(oldEjecucion);
-            return new ResponseEntity<>("Ejecución creada", HttpStatus.OK);
+            RtEjecucionesRent ejecucionModificada = this.repository.save(oldEjecucion);
+            return new ResponseEntity<>(ejecucionModificada, HttpStatus.OK);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error");
+                    .body(null);
+        }
+    }
+
+
+    @Override
+    public Page<RtEjecucionesRentApiDTO> updatePorIdYFecha(RtEjecucionesRentApiDTO ejecucionModificar, Integer id, Date fecha, Integer idModi) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            Date fechaModi = new Date();
+
+            int filasModificadas = this.repository.updateByIdAndFecha(idModi, fechaModi, id, fecha, ejecucionModificar);
+            Pageable pagina = PageRequest.of(0,20);
+            if(filasModificadas>0) return this.repository.findByFechaAltaAndIdAlta(fecha,id, pagina).map(ejecucionesMapper);
+
+            log.warn("No se encontró ejecución con id {} y fecha {}", id, fecha);
+            throw new IntranetException("Ejecución no encontrada con ID: " + id + " y fecha " + fecha);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
         }
     }
 

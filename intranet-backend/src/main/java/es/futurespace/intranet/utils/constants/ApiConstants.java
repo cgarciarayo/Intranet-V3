@@ -1881,6 +1881,10 @@ public class ApiConstants {
 
     public static final String EJECUCIONES_API_FECHAALTA_POSTERIOR = PATH + "fechaAltaPosterior";
 
+    public static final String EJECUCIONES_API_FECHAALTA_IDALTA = PATH + "fechaIdAlta";
+
+    public static final String EJECUCIONES_API_FECHAMODI_IDMODI = PATH + "fechaIdModi";
+
     public static final String EJECUCIONES_API_FECHAMODI_POSTERIOR = PATH + "fechaModiPosterior";
 
     public static final String EJECUCIONES_API_FECHAALTA_PREVIA = PATH + "fechaAltaPrevia";
