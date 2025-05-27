@@ -155,7 +155,7 @@ public class ApiCtEstadosOfertaServiceImpl implements ApiCtEstadosOfertaService{
 
         apiCtEstadosOfertaRepository.save(estado);
 
-        return new ResponseEntity<>(estado, HttpStatus.CREATED);
+        return new ResponseEntity<>(estado, HttpStatus.OK);
     }
 
 

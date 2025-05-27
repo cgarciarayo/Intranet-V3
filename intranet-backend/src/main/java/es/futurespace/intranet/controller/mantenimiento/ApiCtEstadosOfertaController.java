@@ -40,7 +40,7 @@ public class ApiCtEstadosOfertaController {
         if (paramsCount > 1) {
             throw new IntranetException("Solo se permite un parámetro de filtro a la vez.");
         }
-        
+
         if (idEstadoOferta != null && pageNumber == null && pageSize == null){
             return apiCtEstadosOfertaService.getCtEstadosOfertaById(idEstadoOferta);
         } else if (nombre != null && pageNumber == null && pageSize == null){
@@ -59,6 +59,8 @@ public class ApiCtEstadosOfertaController {
             return apiCtEstadosOfertaService.getAllCtEstadosOfertaByFechaBaja(pageNumber,pageSize,fechaBaja);
         } else if (idCiaUsuarioBaja != null) {
             return apiCtEstadosOfertaService.getAllCtEstadosOfertaByIdCiaUsuarioBaja(pageNumber,pageSize,idCiaUsuarioBaja);
+        } else if (paramsCount == 0) {
+            return apiCtEstadosOfertaService.getAllCtEstadosOferta(pageNumber,pageSize);
         } else {
             throw new IntranetException("Consulta no válida");
         }
