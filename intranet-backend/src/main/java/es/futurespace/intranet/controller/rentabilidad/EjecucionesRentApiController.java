@@ -257,10 +257,10 @@ public class EjecucionesRentApiController {
     }
 
     @PatchMapping(path = "/modificarEjecucion/{id}")
-    public ResponseEntity<String> updateEjecucion(@RequestBody Map<String, Object> updates, @PathVariable Integer id) throws IntranetException, JsonMappingException {
+    public ResponseEntity<RtEjecucionesRent> updateEjecucion(@RequestBody Map<String, Object> updates, @PathVariable Integer id) throws IntranetException, JsonMappingException {
         Integer userModi = SecurityUtils.getCurrentUserUidCia();
-        this.ejecucionesRentApiService.patch(updates, id, userModi);
-        return new ResponseEntity<>("Modificación realizada", HttpStatus.OK);
+
+        return this.ejecucionesRentApiService.patch(updates, id, userModi);
     }
 
     @PutMapping("/modificarPorFechaId")
