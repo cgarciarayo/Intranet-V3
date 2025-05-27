@@ -901,9 +901,9 @@ export default {
   if (this.itemsEjecucion.length > 0) {
     for (let item of this.itemsEjecucion) {
       let totalSum = 0;
-      let nMonths = 0;
+      //let nMonths = 0;
       // Porcentajes de rentabilidad
-      if (item.idRow == 16) {
+      /*if (item.idRow == 16) {
         for (let prop in item) {
           if (prop !== "name" && prop !== "idRow" && prop !== "total") {
             if (item[prop].cellValue !== "") {
@@ -915,14 +915,14 @@ export default {
         }
         totalSum = totalSum / nMonths;
         this.estadosRentabilidadInit.rentabilidadActualFinal = this.roundDecimals(totalSum);
-      } else {
+      } else {*/
         for (let prop in item) {
           if (prop !== "name" && prop !== "idRow" && prop !== "total") {
             let value = this.stringToNumber(item[prop].cellValue);
             totalSum += +value;
           }
         }
-      }
+      //}
 
       // Cambio NaN a 0 en la columna de totales
       if (isNaN(totalSum)) {
