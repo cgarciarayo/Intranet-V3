@@ -97,9 +97,16 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 list = this.builderIAPasadaDTO(ias);
             }
 
-            // Elimina el último elemento si la lista no está vacía
             if (!list.isEmpty()) {
-                list.remove(list.size() - 1);
+                //Si la lista no está vacía extraemos la última imputación, y de ésta su mes de inicio y su mes de fin
+                IAsPasadasDTO ultimaImputacion = list.get(list.size()-1);
+                int mesInicio = ultimaImputacion.getFechaInicio().toLocalDate().getMonthValue();
+                int mesFin = ultimaImputacion.getFechaFin().toLocalDate().getMonthValue();
+
+                //Si en la última imputación el mes de inicio es diferente al de fin, la eliminamos de la lista
+                if(mesInicio!=mesFin){
+                    list.remove(list.size() - 1);
+                }
             }
 
             return list;
