@@ -2077,11 +2077,12 @@ export default {
             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    getAllResponsablesComerciales() {
+    async getAllResponsablesComerciales() {
       this.responsablesComerciales = []
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-      empleadosService.getRcs(userLogged)
-        .then((response) => {
+      
+      try{
+        const response = await empleadosService.getRcs(userLogged)
           //this.responsablesComerciales = response.data
 
           /************************************************************************
@@ -2106,19 +2107,47 @@ export default {
           }
           else
           {
-            this.responsablesComerciales = response.data
+            const currentId = this.proyectoDTO.proyecto.idCiaRC
+            const lista = response.data
+            const existe = lista.some(rc => rc.idCiaEmpleado === currentId)
+
+            if (!existe && currentId) { //Al poner currentId comprobamos si es truthy (que no sea 0, null, undefined, etc...)
+              
+              try{
+                //Si el RC no existe en la lista (por tener fecha de baja), hacemos llamada para después incluirlo y que no aparezca el nombre vacío.
+                const responseEmployee = await empleadosService.getEmployeesByIdCia(currentId, this.userLogging.idCiaEmpleado)
+
+                const empleado = responseEmployee.data;
+                  
+                    lista.unshift({ //Lo añadimos a la lista, especificando los datos necesarios y dejándolo deshabilitado.
+                      idCiaEmpleado: currentId,
+                      nombre: empleado.nombre,
+                      primerApellido: empleado.primerApellido,
+                      segundoApellido: empleado.segundoApellido,
+                      disabled: true
+                    })
+                    lista.sort((a, b) => a.idCiaEmpleado - b.idCiaEmpleado) //Lista ordenada por idCiaEmpleado
+                    this.responsablesComerciales = lista
+              }
+              catch(error) {
+                this.responsablesComerciales = lista
+              }
+            }else {
+              this.responsablesComerciales = lista
+            }
           }
-        })
-        .catch((error) => {
+        }
+        catch(error) {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+        }
     },
-    getAllResponsablesTecnicos() { 
+    async getAllResponsablesTecnicos() { 
       this.responsablesTecnicos = [];
       const userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
-      empleadosService.getRts(userLogged)
-        .then((response) => {
+
+      try{
+        const response = await empleadosService.getRts(userLogged)
            /*******************************************************************
            * Modificación: se comprueba si el usuario es RT y se registra su *
            * fecha fin junto al objeto para guardarlo en la lista de equipos *
@@ -2167,15 +2196,43 @@ export default {
             }
 
             if (this.editandoProyecto) {
-                this.cancelWorkTeam();
+                const currentId = this.proyectoDTO.proyecto.idCiaRT
+                const lista = response.data
+                const existe = lista.some(rt => rt.idCiaEmpleado === currentId)
+
+                if (!existe && currentId) { //Al poner currentId comprobamos si es truthy (que no sea 0, null, undefined, etc...)
+                  
+                  try{
+                    //Si el RT no existe en la lista (por tener fecha de baja), hacemos llamada para después incluirlo y que no aparezca el nombre vacío.
+                    const responseEmployee = await empleadosService.getEmployeesByIdCia(currentId, this.userLogging.idCiaEmpleado)
+
+                    const empleado = responseEmployee.data;
+                    
+                      lista.unshift({ //Lo añadimos a la lista, especificando los datos necesarios y dejándolo deshabilitado.
+                        idCiaEmpleado: currentId,
+                        nombre: empleado.nombre,
+                        primerApellido: empleado.primerApellido,
+                        segundoApellido: empleado.segundoApellido,
+                        disabled: true
+                      })
+                      lista.sort((a, b) => a.idCiaEmpleado - b.idCiaEmpleado) //Lista ordenada por idCiaEmpleado
+                      this.responsablesTecnicos = lista
+                  }
+                  catch(error) {
+                    this.responsablesTecnicos = lista
+                  }
+                }else {
+                  this.responsablesTecnicos = lista
+                }
+              this.cancelWorkTeam();
             }
 
             this.forceRerender();
-        })
-        .catch((error) => {
+        }
+        catch(error){
           this.gestionAvisos('error', this.$t('tErrorAlert'),
           this.$t('e' + error.response.headers["errorKey"]), false, false)
-        });
+      };
     },
 
     getProjectTypes() {
@@ -3157,6 +3214,24 @@ export default {
 
         await this.comprobarSumaOferta(); 
 
+          const currentIdRC = this.proyectoDTO.proyecto.idCiaRC
+          const currentIdRT = this.proyectoDTO.proyecto.idCiaRT
+          let empleadoRC = null;
+          let empleadoRT = null;
+              
+          try{
+
+            //Llamadas asíncronas para conseguir la información del RC y el PL/RT, y poder usar la informacion en las comprobaciones de guardado
+            const responseEmployeeRC = await empleadosService.getEmployeesByIdCia(currentIdRC, this.userLogging.idCiaEmpleado);
+            empleadoRC = responseEmployeeRC.data;
+            const responseEmployeeRT = await empleadosService.getEmployeesByIdCia(currentIdRT, this.userLogging.idCiaEmpleado);
+            empleadoRT = responseEmployeeRT.data;
+
+          }catch(error) {
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
+          }
+          
+
         if (this.sumaOfertaValida == true) { 
           if(!this.$refs.rentabilidad) //Si no se está en la pestaña de Seguimiento...
           {
@@ -3750,6 +3825,9 @@ export default {
                     else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
                       this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                         this.$t('tLackOfData3CreateAProject'), false, false)
+                    } 
+                    else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3 && (empleadoRC.fechaBajaCia!=null || empleadoRT.fechaBajaCia!=null)){
+                      this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
                     }
                     //Si el usuario entra en Seguimiento, no introduce datos en las cajas e intenta guardar, se guardará con éxito y solo...
                   //...se mostrará un warning indicando que no se introdujeron valores en las cajas.
