@@ -24,13 +24,16 @@ public interface OfertaMigracionRepository extends JpaRepository<PrOfertas, Inte
 
     List<PrOfertas> findByIdProyecto(Integer idProyecto);
 
+    @Query("SELECT rt FROM PrOfertas rt WHERE rt.fechaAlta >=:fechaAlta AND rt.idCiaUsuarioAlta = :idCiaUsuarioAlta")
     List<PrOfertas> findByFechaAltaAndIdCiaUsuarioAlta(Date fechaAlta, Integer idCiaUsuarioAlta);
 
+    @Query("SELECT rt FROM PrOfertas rt WHERE rt.fechaModi >=:fechaModi AND rt.idCiaUsuarioModi = :idCiaUsuarioModi")
     List<PrOfertas> findByFechaModiAndIdCiaUsuarioModi(Date fechaModi, Integer idCiaUsuarioModi);
 
     List<PrOfertas> findByIdResponsableComercial(Integer idResponsable);
 
-    //---ESCRITURA    @Modifying
+    //---ESCRITURA
+    @Modifying
     @Query("UPDATE PrOfertas pr " +
             "SET pr.idResponsableComercial = :#{#ejecucion.idResponsableComercial}, pr.idProyecto = :#{#ejecucion.idProyecto}, pr.numeroOferta = :#{#ejecucion.numeroOferta}, pr.numeroVersion = :#{#ejecucion.numeroVersion}, pr.numeroRevision = :#{#ejecucion.numeroRevision}, pr.url = :#{#ejecucion.url}, pr.idEstadoOferta = :#{#ejecucion.idEstadoOferta}, pr.importe = :#{#ejecucion.importe}, pr.autor = :#{#ejecucion.autor}, pr.idCiaUsuarioModi = :idModi, pr.fechaModi = :fechaModi " +
             "WHERE pr.idCiaUsuarioModi = :id AND pr.fechaModi >= :fecha")

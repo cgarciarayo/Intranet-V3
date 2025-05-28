@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.migracion.LineaNegocioMigracionRepository;
 import es.futurespace.intranet.repository.migracion.OfertaMigracionRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -21,6 +22,7 @@ import java.util.Map;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.OFFER_NOT_FOUND;
 
 @Service
+@Transactional
 public class OfertaMigracionServiceImpl implements OfertaMigracionService {
 
     private final OfertaMigracionRepository repository;
