@@ -11,6 +11,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -71,6 +72,28 @@ public class OfertaMigracionServiceImpl implements OfertaMigracionService {
     }
 
     /**
+     *
+     * @param fechaAlta
+     * @param idCiaUsuarioAlta
+     * @return la oferta con el id y la fecha de alta especificadas
+     */
+    @Override
+    public  List<PrOfertas> findByFechaAltaAndIdCiaUsuarioAlta(Date fechaAlta, Integer idCiaUsuarioAlta){
+        return this.repository.findByFechaAltaAndIdCiaUsuarioAlta(fechaAlta, idCiaUsuarioAlta);
+    }
+
+    /**
+     *
+     * @param fechaModi
+     * @param idCiaUsuarioModi
+     * @return las ofertas con el id de usuario y la fecha de modi especificados
+     */
+    @Override
+    public  List<PrOfertas> findByFechaModiAndIdCiaUsuarioModi(Date fechaModi, Integer idCiaUsuarioModi){
+        return this.repository.findByFechaModiAndIdCiaUsuarioModi(fechaModi, idCiaUsuarioModi);
+    }
+
+    /**
      * Crea una nueva oferta
      * @param oferta la oferta que va a ser creada
      * @param userAlta el usuario que crea la oferta
@@ -108,11 +131,21 @@ public class OfertaMigracionServiceImpl implements OfertaMigracionService {
         return repository.save(oldOferta);
     }
 
+    /**
+     *
+     * @param idProyecto
+     * @return lista por id del proyecto
+     */
     @Override
     public List<PrOfertas> findByProyecto(Integer idProyecto) {
         return repository.findByIdProyecto(idProyecto);
     }
 
+    /**
+     *
+     * @param idResponsable
+     * @return lista por el id del responsable
+     */
     @Override
     public List<PrOfertas> findByResponsable(Integer idResponsable) {
         return repository.findByIdResponsableComercial(idResponsable);
@@ -141,5 +174,13 @@ public class OfertaMigracionServiceImpl implements OfertaMigracionService {
         oldOferta.setFechaModi(new Date());
 
         return repository.save(oldOferta);
+    }
+
+    @Override
+    public List<PrOfertas> updateByIdAndFecha(@Param("idModi") Integer idModi, @Param("id") Integer id, @Param("fecha") Date fecha, @Param("ejecucion") PrOfertas ejecucion) throws IntranetException {
+        Date fechaModi = new Date();
+        Integer filas = this.repository.updateByIdAndFecha(idModi,id,fecha, fechaModi, ejecucion);
+        if(filas == 0) throw new IntranetException("No se han encontrado ofertas");
+        return this.findByFechaModiAndIdCiaUsuarioModi(fechaModi, idModi);
     }
 }

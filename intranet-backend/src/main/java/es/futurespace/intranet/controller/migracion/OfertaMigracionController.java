@@ -41,6 +41,8 @@ public class OfertaMigracionController {
         this.ofertaMigracionService = ofertaMigracionService;
     }
 
+    //---------------------LECTURA---------------------
+
     /**
      * Responde a las peticiones de búsqueda de oftertas
      * @return una serie de líneas de negocio estructuradas en páginas
@@ -76,6 +78,22 @@ public class OfertaMigracionController {
         return new ResponseEntity<>(oferta, HttpStatus.OK);
     }
 
+    @GetMapping("migracion/ofertas/fechaIdAlta")
+    public ResponseEntity<List<PrOfertas>> getOfertasByFechaIdAlta(@RequestParam Integer id, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha) throws IntranetException {
+        List<PrOfertas> respuesta = this.ofertaMigracionService.findByFechaAltaAndIdCiaUsuarioAlta(fecha, id);
+        return new ResponseEntity<>(respuesta, HttpStatus.OK);
+    }
+
+    @GetMapping("migracion/ofertas/fechaIdModi")
+    public ResponseEntity<List<PrOfertas>> getOfertasByFechaIdModi(@RequestParam Integer id, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha) throws IntranetException {
+        List<PrOfertas> respuesta = this.ofertaMigracionService.findByFechaModiAndIdCiaUsuarioModi(fecha, id);
+        return new ResponseEntity<>(respuesta, HttpStatus.OK);
+    }
+
+
+
+    //---------------------ESCRITURA---------------------
+
     @PostMapping(path = "/migracion/ofertas", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> createOferta(@RequestBody PrOfertas oferta) throws IntranetException {
         Integer userAlta = SecurityUtils.getCurrentUserUidCia();
@@ -88,6 +106,13 @@ public class OfertaMigracionController {
         Integer userModi = SecurityUtils.getCurrentUserUidCia();
         PrOfertas nuevaOferta = ofertaMigracionService.update(oferta, id, userModi);
         return  new ResponseEntity<>(nuevaOferta, HttpStatus.OK);
+    }
+
+    @PutMapping("/migracion/ofertas/porFechaIdAlta")
+    public ResponseEntity<List<PrOfertas>> updateByFechaIdAlta(@RequestParam Integer id,  @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestBody PrOfertas ofertas) throws IntranetException{
+        Integer userModi = SecurityUtils.getCurrentUserUidCia();
+        List<PrOfertas> respuesta = this.ofertaMigracionService.updateByIdAndFecha(userModi, id, fecha, ofertas);
+        return new ResponseEntity<>(respuesta, HttpStatus.OK);
     }
 
     @PatchMapping(path = "/migracion/ofertas/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

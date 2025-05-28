@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Date;
 import java.util.List;
@@ -28,4 +29,10 @@ public interface OfertaMigracionService {
     List<PrOfertas> findByProyecto(Integer idProyecto);
 
     List<PrOfertas> findByResponsable(Integer idResponsable);
+
+    List<PrOfertas> findByFechaAltaAndIdCiaUsuarioAlta(Date fechaAlta, Integer idCiaUsuarioAlta) throws IntranetException;
+
+    List<PrOfertas> findByFechaModiAndIdCiaUsuarioModi(Date fechaModi, Integer idCiaUsuarioModi) throws IntranetException;
+
+    List<PrOfertas> updateByIdAndFecha(@Param("idModi") Integer idModi, @Param("id") Integer id, @Param("fecha") Date fecha, @Param("ejecucion") PrOfertas ejecucion) throws IntranetException;
 }
