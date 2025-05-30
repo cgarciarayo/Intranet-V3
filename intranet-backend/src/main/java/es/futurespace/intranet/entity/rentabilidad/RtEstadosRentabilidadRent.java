@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 
 @Entity
@@ -32,13 +33,13 @@ public class RtEstadosRentabilidadRent {
     private BigDecimal rentabilidadFechaFin;
 
     @Column(name = "fechaAlta")
-    private Date fechaAlta;
+    private LocalDate fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta")
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    private Date fechaModi;
+    private LocalDate fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
