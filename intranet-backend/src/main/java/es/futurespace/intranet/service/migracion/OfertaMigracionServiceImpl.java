@@ -183,6 +183,6 @@ public class OfertaMigracionServiceImpl implements OfertaMigracionService {
         Date fechaModi = new Date();
         Integer filas = this.repository.updateByIdAndFecha(idModi,id,fecha, fechaModi, ejecucion);
         if(filas == 0) throw new IntranetException("No se han encontrado ofertas");
-        return this.findByFechaModiAndIdCiaUsuarioModi(fechaModi, idModi);
+        return this.repository.findByFechaModiAndIdCiaUsuarioModi(fechaModi, idModi);
     }
 }

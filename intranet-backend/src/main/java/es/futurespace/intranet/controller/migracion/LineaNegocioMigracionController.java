@@ -44,6 +44,12 @@ public class LineaNegocioMigracionController {
         return new ResponseEntity<>(lineas, HttpStatus.OK);
     }
 
+    @GetMapping(path = "/migracion/lineas-negocio/fechaIdAlta", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtLineasNegocio>> getLineasNegocio(@RequestParam Integer id, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha) throws IntranetException{
+        List<CtLineasNegocio> lineas = this.lineaNegocioMigracionService.findByFechaAltaAndIdCiaUsuarioAlta(fecha,id);
+        return new ResponseEntity<>(lineas, HttpStatus.OK);
+    }
+
 
     @GetMapping(path = "/migracion/lineas-negocio/byFecha", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtLineasNegocio>> getByFecha(@RequestParam(required = false)  @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaModi, @RequestParam(required = false)  @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaAlta){
@@ -81,6 +87,13 @@ public class LineaNegocioMigracionController {
     public ResponseEntity<CtLineasNegocio> putLineaNegocio(@PathVariable Integer id, @RequestBody CtLineasNegocio entity) throws IntranetException {
         Integer idUsuarioMod = SecurityUtils.getCurrentUserUidCia();
         CtLineasNegocio nuevaLinea = lineaNegocioMigracionService.update(id, entity, idUsuarioMod);
+        return  new ResponseEntity<>(nuevaLinea, HttpStatus.OK);
+    }
+
+    @PutMapping(path = "/migracion/lineas-negocio/modFechaIdAlta", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtLineasNegocio>> putLineaNegocio(@RequestParam Integer id, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha, @RequestBody CtLineasNegocio entity) throws IntranetException {
+        Integer idUsuarioMod = SecurityUtils.getCurrentUserUidCia();
+        List<CtLineasNegocio> nuevaLinea = this.lineaNegocioMigracionService.updateByIdAndFecha(idUsuarioMod, id, fecha, entity);
         return  new ResponseEntity<>(nuevaLinea, HttpStatus.OK);
     }
 
