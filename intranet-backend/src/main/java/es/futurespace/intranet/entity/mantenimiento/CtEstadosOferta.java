@@ -18,14 +18,14 @@ public class CtEstadosOferta {
     @Column(name = "nombre", length = 50, nullable = false)
     private String nombre;
 
-    @Column(name = "fechaAlta",nullable = false,insertable = false,updatable = false)
+    @Column(name = "fechaAlta",nullable = false)
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @Column(name = "fechaModi",insertable = false,updatable = false)
+    @Column(name = "fechaModi")
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaModi;
 
