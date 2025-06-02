@@ -392,6 +392,11 @@ public class ApiConstants {
      */
     public static final String FICHAJESCONTROLLER_EXPORTARHORASTOTALES_PATH = FICHAJESCONTROLLER_OBTENERHORASTOTALES_PATH + EXPORTAR_INFORME_PATH;
 
+    /**
+     * The constant API_PATH_FICHAJES_BECA.
+     */
+    public static final String API_PATH_FICHAJES_BECA = "/api-beca/fichajes";
+
     /////////////////////////////GESTIÓN TARJETAS CONTROLLER///////////////////////////////
 
     /**

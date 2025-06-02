@@ -1,24 +1,22 @@
 package es.futurespace.intranet.repository.fichajes;
 
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
 
+@Repository
 public interface AcFichajesBecaRepository extends JpaRepository<AcFichajes, Integer> {
 
-    Page<AcFichajes> findAll(Pageable pageable);
+    Page<AcFichajes> findByIdCiaEmpleado(Integer idCiaEmpleado, Pageable pageable);
 
-    // Recupera fichajes por idCiaEmpleado
-    List<AcFichajes> findByIdCiaEmpleado(Integer idCiaEmpleado);
+    Page<AcFichajes> findByIdCiaEmpleadoAndHoraFichajeBetween(Integer idCiaEmpleado, Date from, Date to, Pageable pageable);
 
-    // Recupera fichajes por idCiaEmpleado y dentro de un rango de fechas
-    List<AcFichajes> findByIdCiaEmpleadoAndHoraFichajeBetween(Integer idCiaEmpleado, Date from, Date to);
-
-    // Recupera fichajes con horaFichaje posterior a una fecha dada (equivalente a "modificado después de")
-    List<AcFichajes> findByHoraFichajeAfter(Date since);
+    Page<AcFichajes> findByHoraFichajeAfter(Date since, Pageable pageable);
 }

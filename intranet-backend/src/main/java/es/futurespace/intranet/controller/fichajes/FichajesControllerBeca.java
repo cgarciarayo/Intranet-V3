@@ -1,200 +1,196 @@
-
 package es.futurespace.intranet.controller.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.AcFichajesCreateDTO;
+import es.futurespace.intranet.dto.fichajes.AcFichajesUpdateDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.service.fichajes.FichajesBecaService;
+import es.futurespace.intranet.service.fichajes.AcFichajesBecaService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
+
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import es.futurespace.intranet.utils.SecurityUtils;
-
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import jakarta.validation.Valid;
+import java.net.URI;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @RestController
-@RequestMapping("/api-beca/fichajes")
+@RequestMapping(ApiConstants.API_PATH_FICHAJES_BECA)
 @Log4j2
 public class FichajesControllerBeca {
 
-    @Autowired
-    private final FichajesBecaService fichajesService;
+    private final AcFichajesBecaService fichajesService;
 
-    public FichajesControllerBeca(FichajesBecaService fichajesService) {
+    @Autowired
+    public FichajesControllerBeca(AcFichajesBecaService fichajesService) {
         this.fichajesService = fichajesService;
     }
 
-    @GetMapping
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<AcFichajes>> getAllFichajesPaginated(
             @RequestParam Integer userLogged,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) throws IntranetException {
-
+            Pageable pageable) throws IntranetException {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+        if (!userUidCia.equals(userLogged)) throw new IntranetException(ErroresEnum.UNAUTHORIZED);
 
-        if (!userUidCia.equals(userLogged)) {
-            throw new IntranetException("Acceso no autorizado");
-        }
-
-        Pageable pageable = PageRequest.of(page, size);
+        log.info("Usuario {} solicitando todos los fichajes paginados: {}", SecurityUtils.getCurrentUserLogin(), pageable);
         Page<AcFichajes> fichajesPage = fichajesService.getAllFichajes(pageable);
-
-        log.info("Usuario {} ha solicitado todos los fichajes paginados (page={}, size={})", userLogin, page, size);
         return ResponseEntity.ok(fichajesPage);
     }
 
-
-
-
-
-    /**
-     * GET /api-beca/fichajes/{id}
-     * Devuelve un fichaje según su ID.
-     */
-    @GetMapping("/{id}")
-    public ResponseEntity<AcFichajes> getFichajeById(@PathVariable Integer id, @RequestParam Integer userLogged) throws IntranetException {
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AcFichajes> getFichajeById(
+            @PathVariable Integer id,
+            @RequestParam Integer userLogged) throws IntranetException {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+        if (!userUidCia.equals(userLogged)) throw new IntranetException(ErroresEnum.UNAUTHORIZED);
 
-        if (!userUidCia.equals(userLogged)) {
-            throw new IntranetException("Acceso no autorizado");
-        }
-
-        log.info("Usuario {} ha solicitado el fichaje con ID {}", userLogin, id);
+        log.info("Usuario {} solicitando fichaje con ID {}", SecurityUtils.getCurrentUserLogin(), id);
         return fichajesService.getFichajeById(id)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    /**
-     * GET /api-beca/fichajes/empleado/{idCiaEmpleado}
-     * Devuelve los fichajes de un empleado por su ID.
-     */
-    @GetMapping("/empleado/{idCiaEmpleado}")
-    public ResponseEntity<List<AcFichajes>> getFichajesByEmpleado(@PathVariable Integer idCiaEmpleado, @RequestParam Integer userLogged) throws IntranetException {
+    @GetMapping(value = "/empleado/{idCiaEmpleado}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<AcFichajes>> getFichajesByEmpleado(
+            @PathVariable Integer idCiaEmpleado,
+            @RequestParam Integer userLogged,
+            Pageable pageable) throws IntranetException {
+
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+        if (!userUidCia.equals(userLogged)) throw new IntranetException(ErroresEnum.UNAUTHORIZED);
 
-        if (!userUidCia.equals(userLogged)) {
-            throw new IntranetException("Acceso no autorizado");
+        log.info("Usuario {} solicitando fichajes paginados del empleado {}: {}", SecurityUtils.getCurrentUserLogin(), idCiaEmpleado, pageable);
+        try {
+            Page<AcFichajes> resultadoPage = fichajesService.findByIdCiaEmpleado(idCiaEmpleado, pageable);
+            return ResponseEntity.ok(resultadoPage);
+        } catch (IntranetException e) {
+            if (e.getMessage() != null && e.getMessage().contains("Empleado con ID") && e.getMessage().contains("no encontrado")) {
+                return ResponseEntity.notFound().build();
+            }
+            throw e;
         }
-
-        log.info("Usuario {} ha solicitado los fichajes del empleado {}", userLogin, idCiaEmpleado);
-        return ResponseEntity.ok(fichajesService.getByIdCiaEmpleado(idCiaEmpleado));
     }
 
-    /**
-     * GET /api-beca/fichajes/rango-fecha-empleado
-     * Devuelve los fichajes de un empleado entre dos fechas (inclusive).
-     */
-    @GetMapping("/rango-fecha-empleado")
-    public ResponseEntity<List<AcFichajes>> getFichajesByEmployeeAndDateRange(
+    @GetMapping(value = "/rango-fecha-empleado", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> getFichajesByEmployeeAndDateRange(
             @RequestParam Integer idCiaEmpleado,
-            @RequestParam java.sql.Date from,
-            @RequestParam java.sql.Date to,
+            @RequestParam java.time.LocalDate from,
+            @RequestParam java.time.LocalDate to,
+            @RequestParam Integer userLogged,
+            Pageable pageable) throws IntranetException {
+
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)) throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+
+        log.info("Usuario {} solicitando fichajes paginados del empleado {} entre {} y {}: {}",
+                SecurityUtils.getCurrentUserLogin(), idCiaEmpleado, from, to, pageable);
+        try {
+            Page<AcFichajes> resultPage = fichajesService.findByIdCiaEmpleadoAndHoraFichajeBetween(idCiaEmpleado, from, to, pageable);
+            return ResponseEntity.ok(resultPage);
+        } catch (IntranetException e) {
+            if (e.getMessage() != null && e.getMessage().contains("Empleado con ID") && e.getMessage().contains("no encontrado")) {
+                return ResponseEntity.notFound().build();
+            }
+            if (e.getMessage() != null && e.getMessage().contains("Empleado, fecha desde y fecha hasta son obligatorios.")) {
+                return ResponseEntity.badRequest().body(e.getMessage());
+            }
+            if (e.getMessage() != null && e.getMessage().contains("Fecha 'desde' no puede ser posterior a fecha 'hasta'.")) {
+                return ResponseEntity.badRequest().body(e.getMessage());
+            }
+            throw e;
+        }
+    }
+
+    @GetMapping(value = "/despues-fecha-fichaje", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> getFichajesModifiedAfter(
+            @RequestParam java.time.LocalDate since,
+            @RequestParam Integer userLogged,
+            Pageable pageable) throws IntranetException {
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)) throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+
+        log.info("Usuario {} solicitando fichajes paginados con horaFichaje posterior a {}: {}",
+                SecurityUtils.getCurrentUserLogin(), since, pageable);
+        try {
+            Page<AcFichajes> resultPage = fichajesService.findByHoraFichajeAfter(since, pageable);
+            return ResponseEntity.ok(resultPage);
+        } catch (IntranetException e) {
+            if (e.getMessage() != null && e.getMessage().contains("Fecha 'desde' es obligatoria..")) {
+                return ResponseEntity.badRequest().body(e.getMessage());
+            }
+            throw e;
+        }
+    }
+
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AcFichajes> createFichaje(
+            @Valid @RequestBody AcFichajesCreateDTO createDTO,
+            @RequestParam Integer userLogged) throws IntranetException {
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)) throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+
+        log.info("Usuario {} creando nuevo fichaje para empleado {}", SecurityUtils.getCurrentUserLogin(), createDTO.getIdCiaEmpleado());
+        try {
+            AcFichajes savedFichaje = fichajesService.createFichaje(createDTO);
+            URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
+                    .buildAndExpand(savedFichaje.getIdFichaje()).toUri();
+            return ResponseEntity.created(location).body(savedFichaje);
+        } catch (IntranetException e) {
+            if (e.getMessage() != null && e.getMessage().contains("Empleado con ID") && e.getMessage().contains("no encontrado")) {
+                return ResponseEntity.notFound().build();
+            }
+            if (e.getMessage() != null && e.getMessage().contains("Tipo de Fichaje con ID") && e.getMessage().contains("no encontrado")) {
+                return ResponseEntity.notFound().build();
+            }
+            if (e.getMessage() != null && e.getMessage().contains("Tipo de Procedencia con ID") && e.getMessage().contains("no encontrado")) {
+                return ResponseEntity.notFound().build();
+            }
+            throw e;
+        }
+    }
+
+    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AcFichajes> updateFichaje(
+            @PathVariable Integer id,
+            @Valid @RequestBody AcFichajesUpdateDTO updateDTO,
             @RequestParam Integer userLogged) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+        if (!userUidCia.equals(userLogged)) throw new IntranetException(ErroresEnum.UNAUTHORIZED);
 
-        if (!userUidCia.equals(userLogged)) {
-            throw new IntranetException("Acceso no autorizado");
-        }
-
-        log.info("Usuario {} ha solicitado los fichajes del empleado {} entre {} y {}", userLogin, idCiaEmpleado, from, to);
-        List<AcFichajes> result = fichajesService.findByidCiaEmpleadoAndHoraFichajeBetween(idCiaEmpleado, from, to);
-        return ResponseEntity.ok(result);
-    }
-
-    /**
-     * GET /api-beca/fichajes/modified
-     * Devuelve todos los fichajes con fecha de fichaje posterior a una fecha específica.
-     */
-    @GetMapping("/modified")
-    public ResponseEntity<List<AcFichajes>> getFichajesModifiedAfter(
-            @RequestParam java.sql.Date since,
-            @RequestParam Integer userLogged) throws IntranetException {
-
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-
-        if (!userUidCia.equals(userLogged)) {
-            throw new IntranetException("Acceso no autorizado");
-        }
-
-        log.info("Usuario {} ha solicitado los fichajes con fecha de fichaje posterior a {}", userLogin, since);
-        List<AcFichajes> result = fichajesService.findByHoraFichajeAfter(since);
-        return ResponseEntity.ok(result);
-    }
-
-    /**
-     * POST /api-beca/fichajes
-     * Crea un nuevo fichaje.
-     */
-    @PostMapping
-    public ResponseEntity<AcFichajes> createFichaje(@RequestBody AcFichajes newFichaje, @RequestParam Integer userLogged) throws IntranetException {
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-
-        if (!userUidCia.equals(userLogged)) {
-            throw new IntranetException("Acceso no autorizado");
-        }
-
-        newFichaje.setHoraFichaje(new Date());
-        log.info("Usuario {} está creando un nuevo fichaje", userLogin);
-        AcFichajes saved = fichajesService.save(newFichaje);
-        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
-    }
-
-    /**
-     * PUT /api-beca/fichajes/{id}
-     * Actualiza un fichaje específico por su ID.
-     */
-    @PutMapping("/{id}")
-    public ResponseEntity<?> updateFichaje(@PathVariable Integer id, @RequestBody AcFichajes updatedData, @RequestParam Integer userLogged) throws IntranetException {
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-
-        if (!userUidCia.equals(userLogged)) {
-            throw new IntranetException("Acceso no autorizado");
-        }
-
-        log.info("Usuario {} está actualizando el fichaje con ID {}", userLogin, id);
-        return fichajesService.updateFichaje(id, updatedData)
+        log.info("Usuario {} actualizando (PUT) fichaje con ID {}", SecurityUtils.getCurrentUserLogin(), id);
+        return fichajesService.updateFichaje(id, updateDTO)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    /**
-     * PATCH /api-beca/fichajes/{id}
-     * Actualiza campos específicos de un fichaje por su ID.
-     */
-    @PatchMapping("/{id}")
-    public ResponseEntity<?> patchFichaje(
+    @PatchMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AcFichajes> patchFichaje(
             @PathVariable Integer id,
             @RequestBody Map<String, Object> updates,
             @RequestParam Integer userLogged) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+        if (!userUidCia.equals(userLogged)) throw new IntranetException(ErroresEnum.UNAUTHORIZED);
 
-        if (!userUidCia.equals(userLogged)) {
-            throw new IntranetException("Acceso no autorizado");
-        }
-
-        log.info("Usuario {} está aplicando un PATCH al fichaje con ID {}", userLogin, id);
-
+        log.info("Usuario {} aplicando PATCH al fichaje con ID {}", SecurityUtils.getCurrentUserLogin(), id);
         return fichajesService.patchFichaje(id, updates)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
 }
