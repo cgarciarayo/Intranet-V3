@@ -1,9 +1,8 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesRentApiDTO;
-import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesTentApiMapper;
+import es.futurespace.intranet.dto.rentabilidad.RtEjecucionesRentApiMapper;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecucionesRent;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRentApiRepository;
@@ -28,12 +27,12 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
 public class EjecucionesRentApiServiceImpl implements EjecucionesRentApiService{
 
     private final EjecucionesRentApiRepository repository;
-    private final RtEjecucionesTentApiMapper ejecucionesMapper;
+    private final RtEjecucionesRentApiMapper ejecucionesMapper;
     private final ObjectMapper objectMapper;
     private static final String[] CAMPOS_IGNORADOS = {"idEjecucion", "fechaAlta", "idCiaUsuarioAlta", "fechaModi", "idCiaUsuarioModi"};
 
 
-    public EjecucionesRentApiServiceImpl(EjecucionesRentApiRepository repository, RtEjecucionesTentApiMapper ejecucionesMapper, ObjectMapper objectMapper) {
+    public EjecucionesRentApiServiceImpl(EjecucionesRentApiRepository repository, RtEjecucionesRentApiMapper ejecucionesMapper, ObjectMapper objectMapper) {
         this.repository = repository;
         this.ejecucionesMapper = ejecucionesMapper;
         this.objectMapper = objectMapper;
