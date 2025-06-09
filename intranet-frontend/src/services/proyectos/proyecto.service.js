@@ -23,7 +23,8 @@ export const proyectoService = {
     comprobarNombre,
     comprobarSumaOferta,
     comprobarImputacionesProyecto,
-    comprobarRangoMesesPlanning
+    comprobarRangoMesesPlanning,
+    getTamSdmCliente
 }
   
  function comprobarFechaImputaciones21(fechaInicio, fechaFin, idProyectoPadre){  
@@ -375,3 +376,19 @@ function comprobarRangoMesesPlanning (idProyecto, userLogged){
           }
     })
 }
+
+function getTamSdmCliente(idProyecto,userLogged){
+    return AXIOS({
+        method: 'get',
+        url: '/api/getTamSdmCliente',
+        params: {
+            idProyecto: idProyecto,
+            userLogged: userLogged
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+

@@ -792,4 +792,14 @@ public class ProyectosController {
             throw new RuntimeException(e);
         }
     }
+
+    @GetMapping(value = "/getTamSdmCliente",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public boolean getTamSdmCliente(@RequestParam Integer idProyecto, @RequestParam Integer userLogged) throws IntranetException{
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+        return proyectoService.getTamSdmCliente(idProyecto, userLogged);
+    }
 }

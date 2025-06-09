@@ -73,7 +73,8 @@
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled= "(isMonthPast(header.value) && ((!roles.includes('ROLE_ADMIN') && !roles.includes('ROLE_JEFE_PROYECTO')) || ((roles.includes('ROLE_ADMIN') || roles.includes('ROLE_JEFE_PROYECTO')) && (item.idRow != 1 && item.idRow != 21))))"
+                      :disabled= "(isMonthPast(header.value) && ((!roles.includes('ROLE_ADMIN') && !roles.includes('ROLE_JEFE_PROYECTO')) || ((roles.includes('ROLE_ADMIN') || roles.includes('ROLE_JEFE_PROYECTO')) && (item.idRow != 1 && item.idRow != 21)))) 
+                                  || (isTam && !roles.includes('ROLE_ADMIN'))"
                       @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       flat
                       dense
@@ -127,6 +128,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
+      isTam: false,
 
       roles: [],
       userLoggedInRoles: [],
@@ -871,6 +873,16 @@ export default {
           this.$forceUpdate();
         });
     },
+
+    async getTamSdmCliente(){
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+
+      const responseTam = await proyectoService.getTamSdmCliente(this.proyecto.proyecto.idProyecto, userLogged);
+      this.isTam = responseTam.data;
+      console.log("IS TAM: " + this.isTam);
+      return this.isTam;
+    },
+
     getProjectInfo() {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       proyectoService
@@ -1188,6 +1200,7 @@ export default {
     this.activarSpinner();
     this.getProjectInfo();
     this.getLoggedInRoles();
+    this.getTamSdmCliente();
     const user = JSON.parse(this.$store.getters.user);
     this.userLoggedInRoles = user.roles;
     this.getUserRoles();
