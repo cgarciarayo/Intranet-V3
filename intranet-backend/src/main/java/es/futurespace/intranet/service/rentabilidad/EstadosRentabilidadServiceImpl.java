@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
@@ -13,6 +14,7 @@ import es.futurespace.intranet.excel.ConsultaCalidadExcelView;
 import es.futurespace.intranet.excel.ConsultasRentabilidadExcelView;
 import es.futurespace.intranet.excel.DistribucionMensualIngresosExcelView;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -58,6 +60,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     private final DistribucionMensualIngresosExcelView distribucionMensualIngresosExcelView;
     private final EjecucionesService ejecucionesService;
     private final EmpleadosRepository empleadosRepository;
+    private final ClienteRepository clienteRepository;
     private static final String ADMINISTRACION = Constants.ADMINISTRACION;
     private static final String DIRECTOR = Constants.DIRECTOR;
     private static final String RC = Constants.RC;
@@ -79,7 +82,8 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                                           ConsultaCalidadExcelView consultaCalidadExcelView,
                                           DistribucionMensualIngresosExcelView distribucionMensualIngresosExcelView,
                                           EjecucionesService ejecucionesService,
-                                          EmpleadosRepository empleadosRepository) {
+                                          EmpleadosRepository empleadosRepository,
+                                          ClienteRepository clienteRepository) {
 
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
         this.rtEstadosRentabilidadRentRepository = rtEstadosRentabilidadRentRepository;
@@ -91,6 +95,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         this.distribucionMensualIngresosExcelView = distribucionMensualIngresosExcelView;
         this.ejecucionesService = ejecucionesService;
         this.empleadosRepository = empleadosRepository;
+        this.clienteRepository = clienteRepository;
     }
 
 
@@ -523,6 +528,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+        ClClientes cliente = clienteRepository.getReferenceById(proyecto.getIdCliente());
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
             log.info(LogConstants.LOG_EMPLOYEE_ADMIN, userLoggedIn);
@@ -538,6 +544,9 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             log.info(LogConstants.LOG_EMPLOYEE_DIRECTOR,
                     userLoggedIn);
             return ROLE_RESP_COMERCIAL.getIdRol();
+        } else if ( cliente.getIdCiaEmpleadoTamSdm()!= null && cliente.getIdCiaEmpleadoTamSdm().equals(empleadoLogged.getIdCiaEmpleado())){
+            //Le asignamos un permiso de rol al TAM, ya que el puesto no tiene acceso por sí solo
+            return  ROLE_DIRECTOR.getIdRol();
         }
 
         return -1;

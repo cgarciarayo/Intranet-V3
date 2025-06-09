@@ -7,6 +7,7 @@ import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
@@ -22,6 +23,7 @@ import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.*;
 import es.futurespace.intranet.repository.rentabilidad.PlanningRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
@@ -97,11 +99,13 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
-
     private final IaImputacionesProyectosRepository imputacionesProyectosRepository;
+
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
 
     private final PlanningRepository planningRepository;
+
+    private final UnidadEjecucionRepository unidadEjecucionRepository;
 
 
     @Autowired
@@ -113,7 +117,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
                                IaImputacionesProyectosRepository imputacionesProyectosRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
-                               PlanningRepository planningRepository) {
+                               PlanningRepository planningRepository, UnidadEjecucionRepository unidadEjecucionRepository) {
         super();
         this.proyectoRepository = proyectoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
@@ -131,6 +135,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
         this.imputacionesHorasRepository = imputacionesHorasRepository;
         this.planningRepository = planningRepository;
+        this.unidadEjecucionRepository = unidadEjecucionRepository;
     }
 
     /**
@@ -1811,6 +1816,26 @@ public class ProyectoServiceImpl implements ProyectoService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
             throw e;
+        }
+    }
+
+    public boolean getTamSdmCliente(Integer idProyecto, Integer userLogged){
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+        ClClientes cliente = clienteRepository.getReferenceById(proyecto.getIdCliente());
+        Integer tam = cliente.getIdCiaEmpleadoTamSdm();
+
+        Integer unidadNegocio = proyecto.getIdUnidadEjecucion();
+        Integer idDirector = unidadEjecucionRepository.findDirectorUnidad(unidadNegocio);
+
+        //Comprobamos si el TAM es el usuario que está entrando. Después, se comprueba si
+        //además de ser el TAM, tiene algún otro rol relacionado con el proyecto.
+        if(Objects.equals(tam, userLogged)
+                && !Objects.equals(proyecto.getIdCiaRC(), userLogged)
+                && !Objects.equals(proyecto.getIdCiaRT(), userLogged)
+                && !Objects.equals(idDirector, userLogged)){
+            return true;
+        }else{
+            return false;
         }
     }
 }

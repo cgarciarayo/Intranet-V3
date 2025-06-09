@@ -45,5 +45,9 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
     @Query("SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaDirector = :idCiaDirector")
     List<Integer> findIdUnidadEjecucionByIdCiaDirector(@Param("idCiaDirector") Integer idCiaDirector);
 
+    // Devuelve el id del director de la unidad que le pasamos por parámetro
+    @Query("SELECT ue.idCiaDirector FROM CtUnidadesEjecucion ue WHERE ue.idUnidadEjecucion = :idUnidadEjecucion")
+    Integer findDirectorUnidad(@Param("idUnidadEjecucion") Integer idUnidadEjecucion);
+
     boolean existsByNombre(String nombre);
 }
