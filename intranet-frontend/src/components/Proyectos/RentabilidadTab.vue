@@ -25,7 +25,7 @@
               class="boldCell"
               v-model="estadosRentabilidadInit.valorOferta"
               outlined
-              :disabled="campoDeshabilitadoValorOferta"
+              :disabled="campoDeshabilitadoValorOferta || (isTam && !userRoles.includes('ROLE_ADMIN'))"
               :label="$t('lOfferValue')"
               :readonly="!['ROLE_ADMIN', 'ROLE_JEFE_PROYECTO', 'ROLE_RESP_COMERCIAL', 'ROLE_DIRECTOR'].some(role => userRoles.includes(role))"
               append-icon="mdi-currency-eur"
@@ -44,7 +44,7 @@
               outlined
               append-icon="mdi-percent"
               :label="$t('lCostEffectivenessInitial')"
-              :disabled = "campoDeshabilitadoRentIni"
+              :disabled = "campoDeshabilitadoRentIni || (isTam && !userRoles.includes('ROLE_ADMIN'))"
               @input="actualizarRentabilidadMinimaObjetivo(estadosRentabilidadInit.rentabilidadInicial)"
               filled
               flat
@@ -257,6 +257,7 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
+      isTam: false,
 
       tiposRentabilidad: [],
       costesHora: [],
@@ -979,6 +980,15 @@ export default {
           );
         });
     },
+
+    async getTamSdmCliente(){
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+
+      const responseTam = await proyectoService.getTamSdmCliente(this.proyecto.proyecto.idProyecto, userLogged);
+      this.isTam = responseTam.data;
+      return this.isTam;
+    },
+
     getProjectInfo() {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       proyectoService
@@ -1268,6 +1278,7 @@ export default {
     }
     
     this.getLoggedInRoles();
+    this.getTamSdmCliente();
     this.message = this.$t("lRentabilityProgress");
     this.progressValue = 10;
 

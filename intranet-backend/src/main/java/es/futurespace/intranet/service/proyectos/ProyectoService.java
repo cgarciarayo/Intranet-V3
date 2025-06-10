@@ -85,5 +85,5 @@ public interface ProyectoService {
 
     List<IaImputacionesProyectos> pasarActividadDesarrolloProyectoHijo(Integer idProyectoPadre);
 
-
+    boolean getTamSdmCliente(Integer idProyecto, Integer userLogged) throws IntranetException;
 }
