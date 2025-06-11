@@ -1838,4 +1838,11 @@ public class ProyectoServiceImpl implements ProyectoService {
             return false;
         }
     }
+
+    public boolean tamEntradaProyectos(Integer idCliente, Integer userLogged){
+        ClClientes cliente = clienteRepository.getReferenceById(idCliente);
+        Integer tam = cliente.getIdCiaEmpleadoTamSdm();
+
+        return Objects.equals(tam, userLogged);
+    }
 }

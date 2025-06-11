@@ -69,6 +69,7 @@ import ConsultaSobreesfuerzo from "@/views/solicitudes/ConsultaSobreesfuerzo"
 import store from '@/store'
 import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
 import lineasNegocio from '@/views/mantenimiento/LineasNegocio'
+import { proyectoService } from '../services/proyectos/proyecto.service';
 
 Vue.use(VueRouter)
 
@@ -341,7 +342,48 @@ const routes = [
                     ...route.params
                 }),
                 component: Proyecto,
-                beforeEnter: requireRoles(['ROLE_ADMIN', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO']),
+                beforeEnter: async(to, from, next) => {
+                    try{
+                        const user = JSON.parse(store.getters.user);
+                        const {idCiaEmpleado: userLogged, roles} = user; //Se declaran dos variables que extraen la propiedad con el mismo nombre en user. 
+                                                                        //A idCiaEmpleado le damos el alias userLogged                                          
+                        const idProyecto = to.params.id;
+                        const rolesSet = new Set(roles.map(rol => rol.nombre)); 
+
+                        //Primero comprobamos si el usuario es Admin o Director. En caso positivo, se ejecuta next() y se salta el resto de código
+                        if(rolesSet.has('ROLE_ADMIN') || rolesSet.has('ROLE_DIRECTOR')){
+                            console.log("Entra como Admin o Director")
+                            return next();
+                        }
+                        
+                        //Si no es Admin o Director, recuperamos la información del Proyecto para comparar por Responsables asignados y Roles.
+                        const proyectoInfo = await proyectoService.retrieveProjectInfo(idProyecto,userLogged);
+                        const {idCiaRC, idCiaRT} = proyectoInfo.data.proyecto;
+
+                        console.log(proyectoInfo);
+                    
+                        if(userLogged==idCiaRC && rolesSet.has('ROLE_RESP_COMERCIAL')){
+                            console.log("Entra como RC")
+                            return next();
+                        }
+                        
+                        if(userLogged==idCiaRT && rolesSet.has('ROLE_JEFE_PROYECTO')){
+                            console.log("Entra como PL")
+                            return next();
+                        }
+
+                        const tam = await proyectoService.tamEntradaProyectos(proyectoInfo.data.proyecto.idCliente, userLogged);
+                        if(tam.data){
+                            console.log("Entra como TAM");
+                            return next();
+                        }
+
+                        return next('/error/403');
+                    }catch(error){
+                        console.warn("Error: ", error);
+                        return next('/error/403');
+                    }  
+                },
                 meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto') }
             },
             {

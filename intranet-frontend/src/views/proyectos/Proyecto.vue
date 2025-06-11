@@ -1480,6 +1480,44 @@ export default {
       employeeIsAdmin: false,
     }
   },
+  async beforeRouteUpdate(to, from, next){
+    try{
+      const user = JSON.parse(this.$store.getters.user);
+          const {idCiaEmpleado: userLogged, roles} = user; //Se declaran dos variables que extraen la propiedad con el mismo nombre en user. 
+                                                          //A idCiaEmpleado le damos el alias userLogged                                          
+          const idProyecto = to.params.id;
+          const rolesSet = new Set(roles.map(rol => rol.nombre)); 
+
+          //Primero comprobamos si el usuario es Admin o Director. En caso positivo, se ejecuta next() y se salta el resto de código
+          if(rolesSet.has('ROLE_ADMIN') || rolesSet.has('ROLE_DIRECTOR')){
+              console.log("Entra como Admin o Director")
+              return next();
+          }
+          //Si no es Admin o Director, recuperamos la información del Proyecto para comparar por Responsables asignados y Roles.
+          const proyectoInfo = await proyectoService.retrieveProjectInfo(idProyecto,userLogged);
+          const {idCiaRC, idCiaRT} = proyectoInfo.data.proyecto;
+      
+          if(userLogged==idCiaRC && rolesSet.has('ROLE_RESP_COMERCIAL')){
+              console.log("Entra como RC")
+              return next();
+          }
+          
+          if(userLogged==idCiaRT && rolesSet.has('ROLE_JEFE_PROYECTO')){
+              console.log("Entra como PL")
+              return next();
+          }
+
+          const tam = await proyectoService.tamEntradaProyectos(proyectoInfo.data.proyecto.idCliente, userLogged);
+          if(tam.data){
+              console.log("Entra como TAM");
+              return next();
+          }
+
+          return next('/error/403');
+      }catch(error){
+        return next('/error/403');
+      }  
+  },
 
   methods: {
     forceRerender() {
