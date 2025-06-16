@@ -342,6 +342,13 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeLimited(@Param("fechaInicio") Date fechaInicio,
                                                               @Param("fechaFin") Date fechaFin);
 
+
+    @Query(value = """
+            SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)\
+            FROM EmEmpleados e WHERE e.idCiaEmpleado IN (9114,1201,1574,9126,1664,1580,1708,1521,1044,1557,1426,1663,9133,9122,9101,1642,9098,1670,1615,9141,5003,1460,9147,1320,1790,1877,9130,1655,9145,1637,9099,9245,9242,9244,1438,9142,1365,1566,1868,5001,1081,1804,1901,1882,1893,8000,1828,1751,1724,1902,1860,1858,1866,5000,1734,1690,1800,1881,1002,1783,1802,1845,1906,1842,1646,1728,1741,1822,1700)\
+            """)
+    List<EmEmpleados> getAllEmpleadosInMadridList();
+
     boolean existsByIdCiaEmpleado(Integer idCiaEmpleado);
 
     @Query("""
