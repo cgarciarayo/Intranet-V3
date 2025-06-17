@@ -98,13 +98,12 @@ public class FichajesCron {
         while (ldFechaPuntero.isBefore(ldtHoy)) {
 
             // Obtengo la lista de todos los empleados
-            /*List<EmEmpleados> listaEmpleados = empleadosRepository.getAllActiveEmployeesOnDateRangeLimited(java.sql.Date.
+            List<EmEmpleados> listaEmpleados = empleadosRepository.getAllActiveEmployeesOnDateRangeLimited(java.sql.Date.
                     valueOf(ldFechaPuntero.toLocalDate()), java.sql.Date.valueOf(ldFechaPuntero.plusDays(1).toLocalDate()));
-            */
-            List<EmEmpleados> listaEmpleadosConFichajeEnMadrid = empleadosRepository.getAllEmpleadosInMadridList();
+
             // Paso las fechas del último registro y del día siguiente
-            // saveEmpleadosXDia(ldFechaPuntero, listaEmpleados);
-            saveEmpleadosXDia(ldFechaPuntero, listaEmpleadosConFichajeEnMadrid);
+            saveEmpleadosXDia(ldFechaPuntero, listaEmpleados);
+
             // Incremento el día del último registro y del día posterior al último registro
             ldFechaPuntero = ldFechaPuntero.plusDays(1);
 
