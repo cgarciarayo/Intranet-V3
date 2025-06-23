@@ -39,6 +39,19 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query(value = "SELECT DISTINCT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto IN :projectsIds")
     List<EmEmpleados> getEmployeesByProjectsIds(@Param("projectsIds") List<Integer> projectsIds);
 
+    @Query("""
+            SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto
+            WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaArranqueProyecto <= current_date
+            AND (pr.fechaFin >= :fechaInicio OR pr.fechaGarantia  >= :fechaInicio)
+            """)
+    List<PrProyectos> findProjectsByIdCiaEmpleadoAndDateWithGarantiaOrFechaFin(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
+
+    @Query(value = """
+            SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto
+            WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaInicio <= current_date
+            AND (pr.fechaFin >= current_date OR pr.fechaGarantia  >= current_date)
+            """)
+    List<PrProyectos> findProjectsByIdCiaEmpleadoAndStartDateWithGarantiaOrFechaFin(@Param("idCiaEmpleado") Integer idCiaEmpleado);
     @Query(value = """
             SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado \
             and pe.idProyecto = :idProyecto\
@@ -78,6 +91,13 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
             AND (pr.fechaFin >= current_date OR pr.fechaGarantia  >= current_date)
             """)
     List<PrProyectos> findProjectsByIdCiaEmpleadoAndStartDate(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = """
+            SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado \
+            and pe.idProyecto = :idProyecto\
+            """)
+    List<PrEquiposTrabajo> findByIdCiaEmpleadoAndIdProyectoList(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                      @Param("idProyecto") Integer idProyecto);
 
     @Modifying
     @Query("DELETE FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")

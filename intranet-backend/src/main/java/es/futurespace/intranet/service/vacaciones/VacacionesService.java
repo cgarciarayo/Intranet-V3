@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.*;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
@@ -58,6 +59,8 @@ public interface VacacionesService {
     List<ValidacionesVacacionesConflictoDTO> findConflictos(@NotNull Integer idSolicitud) throws IntranetException;
     //Método que devuelve una lista con los  proyectos
     List<Integer> findProyectos(@NotNull Integer idSolicitud) throws IntranetException;
+
+    List<PrProyectos> comprobarFechaFinEquipoDeTrabajoEmpleado(Integer idCiaEmpleado, List<PrProyectos> projects, List<Date> diasSolicitados) throws IntranetException;
 
     ValidacionesVacacionesDTO updateValidationDTOByRRHH(ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException, MessagingException;
     List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQuery(String originView, List<Integer> idEmpleadosList, List<Integer> idProyectos, List<Integer> idManagersList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
