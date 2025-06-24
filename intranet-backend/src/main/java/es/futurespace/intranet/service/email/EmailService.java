@@ -131,6 +131,10 @@ public class EmailService {
 
             //Envío de correo a Validadores
             for (PrValidadores proyectoAuxValidador : validadoresAssigned2ProjectAux) {
+                Integer idCiaEmpleado= SecurityUtils.getCurrentUserUidCia();
+                if(Objects.equals(idCiaEmpleado, proyectoAuxValidador.getIdCiaEmpleado())){
+                    continue;
+                }
                 String emailValid = proyectoAuxValidador.getEmpleado().getEmail();
                 emailValidador.add(emailValid);
                 String datoProyecto = proyectoAuxValidador.getIdProyecto().toString() + " - " + proyectoAuxValidador.getProyecto().getNombre();
