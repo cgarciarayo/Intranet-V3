@@ -678,6 +678,68 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    public boolean comprobarValoresPlanning(Integer idProyecto, Date fechaInicio, Date fechaFin){
+        Date inicioProyecto = Date.valueOf(fechaInicio.toLocalDate().withDayOfMonth(1));
+        Date finProyecto = Date.valueOf(fechaFin.toLocalDate().withDayOfMonth(1));
+        boolean valoresSobrantes = true;
+
+        List<Object[]> mesesSobrantes = planningRepository.findMesesPlanningSobrantes(idProyecto, inicioProyecto, finProyecto);
+        log.info(mesesSobrantes);
+
+        List<Double> valoresPlanningSobrantes = planningRepository.findValoresPlanningSobrantes(idProyecto, inicioProyecto, finProyecto);
+        log.info(valoresPlanningSobrantes);
+
+        //List<Double> valoresEjecucionesSobrantes = planningRepository.findValoresEjecucionesSobrantes(idProyecto, inicioProyecto, finProyecto);
+
+        if(valoresPlanningSobrantes.isEmpty()){
+            valoresSobrantes = false;
+        }else{
+            valoresSobrantes = true;
+        }
+        return valoresSobrantes;
+    }
+
+    public boolean comprobarValoresEjecuciones(Integer idProyecto, Date fechaInicio, Date fechaFin){
+        Date inicioProyecto = Date.valueOf(fechaInicio.toLocalDate().withDayOfMonth(1));
+        Date finProyecto = Date.valueOf(fechaFin.toLocalDate().withDayOfMonth(1));
+        boolean valoresSobrantes = false;
+
+        List<java.util.Date> imputaciones = imputacionesHorasRepository.findFechasImputacion(idProyecto);
+        List<java.util.Date> imputaciones2 = new ArrayList<>();
+        if(!imputaciones.isEmpty()){
+            imputaciones2.add(Collections.min(imputaciones));
+            imputaciones2.add(Collections.max(imputaciones));
+
+            if(imputaciones2.get(0).before(fechaInicio) || imputaciones2.get(1).after(fechaFin)){
+                valoresSobrantes = true;
+            }
+        }
+        /*for(java.util.Date imputacion: imputaciones2){
+            if(imputacion.before(inicioProyecto) || imputacion.after(finProyecto)){
+                valoresSobrantes = false;
+                break;
+            }
+        }/*
+
+        /*List<Object[]> mesesSobrantes = planningRepository.findMesesPlanningSobrantes(idProyecto, inicioProyecto, finProyecto);
+        log.info(mesesSobrantes);
+
+        List<Double> valoresEjecucionesSobrantes = planningRepository.findValoresEjecucionesSobrantes(idProyecto, inicioProyecto, finProyecto);*/
+
+        //valoresSobrantes = !valoresEjecucionesSobrantes.isEmpty();
+        return valoresSobrantes;
+    }
+
+    public void eliminarRegistrosPlanningFueraFecha(Integer idProyecto, Date fechaInicio, Date fechaFin){
+
+        Date inicioProyecto = Date.valueOf(fechaInicio.toLocalDate().withDayOfMonth(1));
+        Date finProyecto = Date.valueOf(fechaFin.toLocalDate().withDayOfMonth(1));
+
+        planningRepository.deletePlanningRowsOutOfNewDate(idProyecto, inicioProyecto, finProyecto);
+        planningRepository.deleteEjecucionesRowsOutOfNewDate(idProyecto, inicioProyecto, finProyecto);
+        planningRepository.deleteEjecucionesRentRowsOutOfNewDate(idProyecto, inicioProyecto, finProyecto);
+    }
+
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override

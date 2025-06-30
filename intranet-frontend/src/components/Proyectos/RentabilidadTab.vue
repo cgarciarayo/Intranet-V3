@@ -1282,11 +1282,9 @@ export default {
     this.message = this.$t("lRentabilityProgress");
     this.progressValue = 10;
 
-    console.log("Proyecto ID: " + this.proyecto.proyecto.idProyecto);
     if(this.proyecto.proyecto.idProyecto==null){
       this.proyecto.proyecto.idProyecto = this.idDelProyecto;
     }
-    console.log("Proyecto ID: " + this.proyecto.proyecto.idProyecto);
 
     let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
@@ -1381,7 +1379,6 @@ export default {
           });
       });
 
-      console.log("Id en Carga3: " + this.proyecto.proyecto.idProyecto)
       tipoRentabilidadService
         .getAllTiposRentabilidadProyecto(this.proyecto.proyecto.idProyecto)
         .then((response) => {

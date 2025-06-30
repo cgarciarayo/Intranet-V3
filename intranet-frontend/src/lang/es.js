@@ -180,7 +180,7 @@ const messages = {
     lActivateAlert: 'Operación de activar realizada correctamente',
     lEditAlert: 'Operación de edición realizada correctamente',
     lEditDatesAlertPrimeraYSegundaImputacion: 'Existen Imputaciones incompatibles con las nuevas Fechas de Inicio y de Fin. Se deben regularizar las imputaciones del rango: {fechaImputacionInicio} - {fechaImputacionFin}',
-    lEditDatesAlertPrimeraImputacion: 'Existen Imputaciones incompatibles con la nueva Fecha de Inicio. Se deben regularizar las imputaciones menores a {fechaImputacionInicio}',
+    lEditDatesAlertPrimeraImputacion: 'Existen Imputaciones incompatibles con la nueva Fecha de Inicio. Se deben regularizar las imputaciones desde la siguiente fecha: {fechaImputacionInicio}',
     lEditDatesAlertUltimaImputacion: 'Existen Imputaciones incompatibles con la nueva Fecha de Fin. Se deben regularizar las imputaciones mayores a {fechaImputacionFin}',
     lEditDatesAlertPrimeraYSegundaImputacionPlanning: 'Nuevas Fechas de Inicio y de Fin incompatibles con la Planificación: {fechaImputacionInicio} - {fechaImputacionFin} . Elimine la Planificación de los meses afectados.',
     lEditDatesAlertPrimeraImputacionPlanning: 'Nueva Fecha de Inicio incompatible con la Planificación: {fechaImputacionInicio} . Elimine la Planificación de los meses afectados.',

@@ -974,9 +974,12 @@ export default {
   },
   data() {
     return {
+      planningVacia:false,
       nombreValido: true,
       fechasImputacionesValidas: false, 
       sumaOfertaValida: true, 
+      responseValores: false,
+      responseValoresEjecuciones: false,
       editProyecto: false,
       tieneValorOferta: false,
       enabledFechaGarantia: false,
@@ -1490,7 +1493,6 @@ export default {
 
           //Primero comprobamos si el usuario es Admin o Director. En caso positivo, se ejecuta next() y se salta el resto de código
           if(rolesSet.has('ROLE_ADMIN') || rolesSet.has('ROLE_DIRECTOR')){
-              console.log("Entra como Admin o Director")
               return next();
           }
           //Si no es Admin o Director, recuperamos la información del Proyecto para comparar por Responsables asignados y Roles.
@@ -1498,18 +1500,15 @@ export default {
           const {idCiaRC, idCiaRT} = proyectoInfo.data.proyecto;
       
           if(userLogged==idCiaRC && rolesSet.has('ROLE_RESP_COMERCIAL')){
-              console.log("Entra como RC")
               return next();
           }
           
           if(userLogged==idCiaRT && rolesSet.has('ROLE_JEFE_PROYECTO')){
-              console.log("Entra como PL")
               return next();
           }
 
           const tam = await proyectoService.tamEntradaProyectos(proyectoInfo.data.proyecto.idCliente, userLogged);
           if(tam.data){
-              console.log("Entra como TAM");
               return next();
           }
 
@@ -2492,6 +2491,25 @@ export default {
               })
     },
 
+    /********************************** Método eliminarPlanningFueraFecha **********************************
+    * Si se cumplen las condiciones para ello, se eliminarán las filas de RT_PLANNING, RT_EJECUCIONES y
+    * RT_EJECUCIONES_RENT que queden fuera de las nuevas fechas, una vez se hayan corregido la planificación
+    * y las imputaciones, si fuera necesario.
+    ********************************************************************************************************/
+    eliminarPlanningFueraFecha() {
+
+      let fechaFinOGarantia = this.proyectoDTO.proyecto.fechaGarantia || this.proyectoDTO.proyecto.fechaFin;
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      proyectoService.eliminarPlanningFueraFecha(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO.proyecto.fechaInicio, fechaFinOGarantia, userLogged)
+              .then((response) => {
+
+              })
+              .catch((error) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
+    },
+
     /*EQUIPO DE TRABAJO*/
     getAllWorkTeam() {
       this.allWorkTeam = []
@@ -3243,9 +3261,18 @@ export default {
       }
     },
     async save() {
+      consultasRentabilidadService.planningVacia(this.proyectoDTO.proyecto.idProyecto)
+      .then((response) => {
+        this.planningVacia = response.data;
+
+      })
+      .catch((error) => {
+        console.error("Error en planningVacia: ", error.response?.data || error.message);
+      });
+
 
       await this.comprobarFechaImputaciones21(); 
-      
+
       if (this.fechasImputacionesValidas == true) {
         this.message = this.$t("lSavingProject");
         this.activarSpinner();
@@ -3286,7 +3313,7 @@ export default {
           let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
           if (this.$route.params.id !== undefined) {
-
+            await this.comprobarValoresEjecuciones();
             this.proyectoDTO.proyecto.nombre = this.proyectoDTO.proyecto.nombre.trim();
 
             this.editProyecto = true;
@@ -3299,44 +3326,7 @@ export default {
                 } 
               }) 
 
-            /***************************************************************************************
-            * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
-            * inicial de estos, una vez se guarda la planning, se actualizará la rentabilidad, si  *
-            * se hacen cambios en rentabilidad, no se modificará la planning.                      *
-            ****************************************************************************************/
-
-            /** Guardando datos de planning.. **/
-
-            if ((typeof this.$refs.planning) != 'undefined') {
-              // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
-              if (typeof this.$refs.planning._data.estadoRentabilidad.valorOferta != 'undefined') {
-                this.message = this.$t("lSavingProfitability");
-
-                //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
-                if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
-                  (this.roles.includes("ROLE_RESP_COMERCIAL") ||
-                    this.roles.includes("ROLE_JEFE_PROYECTO") ||
-                    this.roles.includes("ROLE_DIRECTOR") ||
-                    this.roles.includes("ROLE_ADMIN"))) {
-
-                  //Guardado de los grados de ejecución
-                  //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-                  if (this.$refs.planning.ejecuciones !== null && !this.proveProgressDegree(this.$refs.planning.ejecuciones)) {
-                    this.desactivarSpinner()
-                    this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
-                    return //Corto el método
-
-                  } else {
-                    this.message = this.$t("lSavingProfitability");
-                    this.activarSpinner()
-                    this.$refs.planning.saveEjecuciones()
-                  }
-                }
-
-              }
-            }
-
-            /** Guardando datos de rentabilidad.. **/
+              /** Guardando datos de rentabilidad.. **/
             /**
              * En el caso de que se haya renderizado el componente de rentabilidad también guardo los datos y hago comprobaciones
              * Esto se ha añadido porque cuando se estaba usando el método save sin haber entrado a la pestaña de rentabilidad aparecían errores de consola
@@ -3407,12 +3397,21 @@ export default {
                     //Se convierte a número para que al Backend llegue un número sin el punto, que es el separador de miles.
                     this.$refs.rentabilidad.estadoRentabilidad.valorOferta = this.stringToNumber(this.$refs.rentabilidad.estadoRentabilidad.valorOferta)
 
-                    let ProyectoEstadoRentabilidadDTO = {
-
-                      ejecuciones: this.$refs.rentabilidad.ejecuciones,
-                      estadoRentabilidad: this.$refs.rentabilidad.estadoRentabilidad,                  
-                    }           
-                  
+                    
+                    let ProyectoEstadoRentabilidadDTO = null;
+                    
+                    if(this.planningVacia){
+                      ProyectoEstadoRentabilidadDTO = {
+                        ejecuciones: this.$refs.rentabilidad.ejecuciones,
+                        estadoRentabilidad: this.$refs.rentabilidad.estadoRentabilidad,                  
+                      }
+                      
+                    }else{
+                      ProyectoEstadoRentabilidadDTO = {
+                        ejecuciones: {},
+                        estadoRentabilidad: this.$refs.rentabilidad.estadoRentabilidad,                  
+                      }
+                    }
                     consultasRentabilidadService.saveEjecuciones(this.proyectoDTO.proyecto.idProyecto, ProyectoEstadoRentabilidadDTO, userLogged)
                     .then((data) => {})
                     .catch((error) => {
@@ -3424,15 +3423,55 @@ export default {
                         false
                       );*/
                     });
-                  //}
+                      /*if(this.$refs.planning != undefined){
+                        await this.$refs.planning.saveEjecuciones();
+                      }*/
                 }
 
               }
             }
 
-            this.message = this.$t("lSavingProject");
+            /***************************************************************************************
+            * Modificacion: se ha añadido una nueva pestaña en proyectos para ver la planificación *
+            * inicial de estos, una vez se guarda la planning, se actualizará la rentabilidad, si  *
+            * se hacen cambios en rentabilidad, no se modificará la planning.                      *
+            ****************************************************************************************/
+
+            /** Guardando datos de planning.. **/
+
+            if ((typeof this.$refs.planning) != 'undefined') {
+              // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
+              if (typeof this.$refs.planning._data.estadoRentabilidad.valorOferta != 'undefined') {
+                this.message = this.$t("lSavingProfitability");
+
+                //ACUERDO = 4, PEDIDO = 6, PROPUESTA = 3 */
+                if ((this.proyectoDTO.proyecto.idEstadoProyecto === ACUERDO || this.proyectoDTO.proyecto.idEstadoProyecto === PEDIDO || this.proyectoDTO.proyecto.idEstadoProyecto === PROPUESTA) &&
+                  (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                    this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                    this.roles.includes("ROLE_DIRECTOR") ||
+                    this.roles.includes("ROLE_ADMIN"))) {
+
+                  //Guardado de los grados de ejecución
+                  //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+                  if (this.$refs.planning.ejecuciones !== null && !this.proveProgressDegree(this.$refs.planning.ejecuciones)) {
+                    this.desactivarSpinner()
+                    this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
+                    return //Corto el método
+
+                  } else {
+                    this.message = this.$t("lSavingProfitability");
+                    this.activarSpinner()
+                    await this.$refs.planning.saveEjecuciones();
+                  }
+                }
+
+              }
+            }
+
             
 
+            this.message = this.$t("lSavingProject");
+            
             /**************************************************************
              * Modificación: antes de actualizar el proyecto en BBDD, se  *
              * actualiza la fecha de garantía para el PL del proyecto.    *
@@ -3451,7 +3490,7 @@ export default {
              * y de Planning, y que por tanto, de error.         *
              *****************************************************/
 
-            this.timer = setTimeout(() => { 
+            this.timer = setTimeout(async () => { 
 
               /****************************************************************
                * Modificación: se comprueba si las fechas han cambiado, de    *
@@ -3466,25 +3505,48 @@ export default {
               let fechaInicioActual = this.proyectoDTO.proyecto.fechaInicio;
               let fechaFinActual = this.proyectoDTO.proyecto.fechaFin;
 
+              let fechaInicioActualMes = null;
+              let fechaFinActualMes = null;
+              let fechaInicioOriginalMes = null;
+              let fechaFinOriginalMes = null;
+
+              if(this.fechaInicioOriginal!=null && this.fechaFinOriginal!=null){
+
+                fechaInicioActualMes = fechaInicioActual.substring(0,7);
+                fechaInicioOriginalMes = this.fechaInicioOriginal.substring(0,7)
+
+                fechaFinActualMes = fechaFinActual.substring(0,7);
+                fechaFinOriginalMes = this.fechaFinOriginal.substring(0,7)
+              }
+
               let fechaInicioComprobar = null;
               let fechaFinComprobar = null;
+              await this.comprobarValoresPlanning();
+              
+              
+          
 
-              if(this.editProyecto == true && (this.fechaInicioOriginal != null && this.fechaFinOriginal != null) && (fechaInicioActual != this.fechaInicioOriginal || fechaFinActual != this.fechaFinOriginal))
-              {
-                proyectoService.comprobarRangoMesesPlanning(this.proyectoDTO.proyecto.idProyecto, userLogged)
-                .then((response) => {
+              if(this.editProyecto == true && (this.fechaInicioOriginal != null && this.fechaFinOriginal != null) 
+                && (fechaInicioActual != this.fechaInicioOriginal || fechaFinActual != this.fechaFinOriginal)
+                //&& (this.responseValores || this.responseValoresEjecuciones)
+                ){
 
-                  let mesesPlanning = response.data;
+                    const fechaFinDiaUno = this.fechaFinOriginal.slice(0,8) + "01";
 
-                  //Se comprobarán las de Planning si ésta existe, y si además alguna de las fechas, o ambas, incumplen.
-                  if(mesesPlanning != null && ((fechaInicioActual > mesesPlanning[0]) || (fechaFinActual < mesesPlanning[1])))
-                  {  
-                    fechaInicioComprobar = mesesPlanning[0];
-                    fechaFinComprobar = mesesPlanning[1];
-                  }                  
-                
-                  proyectoService.comprobarImputacionesProyecto(this.proyectoDTO.proyecto.idProyecto, userLogged)
-                  .then((response) => {
+                    proyectoService.comprobarRangoMesesPlanning(this.proyectoDTO.proyecto.idProyecto, userLogged)
+                    .then((response) => {
+
+                    let mesesPlanning = response.data;
+                    
+                    //Se comprobarán las de Planning si ésta existe, y si además alguna de las fechas, o ambas, incumplen.
+                    if(mesesPlanning != null && ((fechaInicioActual > mesesPlanning[0]) || (fechaFinActual < mesesPlanning[1])))
+                    {  
+                      fechaInicioComprobar = mesesPlanning[0];
+                      fechaFinComprobar = mesesPlanning[1];
+                    }                  
+                  
+                    proyectoService.comprobarImputacionesProyecto(this.proyectoDTO.proyecto.idProyecto, userLogged)
+                    .then((response) => {
 
                     let fechasImputaciones = response.data;
                     
@@ -3493,12 +3555,15 @@ export default {
                       fechaInicioComprobar = fechasImputaciones[0];
                       fechaFinComprobar = fechasImputaciones[1];
                     }
-
+                    
+                    
+                    
                     //1- MODIFICACION AMBAS FECHAS
-                    if((fechaInicioActual != this.fechaInicioOriginal) && (fechaFinActual != this.fechaFinOriginal))
-                    {
+                    if((fechaInicioActual != this.fechaInicioOriginal) && (fechaFinActual != this.fechaFinOriginal) && 
+                    (this.responseValores || this.responseValoresEjecuciones)){
                         //Se comprueba si ambas incumplen.
-                        if((fechaInicioActual > fechaInicioComprobar) && (fechaFinActual < fechaFinComprobar))
+                        if(((fechaInicioActual > fechasImputaciones[0]) && (fechaFinActual < fechasImputaciones[1]))
+                            || (fechaInicioActualMes != fechaInicioOriginalMes && fechaFinActualMes != fechaFinOriginalMes))
                         {        
                           if(mesesPlanning == null)
                           {
@@ -3506,12 +3571,22 @@ export default {
                             { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString(), 
                             fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)
                           }
-                          else
-                          {
+                          else if(this.responseValores){
                             this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraYSegundaImputacionPlanning',  
-                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString(), 
-                            fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)
+                              { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString(), 
+                              fechaImputacionFin: new Date(fechaFinDiaUno).toLocaleDateString() }), false, false)
                           }
+                          else if(this.responseValoresEjecuciones){
+                            if(this.proyectoDTO.proyecto.fechaGarantia!=null){
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacion',  
+                              { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)
+                            }else{
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraYSegundaImputacion',  
+                              { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString(), 
+                              fechaImputacionFin: new Date(fechaFinDiaUno).toLocaleDateString() }), false, false)
+                            }
+                            
+                          }                 
 
                           this.desactivarSpinner();
                         }
@@ -3523,11 +3598,16 @@ export default {
                             this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacion',  
                             { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)
                           }
-                          else
+                          else if(this.responseValores)
                           {
-                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacionPlanning',  
-                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)
+                            //if(responseValores.data){
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacionPlanning',  
+                              { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)
                           }
+                          else if(this.responseValoresEjecuciones){
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacion',  
+                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)
+                          }                 
                           this.desactivarSpinner();
                         }
                         //Se comprueba si solo incumple la de fin.
@@ -3538,11 +3618,15 @@ export default {
                             this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacion', 
                             { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString()}), false, false)
                           }
-                          else
+                          else if(this.responseValores)
                           {
-                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacionPlanning', 
-                            { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString()}), false, false)
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacionPlanning', 
+                              { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString()}), false, false)
                           }
+                          else if(this.responseValoresEjecuciones){
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacion', 
+                            { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString()}), false, false)
+                          }                 
                           this.desactivarSpinner();
                         }
                         //Se comprueba si ambas son correctas, entonces se actualizará el proyecto si no hay problemas con las fechas de 
@@ -3585,8 +3669,7 @@ export default {
                               /** Actualizando los demás datos del proyecto.. **/
                               proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                                 .then((response) => {                       
-
-                                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                  
                                   this.seHaGuardado = true;
                                   this.proyectoEditado = true
                                 })
@@ -3616,11 +3699,14 @@ export default {
                                   }
                                 })
                                 .finally(() => {
+                                  this.rentabilidadKey++;
                                   this.disableEstadoProyecto = true
                                   this.proyectoDTO.proyecto.idEstadoProyecto = 3
                                   this.creatingProject = false
                                   this.disabledTabs = [false, false, false, false, false, false]
                                   this.desactivarSpinner()
+                                  this.eliminarPlanningFueraFecha();
+                                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                                   this.getProjectInfo() 
                                 })
                             }
@@ -3633,7 +3719,6 @@ export default {
                             proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                               .then((response) => {                       
 
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                                 this.seHaGuardado = true;
                                 this.proyectoEditado = true
                               })
@@ -3663,11 +3748,14 @@ export default {
                                 }
                               })
                               .finally(() => {
+                                this.rentabilidadKey++;
                                 this.disableEstadoProyecto = true
                                 this.proyectoDTO.proyecto.idEstadoProyecto = 3
                                 this.creatingProject = false
                                 this.disabledTabs = [false, false, false, false, false, false]
                                 this.desactivarSpinner()
+                                this.eliminarPlanningFueraFecha();
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                                 this.getProjectInfo() 
                               })
                           }
@@ -3676,34 +3764,44 @@ export default {
                     //2- MODIFICACION DE SOLO UNA DE LAS FECHAS
                     else
                     {
+                      
                         //Se comprueba si la que se ha editado es la de inicio.
-                        if((fechaInicioActual != this.fechaInicioOriginal) && (fechaInicioActual > fechaInicioComprobar))
+                        if((fechaInicioActualMes != fechaInicioOriginalMes) && (fechaInicioActual > fechaInicioComprobar)
+                          && (this.responseValores || this.responseValoresEjecucion))
                         {
                           if(mesesPlanning == null)
                           {
                             this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacion',  
                             { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)       
                           }
-                          else
-                          {
-                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacionPlanning',  
-                            { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)   
+                          else if(this.responseValores){
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacionPlanning',  
+                              { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)   
+                          }
+                          else if(this.responseValoresEjecuciones){
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertPrimeraImputacion',  
+                              { fechaImputacionInicio: new Date(fechaInicioComprobar).toLocaleDateString() }), false, false)
                           }                 
                           this.desactivarSpinner();
                         }
                         //Se comprueba si la que se ha editado es la de fin.
-                        else if ((fechaFinActual != this.fechaFinOriginal) && (fechaFinActual < fechaFinComprobar))
+                        else if ((fechaFinActualMes != fechaFinOriginalMes) && (fechaFinActual < fechaFinComprobar)
+                          && (this.responseValores || this.responseValoresEjecucion))
                         {
                           if(mesesPlanning == null)
                           {
                             this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacion',  
-                            { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)  
+                            { fechaImputacionFin: new Date(fechaFinActual).toLocaleDateString() }), false, false)  
                           }
-                          else
-                          {
-                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacionPlanning',  
-                            { fechaImputacionFin: new Date(fechaFinComprobar).toLocaleDateString() }), false, false)  
-                          }
+                          else if(this.responseValores){
+                              this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacionPlanning',  
+                              { fechaImputacionFin: new Date(fechaFinDiaUno).toLocaleDateString() }), false, false)  
+
+                          }else if(this.responseValoresEjecuciones){
+                            this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lEditDatesAlertUltimaImputacion',  
+                              { fechaImputacionFin: new Date(fechaFinActual).toLocaleDateString() }), false, false)
+                          }                 
+                          
                           this.desactivarSpinner();
                         }
                         //Se comprueba si ambas son correctas, entonces se actualizará el proyecto si no hay problemas con las fechas de 
@@ -3711,10 +3809,10 @@ export default {
                         else
                         {
                           //COMPROBACION DE IMPUTACIONES TRAS HABER COMPROBADO FECHAS DE PLANNING.
-                          if((mesesPlanning != null) && (fechasImputaciones != null))
+                          if((mesesPlanning != null) && (this.responseValoresEjecuciones))
                           {
                             fechaInicioComprobar = fechasImputaciones[0];
-                            fechaFinComprobar = fechasImputaciones[1];                          
+                            fechaFinComprobar = fechasImputaciones[1];              
 
                             //Se comprueba si la que se ha editado es la de inicio.
                             if((fechaInicioActual != this.fechaInicioOriginal) && (fechaInicioActual > fechaInicioComprobar))
@@ -3732,13 +3830,13 @@ export default {
                               
                               this.desactivarSpinner();
                             }
+
                             else
                             {
                               /** Actualizando los demás datos del proyecto.. **/
                               proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                                 .then((response) => {                       
 
-                                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                                   this.seHaGuardado = true;
                                   this.proyectoEditado = true
                                 })
@@ -3768,11 +3866,15 @@ export default {
                                   }
                                 })
                                 .finally(() => {
+                                  this.rentabilidadKey++;
                                   this.disableEstadoProyecto = true
                                   this.proyectoDTO.proyecto.idEstadoProyecto = 3
                                   this.creatingProject = false
                                   this.disabledTabs = [false, false, false, false, false, false]
                                   this.desactivarSpinner()
+                                  this.eliminarPlanningFueraFecha();
+                                  
+                                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                                   this.getProjectInfo() 
                                 })
                             }
@@ -3784,8 +3886,8 @@ export default {
                             /** Actualizando los demás datos del proyecto.. **/
                             proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                               .then((response) => {                       
-
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                
+                                
                                 this.seHaGuardado = true;
                                 this.proyectoEditado = true
                               })
@@ -3815,16 +3917,21 @@ export default {
                                 }
                               })
                               .finally(() => {
+                                this.rentabilidadKey++;
                                 this.disableEstadoProyecto = true
                                 this.proyectoDTO.proyecto.idEstadoProyecto = 3
                                 this.creatingProject = false
                                 this.disabledTabs = [false, false, false, false, false, false]
                                 this.desactivarSpinner()
-                                this.getProjectInfo() 
+                                this.eliminarPlanningFueraFecha();
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                this.getProjectInfo();
+                                
                               })
                           }
                         }
-                    }
+                    
+                  }
                   })
                 })
               }
@@ -3889,6 +3996,7 @@ export default {
                     this.getProjectInfo() //Para evitar campos a null en el Eq.Trabajo (concretamente el RT) al recargar tras guardado.
                   })
               }
+
             }, 2000)
           } else {
             proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre,userLogged)
@@ -4135,7 +4243,6 @@ export default {
         if(this.$route.name === "proyectoNew"){
           this.nombreValido = response.data;
         }
-        console.log(response.data)
       //}, 100);
 
       return response.data;
@@ -4166,6 +4273,64 @@ export default {
       this.sumaOfertaValida = responseSuma.data;
       return this.sumaOfertaValida;
       }
+    },
+
+    async comprobarValoresPlanning(){
+      const response =  await proyectoService.comprobarValoresPlanning(this.proyectoDTO.proyecto.idProyecto, 
+                                  this.proyectoDTO.proyecto.fechaInicio, this.proyectoDTO.proyecto.fechaFin);
+      this.responseValores = response.data;
+      return this.responseValores;
+    },
+
+    async comprobarValoresEjecuciones(){
+      let fechaFinOGarantia = this.proyectoDTO.proyecto.fechaGarantia || this.proyectoDTO.proyecto.fechaFin;
+      const response =  await proyectoService.comprobarValoresEjecuciones(this.proyectoDTO.proyecto.idProyecto, 
+                                  this.proyectoDTO.proyecto.fechaInicio, fechaFinOGarantia);
+      this.responseValoresEjecuciones = response.data;
+      return this.responseValoresEjecuciones;
+    },
+
+    async actualizarProyecto(){
+      proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
+            .then((response) => {                       
+
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+              this.seHaGuardado = true;
+              this.proyectoEditado = true
+            })
+            .catch((error) => {
+
+              this.getProjectInfo() 
+              if (this.proyectoDTO.proyecto.idEstadoProyecto === 4) {
+
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1370'), false, false)
+              }
+              else if (this.proyectoDTO.proyecto.idEstadoProyecto === 6 &&
+                ((this.proyectoDTO.ofertas != null && this.proyectoDTO.pedidos == null) ||
+                  (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos == null)|| 
+                  (this.proyectoDTO.ofertas == null && this.proyectoDTO.pedidos != null)
+                )) {
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1928'), false, false)
+              }
+              else if (this.proyectoDTO.proyecto.idEstadoProyecto === 4 && !this.roles.includes("ROLE_ADMIN")) {
+                this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
+                  this.$t('tLackOfData3CreateAProject'), false, false)
+              }
+              else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
+                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+              }
+              else {
+                this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
+              }
+            })
+            .finally(() => {
+              this.disableEstadoProyecto = true
+              this.proyectoDTO.proyecto.idEstadoProyecto = 3
+              this.creatingProject = false
+              this.disabledTabs = [false, false, false, false, false, false]
+              this.desactivarSpinner()
+              this.getProjectInfo() 
+            })
     },
 
     altaRedireccionEditar(nombreProyecto){
@@ -4525,8 +4690,6 @@ export default {
         computedReservedNames: this.rules.reservedNames(this.proyectoDTO.proyecto.nombre),
         computedNotEmptyText: this.rules.val.notEmptyText(this.proyectoDTO.proyecto.nombre)
       }
-
-      console.table(computedValidations);
 
       const resultado = Object.values(computedValidations).every(value => value === true);
 

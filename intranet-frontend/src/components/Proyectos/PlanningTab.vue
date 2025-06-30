@@ -129,6 +129,7 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
       isTam: false,
+      fechaFinRetrieve: null,
 
       roles: [],
       userLoggedInRoles: [],
@@ -428,7 +429,7 @@ export default {
           headerDate = new Date(/*header.value*/fecha + "-01"); //Día uno de cada mes para que sea menor hasta el último mes incluido.
         }
         
-        let fechaFinDate = new Date(this.proyecto.proyecto.fechaFin);
+        let fechaFinDate = new Date(this.fechaFinRetrieve);
 
         if(headerDate <= fechaFinDate)
         {
@@ -837,49 +838,56 @@ export default {
     actualizarRentabilidadMinimaObjetivo(val) {
       this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75;
     },
-    saveEjecuciones() {
-      let rentabilidadProyectoDTO = {};
-      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-      if (this.estadoRentabilidad !== null) {
-        rentabilidadProyectoDTO["estadoRentabilidad"] = this.estadoRentabilidad;
-        rentabilidadProyectoDTO["ejecuciones"] = this.ejecuciones;
-      } else {
-        rentabilidadProyectoDTO["estadoRentabilidad"] =
-          this.estadosRentabilidadInit;
-        rentabilidadProyectoDTO["ejecuciones"] = null;
+    async saveEjecuciones() {
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+
+      let rentabilidadProyectoDTO = {
+        estadoRentabilidad: this.estadoRentabilidad ?? this.estadosRentabilidadInit,
+        ejecuciones: this.estadoRentabilidad !== null ? this.ejecuciones : null
+      };
+
+      // Lógica de negocio específica
+      if (this.itemsEjecucion[1] === 0.0) {
+        this.itemsEjecucion[2] = 0.0;
       }
 
-      rentabilidadProyectoDTO.estadoRentabilidad.valorOferta =
-        this.stringToNumber(
-          rentabilidadProyectoDTO.estadoRentabilidad.valorOferta
-        );
+      // Conversión de string a número para valorOferta
+      rentabilidadProyectoDTO.estadoRentabilidad.valorOferta = this.stringToNumber(
+        rentabilidadProyectoDTO.estadoRentabilidad.valorOferta
+      );
 
-      consultasRentabilidadService
-        .saveEjecucionesPlanning(
+      const claveMes = Object.keys(rentabilidadProyectoDTO.ejecuciones)[0];
+      rentabilidadProyectoDTO.ejecuciones[claveMes][0].valor = this.stringToNumber(
+        rentabilidadProyectoDTO.ejecuciones[claveMes][0].valor
+      );
+
+      try {
+        const result = await consultasRentabilidadService.saveEjecucionesPlanning(
           this.proyecto.proyecto.idProyecto,
           rentabilidadProyectoDTO,
           userLogged
-        )
-        .then((data) => {})
-        .catch((error) => {
-          this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
-            false,
-            false
-          );
-        }).finally(() => {
-          this.$forceUpdate();
-        });
+        );
+        return result;
+      } catch (error) {
+        this.gestionAvisos(
+          "error",
+          this.$t("tErrorAlert"),
+          this.$t("e" + (error.response?.headers["errorKey"] || "UnknownError")),
+          false,
+          false
+        );
+        throw error; // Lanza el error para que el componente padre lo maneje si lo necesita
+      } finally {
+        this.$forceUpdate();
+      }
     },
+
 
     async getTamSdmCliente(){
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
 
       const responseTam = await proyectoService.getTamSdmCliente(this.proyecto.proyecto.idProyecto, userLogged);
       this.isTam = responseTam.data;
-      console.log("IS TAM: " + this.isTam);
       return this.isTam;
     },
 
@@ -888,6 +896,7 @@ export default {
       proyectoService
         .retrieveProjectInfo(this.proyecto.proyecto.idProyecto,userLogged)
         .then((response) => {
+          this.fechaFinRetrieve=response.data.proyecto.fechaFin;
           this.rentabilidadFechaFin(response.data.proyecto.idEstadoProyecto);
         })
         .catch((error) => {
