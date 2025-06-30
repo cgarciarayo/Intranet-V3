@@ -68,6 +68,45 @@ public interface PlanningRepository extends JpaRepository<RtPlanning, Integer> {
     @Query(value = "SELECT MIN(i.mes), MAX(i.mes) FROM RtPlanning i WHERE i.idProyecto = :idProyecto")
     List<Object[]> findMesesPlanning(@Param("idProyecto") Integer idProyecto);
 
+    @Query(value = "SELECT i FROM RtPlanning i WHERE i.idProyecto = :idProyecto AND (i.mes < :mesInicio OR i.mes > :mesFin) " +
+            "AND i.idTipoCalculoRentabilidad != 2")
+    List<Object[]> findMesesPlanningSobrantes(@Param("idProyecto") Integer idProyecto,
+                                              @Param("mesInicio") Date mesInicio,
+                                              @Param("mesFin") Date mesFin);
+
+    @Query(value = "SELECT i.valor FROM RtPlanning i WHERE i.idProyecto = :idProyecto AND (i.mes < :mesInicio OR i.mes > :mesFin)" +
+            "AND i.idTipoCalculoRentabilidad NOT IN(2,3) AND i.valor != 0.00")
+    List<Double> findValoresPlanningSobrantes(@Param("idProyecto") Integer idProyecto,
+                                              @Param("mesInicio") Date mesInicio,
+                                              @Param("mesFin") Date mesFin);
+
+    @Query(value = "SELECT e.valor FROM RtEjecuciones e WHERE e.idProyecto = :idProyecto AND (e.mes < :mesInicio OR e.mes > :mesFin)" +
+            "AND e.idTipoCalculoRentabilidad NOT IN(2,3) AND e.valor != 0.00")
+    List<Double> findValoresEjecucionesSobrantes(@Param("idProyecto") Integer idProyecto,
+                                                 @Param("mesInicio") Date mesInicio,
+                                                 @Param("mesFin") Date mesFin);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM RtPlanning i WHERE i.idProyecto = :idProyecto AND (i.mes < :mesInicio OR i.mes > :mesFin)")
+    void deletePlanningRowsOutOfNewDate(@Param("idProyecto") Integer idProyecto,
+                                        @Param("mesInicio") Date mesInicio,
+                                        @Param("mesFin") Date mesFin);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM RtEjecuciones e WHERE e.idProyecto = :idProyecto AND (e.mes < :mesInicio OR e.mes > :mesFin)")
+    void deleteEjecucionesRowsOutOfNewDate(@Param("idProyecto") Integer idProyecto,
+                                           @Param("mesInicio") Date mesInicio,
+                                           @Param("mesFin") Date mesFin);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM RtEjecucionesRent e WHERE e.idProyecto = :idProyecto AND (e.mes < :mesInicio OR e.mes > :mesFin)")
+    void deleteEjecucionesRentRowsOutOfNewDate(@Param("idProyecto") Integer idProyecto,
+                                           @Param("mesInicio") Date mesInicio,
+                                           @Param("mesFin") Date mesFin);
+
     ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////
 
     /**

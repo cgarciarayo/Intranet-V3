@@ -41,4 +41,6 @@ public interface RentabilidadService {
     RtEstadosRentabilidad calcularRentabilidadTotal(Integer idProyecto);
 
     RtEstadosRentabilidad obtenerValorDeOferta(Integer idProyecto);
+
+    boolean planningVacia(Integer idProyecto) throws IntranetException;
 }

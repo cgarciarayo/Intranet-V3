@@ -396,4 +396,10 @@ public class RentabilidadController {
         }
         return estadosRentabilidadService.getRentProjectRtRc();
     }
+
+    @GetMapping(value = "/rentabilidad/planningVacia",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public boolean planningVacia(@RequestParam Integer idProyecto) throws IntranetException{
+        return rentabilidadService.planningVacia(idProyecto);
+    }
 }

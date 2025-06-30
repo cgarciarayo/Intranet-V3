@@ -31,6 +31,12 @@ public interface ProyectoService {
 
     List<java.util.Date> comprobarMesesPlanning(Integer idProyecto) throws IntranetException;
 
+    boolean comprobarValoresPlanning(Integer idProyecto, Date fechaInicio, Date fechaFin) throws IntranetException;
+
+    boolean comprobarValoresEjecuciones(Integer idProyecto, Date fechaInicio, Date fechaFin) throws IntranetException;
+
+    void eliminarRegistrosPlanningFueraFecha(Integer idProyecto, Date fechaInicio, Date fechaFin) throws IntranetException;
+
     PrProyectos updateFechaBaja(Integer idProyecto) throws IntranetException;
 
     PrProyectos borrarFechaBaja(Integer idProyecto) throws IntranetException;

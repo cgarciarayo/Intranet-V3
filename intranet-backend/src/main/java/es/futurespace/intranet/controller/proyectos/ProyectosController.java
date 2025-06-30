@@ -182,6 +182,49 @@ public class ProyectosController {
         }
     }
 
+    @GetMapping(value = "/comprobarValoresPlanning/{idProyecto}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public boolean comprobarValoresPlanning(@PathVariable Integer idProyecto, @RequestParam Date fechaInicio, @RequestParam Date fechaFin)throws IntranetException{
+
+        try{
+            return proyectoService.comprobarValoresPlanning(idProyecto, fechaInicio, fechaFin);
+        }catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    @GetMapping(value = "/comprobarValoresEjecuciones/{idProyecto}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public boolean comprobarValoresEjecuciones(@PathVariable Integer idProyecto, @RequestParam Date fechaInicio, @RequestParam Date fechaFin)throws IntranetException{
+
+        try{
+            return proyectoService.comprobarValoresEjecuciones(idProyecto, fechaInicio, fechaFin);
+        }catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    @PostMapping(value = "/eliminarValoresPlanningFueraFecha/{idProyecto}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public void eliminarRegistrosPlanningFueraFecha(@PathVariable Integer idProyecto, @RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer userLogged) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+        try{
+            proyectoService.eliminarRegistrosPlanningFueraFecha(idProyecto, fechaInicio, fechaFin);
+        } catch (IntranetException e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @PutMapping(value = ApiConstants.PROYECTOCONTROLLER_ACTUALIZARVARIOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
