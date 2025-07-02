@@ -25,7 +25,10 @@ export const proyectoService = {
     comprobarImputacionesProyecto,
     comprobarRangoMesesPlanning,
     getTamSdmCliente,
-    tamEntradaProyectos
+    tamEntradaProyectos,
+    comprobarValoresPlanning,
+    comprobarValoresEjecuciones,
+    eliminarPlanningFueraFecha
 }
   
  function comprobarFechaImputaciones21(fechaInicio, fechaFin, idProyectoPadre){  
@@ -405,6 +408,52 @@ function tamEntradaProyectos(idCliente,userLogged){
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
+    })
+}
+
+function comprobarValoresPlanning (idProyecto, fechaInicio, fechaFin){
+    return AXIOS({
+        method: 'get',
+        url: '/api/comprobarValoresPlanning/' + idProyecto,
+        params:{
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+          }
+    })
+}
+
+function comprobarValoresEjecuciones (idProyecto, fechaInicio, fechaFin){
+    return AXIOS({
+        method: 'get',
+        url: '/api/comprobarValoresEjecuciones/' + idProyecto,
+        params:{
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+          }
+    })
+}
+
+function eliminarPlanningFueraFecha (idProyecto, fechaInicio, fechaFin, userLogged){
+    return AXIOS({
+        method: 'post',
+        url: '/api/eliminarValoresPlanningFueraFecha/' + idProyecto,
+        params:{
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            userLogged: userLogged
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+          }
     })
 }
 

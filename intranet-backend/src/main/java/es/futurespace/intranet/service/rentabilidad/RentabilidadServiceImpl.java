@@ -23,6 +23,8 @@ import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+//import jakarta.persistence.EntityManager;
+//import jakarta.persistence.PersistenceContext;
 import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.PageRequest;
@@ -140,10 +142,16 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         return generarDTORentabilidadPlanning(idProyecto);
     }
 
+    //@PersistenceContext
+    //private EntityManager entityManager;
+
     @Transactional(rollbackFor = Exception.class)
     public ProyectoRentabilidadDTO generarDTORentabilidad(Integer idProyecto) throws IntranetException {
         // obtener los datos de rentabilidad y ejecuciones
         EstadoRentabilidadDTO estadosRentabilidad = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
+
+        //entityManager.flush();
+        //entityManager.clear();
         List<RtEjecuciones> ejecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
         // obtener las ejecuciones y transformarlas en DTOs
         Map<Date, List<ProyectoEjecucionDTO>> ejecucionesDTO = ejecuciones.stream()
@@ -1835,6 +1843,16 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(rentabilidadFechaFinal));
             //estadosRentabilidad.setRentabilidadFechaFin(BigDecimal.valueOf(sumRentabilidad/meses));
         }
+    }
+
+    public boolean planningVacia(Integer idProyecto){
+        boolean pVacia = false;
+        //List<RtPlanning> listaPlanning = planningRepository.getEjecucionesByIdProyecto(idProyecto);
+        List<RtEjecuciones> listaEjecuciones = ejecucionesRepository.getEjecucionesByIdProyecto(idProyecto);
+        if(listaEjecuciones.isEmpty()){
+            pVacia = true;
+        }
+        return pVacia;
     }
 
 
