@@ -2,6 +2,17 @@
   <div class="pl-2">
     <bannerHome></bannerHome>
     <future-benefits></future-benefits>
+
+     <!-- Chatbot embebido -->
+     <div class="chatbot-container mt-6">
+      <iframe
+        :src="chatbotUrl"
+        width="100%"
+        height="600"
+        frameborder="0"
+        allowfullscreen
+      ></iframe>
+    </div>
     <mi-espacio></mi-espacio>
     <v-row class="mt-2">
       <v-col class="col-lg-9">
@@ -48,5 +59,20 @@ export default {
     FeriasEventos,
     bannerHome,
   },
+
+  data() {
+    return {
+      chatbotUrl: 'https://webapp-rrhh.azurewebsites.net/',
+    };
+  },
 };
 </script>
+
+<style scoped>
+.chatbot-container {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden; 
+  scroll-behavior: smooth;
+}
+</style>
