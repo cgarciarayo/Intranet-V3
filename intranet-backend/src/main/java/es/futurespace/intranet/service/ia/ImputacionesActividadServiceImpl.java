@@ -1191,12 +1191,21 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     }
 
                 } else {
+                    if(this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos) == 3){
+                        imputacionesProyectosRepository.updateTipoActividad(
+                                imputacionesProyectos.getIdImputacionProyecto(),
+                                imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(),
+                                3
+                        );
+                    }
+                    else{
+                        imputacionesProyectosRepository.updateTipoActividad(
+                                imputacionesProyectos.getIdImputacionProyecto(),
+                                imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(),
+                                imputacionActividadDTO.getImputaciones().get(i).getIdEstado()
+                        );
+                    }
 
-                    imputacionesProyectosRepository.updateTipoActividad(
-                            imputacionesProyectos.getIdImputacionProyecto(),
-                            imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(),
-                            imputacionActividadDTO.getImputaciones().get(i).getIdEstado()
-                    );
 
                     if (controlVista != 2) {
                         if (this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos) != 3) {
