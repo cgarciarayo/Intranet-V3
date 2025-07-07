@@ -26,6 +26,9 @@
         <app-footer id="ftr" class="ma-0 pa-0 mt-16 ml-n5"></app-footer>
       </main>
     </v-container>
+    <a href="https://webapp-rrhh.azurewebsites.net/" target="_blank" class="floating-ia-button">
+      <img src="@/assets/chatbot.png" alt="Botón IA" width="45" height="45" class="floating-image"/>
+    </a>
     <v-btn v-scroll="onScroll" small v-show="fab" fab bottom right color="primary" @click="toTop" fixed>
       <v-icon>keyboard_arrow_up</v-icon>
     </v-btn>
@@ -147,5 +150,23 @@ export default {
   left: -20px;
   padding: 20px 20px 30px 20px !important;
 }
+
+.floating-ia-button {
+  position: fixed;
+  bottom: 10px;      
+  right: 80px;      
+  z-index: 1000;
+  border-radius: 50%;
+  transition: transform 0.4s;
+}
+
+.floating-ia-button:hover {
+  transform: scale(1.2);
+}
+
+.floating-image {
+  border-radius: 50%;
+}
+
 
 </style>
