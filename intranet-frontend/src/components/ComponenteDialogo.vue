@@ -1238,12 +1238,12 @@
                 :rules="[
                   editedItem.conRentabilidad === false ||
                   rules.checkComma,
+                  rules.numPositivo
                 ]"               
               >
               <template v-slot:label>
                 <div>
                   {{ $t('lCostpHour') }} 
-                  <span class="red-text">*</span>
                 </div>
               </template>
               </v-text-field>
@@ -1756,7 +1756,7 @@ export default {
           );
         },
         numPositivo: value => {
-          if (isNaN(value)) {
+          if (isNaN(value) && value != null) {
             return this.$t('lNumeric');
           }
           if (Number(value) < 0) {
