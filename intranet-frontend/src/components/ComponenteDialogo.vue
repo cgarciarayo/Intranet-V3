@@ -1237,9 +1237,7 @@
                 @keypress="onlyForCurrency($event, editedItem.costeHora)"
                 :rules="[
                   editedItem.conRentabilidad === false ||
-                  rules.validations.required,
                   rules.checkComma,
-                  rules.numPositivo,
                 ]"               
               >
               <template v-slot:label>
@@ -1968,7 +1966,8 @@ export default {
       //   return !this.editedItem.email
       // }
       else if (this.flagPuestos && this.flagNombre){
-        return !this.editedItem.costeHora || !this.editedItem.fechaInicioAplicacion ||!this.editedItem.nombre
+        //return !this.editedItem.costeHora || !this.editedItem.fechaInicioAplicacion ||!this.editedItem.nombre
+        return !this.editedItem.fechaInicioAplicacion ||!this.editedItem.nombre
       }
       else if (this.flagUE && this.flagNombre){
         return !this.editedItem.idCiaDirector || !this.editedItem.nombre

@@ -82,6 +82,9 @@ public class PuestosServiceImpl implements PuestosService {
         } else {
             // Guardar el nuevo puesto
             puesto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+            if(puesto.getCosteHora() == null){
+                puesto.setCosteHora(0.00);
+            }
             puesto = puestosRepository.save(puesto);
         }
         return puesto;
@@ -103,6 +106,10 @@ public class PuestosServiceImpl implements PuestosService {
         // Comprobar que el nuevo nombre no exista ya activo en otro puesto
         if (!oldPuesto.getNombre().equals(puesto.getNombre()) && puestosRepository.existsByNombreAndFechaBajaNull(puesto.getNombre())) {
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
+        }
+
+        if(puesto.getCosteHora() == null){
+            puesto.setCosteHora(0.00);
         }
 
         // Actualizar el puesto
