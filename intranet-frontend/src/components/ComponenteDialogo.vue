@@ -1237,15 +1237,13 @@
                 @keypress="onlyForCurrency($event, editedItem.costeHora)"
                 :rules="[
                   editedItem.conRentabilidad === false ||
-                  rules.validations.required,
                   rules.checkComma,
-                  rules.numPositivo,
+                  rules.numPositivo
                 ]"               
               >
               <template v-slot:label>
                 <div>
                   {{ $t('lCostpHour') }} 
-                  <span class="red-text">*</span>
                 </div>
               </template>
               </v-text-field>
@@ -1758,7 +1756,7 @@ export default {
           );
         },
         numPositivo: value => {
-          if (isNaN(value)) {
+          if (isNaN(value) && value != null) {
             return this.$t('lNumeric');
           }
           if (Number(value) < 0) {
@@ -1968,7 +1966,8 @@ export default {
       //   return !this.editedItem.email
       // }
       else if (this.flagPuestos && this.flagNombre){
-        return !this.editedItem.costeHora || !this.editedItem.fechaInicioAplicacion ||!this.editedItem.nombre
+        //return !this.editedItem.costeHora || !this.editedItem.fechaInicioAplicacion ||!this.editedItem.nombre
+        return !this.editedItem.fechaInicioAplicacion ||!this.editedItem.nombre
       }
       else if (this.flagUE && this.flagNombre){
         return !this.editedItem.idCiaDirector || !this.editedItem.nombre

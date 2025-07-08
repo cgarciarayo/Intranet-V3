@@ -369,7 +369,7 @@
           <span>{{ item.costeHora }} </span>
         </template>
         <template #[`item.conRentabilidad`]="{ item }">
-          <span v-if="item.conRentabilidad">{{ "Si" }} </span>
+          <span v-if="item.conRentabilidad">{{ "Sí" }} </span>
           <span v-else>{{ "No" }} </span>
         </template>
 
