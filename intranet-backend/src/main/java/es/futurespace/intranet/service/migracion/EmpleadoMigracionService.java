@@ -18,6 +18,7 @@ public interface EmpleadoMigracionService {
 
         Page<EmEmpleados> findByFechaAltaDesde(Date fechaAlta, Pageable pageable);
         Page<EmEmpleados> findByFechaModiDesde(Date fechaModi, Pageable pageable);
+        Page<EmEmpleados> findByFechaAltaDesdeOrFechaModiDesde(Date fecha, Pageable pageable);
 
         EmEmpleados findById(Long id) throws IntranetException;
 

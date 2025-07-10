@@ -71,6 +71,17 @@ public class EmpleadoMigracionController {
         return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
+    @GetMapping(path = "/migracion/empleados/byFechaAltaOrModi/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmEmpleados>> getByFechaAltaOrModi(
+            @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<EmEmpleados> empleados = empleadoMigracionService.findByFechaAltaDesdeOrFechaModiDesde(fecha, pageable);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
     @GetMapping(path = "/migracion/empleados/byPuesto", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getByPuesto(@RequestParam Integer idPuesto) {
         List<EmEmpleados> empleados = empleadoMigracionService.findByPuesto(idPuesto);
