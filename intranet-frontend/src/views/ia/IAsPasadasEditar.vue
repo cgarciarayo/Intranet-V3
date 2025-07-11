@@ -1056,7 +1056,6 @@ export default {
 
     compruebaSiExistenJornadasEspeciales() {
       this.mostrarAvisoJornadaEspecial=false;
-      console.log("EMPLEADO HORAS SEMANALES PRINCIPIO: ",this.empleado.horasSemanales)
       this.calendario.data.forEach((element) => {
         if (this.fechas.includes(element.fechaCalendario) && element.tipoJornada.nombre === "Jornada Especial") {
           if(this.empleado.horasSemanales == 40){
@@ -1065,7 +1064,6 @@ export default {
           this.mostrarAvisoJornadaEspecial=true;
         }
       });
-      console.log("EMPLEADO HORAS SEMANALES FINAL: ",this.horasSemanales)
     },
 
     getIAsPendientes() {

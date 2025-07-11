@@ -628,7 +628,7 @@ export default {
       fechasActual: [],
       fechaInicio: '',
       fechaFin: '',
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 5,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
       imputationData: {},
@@ -2430,7 +2430,6 @@ export default {
     },
     compruebaSiExistenJornadasEspeciales(fechasIA) {
       this.horasSemanales = this.empleado.horasSemanales;
-      console.log("HORAS SEMANALES AL PRINCIPIO: ",this.horasSemanales)
       this.mostrarAvisoJornadaEspecial=false;
       this.calendario.data.forEach((element) => {
         if (fechasIA.includes(element.fechaCalendario) && element.tipoJornada.nombre === "Jornada Especial") {
@@ -2440,7 +2439,6 @@ export default {
             this.mostrarAvisoJornadaEspecial=true;
         }
       });
-      console.log("HORAS SEMANALES AL FINAL: ",this.horasSemanales);
     },
 
     creaImputacionFestiva(fechaFestiva) {
