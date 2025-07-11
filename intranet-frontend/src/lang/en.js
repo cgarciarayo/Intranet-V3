@@ -531,6 +531,7 @@ const messages = {
   lWithoutProfitability: '',
   lWorkingScheduleNormal: 'Normal Working Schedule',
   lWorkingScheduleSpecial: 'Special Working Schedule',
+  lWorkingScheduleSpecialDetail: 'Special schedule from 8:00 AM to 3:30 PM',
   lYear:'Year',
   // ====== COST EFFICENTS LEYENDS ===
   lGoodRent: 'Current - Final Yield >= %Initial Yield Offer - %Initial Yield Offer*10% ',

@@ -219,7 +219,9 @@
       >
       </tabla-imputacion-ias>
     </v-card>
-
+    <v-row v-if="mostrarAvisoJornadaEspecial" class="pr-10 justify-end">
+      <p class="mb-0 font-weight-bold">{{ $t("lWorkingScheduleSpecialDetail") }}</p>
+    </v-row>
   </div>
 </template>
 
@@ -296,6 +298,7 @@ export default {
   },
   data() {
     return {
+      mostrarAvisoJornadaEspecial: false,
       dialogLoadSpinner: false,
       messageSpinner: '',
 
@@ -1051,8 +1054,24 @@ export default {
       })
     },
 
+    compruebaSiExistenJornadasEspeciales() {
+      this.mostrarAvisoJornadaEspecial=false;
+      console.log("EMPLEADO HORAS SEMANALES PRINCIPIO: ",this.empleado.horasSemanales)
+      this.calendario.data.forEach((element) => {
+        if (this.fechas.includes(element.fechaCalendario) && element.tipoJornada.nombre === "Jornada Especial") {
+          if(this.empleado.horasSemanales == 40){
+            this.horasSemanales -= 0.5;
+          }
+          this.mostrarAvisoJornadaEspecial=true;
+        }
+      });
+      console.log("EMPLEADO HORAS SEMANALES FINAL: ",this.horasSemanales)
+    },
+
     getIAsPendientes() {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+
+      this.compruebaSiExistenJornadasEspeciales();
 
       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado,userLogged)
        

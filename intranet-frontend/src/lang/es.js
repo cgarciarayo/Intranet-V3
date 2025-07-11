@@ -704,6 +704,7 @@ const messages = {
     lWithoutProfitability: 'Va a realizar un cambio en el puesto que no afectará a los cálculos en rentabilidad. ¿Está seguro?',
     lWorkingScheduleNormal: 'Jornada Normal',
     lWorkingScheduleSpecial: 'Jornada Especial',
+    lWorkingScheduleSpecialDetail: '*Jornada especial de 8:00 a 15:30',
     lYear: "Año",
     lBudget: 'Presupuesto',
     lBudgetOk: 'El presupuesto se ha modificado correctamente',
