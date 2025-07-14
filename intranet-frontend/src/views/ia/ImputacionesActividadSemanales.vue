@@ -325,6 +325,9 @@
       >
       </tabla-imputacion-ias>
     </v-card>
+    <v-row v-if="mostrarAvisoJornadaEspecial" class="pr-10 justify-end">
+      <p class="mb-0 font-weight-bold">{{ $t("lWorkingScheduleSpecialDetail") }}</p>
+    </v-row>
   </div>
 </template>
 
@@ -533,6 +536,7 @@ export default {
   },
   data() {
     return {
+      mostrarAvisoJornadaEspecial: false,
       semana: {
         //Objeto para mostrar las filas.
         idEstado: null,
@@ -1645,7 +1649,8 @@ export default {
                 .finally(() => {
                   this.desactivaSpinner();
                 });
-              this.goLastWeek();
+                this.compruebaSiExistenJornadasEspeciales(this.fechasAnterior);
+                this.goLastWeek();
             } else if (result.isDenied) {
               this.goLastWeek();
               this.rowsBeginning = [];
@@ -1788,12 +1793,14 @@ export default {
                     JSON.parse(JSON.stringify({ ...this.proyecto0 }))
                   );
                 });
+                this.compruebaSiExistenJornadasEspeciales(this.fechasAnterior);
             } else if (result.isDismissed) {
               this.goCurrentWeek();
             }
           });
         } else {
           this.goLastWeek();
+          this.compruebaSiExistenJornadasEspeciales(this.fechasAnterior);
           this.rowsBeginning = [];
           this.rows = [];
           this.message = this.$t("lOnlyLoading");
@@ -2421,13 +2428,15 @@ export default {
         }
       });
     },
-    compruebaSiExistenJornadasReducidas() {
+    compruebaSiExistenJornadasEspeciales(fechasIA) {
+      this.horasSemanales = this.empleado.horasSemanales;
+      this.mostrarAvisoJornadaEspecial=false;
       this.calendario.data.forEach((element) => {
-        let index = this.fechasActual.indexOf(element.fechaCalendario);
-        if (index !== -1) {
-          if (element.tipoJornada.nombre === "Jornada Especial") {
-            this.horasSemanales -= 0.5;
-          }
+        if (fechasIA.includes(element.fechaCalendario) && element.tipoJornada.nombre === "Jornada Especial") {
+            if(this.empleado.horasSemanales == 40){
+              this.horasSemanales -= 0.5;
+            }
+            this.mostrarAvisoJornadaEspecial=true;
         }
       });
     },
@@ -2669,6 +2678,8 @@ export default {
     getIASemanaActual() {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       //IA de la semana actual
+      this.compruebaSiExistenJornadasEspeciales(this.fechasActual);
+
       imputacionesActividadService
         .getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado,userLogged)
         .then((resultIA) => {
@@ -2693,7 +2704,6 @@ export default {
               this.creaImputacionFestiva(this.diasFestivos);
             }
             this.compruebaSiExistenDiasFestivosYFuture();
-            this.compruebaSiExistenJornadasReducidas();
             this.getIAsPermisosPendientes();
             this.rowsBeginning = this.rows;
             this.saveButton = true;
