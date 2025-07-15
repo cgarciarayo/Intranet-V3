@@ -1075,9 +1075,11 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyecto.getIdEstadoProyecto())
                 &&!(
                 //Cambio de propuesta a cierre, perdida, pedido o acuerdo
-                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && Arrays.asList(CIERRE.getIdEstadoProyecto(),ACUERDO.getIdEstadoProyecto(), PEDIDO.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()) ||
+                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && Arrays.asList(CIERRE.getIdEstadoProyecto(),ACUERDO.getIdEstadoProyecto(), PEDIDO.getIdEstadoProyecto(), PERDIDA.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()) ||
                         // Cambio de Acuerdo a pedido o perdida
-                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && Arrays.asList(PEDIDO.getIdEstadoProyecto(),PERDIDA.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()))) {
+                        // La condición comentada se usará en el caso de que en el listado se vuelva a incluir más de un estado.
+                        //proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && Arrays.asList(PEDIDO.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()))) {
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && Objects.equals(PEDIDO.getIdEstadoProyecto(), proyecto.getIdEstadoProyecto()))) {
             log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
             throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
         }

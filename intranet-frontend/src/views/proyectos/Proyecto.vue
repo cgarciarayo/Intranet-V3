@@ -1841,8 +1841,8 @@ export default {
         })
       }else{
         estadosSiguientes = {
-          3: [4, 6, 7],     // PROPUESTA -> ACUERDO, PEDIDO, CIERRE
-          4: [6, 5],        // ACUERDO -> PEDIDO, PERDIDA
+          3: [4, 5, 6, 7],     // PROPUESTA -> ACUERDO, PÉRDIDA, PEDIDO, CIERRE
+          4: [6],        // ACUERDO -> PEDIDO
           6: [352, 351],    // PEDIDO -> GARANTIA, FINALIZADO
           352: [3, 4, 6, 351]        // GARANTIA -> FINALIZADO
         };
