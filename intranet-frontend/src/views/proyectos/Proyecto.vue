@@ -3979,6 +3979,9 @@ export default {
                     else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
                       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                     }
+                    else if(this.proyectoDTO.proyecto.idEstadoProyecto === 5){
+                      this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t(error.response.data.message), false, false)
+                    }
                     else {
                       this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
                     }

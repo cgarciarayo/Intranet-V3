@@ -814,6 +814,9 @@ public class ProyectoServiceImpl implements ProyectoService {
 //                }
 //            }
 
+            boolean ofertaAceptada = proyectosDTO.getOfertas().stream()
+                    .anyMatch(oferta -> oferta.getIdEstadoOferta() == 1);
+
             if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
                 // Si el estado del proyecto se cambia a ACUERDO, compruebo si el valor de la oferta es null o no aceptada
                 if (ACUERDO.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto()) {
@@ -822,9 +825,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                         throw new IntranetException(OFFER_VALUE_IS_NULL);
                     } else {
                         // Verificar si hay una oferta y si el estado de la oferta es "1" (aceptada)
-                        if (!CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
-                            boolean ofertaAceptada = proyectosDTO.getOfertas().stream()
-                                    .anyMatch(oferta -> oferta.getIdEstadoOferta() == 1); // Comprobar si alguna oferta está aceptada
+                        if (!CollectionUtils.isEmpty(proyectosDTO.getOfertas())) { // Comprobar si alguna oferta está aceptada
                             if (!ofertaAceptada) {
                                 log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                                 throw new IntranetException(OFFER_STATUS_MUST_BE_ACCEPTED);
@@ -839,12 +840,22 @@ public class ProyectoServiceImpl implements ProyectoService {
                     } else {
                         // Verificar si hay una oferta y si el estado de la oferta es "1" (aceptada)
                         if (!CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
-                            boolean ofertaAceptada = proyectosDTO.getOfertas().stream()
-                                    .anyMatch(oferta -> oferta.getIdEstadoOferta() == 1); // Comprobar si alguna oferta está aceptada
+                             // Comprobar si alguna oferta está aceptada
                             if (!ofertaAceptada) {
                                 log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                                 throw new IntranetException(OFFER_STATUS_MUST_BE_ACCEPTED);
                             }
+                        }
+                    }
+                }else if (PERDIDA.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto()) {
+                    if (CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
+                        log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                        throw new IntranetException(OFFER_VALUE_IS_NULL_CASE_PERDIDA);
+                    }else{
+                        if(ofertaAceptada) {
+                            System.out.println(OFFER_STATUS_IS_ACCEPTED.toString());
+                            log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                            throw new IntranetException(OFFER_STATUS_IS_ACCEPTED);
                         }
                     }
                 }
