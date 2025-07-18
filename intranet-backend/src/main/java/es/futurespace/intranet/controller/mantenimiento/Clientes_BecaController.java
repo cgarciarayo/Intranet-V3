@@ -10,12 +10,19 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
 
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Date;
 
 @RestController
 @RequestMapping(ApiConstants.CLIENTEAPI_PATH)
@@ -144,6 +151,19 @@ public class Clientes_BecaController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLogin, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+    }
+
+    //Por fechaAltaOModi
+    @GetMapping(path = "/migracion/byFechaAltaOrModi/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<ClClientes_beca>> getByFechaAltaOrModi(
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        LocalDateTime fechaInicio = fecha.atStartOfDay();
+        Page<ClClientes_beca> clientes = clientesBecaService.findByFechaAltaDesdeOrFechaModiDesde(fechaInicio, pageable);
+        return new ResponseEntity<>(clientes, HttpStatus.OK);
     }
 
     //Registrados hoy

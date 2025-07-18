@@ -1,13 +1,14 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes_beca;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 
+import java.time.LocalDateTime;
 import java.util.List;
+
 
 public interface Clientes_BecaService {
 
@@ -20,6 +21,9 @@ public interface Clientes_BecaService {
 
     //Cliente por fecha de alta
     List<ClClientes_beca> getClientesByFecha(int anio, int mes, int dia);
+
+    //Cliente por fecha de alta o modificacion
+    Page<ClClientes_beca> findByFechaAltaDesdeOrFechaModiDesde(LocalDateTime fecha, Pageable pageable);
 
     //Cliente registrados hoy
     List<ClClientes_beca> getClientesHoy();

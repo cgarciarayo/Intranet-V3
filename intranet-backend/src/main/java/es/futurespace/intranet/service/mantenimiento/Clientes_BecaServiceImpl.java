@@ -157,6 +157,13 @@ public class Clientes_BecaServiceImpl implements Clientes_BecaService{
         return this.cliente_becaRepository.findByLocalidad(Localidad);
     }
 
+    //Clientes registradors a partir de fecha de Alta o Modificacion
+    @Override
+    public Page<ClClientes_beca> findByFechaAltaDesdeOrFechaModiDesde(LocalDateTime fechaModi, Pageable pageable) {
+        return cliente_becaRepository.findByFechaModiGreaterThanEqual(fechaModi, pageable);
+    }
+
+
     //------------ESCRITURA-----------
     @Override
     public ResponseEntity<String> guardarCliente(ClClientes_beca cliente){
