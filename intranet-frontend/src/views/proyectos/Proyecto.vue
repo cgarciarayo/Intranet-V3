@@ -4683,12 +4683,13 @@ export default {
 
     rulesComputed() {
 
+      const nombre = this.proyectoDTO?.proyecto?.nombre || '';
       const computedValidations = {
-        computedMaxLength125: this.rules.maxLength125(this.proyectoDTO.proyecto.nombre),
-        computedNotEndPoint: this.rules.notEndPoint(this.proyectoDTO.proyecto.nombre.trim()),
-        computedNoSpecialCharacters: this.rules.noSpecialCharacters(this.proyectoDTO.proyecto.nombre),
-        computedReservedNames: this.rules.reservedNames(this.proyectoDTO.proyecto.nombre),
-        computedNotEmptyText: this.rules.val.notEmptyText(this.proyectoDTO.proyecto.nombre)
+        computedMaxLength125: this.rules.maxLength125(nombre),
+        computedNotEndPoint: this.rules.notEndPoint(nombre.trim()),
+        computedNoSpecialCharacters: this.rules.noSpecialCharacters(nombre),
+        computedReservedNames: this.rules.reservedNames(nombre),
+        computedNotEmptyText: this.rules.val.notEmptyText(nombre)
       }
 
       const resultado = Object.values(computedValidations).every(value => value === true);
