@@ -43,6 +43,7 @@ import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.enums.RolesEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.cglib.core.Local;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -65,6 +66,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
@@ -1365,7 +1367,7 @@ public class VacacionesServiceImpl implements VacacionesService {
              * Días Sueltos de vacaciones---> línea 1366 a 1470.                                                                                 *
              * Periodo de vacaciones ---> línea 1471 a 1594.                                                                                     *
              *************************************************************************************************************************************/
-            if(diffDays == 0) //Caso de ----> Días Sueltos de Vacaciones.
+            /*if(diffDays == 0) //Caso de ----> Días Sueltos de Vacaciones.
             {
                 ArrayList<Float> semana = new ArrayList<>();
                 semana.add((float) 0);//Lunes --> 1
@@ -1471,7 +1473,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 }
             }
             else //Caso de ---> Periodo de Vacaciones.
-            {
+            {*/
                 ArrayList<Float> semana = new ArrayList<>();
                 semana.add((float) 0);//Lunes --> 1
                 semana.add((float) 0); //Martes
@@ -1486,29 +1488,71 @@ public class VacacionesServiceImpl implements VacacionesService {
                 DayOfWeek dayFin = fFin.getDayOfWeek();
                 dayFin.getValue();
 
-                int indiceInicio = 0;
-                int indiceFin = 0;
+                //int indiceInicio = 0;
+                //int indiceFin = 0;
 
-                for(int i=0; i<semana.size(); i++) //Dia de Inicio.
+                List<CaCalendarios> calendario = calendarioService.getCalendarsByEmployeeAndDates(idCiaEmpleado, Date.valueOf(fIni), Date.valueOf(fFin));
+                //List<LocalDate> fechas = new ArrayList<>();
+
+                /*for(CaCalendarios c: calendario){
+                    fechas.add(c.getFechaCalendario().toLocalDate());
+                }*/
+
+                //Buscamos el lunes de esta semana para tener tomando la fecha de inicio como referencia
+                LocalDate buscarLunes = fIni.with(DayOfWeek.MONDAY);
+
+                List<LocalDate> semanaFechas = IntStream.range(0, 5)
+                        .mapToObj(buscarLunes::plusDays)
+                        .collect(Collectors.toList());
+
+                EmEmpleados empleadoVacaciones = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+                int oficina = empleadoVacaciones.getIdOficina();
+
+                for(int i=0; i<semanaFechas.size(); i++) //Dia de Inicio.
                 {
-                    if (dayIni.getValue() == 1) {
-                        semana.set(0, horasImputadas);
-                        indiceInicio = 0;
-                    } else if (dayIni.getValue() == 2) {
-                        semana.set(1, horasImputadas);
-                        indiceInicio = 1;
-                    } else if (dayIni.getValue() == 3) {
-                        semana.set(2, horasImputadas);
-                        indiceInicio = 2;
-                    } else if (dayIni.getValue() == 4) {
-                        semana.set(3, horasImputadas);
-                        indiceInicio = 3;
-                    } else if (dayIni.getValue() == 5) {
-                        semana.set(4, horasImputadas);
-                        indiceInicio = 4;
+                    LocalDate fechaFor = semanaFechas.get(i);
+
+                    if ((fechaFor.isEqual(fIni) || fechaFor.isAfter(fIni)) &&
+                            (fechaFor.isEqual(fFin) || fechaFor.isBefore(fFin))) {
+
+                        //Comparación de la Jornada de Empleado.
+                        //Si la comparación del BigDecimal es correcta devuelve 0. Si es menor devuelve -1. Si es mayor devuelve 1
+                        if(jornadaEmpleado.compareTo(new BigDecimal("40")) == 0){
+                            CaCalendarios fechaCalendario = calendarioService.getCalendarByDate(Date.valueOf(semanaFechas.get(i)), oficina);
+
+                            String nombreJornada = "";
+                            if(fechaCalendario!=null){
+                                nombreJornada = fechaCalendario.getTipoJornada().getNombre();
+                            }
+
+                            if(nombreJornada.equals("Jornada Especial")){
+                                horasImputadas = 7.5f;
+                            }else{
+                                horasImputadas = jornada / 5f;
+                            }
+                        }
+
+
+
+                        if (fechaFor.getDayOfWeek().getValue() == 1) {
+                            semana.set(0, horasImputadas);
+                            //indiceInicio = 0;
+                        } else if (fechaFor.getDayOfWeek().getValue() == 2) {
+                            semana.set(1, horasImputadas);
+                            //indiceInicio = 1;
+                        } else if (fechaFor.getDayOfWeek().getValue() == 3) {
+                            semana.set(2, horasImputadas);
+                            //indiceInicio = 2;
+                        } else if (fechaFor.getDayOfWeek().getValue() == 4) {
+                            semana.set(3, horasImputadas);
+                            //indiceInicio = 3;
+                        } else if (fechaFor.getDayOfWeek().getValue() == 5 ) {
+                            semana.set(4, horasImputadas);
+                            //indiceInicio = 4;
+                        }
                     }
                 }
-                for (int i = 0; i < semana.size(); i++) //Dia de Fin.
+                /*for (int i = 0; i < semana.size(); i++) //Dia de Fin.
                 {
                     if (dayFin.getValue() == 1) {
                         semana.set(0, horasImputadas);
@@ -1533,7 +1577,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     {
                         semana.set(i, horasImputadas);
                     }
-                }
+                }*/
 
                 LocalDate lun = null;
                 for (int i = 0; i < semana.size(); i++)
@@ -1549,7 +1593,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                             lun = fIni;
                             Date fech = Date.valueOf(lun);
                             iaImputacionesHorasLun.setFechaImputacion(fech);
-                            iaImputacionesHorasLun.setHorasImputadas(horasImputadas);
+                            iaImputacionesHorasLun.setHorasImputadas(semana.get(i));
                             imputacionesHorasRepository.save(iaImputacionesHorasLun);
 
                         } else if (diaInicial == 2) {
@@ -1593,7 +1637,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         imputacionesHorasRepository.save(iaImputacionesHoras2);
                     }
                 }
-            }
+            //}
             log.info(LogConstants.LOG_RRHH_VALIDACION_VACACIONES_ID, userLoggedIn,
                     solicitudesVacacionesDTO.getIdSolicitudVacaciones());
             vacationPeriodMailSender(solicitudesVacacionesDTO, MAIL_OPTION_VALIDATED, userUidCia, false);
