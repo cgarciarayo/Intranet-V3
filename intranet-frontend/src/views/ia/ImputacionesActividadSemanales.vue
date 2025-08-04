@@ -1292,9 +1292,19 @@ export default {
             // Deshabilitar el desplegable
             vacacionesFila.desplegableDeshabilitado = true;
             let fInicio = fechaInicio === this.fechasAnterior[0]
-                    let fFin = fechaFin === this.fechasAnterior[6]
-
-
+            let fFin = fechaFin === this.fechasAnterior[6]
+            const yaExisteFilaVacaciones = (lista) =>
+            lista.some(row =>
+            row.actividad?.idActividad === vacacionesFila.actividad?.idActividad &&
+            row.idEstado === vacacionesFila.idEstado &&
+            row.proyecto?.idProyecto === vacacionesFila.proyecto?.idProyecto
+            );
+            const yaExisteProyectosImputados = (lista) =>
+            lista.some(row =>
+            row.proyecto?.idProyecto !== 0 &&
+            row.proyecto?.idProyecto !== vacacionesFila.proyecto?.idProyecto
+            );
+            if (!yaExisteFilaVacaciones(this.rows) && !yaExisteProyectosImputados(this.rows)) {
               if(!fInicio && !fFin && vacacionesFila){
                 // Añadir festivo a las filas
                 this.rows.push(JSON.parse(JSON.stringify({ ...vacacionesFila })));
@@ -1324,7 +1334,7 @@ export default {
                 }
                 
               }
-              
+            }  
               this.$forceUpdate();
 
           }
@@ -1481,7 +1491,6 @@ export default {
                 resultado = false;
               }
               this.currentWeek = true;
-
               this.remapeoPrevioAlEnvioDeDatos(false);
               this.activaSpinner();
               imputacionesActividadService
@@ -1752,7 +1761,6 @@ export default {
                         JSON.parse(JSON.stringify({ ...proyecto }))
                       );
                     });
-
                     this.getIAsVacacionesPendientes(this.fechaInicio, this.fechaFin);
                   }
 
@@ -1805,11 +1813,9 @@ export default {
           this.rows = [];
           this.message = this.$t("lOnlyLoading");
           this.activaSpinner();
-          
           setTimeout(() => {
-            this.getIAsVacacionesPendientes(this.fechaInicio, this.fechaFin);
-          }, 300)
-
+            this.getIAsVacacionesPendientes(this.fechaInicio, this.fechaFin); 
+          }, 400)
           imputacionesActividadService
             .getIAPorSemana(
               this.fechaInicio,
@@ -1834,18 +1840,15 @@ export default {
                 );
 
                 this.getIAsFestivosPendientes(this.fechaInicio, this.fechaFin)
-
                 this.getIAsVacacionesPendientes(
                   this.fechaInicio,
                   this.fechaFin
                 );
-                
                 this.getIAsPermisosPendientes(this.fechaInicio, this.fechaFin);
               } else {
                 resultIA.data.imputacionesProyectos.forEach((ia) => {
                   let proyecto = { ...ia.proyecto };
                   proyecto.actividad = ia.actividad;
-
                   if (proyecto.idProyecto == 0) {
                     if (
                       ia.actividad.nombre === "Vacaciones"
@@ -1935,7 +1938,6 @@ export default {
                       JSON.parse(JSON.stringify({ ...this.proyecto0 }))
                       );
                 }
-                    
                     this.deleteEnabled = this.rows.length >= 2;
 
                     if(resultIA.data.estadoImputacion != null){
