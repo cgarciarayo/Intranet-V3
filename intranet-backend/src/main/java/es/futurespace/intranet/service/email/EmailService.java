@@ -783,14 +783,18 @@ public class EmailService {
      * @throws MessagingException Si falla el envio de correos
      */
     public void avisoSolicitudSobreesfuerzo(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man) throws MessagingException {
-        List<String> to = Arrays.asList(man.getEmail(), emp.getEmail(), env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
+        List<String> toRrhh = Collections.singletonList(env.getProperty(CorreoConstants.ENV_MAIL_RRHH));
+        List<String> toEmpAndManager = Arrays.asList(man.getEmail(), emp.getEmail());
         String manager = man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido();
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String urlEntorno = env.getProperty(url);
         String path = urlEntorno + RouterEnum.validacionSolicitudesSobreesfuerzo;
 
-        log.debug(LogConstants.LOG_MAIL_OVEREXERTION_DAYS_SOLICITUD, trId, to);
-        enviarCorreo(to, null, null, trId, new TagSolicitudSobreesfuerzo(manager, empleado, ss.getNumeroDias().toString(), ss.getJustificacion(), path));
+        log.debug(LogConstants.LOG_MAIL_OVEREXERTION_DAYS_SOLICITUD, trId, toRrhh);
+        enviarCorreo(toRrhh, null, null, trId, new TagSolicitudSobreesfuerzo(manager, empleado, ss.getNumeroDias().toString(), ss.getJustificacion(), path));
+
+        log.debug(LogConstants.LOG_MAIL_OVEREXERTION_DAYS_SOLICITUD, trId, toEmpAndManager);
+        enviarCorreo(toEmpAndManager, null, null, trId, new TagSolicitudSobreesfuerzoManagerEmpleado(manager, empleado, ss.getNumeroDias().toString(), ss.getJustificacion(), path));
     }
 
     /**
