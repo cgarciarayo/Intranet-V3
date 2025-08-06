@@ -16,18 +16,16 @@ export default {
         stringToNumber(str) {
             if (typeof str === 'string') {
                 if (str !== '') {
-                let toNumberStr = str.split(',')
-                let entero = toNumberStr[0]
-                let decimal = toNumberStr.length > 1
-                    ? '.' + toNumberStr[1]
-                    : ''
-                entero = entero.replace(/[$.]/g,'')
-                if (decimal !== '') return parseFloat(entero + decimal).toFixed(2)
-                else return parseInt(entero)
-                }
-                else return ''
+                    let toNumberStr = str.split(',')
+                    let entero = toNumberStr[0].replace(/[$.]/g,'')
+                    let decimal = toNumberStr.length > 1 ? '.' + toNumberStr[1] : ''
+                    return parseFloat(entero + decimal)
+                } else return 0  
+            } else if (typeof str === 'number') {
+                return str
+            } else {
+                return 0
             }
-            else return str
         }
     }
 }
