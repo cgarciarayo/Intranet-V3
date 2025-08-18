@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes_beca;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadosProyectoRepository;
@@ -14,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -201,6 +202,13 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         return estadosProyectoRepository.save(oldEstadosProyecto);
     }
 
+    // Estados de proyecto registrados a partir de una fecha de alta o de modificación
+    @Override
+    public Page<CtEstadosProyecto> findByFechaAltaDesdeOrFechaModiDesde(LocalDateTime fecha, Pageable pageable) {
+        return estadosProyectoRepository.findByFechaAltaGreaterThanEqualOrFechaModiGreaterThanEqual(fecha, fecha, pageable);
+    }
+
+
     /**
      * Método para dar de baja un estadosProyecto sin borrarlo de la base de datos
      *
@@ -218,4 +226,5 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         // actualizamos el objeto en base de datos
         return estadosProyectoRepository.save(estadoProyecto);
     }
+
 }

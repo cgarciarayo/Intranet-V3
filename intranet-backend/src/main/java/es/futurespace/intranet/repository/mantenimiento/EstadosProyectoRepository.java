@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.ClClientes_beca;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import org.springframework.data.domain.Page;
@@ -8,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyecto, Integer> {
@@ -43,4 +46,9 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
      */
     @Query(value = "SELECT td FROM CtEstadosProyecto td ORDER BY td.nombre ASC")
     List<CtEstadosProyecto> findAll();
+
+    // Estados de proyecto desde la fecha de alta o modificación
+    Page<CtEstadosProyecto> findByFechaAltaGreaterThanEqualOrFechaModiGreaterThanEqual(LocalDateTime fechaAlta, LocalDateTime fechaModi, Pageable pageable);
+
+
 }

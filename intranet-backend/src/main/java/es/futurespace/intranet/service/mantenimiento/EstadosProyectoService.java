@@ -1,11 +1,14 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 
+import es.futurespace.intranet.entity.mantenimiento.ClClientes_beca;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -30,4 +33,5 @@ public interface EstadosProyectoService {
 
     CtEstadosProyecto activarEstadosProyecto(CtEstadosProyecto estadoPoyecto) throws IntranetException;
 
+    Page<CtEstadosProyecto> findByFechaAltaDesdeOrFechaModiDesde(LocalDateTime fecha, Pageable pageable);
 }
