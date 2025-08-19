@@ -191,7 +191,10 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             cellModificada.setCellValue(LANGUAGE_FILE.getString("lModificada"));
             cellModificada.setCellStyle(setBackgroundStyle(5, workbook));
 
-            Collection<List<ImputacionesProyectoDTO>> listaImputaciones = contenido.values();
+            List<List<ImputacionesProyectoDTO>> listaImputaciones = new ArrayList<>(contenido.values());
+            listaImputaciones.sort(Comparator.comparing(
+                    lista -> lista.get(0).getIdProyecto()
+            ));
 
             // Imputaciones
             for (List<ImputacionesProyectoDTO> imp : listaImputaciones) {
@@ -257,7 +260,10 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     String act = emp.getActividad();
                     String ue  = dto.getUnidadEjecucion();
 
-                    EmployeeAgg ea = agg.computeIfAbsent(id, k -> {
+                    //SE ESTABLECE COMO CLAVE DEL LINKEDHASHMAP UNA COMBINACIÓN DE EMPLEADO_ACTIVIDAD
+                    String idKey = emp.getIdCiaEmpleado() + "_" + emp.getActividad();
+
+                    EmployeeAgg ea = agg.computeIfAbsent(idKey, k -> {
                         EmployeeAgg x = new EmployeeAgg();
                         x.idEmpleado = id;
                         x.nombreCompleto = nombre;
@@ -289,7 +295,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     }
                 }
 
-                // ESCRIBIR UNA FILA POR EMPLEADO
+                // ESCRIBIR UNA FILA POR CADA COMBINACIÓN DE EMPLEADO_ACTIVIDAD
                 List<Float> tiempoTotal = new ArrayList<>();
                 Map<Integer, Float> tiempoTotalDias = new HashMap<>();
 
