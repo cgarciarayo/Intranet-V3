@@ -130,7 +130,7 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                :value="setSeparatorToDatePickerDays(moreBudget.fechaGarantia)"
+                :value="setSeparatorToDatePickerDays(moreBudget.fechaFin)"
                 :label="$t('lEndDate')"
                 persistent-hint
                 append-icon="mdi-calendar-month-outline"
@@ -1036,16 +1036,16 @@ export default {
       if (typeof this.estadoRentabilidad.valorOferta != "undefined") {
         if (this.moreBudget.presupuesto != null) {
           //Se guarda el presupuesto
+          const valorAnterior = this.stringToNumber(this.estadosRentabilidadInit.valorOferta);
+          const presupuesto = this.stringToNumber(this.moreBudget.presupuesto);
+
           this.estadoRentabilidad.valorOferta = this.numberToString(
-            parseFloat(
-              this.stringToNumber(this.estadosRentabilidadInit.valorOferta)
-            ) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto))
-          );
+            Number((valorAnterior + presupuesto).toFixed(2))
+          )
+
           this.estadosRentabilidadInit.valorOferta = this.numberToString(
-            parseFloat(
-              this.stringToNumber(this.estadosRentabilidadInit.valorOferta)
-            ) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto))
-          );
+            Number((valorAnterior + presupuesto).toFixed(2))
+          )
 
           //Se guarda la fecha inicio y la fecha de garantía
 
@@ -1054,7 +1054,11 @@ export default {
            ******************************************************************************************/
 
           if (this.moreBudget.fechaFin != null) {
-            const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin);
+            const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin)
+
+            const fechaFinPresupuesto = this.moreBudget.fechaFin instanceof Date
+              ? this.moreBudget.fechaFin
+              : new Date(this.moreBudget.fechaFin)
 
             /****************************************************************************************
              * Modificación: al intentar modificar la fecha de fin cuando se añade presupuesto en   *
@@ -1076,15 +1080,15 @@ export default {
               for(let i=0; i<this.proyecto.empleadosEquipo.length; i++)
               {
                 let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
-                let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
+                let fechaEquipo = new Date(partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0]);
 
-                if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
+                if(fechaFinPresupuesto < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
                 {
-                  fechaProyectoActualizada = fechaEquipo;
+                  fechaProyectoActualizada = fechaEquipo.toISOString().split('T')[0]
                 }     
-                else if(this.moreBudget.fechaFin > fechaEquipo) //...en caso contrario se cogerá la propia fecha del presupuesto.
+                else  //...en caso contrario se cogerá la del presupuesto.
                 {
-                  fechaProyectoActualizada = this.moreBudget.fechaFin
+                  fechaProyectoActualizada = fechaFinPresupuesto.toISOString().split('T')[0]
                 }     
               }
 
@@ -1094,7 +1098,7 @@ export default {
               }
               else
               {
-                this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+                this.proyecto.proyecto.fechaFin = fechaFinPresupuesto.toISOString().split('T')[0]
               }
 
               const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin);
@@ -1114,7 +1118,7 @@ export default {
               for(let i=0; i<this.proyecto.empleadosEquipo.length; i++)
               {
                 let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
-                let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
+                let fechaEquipo = new Date(partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0]);
 
                 if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
                 {
