@@ -4,6 +4,8 @@ import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -23,14 +25,14 @@ public class CtEstadosProyecto {
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaAlta",nullable = false,updatable = false,insertable = false)
-    private Date fechaAlta;
+    private LocalDateTime fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaModi",insertable = false,updatable = false)
-    private Date fechaModi;
+    private LocalDateTime fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;

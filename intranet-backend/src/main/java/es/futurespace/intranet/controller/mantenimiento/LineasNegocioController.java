@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.LineasNegocioDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtLineasNegocio;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.LineasNegocioService;
@@ -10,12 +11,17 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.HeaderUtil.createEntityDeletionAlert;
@@ -181,4 +187,19 @@ public class LineasNegocioController {
             throw e;
         }
     }
+
+
+    @GetMapping(path = "/migracion/lineasNegocio/byFechaAltaOrModi/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<CtLineasNegocio>> getByFechaAltaOrModi(
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        LocalDateTime fechaInicio = fecha.atStartOfDay();
+        Page<CtLineasNegocio> estados = lineasNegocioService.findByFechaAltaDesdeOrFechaModiDesde(fechaInicio, pageable);
+        return new ResponseEntity<>(estados, HttpStatus.OK);
+    }
+
+
 }

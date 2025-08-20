@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.LineasNegocioDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtLineasNegocio;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +12,9 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -58,6 +62,9 @@ public interface LineasNegocioRepository extends JpaRepository<CtLineasNegocio, 
         AND l.activo = true
         """)
     Page<LineasNegocioDTO> findAllByFilterActivos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    // Lineas de negocio desde la fecha de alta o modificación
+    Page<CtLineasNegocio> findByFechaAltaGreaterThanEqualOrFechaModiGreaterThanEqual(LocalDateTime fechaAlta, LocalDateTime fechaModi, Pageable pageable);
 
     @Modifying
     @Query(value = "UPDATE CtLineasNegocio l SET l.activo = false, l.fechaBaja = NOW(), l.idCiaUsuarioBaja = :userLoggedIn, l.idCiaUsuarioModi = null WHERE l.idLineaNegocio = :id")

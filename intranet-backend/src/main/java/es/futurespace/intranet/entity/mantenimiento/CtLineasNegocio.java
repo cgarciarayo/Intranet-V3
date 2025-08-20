@@ -3,6 +3,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -29,10 +30,13 @@ public class CtLineasNegocio {
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaAlta", nullable = false, insertable = false,updatable = false)
-    private Date fechaAlta;
+    private LocalDateTime fechaAlta;
 
     @Column(name = "fechaBaja", nullable = false, insertable = false,updatable = false)
     private Date fechaBaja;
+
+    @Column(name = "fechaModi", nullable = false, insertable = false,updatable = false)
+    private LocalDateTime fechaModi;
 
     @Column(name = "idCiaUsuarioModi", length = 11, nullable = false)
     private Integer idCiaUsuarioModi;
