@@ -119,6 +119,8 @@ public final class Constants {
     public static final String BARRA3 = "25 Pedido de Cliente";
     public static final String MINE_TYPE_OFFICE_SHEET_OFERTAS = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public static final String MINE_TYPEMSWORD_OFERTAS = "application/msword";
+    public static final String MINE_TYPE_ZIP_OFERTAS = "application/zip";
+    public static final String MINE_TYPE_TXT_OFERTAS = "application/txt";
     public static final String DOWNLOAD_FILE_NAME_OFERTAS = "DownloadFileName";
 
     // Tarjetas

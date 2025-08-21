@@ -24,8 +24,7 @@ import jakarta.servlet.ServletContext;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPEMSWORD_OFERTAS;
-import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPE_OFFICE_SHEET_OFERTAS;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.FILE_READ_ERROR;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.FILE_SIZE_PROBLEM;
 
@@ -164,12 +163,16 @@ public class PedidoController {
             mediaType = MediaType.parseMediaType(MINE_TYPEMSWORD_OFERTAS);
         } else if (filename.endsWith(".pdf")) {                       // Para los ficheros con .pdf
             mediaType = MediaType.APPLICATION_PDF;
+        } else if (filename.endsWith(".zip")){                        // Para los ficheros .zip
+            mediaType = MediaType.parseMediaType(MINE_TYPE_ZIP_OFERTAS);
+        } else if (filename.endsWith(".txt")){                        // Para los ficheros .txt
+            mediaType = MediaType.parseMediaType(MINE_TYPE_TXT_OFERTAS);
         } else {
             // Formato de archivo incorrecto incorrecto
             throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
 
-        log.info("-------------> TIPO DE ARCHIVO A DESCARGAR: ", mediaType.toString());
+        log.info("-------------> TIPO DE ARCHIVO A DESCARGAR: " + mediaType.toString());
 
         // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();

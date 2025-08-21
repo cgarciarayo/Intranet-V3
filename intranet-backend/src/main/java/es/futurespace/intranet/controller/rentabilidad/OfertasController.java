@@ -245,12 +245,16 @@ public class OfertasController {
             mediaType = MediaType.parseMediaType(MINE_TYPEMSWORD_OFERTAS);
         } else if (filename.endsWith(".pdf")) {                       // Para los ficheros con .pdf
             mediaType = MediaType.APPLICATION_PDF;
+        } else if (filename.endsWith(".zip")) {                       // Para los ficheros con .zip
+            mediaType = MediaType.parseMediaType(MINE_TYPE_ZIP_OFERTAS);
+        } else if (filename.endsWith(".txt")) {                       // Para los ficheros con .txt
+            mediaType = MediaType.parseMediaType(MINE_TYPE_TXT_OFERTAS);
         } else {
             // Formato de archivo incorrecto incorrecto
             throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
 
-        log.info("-------------> TIPO DE ARCHIVO A DESCARGAR: ", mediaType.toString());
+        log.info("-------------> TIPO DE ARCHIVO A DESCARGAR: " + mediaType.toString());
 
         // Se crean las cabeceras HTTP para que el front sepa de qué tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
