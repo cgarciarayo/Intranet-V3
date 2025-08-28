@@ -1384,6 +1384,9 @@ public class ApiConstants {
      */
     public static final String TIPOCLIENTECONTROLLER_BORRARTIPOCLIENTEID_PATH = TIPOCLIENTECONTROLLER_PATH + ID_TIPO_CLIENTE_PATH; //Probar
 
+    public static final String TIPOCLIENTECONTROLLER_OBTENERFECHAALTA_PATH = TIPOCLIENTECONTROLLER_PATH + "ObtenerFechaAlta"; //Probar
+
+
     /////////////////////////////SECTORES CONTROLLER///////////////////////////////
 
     /**
