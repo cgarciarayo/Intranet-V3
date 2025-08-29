@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.rentabilidad;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import es.futurespace.intranet.dto.proyectos.OfertaDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.OfertasService;
@@ -13,6 +14,7 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,6 +24,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.validation.constraints.NotNull;
+
+import java.util.Date;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
@@ -267,6 +271,11 @@ public class OfertasController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(FILE_SIZE_PROBLEM);
         }
+    }
 
+    @GetMapping(value = "/getOfertasCreadasOModificadas/" + "{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<PrOfertas> getOfertasCreadasOModificadasDesde(
+            @PathVariable("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date fecha) {
+        return ofertasService.obtenerOfertasCreadasOModificadasDesde(fecha);
     }
 }

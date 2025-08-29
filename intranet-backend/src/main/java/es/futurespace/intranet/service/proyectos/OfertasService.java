@@ -1,11 +1,13 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.OfertaDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -32,4 +34,5 @@ public interface OfertasService {
 
     Resource descargaFicheroDeOferta(Integer idOferta, String userLoggedIn) throws IntranetException;
 
+    List<PrOfertas> obtenerOfertasCreadasOModificadasDesde(Date fecha);
 }

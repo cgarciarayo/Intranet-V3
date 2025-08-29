@@ -201,7 +201,6 @@ public class UnidadesEjecucionController {
         }
     }
 
-
     @GetMapping(value = "/getUnidadesCreadasOModificadas/" + "{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<CtUnidadesEjecucion> getUnidadesCreadasOModificadasDesde(
             @PathVariable("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date fecha) {
