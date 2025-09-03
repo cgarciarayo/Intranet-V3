@@ -628,7 +628,7 @@ export default {
       fechasActual: [],
       fechaInicio: '',
       fechaFin: '',
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 3,
       currentWeekButton: false,
       currentWeek: true,
       imputationData: {},
