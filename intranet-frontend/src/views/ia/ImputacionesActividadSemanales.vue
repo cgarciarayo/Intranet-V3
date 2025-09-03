@@ -1294,11 +1294,11 @@ export default {
             let fInicio = fechaInicio === this.fechasAnterior[0]
             let fFin = fechaFin === this.fechasAnterior[6]
             const yaExisteFilaVacaciones = (lista) =>
-            lista.some(row =>
-            row.actividad?.idActividad === vacacionesFila.actividad?.idActividad &&
-            row.idEstado === vacacionesFila.idEstado &&
-            row.proyecto?.idProyecto === vacacionesFila.proyecto?.idProyecto
-            );
+              lista.some(row => {
+                return (
+                  row.actividad?.nombre === vacacionesFila.actividad?.nombre 
+                );
+              });
             const yaExisteProyectosImputados = (lista) =>
             lista.some(row =>
             row.proyecto?.idProyecto !== 0 &&
