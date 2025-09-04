@@ -5,6 +5,7 @@ import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
@@ -26,6 +27,8 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.RentabilidadConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -753,5 +756,10 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         return comprobarRentabilidad;
 
 
+    }
+
+    @Override
+    public Page<RtEstadosRentabilidadRent> obtenerEstadosRentabilidadEjCreadosOModificadosDesde(java.util.Date fecha, Pageable pageable) {
+        return rtEstadosRentabilidadRentRepository.obtenerEstadosRentabilidadCreadosOModificadosDesde(fecha, pageable);
     }
 }

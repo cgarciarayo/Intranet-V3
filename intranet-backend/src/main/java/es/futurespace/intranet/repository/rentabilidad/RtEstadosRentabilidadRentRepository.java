@@ -1,7 +1,10 @@
 package es.futurespace.intranet.repository.rentabilidad;
 
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidadRent;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -94,5 +97,9 @@ public interface RtEstadosRentabilidadRentRepository extends JpaRepository<RtEst
                                             @Param("idRCs") List<Integer> idsRC,
                                             @Param("idClientes") List<Integer> idsCliente);
 
+    // Obtiene una lista de estados de rentabilidad creados o modificados a partir de una fecha
+    @Query("SELECT ue FROM RtEstadosRentabilidadRent ue " +
+            "WHERE ue.fechaAlta >= :fecha OR ue.fechaModi >= :fecha")
+    Page<RtEstadosRentabilidadRent> obtenerEstadosRentabilidadCreadosOModificadosDesde(@Param("fecha") java.util.Date fecha, Pageable pageable);
 }
 
