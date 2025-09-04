@@ -14,6 +14,8 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -32,8 +34,8 @@ import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
 
-@Controller
-@RequestMapping(ApiConstants.OFERTASCONTROLLER_PATH)
+@RestController
+@RequestMapping
 @Log4j2
 public class OfertasController {
 
@@ -273,9 +275,10 @@ public class OfertasController {
         }
     }
 
-    @GetMapping(value = "/getOfertasCreadasOModificadas/" + "{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<PrOfertas> getOfertasCreadasOModificadasDesde(
-            @PathVariable("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date fecha) {
-        return ofertasService.obtenerOfertasCreadasOModificadasDesde(fecha);
+    @GetMapping(value = "/getOfertasCreadasOModificadas/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Page<PrOfertas> getOfertasCreadasOModificadasDesde(
+            @PathVariable("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date fecha,
+            Pageable pageable) {
+        return ofertasService.obtenerOfertasEjCreadasOModificadasDesde(fecha, pageable);
     }
 }

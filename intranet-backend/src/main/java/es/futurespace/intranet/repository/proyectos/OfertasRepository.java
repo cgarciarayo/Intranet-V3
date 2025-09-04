@@ -2,6 +2,8 @@ package es.futurespace.intranet.repository.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -45,7 +47,8 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
     // Obtiene una lista de unidades de ejecución creadas o modificadas a partir de una fecha
     @Query("SELECT ue FROM PrOfertas ue " +
             "WHERE ue.fechaAlta >= :fecha OR ue.fechaModi >= :fecha")
-    List<PrOfertas> obtenerOfertasCreadasOModificadasDesde(@Param("fecha") Date fecha);
+    Page<PrOfertas> obtenerOfertasCreadasOModificadasDesde(@Param("fecha") Date fecha, Pageable pageable);
+
 
 
     /**************************************************************************************

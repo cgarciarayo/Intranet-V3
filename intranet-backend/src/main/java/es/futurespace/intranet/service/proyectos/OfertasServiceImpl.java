@@ -21,6 +21,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -496,8 +498,8 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     @Override
-    public List<PrOfertas> obtenerOfertasCreadasOModificadasDesde(Date fecha) {
-        return ofertasRepository.obtenerOfertasCreadasOModificadasDesde(fecha);
+    public Page<PrOfertas> obtenerOfertasEjCreadasOModificadasDesde(Date fecha, Pageable pageable) {
+        return ofertasRepository.obtenerOfertasCreadasOModificadasDesde(fecha, pageable);
     }
 
 }
