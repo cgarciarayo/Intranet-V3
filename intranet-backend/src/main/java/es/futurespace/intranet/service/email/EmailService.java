@@ -1046,7 +1046,7 @@ public class EmailService {
     }
 
     public void emailFinalPeriodoValidacionRT(String trId, EmEmpleados emp, String fechaInicio, String fechaFin) throws MessagingException {
-        List<String> to = Collections.singletonList("rgallego@gmail.com");
+        List<String> to = Collections.singletonList(emp.getEmail());
         log.debug(LogConstants.LOG_MAIL_MANAGER_REMINDER, trId, to);
         String urlEntorno = env.getProperty(url);
         String path = urlEntorno + RouterEnum.validacionIAsRT;
