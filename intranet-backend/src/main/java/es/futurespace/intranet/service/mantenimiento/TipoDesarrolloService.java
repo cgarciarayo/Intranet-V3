@@ -1,9 +1,13 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface TipoDesarrolloService {
@@ -30,4 +34,6 @@ public interface TipoDesarrolloService {
     CtTiposDesarrollo bajaTipoDesarrollo(Integer idTipoDesarrollo) throws IntranetException;
 
     CtTiposDesarrollo activarTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
+
+    Page<CtTiposDesarrollo> findByFechaAltaDesdeOrFechaModiDesde(LocalDateTime fecha, Pageable pageable);
 }

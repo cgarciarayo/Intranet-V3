@@ -2,6 +2,8 @@ package es.futurespace.intranet.entity.mantenimiento;
 
 import lombok.Data;
 import jakarta.persistence.*;
+
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -21,7 +23,7 @@ public class CtTiposDesarrollo {
 
     @Column(name = "fechaAlta",nullable = false)
     @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaAlta;
+    private LocalDateTime fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     
@@ -29,7 +31,7 @@ public class CtTiposDesarrollo {
 
     @Column(name = "fechaModi")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaModi;
+    private LocalDateTime fechaModi;
 
     @Column(name = "idCiaUsuarioModi", length = 11)
     

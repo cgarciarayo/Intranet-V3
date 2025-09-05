@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.sql.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -201,5 +203,11 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+    }
+
+    @Override
+    public List<PrEquiposTrabajo> getEquiposTrabajoByFechaAltaOrModiActive(LocalDate fecha) {
+        java.sql.Date sqlFecha = java.sql.Date.valueOf(fecha);
+        return equipoDeTrabajoRepository.findEquiposTrabajoByFechaAltaOrModiActive(sqlFecha);
     }
 }
