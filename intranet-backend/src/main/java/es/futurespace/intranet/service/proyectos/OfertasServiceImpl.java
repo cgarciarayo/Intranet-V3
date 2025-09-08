@@ -340,11 +340,12 @@ public class OfertasServiceImpl implements OfertasService {
         }
 
         try{
-            log.info("-------------> URL PARA DESCARGAR LA OFERTA: ", oferta.get().getUrl());
+            log.info("-------------> URL PARA DESCARGAR LA OFERTA: " + oferta.get().getUrl());
             Path uploadDirectory = Paths.get(rootDirectory, oferta.get().getUrl());
+            log.info("Buscando fichero -------------> URL RESOURCE OFERTA: " + uploadDirectory);
 
             if (Files.exists(uploadDirectory)) {
-                log.info("-------------> URL RESOURCE OFERTA: ", uploadDirectory.toString());
+                log.info("Fichero de oferta encontrado");
                 return new UrlResource(uploadDirectory.toUri());
             }else{
                 throw new IntranetException(FILE_NOT_FOUND);

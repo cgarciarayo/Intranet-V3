@@ -3136,7 +3136,7 @@ export default {
           let blob = new Blob([response.data], { type: 'application/*' })
           let name = response.headers.downloadfilename
           // Se procesa la respuesta
-          const uri = window.URL.createObjectURL(blob)
+          const url = window.URL.createObjectURL(blob)
           const link = document.createElement('a')
           link.href = url
           link.setAttribute('download', name)

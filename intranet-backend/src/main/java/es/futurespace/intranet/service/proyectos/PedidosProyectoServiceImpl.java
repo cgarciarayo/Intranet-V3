@@ -124,11 +124,12 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         }
 
         try{
-            log.info("-------------> URL PARA DESCARGAR EL PEDIDO: ", pedido.get().getUri());
+            log.info("-------------> URL PARA DESCARGAR EL PEDIDO: " + pedido.get().getUri());
             Path uploadDirectory = Paths.get(rootDirectory, pedido.get().getUri());
+            log.info("Buscando fichero -------------> URL RESOURCE PEDIDO: " + uploadDirectory);
 
             if (Files.exists(uploadDirectory)) {
-                log.info("-------------> URL RESOURCE PEDIDO: ", uploadDirectory.toString());
+                log.info("Fichero de pedido encontrado");
                 return new UrlResource(uploadDirectory.toUri());
             }else{
                 throw new IntranetException(FILE_NOT_FOUND);
