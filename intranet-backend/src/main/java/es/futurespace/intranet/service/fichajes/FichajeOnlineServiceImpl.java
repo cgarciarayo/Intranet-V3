@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.fichajes;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.excel.ConsultaFichajesExcelView;
 import es.futurespace.intranet.excel.ConsultaHorasTotalesExcelView;
 import es.futurespace.intranet.excel.DesgloseMensualExcelView;
@@ -559,5 +560,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         } else {
             return null;
         }
+    }
+
+    @Override
+    public Page<AcFichajes> obtenerFichajesCreadosOModificadosDesde(Date horaFichaje, Pageable pageable) {
+        return acFichajesRepository.obtenerFichajesCreadosOModificadosDesde(horaFichaje, pageable);
     }
 }
