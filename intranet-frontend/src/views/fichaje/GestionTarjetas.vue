@@ -187,6 +187,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
             });
             */
+           
   /****** Para que los registros se muestren en Local *****/
             this.Cards = this.employeeCards;
 
