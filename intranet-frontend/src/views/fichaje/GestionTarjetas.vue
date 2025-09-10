@@ -170,7 +170,7 @@ export default {
   */         
 
   /********** Para que los registros se muestren en los entornos **********/
-          gestionTarjetasService.retrieveRaspberryCards()
+        /*  gestionTarjetasService.retrieveRaspberryCards()
             .then((response2) => {
               this.raspberryCards = response2.data
 
@@ -186,9 +186,9 @@ export default {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
             });
-            
+            */
   /****** Para que los registros se muestren en Local *****/
-            //this.Cards = this.employeeCards;
+            this.Cards = this.employeeCards;
 
         })
         .catch((error) => {
