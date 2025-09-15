@@ -72,8 +72,8 @@
                 'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.L.tipoJornada === 'Dia Future',
                 'diaFestivo': item.L.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.L.tipoJornada === 'Jornada Intensiva' && !isDark,
-                'jornadaIntensivaClassDark': item.L.tipoJornada === 'Jornada Intensiva' && isDark,
+                'jornadaIntensivaClass': item.L.tipoJornada === 'Jornada Especial' && !isDark,
+                'jornadaIntensivaClassDark': item.L.tipoJornada === 'Jornada Especial' && isDark,
                 'jornadaReducidaClass': item.L.tipoJornada === 'Jornada Reducida' && !isDark,
                 'jornadaReducidaClassDark': item.L.tipoJornada === 'Jornada Reducida' && isDark
               }">
@@ -93,8 +93,8 @@
                 'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.M.tipoJornada === 'Dia Future' && item.idEstado !== 4,
                 'diaFestivo': item.M.tipoJornada === 'Dia Festivo' && item.idEstado !== 4,
-                'jornadaIntensivaClass': item.M.tipoJornada === 'Jornada Intensiva' && !isDark && item.idEstado !== 4,
-                'jornadaIntensivaClassDark': item.M.tipoJornada === 'Jornada Intensiva' && isDark && item.idEstado !== 4,
+                'jornadaIntensivaClass': item.M.tipoJornada === 'Jornada Especial' && !isDark && item.idEstado !== 4,
+                'jornadaIntensivaClassDark': item.M.tipoJornada === 'Jornada Especial' && isDark && item.idEstado !== 4,
                 'jornadaReducidaClass': item.M.tipoJornada === 'Jornada Reducida' && !isDark && item.idEstado !== 4,
                 'jornadaReducidaClassDark': item.M.tipoJornada === 'Jornada Reducida' && isDark && item.idEstado !== 4
               }">
@@ -114,8 +114,8 @@
                 'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.X.tipoJornada === 'Dia Future',
                 'diaFestivo': item.X.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.X.tipoJornada === 'Jornada Intensiva' && !isDark,
-                'jornadaIntensivaClassDark': item.X.tipoJornada === 'Jornada Intensiva' && isDark,
+                'jornadaIntensivaClass': item.X.tipoJornada === 'Jornada Especial' && !isDark,
+                'jornadaIntensivaClassDark': item.X.tipoJornada === 'Jornada Especial' && isDark,
                 'jornadaReducidaClass': item.X.tipoJornada === 'Jornada Reducida' && !isDark,
                 'jornadaReducidaClassDark': item.X.tipoJornada === 'Jornada Reducida' && isDark,
               }">
@@ -132,14 +132,14 @@
             <!-- JUEVES -->
             <template v-slot:[`item.J`]="{ item }">
               <td class="td-width" :class="{
-                'iaRechazada': item.idEstado === 4,
-                'diaFuture': item.J.tipoJornada === 'Dia Future',
-                'diaFestivo': item.J.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.J.tipoJornada === 'Jornada Intensiva' && !isDark,
-                'jornadaIntensivaClassDark': item.J.tipoJornada === 'Jornada Intensiva' && isDark,
-                'jornadaReducidaClass': item.J.tipoJornada === 'Jornada Reducida' && !isDark,
-                'jornadaReducidaClassDark': item.J.tipoJornada === 'Jornada Reducida' && isDark,
-              }">
+                  'iaRechazada': logClass(item, 'iaRechazada', item.idEstado === 4),
+                  'diaFuture': logClass(item, 'diaFuture', item.J.tipoJornada === 'Dia Future'),
+                  'diaFestivo': logClass(item, 'diaFestivo', item.J.tipoJornada === 'Dia Festivo'),
+                  'jornadaIntensivaClass': logClass(item, 'jornadaIntensivaClass', item.J.tipoJornada === 'Jornada Especial' && !isDark),
+                  'jornadaIntensivaClassDark': logClass(item, 'jornadaIntensivaClassDark', item.J.tipoJornada === 'Jornada Especial' && isDark),
+                  'jornadaReducidaClass': logClass(item, 'jornadaReducidaClass', item.J.tipoJornada === 'Jornada Reducida' && !isDark),
+                  'jornadaReducidaClassDark': logClass(item, 'jornadaReducidaClassDark', item.J.tipoJornada === 'Jornada Reducida' && isDark),
+                }">
                 <v-subheader>{{ $t('hDays.Thursday') }}</v-subheader>
                 <v-text-field placeholder="0" @input="valueOr0(item);sumaFila(item); checkActivityNotNull()"
                   @keypress="onlyForCurrency($event, item.J.hora)" v-model="item.J.hora"
@@ -156,8 +156,8 @@
                 'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.V.tipoJornada === 'Dia Future',
                 'diaFestivo': item.V.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.V.tipoJornada === 'Jornada Intensiva' && !isDark,
-                'jornadaIntensivaClassDark': item.V.tipoJornada === 'Jornada Intensiva' && isDark,
+                'jornadaIntensivaClass': item.V.tipoJornada === 'Jornada Especial' && !isDark,
+                'jornadaIntensivaClassDark': item.V.tipoJornada === 'Jornada Especial' && isDark,
                 'jornadaReducidaClass': item.V.tipoJornada === 'Jornada Reducida' && !isDark,
                 'jornadaReducidaClassDark': item.V.tipoJornada === 'Jornada Reducida' && isDark,
               }">
@@ -441,6 +441,17 @@ export default {
     }
   },
   methods: {
+    logClass(item, className, condition) {
+      //console.log("FECHAS ACTUAL ", this.fechasActual)
+      //console.log("FECHAS ANTERIOR ", this.fechasAnterior)
+        if (condition) {
+          //console.log(`Clase aplicada: ${className}`, item);
+        } else {
+          //console.log(`Clase NO aplicada: ${className}`, item);
+        }
+        return condition;
+    },
+
     forceRerender() {
       this.componentKey += 1;  
     },
@@ -1083,7 +1094,18 @@ export default {
         let index = fechas.indexOf(element.fechaCalendario)
         if (index !== -1) {
           if (element.tipoJornada === null) {
-            diaSemanal[index] = { hora: 8, tipoJornada: 'Jornada Normal' }
+            diaSemanal[index] = { hora: 8, tipoJornada: "Jornada Normal" };
+          } else if(element.tipoDia?.nombre === "Dia Future"){
+            diaSemanal[index] = {
+              hora: element.tipoJornada.horas,
+              tipoJornada: "Dia Future",
+            };
+
+          } else if(element.tipoDia?.nombre === "Dia Festivo"){
+            diaSemanal[index] = {
+              hora: element.tipoJornada.horas,
+              tipoJornada: "Dia Festivo",
+            };
           } else {
             diaSemanal[index] = { hora: element.tipoJornada.horas, tipoJornada: element.tipoJornada.nombre }
           }
@@ -1165,5 +1187,41 @@ export default {
 
 .shaded-background-dark {
   background-color: #f4f6fa25;
+}
+
+.jornadaReducidaClassDark{
+    background-color: #150038;
+}
+
+td.jornadaIntensivaClassDark .v-subheader {
+  background-color: #123142 ;
+}
+
+td.jornadaIntensivaClassDark .v-input {
+  background-color: #123142 !important;
+}
+
+td.jornadaIntensivaClass .v-subheader {
+  background-color: #E6FBFE ;
+}
+
+td.jornadaIntensivaClass .v-input {
+  background-color: #E6FBFE !important;
+}
+
+td.diaFuture .v-subheader {
+  background-color: #4287f580;
+}
+
+td.diaFuture .v-input {
+  background-color: #4287f580 !important;
+}
+
+td.diaFestivo .v-subheader {
+  background-color: #fa5a7d80;
+}
+
+td.diaFestivo .v-input {
+  background-color: #fa5a7d80 !important;
 }
 </style>

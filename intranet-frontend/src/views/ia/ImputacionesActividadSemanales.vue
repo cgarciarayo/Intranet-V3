@@ -20,13 +20,13 @@
         <v-row>
           <v-col cols="auto">
             <span
-              style="background-color:#026FC1; border-radius: 3px; padding-right:19px; margin-right:5px"
+              style="background-color:#4287F580; border-radius: 3px; padding-right:19px; margin-right:5px"
             ></span>
             <label>{{ this.$t("lDayFuture") }}</label>
           </v-col>
           <v-col cols="auto" class="ml-4">
             <span
-              style="background-color:#F5207C; border-radius: 3px; padding-right:19px; margin-right:5px"
+              style="background-color:#FA5A7D80; border-radius: 3px; padding-right:19px; margin-right:5px"
             ></span>
             <label>{{ this.$t("lDayFestive") }}</label>
           </v-col>
@@ -696,6 +696,11 @@ export default {
     },
   },
   methods: {
+    decimalesHora(hora){
+      if (!hora) return 0;
+      
+      return parseFloat(hora.toString().replace(",", "."));
+    },
     obtenerHorasSemanales() {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
       empleadosService
@@ -1236,7 +1241,7 @@ export default {
             resultIA.data.forEach((ia) => {
               let proyecto = { ...ia.imputacionesProyectos[0].proyecto };
               let contadorDias = 0;
-              
+
               for (let i = 0; i < 7; i++) {
                 if (ia.imputacionesProyectos[0].horas[i] != 0) {
                   contadorDias++;
@@ -1245,7 +1250,9 @@ export default {
   
               if (!vacacionesFila) {
                 // Inicializar fila de vacaciones si no existe
-                vacacionesFila = this.addDefaultDayTime(proyecto, true, false);
+                vacacionesFila = JSON.parse(
+                  JSON.stringify(this.addDefaultDayTime(proyecto, true, true, false))
+                );
                 vacacionesFila.activities = this.activitiesNoFilter;
                 vacacionesFila.idEstado = ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion;
                 vacacionesFila.actividad = ia.imputacionesProyectos[0].actividad;
@@ -1253,32 +1260,32 @@ export default {
   
               // Sumar las horas al objeto único "vacacionesFila"
               vacacionesFila.dias[0].L.hora = (
-                parseFloat(vacacionesFila.dias[0].L.hora) +
-                parseFloat(ia.imputacionesProyectos[0].horas[6] || 0)).toString().replace(".", ",");
+                this.decimalesHora(vacacionesFila.dias[0].L.hora) +
+                this.decimalesHora(ia.imputacionesProyectos[0].horas[6] || 0)).toString().replace(".", ",");
   
               vacacionesFila.dias[0].M.hora = (
-                parseFloat(vacacionesFila.dias[0].M.hora) +
-                parseFloat(ia.imputacionesProyectos[0].horas[5] || 0)).toString().replace(".", ",");
+                this.decimalesHora(vacacionesFila.dias[0].M.hora) +
+                this.decimalesHora(ia.imputacionesProyectos[0].horas[5] || 0)).toString().replace(".", ",");
    
               vacacionesFila.dias[0].X.hora = (
-                parseFloat(vacacionesFila.dias[0].X.hora) +
-                parseFloat(ia.imputacionesProyectos[0].horas[4] || 0)).toString().replace(".", ",");
+                this.decimalesHora(vacacionesFila.dias[0].X.hora) +
+                this.decimalesHora(ia.imputacionesProyectos[0].horas[4] || 0)).toString().replace(".", ",");
   
               vacacionesFila.dias[0].J.hora = (
-                parseFloat(vacacionesFila.dias[0].J.hora) +
-                parseFloat(ia.imputacionesProyectos[0].horas[3] || 0)).toString().replace(".", ",");
+                this.decimalesHora(vacacionesFila.dias[0].J.hora) +
+                this.decimalesHora(ia.imputacionesProyectos[0].horas[3] || 0)).toString().replace(".", ",");
   
               vacacionesFila.dias[0].V.hora = (
-                parseFloat(vacacionesFila.dias[0].V.hora) +
-                parseFloat(ia.imputacionesProyectos[0].horas[2] || 0)).toString().replace(".", ",");
+                this.decimalesHora(vacacionesFila.dias[0].V.hora) +
+                this.decimalesHora(ia.imputacionesProyectos[0].horas[2] || 0)).toString().replace(".", ",");
              
               vacacionesFila.dias[0].S.hora = (
-                parseFloat(vacacionesFila.dias[0].S.hora) +
-                parseFloat(ia.imputacionesProyectos[0].horas[1] || 0)).toString().replace(".", ",");
+                this.decimalesHora(vacacionesFila.dias[0].S.hora) +
+                this.decimalesHora(ia.imputacionesProyectos[0].horas[1] || 0)).toString().replace(".", ",");
           
               vacacionesFila.dias[0].D.hora = (
-                parseFloat(vacacionesFila.dias[0].D.hora) +
-                parseFloat(ia.imputacionesProyectos[0].horas[0] || 0)).toString().replace(".", ",");
+                this.decimalesHora(vacacionesFila.dias[0].D.hora) +
+                this.decimalesHora(ia.imputacionesProyectos[0].horas[0] || 0)).toString().replace(".", ",");
   
               // Actualizar suma total de horas de la fila
               vacacionesFila.dias[0].sumaFila = this.sumaFila(vacacionesFila.dias[0], false);
@@ -1485,10 +1492,10 @@ export default {
                 this.sumaColumnaD(this.rows) > 24
               ) {
                 this.alertHorasSaveIA = true;
-                resultado = false;
+                result = false;
               }
               if (this.alertSaveIA) {
-                resultado = false;
+                result = false;
               }
               this.currentWeek = true;
               this.remapeoPrevioAlEnvioDeDatos(false);
@@ -1866,6 +1873,9 @@ export default {
                   }
 
                   proyecto.idImputacionProyecto = ia.idImputacionProyecto;
+                  if(ia.actividad.idTipoActividad != 2 && ia.actividad.idTipoActividad != 13){
+                    proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
+                  }
                   proyecto = this.addDefaultDayTime(
                     proyecto,
                     true,
@@ -2055,8 +2065,24 @@ export default {
       this.calendario.data.forEach((element) => {
         let index = fechas.indexOf(element.fechaCalendario);
         if (index !== -1) {
-          if (element.tipoJornada === null) {
+          if(item.idEstado === 4){
+            diaSemanal[index] = {
+              hora: element.tipoJornada.horas,
+              tipoJornada: "Rechazada",
+            };
+          }
+          else if (element.tipoJornada === null) {
             diaSemanal[index] = { hora: 8, tipoJornada: "Jornada Normal" };
+          } else if(element.tipoDia?.nombre === FUTURE){
+            diaSemanal[index] = {
+              hora: element.tipoJornada.horas,
+              tipoJornada: FUTURE,
+            };
+          } else if(element.tipoDia?.nombre === FESTIVO){
+            diaSemanal[index] = {
+              hora: element.tipoJornada.horas,
+              tipoJornada: FESTIVO,
+            };
           } else {
             diaSemanal[index] = {
               hora: element.tipoJornada.horas,
@@ -2688,7 +2714,7 @@ export default {
           this.desactivaSpinner();
           
           setTimeout(() => {
-            this.getIAsVacacionesPendientes();
+            this.getIAsVacacionesPendientes(this.fechas[0], this.fechas[6]);
           }, 50);
           
           this.getIAsFestivosPendientes(this.fechas[0], this.fechas[6]);

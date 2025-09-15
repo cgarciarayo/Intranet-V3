@@ -321,9 +321,9 @@ export default {
         nombre: null,
         dias:[
           {
-            L:{hora: "0", deshabilitado: true},M:{hora: "0", deshabilitado: true},X:{hora: "0", deshabilitado: true},
-            J:{hora: "0", deshabilitado: true},V:{hora: "0", deshabilitado: true},
-            S:{hora: "0", deshabilitado: true},D:{hora: "0", deshabilitado: true},
+            L:{hora: "0", tipoJornada: null, deshabilitado: true},M:{hora: "0", tipoJornada: null, deshabilitado: true},X:{hora: "0", tipoJornada: null, deshabilitado: true},
+            J:{hora: "0", tipoJornada: null, deshabilitado: true},V:{hora: "0", tipoJornada: null, deshabilitado: true},
+            S:{hora: "0", tipoJornada: null, deshabilitado: true},D:{hora: "0", tipoJornada: null, deshabilitado: true},
             sumaFila: "0"
           }
         ],
@@ -782,12 +782,33 @@ export default {
       this.calendario.data.forEach(element => {
         let index = this.fechas.indexOf(element.fechaCalendario)
         if (index !== -1) {
-          if (element.tipoJornada === null) {
-            diaSemanal[index] = {hora: 8, tipoJornada: 'Jornada Normal'}
-          } else {
-            diaSemanal[index] = {hora: element.tipoJornada.horas, tipoJornada: element.tipoJornada.nombre}
+          if(item.idEstado === 4){
+            diaSemanal[index] = {
+              hora: element.tipoJornada.horas,
+              tipoJornada: "Rechazada",
+            };
           }
-        }
+          else if (element.tipoJornada === null) {
+            diaSemanal[index] = { hora: 8, tipoJornada: "Jornada Normal" };
+          } else if(element.tipoDia?.nombre === "Dia Future"){
+            diaSemanal[index] = {
+              hora: element.tipoJornada.horas,
+              tipoJornada: "Dia Future",
+            };
+
+          } else if(element.tipoDia?.nombre === "Dia Festivo"){
+            diaSemanal[index] = {
+              hora: element.tipoJornada.horas,
+              tipoJornada: "Dia Festivo",
+            };
+
+          } else {
+            diaSemanal[index] = {
+              hora: element.tipoJornada.horas,
+              tipoJornada: element.tipoJornada.nombre,
+            };
+          }
+          }
       })
 
       for (let i = 0; i <= 6; i++) {
@@ -1217,35 +1238,48 @@ export default {
                   else //Caso de ----> Días Sueltos de Vacaciones.
                 {
                   this.c++;
+                  let vacacionesFila = null;
+
+                  if (!vacacionesFila) {
+                    // Inicializar fila de vacaciones si no existe
+                    vacacionesFila = JSON.parse(
+                      JSON.stringify(this.addDefaultDayTime(proyecto, true, true, false))
+                    );
+                    vacacionesFila.activities = this.activitiesNoFilter;
+                    vacacionesFila.idEstado = ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion;
+                    vacacionesFila.actividad = ia.imputacionesProyectos[0].actividad;
+                  }
                   
-                  proyecto.activities = this.proyecto0.activities
+                  vacacionesFila.activities = this.proyecto0.activities
   
-                  proyecto = this.addDefaultDayTime(proyecto, true, false)
-                  proyecto.idEstado = ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion
-                  proyecto.actividad = ia.imputacionesProyectos[0].actividad
+                  //proyecto = this.addDefaultDayTime(proyecto, true, false)
+                  vacacionesFila.idEstado = ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion
+                  vacacionesFila.actividad = ia.imputacionesProyectos[0].actividad
   
-                  proyecto.dias[0].L.hora = ia.imputacionesProyectos[0].horas[6].toString().replace(".", ",")
-                  proyecto.dias[0].M.hora = ia.imputacionesProyectos[0].horas[5].toString().replace(".", ",")
-                  proyecto.dias[0].X.hora = ia.imputacionesProyectos[0].horas[4].toString().replace(".", ",")
-                  proyecto.dias[0].J.hora = ia.imputacionesProyectos[0].horas[3].toString().replace(".", ",")
-                  proyecto.dias[0].V.hora = ia.imputacionesProyectos[0].horas[2].toString().replace(".", ",")
-                  proyecto.dias[0].S.hora = ia.imputacionesProyectos[0].horas[1].toString().replace(".", ",")
-                  proyecto.dias[0].D.hora = ia.imputacionesProyectos[0].horas[0].toString().replace(".", ",")
-                  proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
+                  vacacionesFila.dias[0].L.hora = ia.imputacionesProyectos[0].horas[6].toString().replace(".", ",")
+                  vacacionesFila.dias[0].M.hora = ia.imputacionesProyectos[0].horas[5].toString().replace(".", ",")
+                  vacacionesFila.dias[0].X.hora = ia.imputacionesProyectos[0].horas[4].toString().replace(".", ",")
+                  vacacionesFila.dias[0].J.hora = ia.imputacionesProyectos[0].horas[3].toString().replace(".", ",")
+                  vacacionesFila.dias[0].V.hora = ia.imputacionesProyectos[0].horas[2].toString().replace(".", ",")
+                  vacacionesFila.dias[0].S.hora = ia.imputacionesProyectos[0].horas[1].toString().replace(".", ",")
+                  vacacionesFila.dias[0].D.hora = ia.imputacionesProyectos[0].horas[0].toString().replace(".", ",")
+                  vacacionesFila.dias[0].sumaFila = this.sumaFila(vacacionesFila.dias[0], false);
+                  
 
                   this.semana.activities = this.proyecto0.activities //Se rellena el objeto a mostrar en cada fila.
                   this.semana.idEstado = ia.imputacionesProyectos[0].estadoImputacion.idEstadoImputacion
                   this.semana.actividad = ia.imputacionesProyectos[0].actividad
-                  this.semana.idProyecto = proyecto.idProyecto
-                  this.semana.nombre = proyecto.nombre
+                  this.semana.idProyecto = vacacionesFila.idProyecto
+                  this.semana.nombre = vacacionesFila.nombre
                   
                   const diasSemana = ["L", "M", "X", "J", "V", "S", "D"];
 
                   diasSemana.forEach((dia, index) => {
-                    if (proyecto.dias[0][dia].hora != 0) {
-                      this.semana.dias[0][dia].hora = proyecto.dias[0][dia].hora;
-                      this.contadorHoras += parseFloat(proyecto.dias[0][dia].hora);
+                    if (vacacionesFila.dias[0][dia].hora != 0) {
+                      this.semana.dias[0][dia].hora = vacacionesFila.dias[0][dia].hora;
                     }
+                    this.semana.dias[0][dia].tipoJornada = vacacionesFila.dias[0][dia].tipoJornada;
+                    this.contadorHoras += parseFloat((vacacionesFila.dias[0][dia].hora || "0").toString().replace(",","."));
                   });
 
                   this.semana.dias[0].sumaFila = parseFloat(this.contadorHoras);
