@@ -193,15 +193,11 @@ public interface VistaEquiposDeTrabajoRepository extends JpaRepository<PrEquipos
             @Param("fechaFin")      java.sql.Date fechaFin);
 
     @Query("""
-        SELECT et FROM PrEquiposTrabajo et
-        WHERE (et.fechaInicio >= :fecha OR et.fechaModi >= :fecha)
-          AND et.idProyecto IN (
-              SELECT p.idProyecto FROM PrProyectos p
-              WHERE p.fechaGarantia >= CURRENT_DATE
-                 OR (p.fechaGarantia IS NULL AND p.fechaFin > CURRENT_DATE)
-          )
-        ORDER BY et.idCiaEmpleado, et.idProyecto ASC
-    """)
-    List<PrEquiposTrabajo> findEquiposTrabajoByFechaAltaOrModiActive(@Param("fecha") java.sql.Date fecha);
+    SELECT et FROM PrEquiposTrabajo et
+    WHERE et.fechaInicio >= :fecha OR et.fechaModi >= :fecha
+    ORDER BY et.idCiaEmpleado, et.idProyecto ASC
+""")
+    List<PrEquiposTrabajo> findEquiposTrabajoByFechaAltaOrModi(@Param("fecha") java.sql.Date fecha);
+
 
 }

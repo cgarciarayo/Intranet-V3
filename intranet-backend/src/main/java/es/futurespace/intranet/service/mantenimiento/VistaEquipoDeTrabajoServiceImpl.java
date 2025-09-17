@@ -208,6 +208,7 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
     @Override
     public List<PrEquiposTrabajo> getEquiposTrabajoByFechaAltaOrModiActive(LocalDate fecha) {
         java.sql.Date sqlFecha = java.sql.Date.valueOf(fecha);
-        return equipoDeTrabajoRepository.findEquiposTrabajoByFechaAltaOrModiActive(sqlFecha);
+        return equipoDeTrabajoRepository.findEquiposTrabajoByFechaAltaOrModi(sqlFecha);
     }
+
 }

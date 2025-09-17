@@ -176,7 +176,7 @@ public class EstadosProyectoController {
         }
     }
 
-    @GetMapping(path = "/migracion/estados-proyecto/byFechaAltaOrModi/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/migracion/estadosProyecto/byFechaAltaOrModi/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CtEstadosProyecto>> getByFechaAltaOrModi(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam(defaultValue = "0") int page,
