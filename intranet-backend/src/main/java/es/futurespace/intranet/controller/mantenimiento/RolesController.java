@@ -192,4 +192,11 @@ public class RolesController {
             throw e;
         }
     }
+
+    @GetMapping("/roles/migracion/roles/getAllRolesEmpleados")
+    public ResponseEntity<List<EmRolesEmpleado>> getAllRolesEmpleados() {
+        List<EmRolesEmpleado> roles = null;
+        roles = rolesService.getAllRolesEmpleados();
+        return ResponseEntity.ok(roles);
+    }
 }

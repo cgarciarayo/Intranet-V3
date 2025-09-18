@@ -49,4 +49,5 @@ public interface RolesEmpleadoRepository extends JpaRepository<EmRolesEmpleado, 
                     WHERE re.idCiaEmpleado = :idCiaEmpleado\
                     """)
     List<String> findNombreRolesByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
 }
