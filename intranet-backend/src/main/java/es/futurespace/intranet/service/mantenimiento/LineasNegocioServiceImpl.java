@@ -13,9 +13,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.sql.Date;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 
 /**
@@ -146,6 +145,13 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
         lineaNegocio.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         return lineasNegocioRepository.save(lineaNegocio);
     }
+
+    // Lineas de negocio registradas a partir de una fecha de alta o de modificación
+    @Override
+    public Page<CtLineasNegocio> findByFechaAltaDesdeOrFechaModiDesde(LocalDateTime fecha, Pageable pageable) {
+        return lineasNegocioRepository.findByFechaAltaGreaterThanEqualOrFechaModiGreaterThanEqual(fecha, fecha, pageable);
+    }
+
 
 }
 

@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoDesarrolloRepository;
@@ -7,7 +8,11 @@ import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -132,5 +137,11 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
         oldTipoDesarrollo.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
         oldTipoDesarrollo.setFechaBaja(new Date(System.currentTimeMillis()));
         return tipoDesarrolloRepository.save(oldTipoDesarrollo);
+    }
+
+    // Tipo de desarrollo registrados a partir de una fecha de alta o de modificación
+    @Override
+    public Page<CtTiposDesarrollo> findByFechaAltaDesdeOrFechaModiDesde(LocalDateTime fecha, Pageable pageable) {
+        return tipoDesarrolloRepository.findByFechaAltaGreaterThanEqualOrFechaModiGreaterThanEqual(fecha, fecha, pageable);
     }
 }

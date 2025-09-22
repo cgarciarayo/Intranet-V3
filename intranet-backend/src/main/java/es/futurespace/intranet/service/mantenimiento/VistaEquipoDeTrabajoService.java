@@ -8,6 +8,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.sql.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -64,4 +66,7 @@ public interface VistaEquipoDeTrabajoService {
      * @return Una lista con los equipos de trabajo
      */
     List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleado(Integer idCiaEmpleado);
+
+    List<PrEquiposTrabajo> getEquiposTrabajoByFechaAltaOrModiActive(LocalDate fecha);
+
 }

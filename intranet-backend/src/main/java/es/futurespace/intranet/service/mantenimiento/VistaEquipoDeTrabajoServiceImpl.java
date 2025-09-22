@@ -19,6 +19,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.sql.Date;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -202,4 +207,22 @@ public class VistaEquipoDeTrabajoServiceImpl implements VistaEquipoDeTrabajoServ
             throw e;
         }
     }
+
+    @Override
+    public List<PrEquiposTrabajo> getEquiposTrabajoByFechaAltaOrModiActive(LocalDate fecha) {
+        LocalDateTime startOfDay = fecha.atStartOfDay();
+        LocalDateTime endOfDay = fecha.atTime(LocalTime.MAX);
+
+        // Convertimos LocalDateTime a java.util.Date usando ZoneId
+        java.util.Date start = Date.from(startOfDay.atZone(ZoneId.systemDefault()).toInstant());
+        java.util.Date end = Date.from(endOfDay.atZone(ZoneId.systemDefault()).toInstant());
+
+        return equipoDeTrabajoRepository.findEquiposTrabajoByFechaAltaOrModi(start, end);
+    }
+
+
+
+
+
+
 }

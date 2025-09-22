@@ -1746,6 +1746,41 @@ public class ApiConstants {
      */
     public static final String CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORUSUARIO_PATH = CLIENTESCONTROLLER_PATH + "LimitedFromProjectsByUser";
 
+
+    /////////////////////////////CLIENTES API ////////////////////////////////////////
+
+    /**
+     * Endpoint general de las peticiones para la API de la tabla clientes
+     */
+    public static final String CLIENTEAPI_PATH = API_PATH + PATH + "clientesAPI";
+
+    public static final String CLIENTEAPI_ALL = PATH + "all";
+
+    public static final String CLIENTEAPI_FECHA = PATH + "fechaAlta";
+
+    public static final String CLIENTEAPI_HOY = PATH + "hoy";
+
+    public static final String CLIENTEAPI_NOMBRE = PATH + "nombreCliente";
+
+    public static final String CLIENTEAPI_ID = PATH + "idCliente";
+
+    public static final String CLIENTEAPI_TELEFONO = PATH + "telefonoCliente";
+
+    public static final String CLIENTEAPI_PAIS = PATH + "paisCliente";
+
+    public static final String CLIENTEAPI_CODIGOPOSTAL = PATH + "codigoPostalCliente";
+
+    public static final String CLIENTEAPI_PROVINCIA = PATH + "provinciaCliente";
+
+    public static final String CLIENTEAPI_LOCALIDAD = PATH + "localidadCliente";
+
+    public static final String CLIENTEAPI_GUARDAR = PATH + "guardarCliente";
+
+    public static final String CLIENTEAPI_MODIFICAR = PATH + "modificarCliente";
+
+    public static final String CLIENTEAPI_ALLPAGE = PATH + "allPage";
+
+
     /////////////////////////////CALENDARIO CONTROLLER///////////////////////////////
 
     /**

@@ -2,11 +2,13 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import es.futurespace.intranet.dto.mantenimiento.EquipoDeTrabajoEmpleadoDTO;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.VistaEquipoDeTrabajoService;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,8 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -77,4 +81,14 @@ public class VistaEquiposDeTrabajoController {
             throw e;
         }
     }
+
+    @GetMapping(path = "/equiposTrabajo/byFechaAltaOrModi/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<PrEquiposTrabajo>> getEquiposTrabajoByFecha(
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+
+        List<PrEquiposTrabajo> equipos = vistaEquiposDeTrabajoService.getEquiposTrabajoByFechaAltaOrModiActive(fecha);
+        return new ResponseEntity<>(equipos, HttpStatus.OK);
+    }
+
+
 }
