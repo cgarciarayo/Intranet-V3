@@ -9,6 +9,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -86,7 +87,7 @@ public class EstadoProyectoMigracionServiceImpl implements  EstadoProyectoMigrac
 
         //establece la informacion de modificacion del estado de proyecto
         oldEstado.setIdCiaUsuarioModi(idUsuarioMod);
-        oldEstado.setFechaModi(new Date());
+        oldEstado.setFechaModi(LocalDateTime.now());
 
         return repository.save(oldEstado);
     }
@@ -105,7 +106,7 @@ public class EstadoProyectoMigracionServiceImpl implements  EstadoProyectoMigrac
         BeanUtils.copyProperties(estadoProyecto, nuevoEstado, CAMPOS_IGNORADOS);
 
         nuevoEstado.setIdCiaUsuarioAlta(idUsuarioCreate);
-        nuevoEstado.setFechaAlta(new Date());
+        nuevoEstado.setFechaAlta(LocalDateTime.now());
         return repository.save(nuevoEstado);
     }
 
@@ -131,7 +132,7 @@ public class EstadoProyectoMigracionServiceImpl implements  EstadoProyectoMigrac
 
         //establece la informacion de modificacion del estado de proyecto
         oldEstado.setIdCiaUsuarioModi(idUsuarioMod);
-        oldEstado.setFechaModi(new Date());
+        oldEstado.setFechaModi(LocalDateTime.now());
 
         return repository.save(oldEstado);
     }

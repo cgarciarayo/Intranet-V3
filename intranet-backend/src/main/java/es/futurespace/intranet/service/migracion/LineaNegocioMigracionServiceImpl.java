@@ -9,6 +9,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -102,7 +103,7 @@ public class LineaNegocioMigracionServiceImpl implements LineaNegocioMigracionSe
 
         //establece la informacion de modificación de la línea de negocio
         oldLinea.setIdCiaUsuarioModi(idUsuarioMod);
-        oldLinea.setFechaModi(new Date());
+        oldLinea.setFechaModi(LocalDateTime.now());
 
         return repository.save(oldLinea);
     }
@@ -128,7 +129,7 @@ public class LineaNegocioMigracionServiceImpl implements LineaNegocioMigracionSe
 
         //establece la información de modificación de la línea de negocio
         oldLinea.setIdCiaUsuarioModi(idUsuarioMod);
-        oldLinea.setFechaModi(new Date());
+        oldLinea.setFechaModi(LocalDateTime.now());
 
         return repository.save(oldLinea);
     }
