@@ -1855,4 +1855,87 @@ public class ApiConstants {
      * The constant VISTAPLEQUIPOSDETRABAJOCONTROLLER_EXPORTARPLEQUIPOSDETRABAJOEMPLEADO_PATH.
      */
     public static final String VISTAPLEQUIPOSDETRABAJOCONTROLLER_EXPORTARPLEQUIPOSDETRABAJOEMPLEADO_PATH = VISTAPLEQUIPOSDETRABAJOCONTROLLER_PATH + "/exportarEquipo";
+
+    ///////////////////////////////EJECUCIONES RENT API//////////////////////////////
+    public static final String EJECUCIONES_API = API_PATH + PATH + "ejecucionesRentApi";
+
+    //Todas las ejecuciones
+    public static final String EJECUCIONES_API_ALL = PATH + "allEjecuciones";
+
+    //Todas las ejeuciones paginación
+    public static final String EJECUCIONES_API_ALL_PAGE = EJECUCIONES_API_ALL + "Page";
+
+    public static final String EJECUCIONES_API_ID = PATH + "idEjecuciones";
+
+    public static final String EJECUCIONES_API_IDPROYECTO = PATH + "idProyecto";
+
+    public static final String EJECUCIONES_API_IDRENTABILIDAD = PATH + "idRentabilidad";
+
+    public static final String EJECUCIONES_API_IDCIAALTA = PATH + "idCiaAlta";
+
+    public static final String EJECUCIONES_API_IDCIAMODI = PATH + "idCiaModi";
+
+    public static final String EJECUCIONES_API_FECHAALTA = PATH + "fechaAlta";
+
+    public static final String EJECUCIONES_API_FECHAMODI = PATH + "fechaModi";
+
+    public static final String EJECUCIONES_API_FECHAALTA_POSTERIOR = PATH + "fechaAltaPosterior";
+
+    public static final String EJECUCIONES_API_FECHAALTA_IDALTA = PATH + "fechaIdAlta";
+
+    public static final String EJECUCIONES_API_FECHAMODI_IDMODI = PATH + "fechaIdModi";
+
+    public static final String EJECUCIONES_API_FECHAMODI_POSTERIOR = PATH + "fechaModiPosterior";
+
+    public static final String EJECUCIONES_API_FECHAALTA_PREVIA = PATH + "fechaAltaPrevia";
+
+    public static final String EJECUCIONES_API_FECHAMODI_PREVIA = PATH + "fechaModiPrevia";
+
+    ///////////////////////////////EQUIPOS TRABAJO API//////////////////////////////
+    public static final String EQUIPOS_API = API_PATH + PATH + "equipoTrabajoApi";
+
+    //Todas los equipos
+    public static final String EQUIPOS_API_ALL = PATH + "allEquipos";
+
+    //Por id equipo
+    public static final String EQUIPOS_API_ID = PATH + "idEquipo";
+
+    //Por id cia empleado
+    public static final String EQUIPOS_API_IDCIAEMPLEADO = PATH + "idCiaEmpleado";
+
+    //Por id cia proyecto
+    public static final String EQUIPOS_API_IDPROYECTO = PATH + "idProyecto";
+
+    //Por id y fecha de alta
+    public static final String EQUIPOS_API_FECHAALTA_IDALTA = PATH + "fechaIdAlta";
+
+    //Por id y fecha de modi
+    public static final String EQUIPOS_API_FECHAMODI_IDMODI = PATH + "fechaIdModi";
+
+    //Por fecha de modi
+    public static final String EQUIPOS_API_FECHAMODI = PATH + "fechaModi";
+
+    //Por fecha de alta
+    public static final String EQUIPOS_API_FECHAALTA = PATH + "fechaAlta";
+
+    //Por fecha de alta previa
+    public static final String EQUIPOS_API_FECHAALTA_PREVIA = PATH + "fechaAltaPrevia";
+
+    //Por fecha de alta posterior
+    public static final String EQUIPOS_API_FECHAALTA_POSTERIOR = PATH + "fechaAltaPosterior";
+
+    //Por fecha de modi previa
+    public static final String EQUIPOS_API_FECHAMODI_PREVIA = PATH + "fechaModiPrevia";
+
+    //Por fecha de modi posterior
+    public static final String EQUIPOS_API_FECHAMODI_POSTERIOR = PATH + "fechaModiPosterior";
+
+    //Por fecha de fin
+    public static final String EQUIPOS_API_FECHAFIN = PATH + "fechaFin";
+
+    //Por fecha de fin previa
+    public static final String EQUIPOS_API_FECHAFIN_PREVIA = PATH + "fechaFinPrevia";
+
+    //Por fecha de fin previa
+    public static final String EQUIPOS_API_FECHAFIN_POSTERIOR = PATH + "fechaFinPosterior";
 }

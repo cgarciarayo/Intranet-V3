@@ -344,6 +344,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     boolean existsByIdCiaEmpleado(Integer idCiaEmpleado);
 
+
+    boolean existsByEmail(String email);
     @Query("""
             SELECT em FROM EmEmpleados em  WHERE(em.idCiaEmpleado = :idCiaEmpleado)""")
     List<EmEmpleados> findByIdCiaEmpl(@Param("idCiaEmpleado") Integer idCiaEmpleado);

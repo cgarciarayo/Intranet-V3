@@ -21,6 +21,7 @@ export const empleadosService = {
   bajaEmpleado,
   calculaDiasAPagar,
   activateEmployee,
+  existsByEmail,
 }
 
 function getUserLoggedIn () {
@@ -376,6 +377,19 @@ function activateEmployee (empleado, userLogged) {
     data: JSON.stringify({
       idCiaEmpleado: empleado.idCiaEmpleado
      }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function existsByEmail(email){
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/buscarEmail',
+    params: {
+      email:email,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
