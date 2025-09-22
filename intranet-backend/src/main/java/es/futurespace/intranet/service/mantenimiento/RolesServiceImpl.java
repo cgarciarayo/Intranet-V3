@@ -19,7 +19,10 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -395,4 +398,21 @@ public class RolesServiceImpl implements RolesService {
             validateRoleIsFound(idRol, idCiaEmpleado, userLoggedIn);
         }
     }
+
+    /**
+     * Metodo para recoger todo el listado de la tabla roles de empleados
+     *
+     * @return ArrayList de roles de empleados
+     */
+    @Override
+    public List<EmRolesEmpleado> getAllRolesEmpleados() {
+        try {
+            List<EmRolesEmpleado> emRoles = rolesEmpleadoRepository.findAll();
+           return emRoles;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     }
