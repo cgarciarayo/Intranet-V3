@@ -68,4 +68,5 @@ public interface VistaEquipoDeTrabajoService {
     List<EquipoDeTrabajoEmpleadoDTO> getAllEquiposDeTrabajoEmpleadoByIdCiaEmpleado(Integer idCiaEmpleado);
 
     List<PrEquiposTrabajo> getEquiposTrabajoByFechaAltaOrModiActive(LocalDate fecha);
+
 }

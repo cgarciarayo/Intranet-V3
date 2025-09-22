@@ -89,4 +89,6 @@ public class VistaEquiposDeTrabajoController {
         List<PrEquiposTrabajo> equipos = vistaEquiposDeTrabajoService.getEquiposTrabajoByFechaAltaOrModiActive(fecha);
         return new ResponseEntity<>(equipos, HttpStatus.OK);
     }
+
+
 }

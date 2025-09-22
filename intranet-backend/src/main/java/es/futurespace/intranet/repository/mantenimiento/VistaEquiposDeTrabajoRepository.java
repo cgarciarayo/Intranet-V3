@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -194,10 +195,17 @@ public interface VistaEquiposDeTrabajoRepository extends JpaRepository<PrEquipos
 
     @Query("""
     SELECT et FROM PrEquiposTrabajo et
-    WHERE et.fechaInicio >= :fecha OR et.fechaModi >= :fecha
+    WHERE et.fechaAlta BETWEEN :start AND :end
+       OR et.fechaModi BETWEEN :start AND :end
     ORDER BY et.idCiaEmpleado, et.idProyecto ASC
 """)
-    List<PrEquiposTrabajo> findEquiposTrabajoByFechaAltaOrModi(@Param("fecha") java.sql.Date fecha);
+    List<PrEquiposTrabajo> findEquiposTrabajoByFechaAltaOrModi(
+            @Param("start") Date start,
+            @Param("end") Date end
+    );
+
+
+
 
 
 }
