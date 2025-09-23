@@ -82,6 +82,7 @@ public class EmpleadoMigracionController {
         return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
+
     @GetMapping(path = "/migracion/empleados/byPuesto", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getByPuesto(@RequestParam Integer idPuesto) {
         List<EmEmpleados> empleados = empleadoMigracionService.findByPuesto(idPuesto);
