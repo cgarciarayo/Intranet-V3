@@ -7,6 +7,7 @@ import es.futurespace.intranet.service.migracion.EmpleadoMigracionService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -16,7 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -42,10 +44,65 @@ public class EmpleadoMigracionController {
      */
     @GetMapping(path = "/migracion/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmEmpleados>> getEmpleados(
-            Pageable p,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaModi,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") java.util.Date fechaAlta) {
-        Page<EmEmpleados> empleados = empleadoMigracionService.findAll(p, fechaModi, fechaAlta);
+            Pageable p) {
+        Page<EmEmpleados> empleados = empleadoMigracionService.findAll(p);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byFecha/{fechaAlta}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmEmpleados>> getByFechaAlta(
+            @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaAlta,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<EmEmpleados> empleados = empleadoMigracionService.findByFechaAltaDesde(fechaAlta, pageable);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byFechaModi/{fechaModi}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmEmpleados>> getByFechaModi(
+            @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaModi,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<EmEmpleados> empleados = empleadoMigracionService.findByFechaModiDesde(fechaModi, pageable);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byFechaAltaOrModi/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmEmpleados>> getByFechaAltaOrModi(
+            @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<EmEmpleados> empleados = empleadoMigracionService.findByFechaAltaDesdeOrFechaModiDesde(fecha, pageable);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byPuesto", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getByPuesto(@RequestParam Integer idPuesto) {
+        List<EmEmpleados> empleados = empleadoMigracionService.findByPuesto(idPuesto);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byUnidadEjecucion", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getByUnidadEjecucion(@RequestParam Integer idUnidadEjecucion) {
+        List<EmEmpleados> empleados = empleadoMigracionService.findByUnidadEjecucion(idUnidadEjecucion);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byEmail", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> getByEmail(@RequestParam String email) throws IntranetException {
+        EmEmpleados empleados = empleadoMigracionService.findByEmail(email);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @GetMapping(path = "/migracion/empleados/byNombre", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getByNombre(@RequestParam String nombre) {
+        List<EmEmpleados> empleados = empleadoMigracionService.findByNombre(nombre);
         return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
@@ -104,4 +161,30 @@ public class EmpleadoMigracionController {
         EmEmpleados empleado = empleadoMigracionService.patch(id, entity, usuarioModi);
         return new ResponseEntity<>(empleado, HttpStatus.OK);
     }
+
+    @GetMapping(path = "/migracion/empleados/porIdAndFechas/{idCiaEmpleado}/{fechaInicio}/{fechaFin}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmEmpleados>> getByIdAndFechas(
+            @PathVariable Integer idCiaEmpleado,
+            @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaInicio,
+            @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaFin,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        Page<EmEmpleados> empleados = empleadoMigracionService.findByIdAndFechaAltaBetween(idCiaEmpleado, fechaInicio, fechaFin, pageable);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
+    }
+
+    @PatchMapping(path = "/migracion/empleados/{idCiaUsuarioAlta}/{fechaModi}",
+            produces = MediaType.APPLICATION_JSON_VALUE,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> patchEmpleadoPorIdUsuarioAlta(
+            @PathVariable Integer idCiaUsuarioAlta,
+            @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fechaModi,
+            @RequestBody EmEmpleados cambios) throws Exception {
+
+        EmEmpleados actualizado = empleadoMigracionService.patchEmpleado(idCiaUsuarioAlta, fechaModi, cambios);
+        return new ResponseEntity<>(actualizado, HttpStatus.OK);
+    }
+
 }
