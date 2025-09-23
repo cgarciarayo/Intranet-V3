@@ -62,6 +62,7 @@ public class EmpleadoMigracionServiceImpl implements EmpleadoMigracionService {
         return empleadoMigracionRepository.findByFechaModiGreaterThanEqual(fecha, pageable);
     }
 
+
     @Override
     public Page<EmEmpleados> findAll(Pageable p) {
         return empleadoMigracionRepository.findAll(p);
