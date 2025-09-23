@@ -22,8 +22,9 @@ public interface EjecucionesRentRepository extends JpaRepository<RtEjecucionesRe
     @Query(value = "SELECT re FROM RtEjecucionesRent re WHERE re.idProyecto = :idProyecto ")
     List<RtEjecucionesRent> getEjecucionesByIdProyectoRent(@Param("idProyecto") Integer idProyecto);
 
-    @Query("SELECT ue FROM RtEjecucionesRent ue " +
-            "WHERE ue.fechaAlta >= :fecha OR ue.fechaModi >= :fecha")
+    @Query( "SELECT ue FROM RtEjecucionesRent ue " +
+            "WHERE (ue.fechaAlta >= :fecha OR ue.fechaModi >= :fecha) ")
     Page<RtEjecucionesRent> obtenerEjecucionesCreadasOModificadasDesde(@Param("fecha") Date fecha, Pageable pageable);
+
 }
 
