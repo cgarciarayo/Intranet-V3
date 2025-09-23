@@ -34,5 +34,4 @@ public interface EmpleadoMigracionRepository extends JpaRepository<EmEmpleados, 
     Page<EmEmpleados> findByIdCiaEmpleadoAndFechaAltaBetween(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Pageable pageable);
 
     EmEmpleados findFirstByIdCiaUsuarioAltaAndFechaModiGreaterThanEqual(Integer idCiaUsuario, Date fechaModi);
-
 }
