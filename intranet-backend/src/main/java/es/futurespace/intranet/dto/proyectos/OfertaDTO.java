@@ -6,6 +6,8 @@ import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.Date;
+
 @Data
 public class OfertaDTO {
 
@@ -26,4 +28,6 @@ public class OfertaDTO {
     @NotBlank
     @NotNull
     private String autor;
+    @NotNull
+    private Date fechaModi;
 }

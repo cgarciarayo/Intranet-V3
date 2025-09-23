@@ -3,19 +3,25 @@ package es.futurespace.intranet.controller.fichajes;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -253,5 +259,12 @@ public class FichajesController {
                                                      HttpServletResponse response) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         return fichajeOnlineService.getHorasTotalesExcel(listaIds, fechaInicio, fechaFin, desglose, response, userLogged);
+    }
+
+    @GetMapping(value = "/getFichajesCreadosOModificados/{horaFichaje}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Page<AcFichajes> getFichajesCreadosOModificadosDesde(
+            @PathVariable("horaFichaje") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date horaFichaje,
+            Pageable pageable) {
+        return fichajeOnlineService.obtenerFichajesCreadosOModificadosDesde(horaFichaje, pageable);
     }
 }

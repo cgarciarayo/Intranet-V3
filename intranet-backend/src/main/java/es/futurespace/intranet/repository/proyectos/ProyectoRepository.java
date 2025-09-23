@@ -654,4 +654,9 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      */
     @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idEstadoProyecto IN (6, 352)")
     List<PrProyectos> getProjectsByIdEstadoProyecto();
+
+    // Obtiene una lista de proyectos creados o modificados a partir de una fecha
+    @Query("SELECT ue FROM PrProyectos ue " +
+            "WHERE ue.fechaAlta >= :fecha OR ue.fechaModi >= :fecha")
+    Page<PrProyectos> obtenerProyectosCreadosOModificadosDesde(@Param("fecha") java.util.Date fecha, Pageable pageable);
 }

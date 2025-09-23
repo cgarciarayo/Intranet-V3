@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.OfertaDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -20,6 +21,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -491,6 +495,11 @@ public class OfertasServiceImpl implements OfertasService {
         } else {
             return autor;
         }
+    }
+
+    @Override
+    public Page<PrOfertas> obtenerOfertasEjCreadasOModificadasDesde(Date fecha, Pageable pageable) {
+        return ofertasRepository.obtenerOfertasCreadasOModificadasDesde(fecha, pageable);
     }
 
 }

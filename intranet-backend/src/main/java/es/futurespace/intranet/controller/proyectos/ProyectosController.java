@@ -9,6 +9,7 @@ import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
@@ -23,6 +24,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -791,5 +793,12 @@ public class ProyectosController {
         } catch (ParseException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @GetMapping(value = "/getProyectosCreadosOModificados/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Page<PrProyectos> getProyectosCreadosOModificadosDesde(
+            @PathVariable("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.util.Date fecha,
+            Pageable pageable) {
+        return proyectoService.obtenerProyectosCreadosOModificadosDesde(fecha, pageable);
     }
 }

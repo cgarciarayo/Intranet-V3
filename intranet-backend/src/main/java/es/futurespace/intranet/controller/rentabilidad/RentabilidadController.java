@@ -2,7 +2,10 @@ package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.rentabilidad.*;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecucionesRent;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidadRent;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.PuestosHistoricoService;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
@@ -14,7 +17,10 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -395,5 +401,20 @@ public class RentabilidadController {
             throw new IntranetException("Acceso no autorizado");
         }
         return estadosRentabilidadService.getRentProjectRtRc();
+    }
+
+    @GetMapping(value = "/getEstadosRentabilidadCreadosOModificados/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Page<RtEstadosRentabilidadRent> getEstadosRentabilidadCreadosOModificadosDesde(
+            @PathVariable("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.util.Date fecha,
+            Pageable pageable) {
+        return estadosRentabilidadService.obtenerEstadosRentabilidadEjCreadosOModificadosDesde(fecha, pageable);
+    }
+
+    //Api para la busqueda por fecha de modif o alta en tabla RT_EJECUCIONES_RENT
+    @GetMapping(value = "/getEjecucionesCreadasOModificadas/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Page<RtEjecucionesRent> getEjecucionesCreadasOModificadas(
+            @PathVariable("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.util.Date fecha,
+            Pageable pageable) {
+        return ejecucionesService.obtenerEjecucionesCreadasOModificadasDesde(fecha, pageable);
     }
 }

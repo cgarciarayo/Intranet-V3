@@ -925,4 +925,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     @Query("SELECT e FROM EmEmpleados e WHERE e.tarjeta = :cardNumber")
     List<EmEmpleados> findByCardNumber(@Param("cardNumber") String cardNumber);
+
+    @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado = :idCiaEmpleado AND e.fechaBaja IS NULL")
+    Optional<EmEmpleados> findActiveEmployeeById(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 }

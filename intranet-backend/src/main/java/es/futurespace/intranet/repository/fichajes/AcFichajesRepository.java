@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.utils.constants.FichajesConstants;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -186,4 +187,9 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     @Query("SELECT a FROM AcFichajes a WHERE a.tarjeta = :cardNumber")
     List<AcFichajes> findByCardNumber(@Param("cardNumber") String cardNumber);
+
+    // Obtiene una lista de fichajes creados o modificados a partir de una fecha
+    @Query("SELECT ue FROM AcFichajes ue " +
+            "WHERE ue.horaFichaje >= :horaFichaje")
+    Page<AcFichajes> obtenerFichajesCreadosOModificadosDesde(@Param("horaFichaje") Date horaFichaje, Pageable pageable);
 }

@@ -1,8 +1,11 @@
 package es.futurespace.intranet.repository.rentabilidad;
 
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtPlanning;
 import es.futurespace.intranet.utils.constants.RentabilidadConstants;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -105,4 +108,9 @@ public interface PlanningRepository extends JpaRepository<RtPlanning, Integer> {
                                           @Param("idsCostumers") List<Integer> idsCostumers,
                                           @Param("filterActive") Boolean filterActive);
 
+
+    // Obtiene una lista de plannings creados o modificados a partir de una fecha
+    @Query("SELECT ue FROM RtPlanning ue " +
+            "WHERE ue.fechaAlta >= :fecha OR ue.fechaModi >= :fecha")
+    Page<RtPlanning> obtenerPlanningCreadoOModificadoDesde(@Param("fecha") java.util.Date fecha, Pageable pageable);
 }

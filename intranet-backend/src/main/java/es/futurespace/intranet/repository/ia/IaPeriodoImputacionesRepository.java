@@ -1,6 +1,8 @@
 package es.futurespace.intranet.repository.ia;
 
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -64,9 +66,9 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
 
     /**
      * Obtener todas las imputaciones de un empleado
-     *
      * @param idCiaEmpleado identificador de empleado
-     * @return lista de imputaciones
+     *
+     * @return Página de imputaciones
      */
     @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado ")
     List<IaPeriodoImputaciones> obtenerImputacionesEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
@@ -93,5 +95,84 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
     @Query(value = " UPDATE IaPeriodoImputaciones ia SET ia.idEstadoImputacion = :idEstado WHERE ia.idPeriodoImputacion = :idPeriodo")
     void actualizarEstadoImputacion(@Param("idEstado") Integer idEstado,
                                     @Param("idPeriodo") Integer idPeriodo);
+
+    /**
+     * Encuentra periodos modificados DESPUÉS de una fecha específica.
+     * Nota: Usa java.util.Date porque fechaModi en la entidad es de ese tipo.
+     * @param fecha La fecha límite (exclusiva).
+     * @param pageable Información de paginación y ordenación.
+     * @return Lista de periodos modificados después de la fecha dada.
+     */
+    @Query("SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaModi > :fecha ORDER BY ia.fechaModi DESC")
+    Page<IaPeriodoImputaciones> findByFechaModiAfterQuery(@Param("fecha") java.util.Date fecha, Pageable pageable);
+
+    /**
+     * Encuentra periodos modificados ENTRE dos fechas específicas (inclusivas).
+     * Nota: Usa java.util.Date porque fechaModi en la entidad es de ese tipo.
+     * @param fechaInicio La fecha de inicio del rango.
+     * @param fechaFin La fecha de fin del rango.
+     * @param pageable Información de paginación y ordenación.
+     * @return Lista de periodos modificados dentro del rango.
+     */
+    @Query("SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaModi BETWEEN :fechaInicio AND :fechaFin ORDER BY ia.fechaModi DESC")
+    Page<IaPeriodoImputaciones> findByFechaModiBetweenQuery(@Param("fechaInicio") java.util.Date fechaInicio, @Param("fechaFin") java.util.Date fechaFin, Pageable pageable);
+
+    /**
+     * Obtener todas las imputaciones de un empleado
+     * @param idCiaEmpleado identificador de empleado
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de imputaciones
+     */
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado ")
+    Page<IaPeriodoImputaciones> obtenerImputacionesEmpleadoPage(@Param("idCiaEmpleado") Integer idCiaEmpleado, Pageable pageable);
+
+    /**
+     * Encuentra periodos por fechaInicio (comparación de día), con paginación.
+     * @param fechaInicio La fecha de inicio a buscar (YYYY-MM-DD).
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     */
+    Page<IaPeriodoImputaciones> findByFechaInicio(java.sql.Date fechaInicio, Pageable pageable);
+
+    /**
+     * Encuentra periodos por idCiaValidador, con paginación.
+     * @param idCiaValidador El ID del validador.
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     */
+    Page<IaPeriodoImputaciones> findByIdCiaValidador(Integer idCiaValidador, Pageable pageable);
+
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado ")
+    Page<IaPeriodoImputaciones> findByIdCiaEmpleadoPage(@Param("idCiaEmpleado") Integer idCiaEmpleado, Pageable pageable);
+
+
+    /**
+     * Busca periodos de imputación paginados por idCiaEmpleado, fechaInicio y fechaFin.
+     * @param idCiaEmpleado El ID del empleado.
+     * @param fechaInicio La fecha de inicio (YYYY-MM-DD).
+     * @param fechaFin La fecha de fin (YYYY-MM-DD).
+     * @param pageable Información de paginación y ordenación.
+     * @return Página de periodos.
+     */
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado AND ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin")
+    Page<IaPeriodoImputaciones> findByIdCiaEmpleadoAndFechaInicioAndFechaFin(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                             @Param("fechaInicio") java.sql.Date fechaInicio,
+                                                                             @Param("fechaFin") java.sql.Date fechaFin,
+                                                                             Pageable pageable);
+
+    Page<IaPeriodoImputaciones> findByFechaInicioAndFechaFin(java.sql.Date fechaInicio, java.sql.Date fechaFin, Pageable pageable);
+
+    /**
+     * Busca periodos por idCiaEmpleado y rango de fechaModi (inclusivo), sin paginación.
+     * Usado para encontrar registros para una actualización masiva.
+     * @param idCiaEmpleado El ID del empleado.
+     * @param fechaModiInicio La fecha/hora de inicio del rango de modificación.
+     * @param fechaModiFin La fecha/hora de fin del rango de modificación.
+     * @return Lista de periodos que cumplen los criterios.
+     */
+    @Query("SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado AND ia.fechaModi BETWEEN :fechaModiInicio AND :fechaModiFin")
+    List<IaPeriodoImputaciones> findByIdCiaEmpleadoAndFechaModiBetween(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                       @Param("fechaModiInicio") java.util.Date fechaModiInicio,
+                                                                       @Param("fechaModiFin") java.util.Date fechaModiFin);
 
 }

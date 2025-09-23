@@ -4,7 +4,9 @@ import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.MesEjecucionDTO;
 import es.futurespace.intranet.dto.rentabilidad.ProyectoEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecucionesRent;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -12,6 +14,7 @@ import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.TipoCalculoRentabilidadRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.rentabilidad.EjecucionesRentRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
@@ -20,6 +23,8 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Comparator;
@@ -53,8 +58,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     private final PuestosRepository puestosRepository;
     private final TipoCalculoRentabilidadRepository tipoCalculoRentabilidadRepository;
 
+    private final EjecucionesRentRepository ejecucionesRentRepository;
 
-    public EjecucionesServiceImpl(EjecucionesRepository ejecucionesRepository, RolesEmpleadoRepository rolesEmpleadoRepository,
+
+    public EjecucionesServiceImpl(EjecucionesRepository ejecucionesRepository, EjecucionesRentRepository ejecucionesRentRepository, RolesEmpleadoRepository rolesEmpleadoRepository,
                                   ProyectoRepository proyectoRepository,
                                   RtEstadosRentabilidadRepository estadosRentabilidadRepository,
                                   IaImputacionesHorasRepository iaImputacionesHorasRepository,
@@ -71,6 +78,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         this.puestosRepository = puestosRepository;
         this.principal = principal;
         this.tipoCalculoRentabilidadRepository = tipoCalculoRentabilidadRepository;
+        this.ejecucionesRentRepository = ejecucionesRentRepository;
+    }
+
+    @Override
+    public Page<RtEjecucionesRent> obtenerEjecucionesCreadasOModificadasDesde(Date fecha, Pageable pageable) {
+        return ejecucionesRentRepository.obtenerEjecucionesCreadasOModificadasDesde(fecha, pageable);
     }
 
 

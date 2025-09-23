@@ -11,11 +11,13 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -197,5 +199,11 @@ public class UnidadesEjecucionController {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+    }
+
+    @GetMapping(value = "/getUnidadesCreadasOModificadas/" + "{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<CtUnidadesEjecucion> getUnidadesCreadasOModificadasDesde(
+            @PathVariable("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date fecha) {
+        return unidadesEjecucionService.obtenerUnidadesCreadasOModificadasDesde(fecha);
     }
 }

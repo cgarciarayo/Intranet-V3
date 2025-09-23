@@ -227,4 +227,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         }
         return new PageImpl<>(unidadesEjecucionDTOList, unidadesEjecucion.getPageable(), unidadesEjecucion.getTotalElements());
     }
+
+    @Override
+    public List<CtUnidadesEjecucion> obtenerUnidadesCreadasOModificadasDesde(Date fecha) {
+        return unidadEjecucionRepository.obtenerUnidadesEjecucionCreadasOModificadasDesde(fecha);
+    }
 }

@@ -3,7 +3,11 @@ package es.futurespace.intranet.service.rentabilidad;
 import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidadRent;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
@@ -48,4 +52,7 @@ public interface EstadosRentabilidadService {
                                                     Boolean filterActive) throws IntranetException;
 
     boolean getRentProjectRtRc() throws IntranetException;
+
+    Page<RtEstadosRentabilidadRent> obtenerEstadosRentabilidadEjCreadosOModificadosDesde(java.util.Date fecha, Pageable pageable);
+
 }

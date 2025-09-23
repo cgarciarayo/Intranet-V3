@@ -10,7 +10,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 import jakarta.transaction.Transactional;
 
-import java.sql.Date;
+import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -44,6 +44,12 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
     // Devuelve una lista con los ID de las unidades de ejecución asignadas al director
     @Query("SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaDirector = :idCiaDirector")
     List<Integer> findIdUnidadEjecucionByIdCiaDirector(@Param("idCiaDirector") Integer idCiaDirector);
+
+    // Obtiene una lista de unidades de ejecución creadas o modificadas a partir de una fecha
+    @Query("SELECT ue FROM CtUnidadesEjecucion ue " +
+            "WHERE ue.fechaAlta >= :fecha OR ue.fechaModi >= :fecha")
+    List<CtUnidadesEjecucion> obtenerUnidadesEjecucionCreadasOModificadasDesde(@Param("fecha") Date fecha);
+
 
     boolean existsByNombre(String nombre);
 }
