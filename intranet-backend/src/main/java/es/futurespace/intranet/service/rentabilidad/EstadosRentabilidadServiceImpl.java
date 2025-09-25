@@ -451,7 +451,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         if (userPermissions.equals(-1)) {
             log.error(LogConstants.LOG_EMPLOYEE_NOT_ALLOWED_RENTABILITY, userLoggedIn,
                     idProyecto);
-            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE);
+            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE_ES);
         }
 
         RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
@@ -492,7 +492,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         if (userPermissions.equals(-1)) {
             log.error(LogConstants.LOG_EMPLOYEE_NOT_ALLOWED_RENTABILITY, userLoggedIn,
                     idProyecto);
-            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE);
+            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE_ES);
         }
 
         RtEstadosRentabilidadRent estadosRentabilidadRent = rtEstadosRentabilidadRentRepository.getEstadosRentabilidadByIDProyectoRent(idProyecto);
@@ -522,7 +522,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      * @param idProyecto el id del proyecto cuya ejecución se quiere ver
      * @return el código del rol con el que el empleado tiene permiso para ver los datos o un -1 si no tiene permisos
      */
-    private Integer checkPermissions2ReadEstadosRentailidad(Integer idProyecto) throws IntranetException {
+    public Integer checkPermissions2ReadEstadosRentailidad(Integer idProyecto) throws IntranetException {
         EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

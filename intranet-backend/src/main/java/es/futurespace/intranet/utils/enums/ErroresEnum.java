@@ -422,6 +422,7 @@ public enum ErroresEnum {
     RENTABILITY_OFFER_VALUE_DOESNOT_EXIST("1927", "Rentability offer value does not exist"),
 
     OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el documento de pedido y/o oferta está vacío."),
+    EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE_ES("1929", "No dispone de permisos para ver la rentabilidad de este proyecto"),
 
     //Módulo Permisos(2000-2099)
     PERMISSION_ALREADY_EXIST("2000","Permission already exists"),

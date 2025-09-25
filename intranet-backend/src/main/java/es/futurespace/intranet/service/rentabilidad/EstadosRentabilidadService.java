@@ -48,4 +48,6 @@ public interface EstadosRentabilidadService {
                                                     Boolean filterActive) throws IntranetException;
 
     boolean getRentProjectRtRc() throws IntranetException;
+
+    Integer checkPermissions2ReadEstadosRentailidad(Integer idProyecto) throws IntranetException;
 }

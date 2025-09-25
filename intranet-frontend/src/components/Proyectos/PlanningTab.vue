@@ -1111,11 +1111,12 @@ export default {
 
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
 
-      const response = await consultasRentabilidadService.getEjecucionesByIdProyectoPlanning(this.proyecto.proyecto.idProyecto,userLogged)
+      try{
+        const response = await consultasRentabilidadService.getEjecucionesByIdProyectoPlanning(this.proyecto.proyecto.idProyecto,userLogged)
+      
+        this.ejecuciones = response.data.ejecuciones;
 
-      this.ejecuciones = response.data.ejecuciones;
-
-      const response2 = await consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto,userLogged)
+        const response2 = await consultasRentabilidadService.getEjecucionesByIdProyecto(this.proyecto.proyecto.idProyecto,userLogged)
 
         if (response2.data === "") {
 
@@ -1202,6 +1203,28 @@ export default {
         this.desactivarSpinner();
         this.updateTotals();
         this.forceRerender(); //Se refresca la tabla.
+      }catch(error) {
+        this.desactivarSpinner();
+        if (typeof error.response == "undefined") {
+          this.gestionAvisos(
+            "warning",
+            this.$t("tWarning"),
+            error.toString().substring(7),
+            false,
+            false
+          );
+        } else {
+          this.permisoRentabilidad = false;
+          this.gestionAvisos(
+            "warning",
+            this.$t("tWarning"),
+              this.$t(error.response.data.message),
+            false,
+            false
+          );
+        }
+      }
+      
     },
   },
   mounted() {

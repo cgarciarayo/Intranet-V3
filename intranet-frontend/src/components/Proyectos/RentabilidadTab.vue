@@ -51,7 +51,8 @@
           />
         </v-col>
 
-        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width" v-if="userRoles.includes('ROLE_ADMIN')">
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width" v-if="userRoles.includes('ROLE_ADMIN') || 
+          (userRoles.includes('ROLE_DIRECTOR') && this.permisoRentDirector)">
           <v-text-field
               type="number"
               class="boldCell"
@@ -246,6 +247,7 @@ export default {
   data() {
     return {
       //Avisos
+      permisoRentDirector: true,
       idDelProyecto: null,
       textFieldKey : 0,
       stringAviso: '',
@@ -335,14 +337,16 @@ export default {
 
      campoDeshabilitadoValorOferta(){
       return !(
-        (this.proyecto.proyecto.idEstadoProyecto === 3) ||
-        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && this.userRoles.includes('ROLE_ADMIN'))
+        ((this.proyecto.proyecto.idEstadoProyecto === 3) && this.permisoRentDirector) ||
+        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && (this.userRoles.includes('ROLE_ADMIN') ||
+        (this.userRoles.includes('ROLE_DIRECTOR') && this.permisoRentDirector) ))
       );
      },
      campoDeshabilitadoRentIni(){
       return !(
-        (this.proyecto.proyecto.idEstadoProyecto === 3) ||
-        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && this.userRoles.includes('ROLE_ADMIN'))
+        ((this.proyecto.proyecto.idEstadoProyecto === 3) && this.permisoRentDirector) ||
+        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && (this.userRoles.includes('ROLE_ADMIN') ||
+        (this.userRoles.includes('ROLE_DIRECTOR') && this.permisoRentDirector) ))
       );
      },
     formattedValorOferta: {
@@ -1365,12 +1369,21 @@ export default {
                 false,
                 false
               );
-            } else {
+            } else if (error.response.data.errorKey === '1929'){
+              this.permisoRentDirector = false;
+              this.gestionAvisos(
+                "warning",
+                this.$t("tWarning"),
+                  this.$t(error.response.data.message),
+                false,
+                false
+              );
+            }else{
+              this.permisoRentDirector = false;
               this.gestionAvisos(
                 "error",
                 this.$t("tErrorAlert"),
-                this.$t("e" + error.response.headers["errorKey"]) +
-                  this.$t("tErrorRentabiliad"),
+                this.$t("eUnknownError"),
                 false,
                 false
               );
