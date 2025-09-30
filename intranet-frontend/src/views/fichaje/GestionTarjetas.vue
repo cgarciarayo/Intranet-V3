@@ -1,7 +1,7 @@
 <template>
   <div>
     <componente-cabecera :page-title="this.pageTitle" :search="search" :add-tarj-emp-function="addTarjetaEmpleado"
-      :add-tarj-inv-function="addTarjetaInvitado" :filter-search-function="filterSearchFunction" :flag-search="true">
+      :add-tarj-inv-function="addTarjetaInvitado" :filter-search-function="filterSearchFunction" :flag-search-tarjetas="true">
     </componente-cabecera>
     <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
       :icon="icon" :flag-button-cancel-or-reject="buttonAccpetOrReject" :flag-text-area="flagTextArea"
@@ -106,6 +106,7 @@ export default {
         idCiaUsuarioModi: -1,
         idTarjeta: -1,
         idUsuario: -1,
+        nombre: null,
         procedencia: null,
         tarjeta: null,
         tarjetaControlAcceso: null,
@@ -119,6 +120,7 @@ export default {
 
       headersEmployees: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: 100, class: 'headerTableColor' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: 100, class: 'headerTableColor' },
         { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100, class: 'headerTableColor' },
         { text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100, class: 'headerTableColor' },
         { text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100, class: 'headerTableColor' },
@@ -128,6 +130,7 @@ export default {
 
       headersGuestCards: [
         { text: this.$t('lCode'), value: 'idUsuario', align: 'left', width: 100, class: 'headerTableColor' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: 100, class: 'headerTableColor' },
         { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100, class: 'headerTableColor' },
         { text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100, class: 'headerTableColor' },
         { text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100, class: 'headerTableColor' },
@@ -166,7 +169,8 @@ export default {
               }
   */         
 
-          gestionTarjetasService.retrieveRaspberryCards()
+  /********** Para que los registros se muestren en los entornos **********/
+        /*  gestionTarjetasService.retrieveRaspberryCards()
             .then((response2) => {
               this.raspberryCards = response2.data
 
@@ -182,9 +186,10 @@ export default {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
             });
-            
-
-
+            */
+           
+  /****** Para que los registros se muestren en Local *****/
+            this.Cards = this.employeeCards;
 
         })
         .catch((error) => {
@@ -397,27 +402,53 @@ export default {
         let toSearch2 = element.tarjeta  // modified line
         if (toSearch2 == undefined || toSearch2 == null)
         {toSearch2=""}
-        let toSearch3 = element.descripcion  // modified line
+        let toSearch3 = element.descripcion?.normalize("NFD").replace(/[\u0300-\u036f]/g, "");  // modified line
         if (toSearch3 == undefined || toSearch3 == null)
         {toSearch3=""}
-        return this.search ? this.search.toLowerCase().split(' ').some
-        (p => toSearch.toLowerCase().includes(p) || toSearch2.toLowerCase().includes(p) || toSearch3.toLowerCase().includes(p)) : true
+        let toSearch4 = element.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (toSearch4 == undefined || toSearch4 == null)
+        {toSearch4=""}
+
+        let searchLower = this.search?.toLowerCase() || "";
+        searchLower = searchLower.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+        //.normalize("NFD").replace(/[\u0300-\u036f]/g, "") se usa para obviar las tildes
+
+        return this.search ?
+        (
+          toSearch.toLowerCase().includes(searchLower) || 
+          toSearch2.toLowerCase().includes(searchLower) || 
+          toSearch3.toLowerCase().includes(searchLower) || 
+          toSearch4.toLowerCase().includes(searchLower)) : true
       })
     },
     
     filteredGuestCards() {
       return this.GuestCards.filter((element) => {
-        let toSearch = element.idCiaEmpleado
+        let toSearch = element.idCiaEmpleado.toString()
         if (toSearch == undefined || toSearch == null)
         {toSearch=""}
         let toSearch2 = element.tarjeta
         if (toSearch2 == undefined || toSearch2 == null)
         {toSearch2=""} // modified line
-        let toSearch3 = element.descripcion
+        let toSearch3 = element.descripcion?.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         if (toSearch3 == undefined || toSearch3 == null)
         {toSearch3=""}
-        return this.search ? this.search.toLowerCase().split(' ').some
-        (p => toSearch.toLowerCase().includes(p) || toSearch2.toLowerCase().includes(p) || toSearch3.toLowerCase().includes(p)) : true
+        let toSearch4 = element.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (toSearch4 == undefined || toSearch4 == null)
+        {toSearch4=""}
+
+        let searchLower = this.search?.toLowerCase() || "";
+        searchLower = searchLower.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+        //.normalize("NFD").replace(/[\u0300-\u036f]/g, "") se usa para obviar las tildes
+
+        return this.search ?
+        (
+          toSearch.toLowerCase().includes(searchLower) || 
+          toSearch2.toLowerCase().includes(searchLower) || 
+          toSearch3.toLowerCase().includes(searchLower) ||
+          toSearch4.toLowerCase().includes(searchLower)) : true
       })
     }
   },
