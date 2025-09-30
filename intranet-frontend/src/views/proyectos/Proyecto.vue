@@ -1841,8 +1841,8 @@ export default {
         })
       }else{
         estadosSiguientes = {
-          3: [4, 6, 7],     // PROPUESTA -> ACUERDO, PEDIDO, CIERRE
-          4: [6, 5],        // ACUERDO -> PEDIDO, PERDIDA
+          3: [4, 5, 6, 7],     // PROPUESTA -> ACUERDO, PÉRDIDA, PEDIDO, CIERRE
+          4: [6],        // ACUERDO -> PEDIDO
           6: [352, 351],    // PEDIDO -> GARANTIA, FINALIZADO
           352: [3, 4, 6, 351]        // GARANTIA -> FINALIZADO
         };
@@ -3978,6 +3978,9 @@ export default {
                   //...se mostrará un warning indicando que no se introdujeron valores en las cajas.
                     else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
                       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                    }
+                    else if(this.proyectoDTO.proyecto.idEstadoProyecto === 5){
+                      this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t(error.response.data.message), false, false)
                     }
                     else {
                       this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
