@@ -25,7 +25,8 @@ public interface Cliente_becaRepository extends JpaRepository<ClClientes_beca, I
     Page<ClClientes_beca> findAll(Pageable pageable);
 
     //Clientes desde la fecha modi determinada
-    Page<ClClientes_beca> findByFechaModiGreaterThanEqual(LocalDateTime fecha, Pageable pageable);
+    Page<ClClientes_beca> findByFechaAltaGreaterThanEqualOrFechaModiGreaterThanEqual(LocalDateTime fechaAlta, LocalDateTime fechaModi, Pageable pageable);
+
 
     //Por fecha
     @Query("SELECT cl FROM ClClientes_beca cl WHERE cl.fechaAlta >= :inicio AND cl.fechaAlta < :fin")

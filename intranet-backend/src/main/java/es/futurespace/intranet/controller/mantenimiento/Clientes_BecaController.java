@@ -12,6 +12,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -158,13 +159,14 @@ public class Clientes_BecaController {
     public ResponseEntity<Page<ClClientes_beca>> getByFechaAltaOrModi(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-
-        Pageable pageable = PageRequest.of(page, size);
-        LocalDateTime fechaInicio = fecha.atStartOfDay();
-        Page<ClClientes_beca> clientes = clientesBecaService.findByFechaAltaDesdeOrFechaModiDesde(fechaInicio, pageable);
-        return new ResponseEntity<>(clientes, HttpStatus.OK);
+            @RequestParam(defaultValue = "1000") int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("idCliente").ascending());
+        LocalDateTime fromStart = fecha.atStartOfDay();
+        Page<ClClientes_beca> clientes =
+                clientesBecaService.findByFechaAltaDesdeOrFechaModiDesde(fromStart, pageable);
+        return ResponseEntity.ok(clientes);
     }
+
 
     //Registrados hoy
     @GetMapping(ApiConstants.CLIENTEAPI_HOY)
