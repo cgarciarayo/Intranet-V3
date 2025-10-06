@@ -7,10 +7,16 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.data.domain.Pageable;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -138,4 +144,24 @@ public class TiposProyectoController {
             throw e;
         }
     }
+
+    /**
+     * Endpoint para obtener proyectos por fecha de alta o modificación con paginación.
+     *
+     * @param fecha Fecha mínima para filtrar.
+     * @param page  Número de página (por defecto 0).
+     * @param size  Tamaño de la página (por defecto 10).
+     * @return Página de proyectos que cumplen con los criterios.
+     */
+    @GetMapping(path = "/tiposProyecto/byFechaAltaOrModi/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<CtTiposProyecto>> getByFechaAltaOrModi(
+            @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "500") int size) {
+
+        Pageable pageable = (Pageable) PageRequest.of(page, size, Sort.by("idTipoProyecto").ascending());
+        Page<CtTiposProyecto> proyectos = tiposProyectoService.getByFechaAltaOrFechaModi(fecha, page, size);
+        return ResponseEntity.ok(proyectos);
+    }
+
 }

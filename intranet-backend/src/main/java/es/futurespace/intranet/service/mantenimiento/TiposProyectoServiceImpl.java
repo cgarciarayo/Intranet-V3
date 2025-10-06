@@ -7,6 +7,9 @@ import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -120,6 +123,20 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
         oldTiposProyecto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
 
         return tipoProyectoRepository.save(oldTiposProyecto);
+    }
+
+    /**
+     * Implementación del método para obtener proyectos por fecha de alta o modificación.
+     *
+     * @param fecha Fecha mínima para filtrar.
+     * @param page  Número de página.
+     * @param size  Tamaño de la página.
+     * @return Página de proyectos que cumplen con los criterios.
+     */
+    @Override
+    public Page<CtTiposProyecto> getByFechaAltaOrFechaModi(Date fecha, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return tipoProyectoRepository.findByFechaAltaAfterOrFechaModiAfter(fecha, fecha, pageable);
     }
 
 }

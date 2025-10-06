@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -75,11 +76,11 @@ public class EmpleadoMigracionController {
     public ResponseEntity<Page<EmEmpleados>> getByFechaAltaOrModi(
             @PathVariable @DateTimeFormat(pattern = "yyyy-MM-dd") Date fecha,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "1000") int size) {
 
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("idEmpleado").ascending());
         Page<EmEmpleados> empleados = empleadoMigracionService.findByFechaAltaDesdeOrFechaModiDesde(fecha, pageable);
-        return new ResponseEntity<>(empleados, HttpStatus.OK);
+        return ResponseEntity.ok(empleados);
     }
 
     @GetMapping(path = "/migracion/empleados/byPuesto", produces = MediaType.APPLICATION_JSON_VALUE)
