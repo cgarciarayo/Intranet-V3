@@ -6,7 +6,9 @@ import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -33,6 +35,6 @@ public interface LineasNegocioService {
 
     void activateLineasNegocio(Integer id) throws IntranetException;
 
-    Page<CtLineasNegocio> findByFechaAltaDesdeOrFechaModiDesde(LocalDateTime fecha, Pageable pageable);
+    Page<CtLineasNegocio> findByFechaAltaDesdeOrFechaModiDesde(LocalDate fecha, Pageable pageable);
 
 }

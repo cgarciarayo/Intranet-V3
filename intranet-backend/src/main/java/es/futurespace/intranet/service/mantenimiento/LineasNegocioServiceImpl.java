@@ -13,7 +13,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 
 
@@ -148,8 +151,15 @@ public class LineasNegocioServiceImpl implements LineasNegocioService {
 
     // Lineas de negocio registradas a partir de una fecha de alta o de modificación
     @Override
-    public Page<CtLineasNegocio> findByFechaAltaDesdeOrFechaModiDesde(LocalDateTime fecha, Pageable pageable) {
-        return lineasNegocioRepository.findByFechaAltaGreaterThanEqualOrFechaModiGreaterThanEqual(fecha, fecha, pageable);
+    public Page<CtLineasNegocio> findByFechaAltaDesdeOrFechaModiDesde(LocalDate fecha, Pageable pageable) {
+        ZoneId tz = ZoneId.systemDefault();
+        LocalDateTime inicioDia = fecha.atStartOfDay();
+
+        Date fechaAltaDesde = Date.from(inicioDia.atZone(tz).toInstant());
+        LocalDateTime fechaModi = inicioDia;
+
+        return lineasNegocioRepository.findByFechaAltaGreaterThanEqualOrFechaModiGreaterThanEqual(
+                fechaAltaDesde, fechaModi, pageable);
     }
 
 

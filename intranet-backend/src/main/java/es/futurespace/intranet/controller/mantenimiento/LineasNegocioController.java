@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.HeaderUtil.createEntityDeletionAlert;
@@ -188,18 +190,18 @@ public class LineasNegocioController {
         }
     }
 
-
-    @GetMapping(path = "/migracion/lineasNegocio/byFechaAltaOrModi/{fecha}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/migracion/lineasNegocio/byFechaAltaOrModi/{fecha}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CtLineasNegocio>> getByFechaAltaOrModi(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "100") int size) {
 
         Pageable pageable = PageRequest.of(page, size);
-        LocalDateTime fechaInicio = fecha.atStartOfDay();
-        Page<CtLineasNegocio> estados = lineasNegocioService.findByFechaAltaDesdeOrFechaModiDesde(fechaInicio, pageable);
-        return new ResponseEntity<>(estados, HttpStatus.OK);
+        Page<CtLineasNegocio> res = lineasNegocioService.findByFechaAltaDesdeOrFechaModiDesde(fecha, pageable);
+        return ResponseEntity.ok(res);
     }
+
 
 
 }
