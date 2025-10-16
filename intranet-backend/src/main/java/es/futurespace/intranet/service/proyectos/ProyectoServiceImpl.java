@@ -814,7 +814,9 @@ public class ProyectoServiceImpl implements ProyectoService {
 //                }
 //            }
 
-            boolean ofertaAceptada = proyectosDTO.getOfertas().stream()
+            boolean ofertaAceptada = Optional.ofNullable(proyectosDTO.getOfertas())
+                    .orElse(Collections.emptyList())
+                    .stream()
                     .anyMatch(oferta -> oferta.getIdEstadoOferta() == 1);
 
             if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
