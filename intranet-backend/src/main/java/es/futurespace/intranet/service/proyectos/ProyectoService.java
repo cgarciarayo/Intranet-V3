@@ -10,7 +10,8 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
 import jakarta.mail.MessagingException;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.ParseException;
@@ -85,5 +86,5 @@ public interface ProyectoService {
 
     List<IaImputacionesProyectos> pasarActividadDesarrolloProyectoHijo(Integer idProyectoPadre);
 
-
+    Page<PrProyectos> obtenerProyectosCreadosOModificadosDesde(java.util.Date fecha, Pageable pageable);
 }
