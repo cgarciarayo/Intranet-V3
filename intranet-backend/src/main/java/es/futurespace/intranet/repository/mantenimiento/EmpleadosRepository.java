@@ -957,4 +957,34 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     @Query("SELECT e FROM EmEmpleados e WHERE e.tarjeta = :cardNumber")
     List<EmEmpleados> findByCardNumber(@Param("cardNumber") String cardNumber);
+
+    @Query("SELECT e.idOficina FROM EmEmpleados e WHERE e.idCiaEmpleado = :idCiaEmpleado")
+    int getIdOficina(@Param("idCiaEmpleado") Integer idOficina);
+
+    /*@Query("""
+            SELECT d.idTipoDia FROM CtTiposDia d\
+            JOIN CaCalendarios c\
+            ON d.idTipoDia = c.idTipoDia\
+            JOIN CaTiposJornadas j\
+            ON c.idTipoJornada = j.idTipoJornada\
+            WHERE c.fechaCalendario = :fecha\
+            AND j.idOficina = :idOficina\
+          """)
+    List<Integer> getIdTipoDia(@Param("fecha") LocalDate fecha,
+                     @Param("idOficina") int idOficina);*/
+
+
+    @Query(value = """
+     SELECT d.idTipoDia FROM INTRANET_V3.CT_TIPOS_DIA d
+     LEFT JOIN INTRANET_V3.CA_CALENDARIOS c
+     ON d.idTipoDia = c.idTipoDia
+     LEFT JOIN INTRANET_V3.CA_TIPOS_JORNADAS j
+     ON c.idTipoJornada = j.idTipoJornada
+     WHERE c.fechaCalendario = :fecha
+     AND j.idOficina = :idOficina
+    """, nativeQuery = true)
+    Integer getIdTipoDiaNativa(@Param("fecha") Date fecha,
+                               @Param("idOficina") int idOficina);
+
+
 }

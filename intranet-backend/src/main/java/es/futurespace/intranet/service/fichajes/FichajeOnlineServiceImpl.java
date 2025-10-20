@@ -635,34 +635,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"ConsultaHorasTotales_" + fechaInicioLocal.getMonth() + "_" + fechaInicioLocal.getYear() + ".xlsx\"");
         return new ModelAndView(consultaHorasTotalesMesCompletoExcelView, mapaAuxiliar);
 
-
-        /*if (idList == null || idList.isEmpty()) {
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FichajesConstants.FICHAJES_LITERAL);
-            for (EmEmpleados e : empleadosList) {
-                auxIdList.add(e.getIdCiaEmpleado());
-            }
-            idList = auxIdList;
-        }
-        try {
-            List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, idList, desglose, userLogged);
-
-            for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales) {
-                acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
-                acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
-                EmEmpleados e = empleadosService.findEmpleadoByIdCia(acFichajesHorasTotalesDTO.getIdCiaEmpleado());
-                acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
-            }
-            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, listaHorasTotales);
-        } catch (IntranetException e) {
-            e.printStackTrace();
-        }
-        if (Boolean.TRUE.equals(desglose)) {
-            response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"ConsultaHorasTotales.xlsx\"");
-            return new ModelAndView(consultaHorasTotalesExcelView, mapaAuxiliar);
-        } else {
-            response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensual.xlsx\"");
-            return new ModelAndView(desgloseMensualExcelView, mapaAuxiliar);
-        }*/
     }
 
     /**
