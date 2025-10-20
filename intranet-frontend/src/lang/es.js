@@ -1226,7 +1226,8 @@ const messages = {
                 check: 'Cheque de Formación',
                 request: 'Solicitud de Formación',
                 courses: 'Cursos online/charlas',
-                ourKnolege: ' Nuestro Conocimiento'
+                ourKnolege: ' Nuestro Conocimiento',
+                portalConocimiento: 'Portal de Conocimiento'
             },
             video: "Videos",
             documents: "Documentos"
