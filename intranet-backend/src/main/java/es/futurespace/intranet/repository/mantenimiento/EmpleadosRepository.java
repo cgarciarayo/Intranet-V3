@@ -16,6 +16,7 @@ import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -910,6 +911,12 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE\
             """)
     List<Integer> getAllIdCiaEmpleadoActive();
+
+    @Query(value = """
+            SELECT e.idCiaEmpleado FROM EmEmpleados as e \
+            WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia >= :primerDiaDelMes\
+            """)
+    List<Integer> getAllIdCiaEmpleadosConFichaje(@Param("primerDiaDelMes") LocalDate primerDiaDelMes);
 
     //Obtiene el nombre y apellidos de un empleado por su idCia
     @Query(value = """

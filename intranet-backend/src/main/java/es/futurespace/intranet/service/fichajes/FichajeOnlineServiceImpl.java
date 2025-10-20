@@ -3,14 +3,18 @@ package es.futurespace.intranet.service.fichajes;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.excel.ConsultaFichajesExcelView;
 import es.futurespace.intranet.excel.ConsultaHorasTotalesExcelView;
+import es.futurespace.intranet.excel.ConsultaHorasTotalesMesCompletoExcelView;
 import es.futurespace.intranet.excel.DesgloseMensualExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesErroneosRepository;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.oficinas.OficinasRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
@@ -20,6 +24,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
+import jakarta.persistence.Tuple;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -31,6 +36,10 @@ import org.springframework.web.servlet.ModelAndView;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.TemporalAdjuster;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -52,12 +61,19 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     private final DesgloseMensualExcelView desgloseMensualExcelView;
     private final EmpleadosService empleadosService;
     private final EmpleadosRepository empleadosRepository;
+    private final ConsultaHorasTotalesMesCompletoExcelView consultaHorasTotalesMesCompletoExcelView;
+    private final IaImputacionesHorasRepository iaImputacionesHorasRepository;
+
+    private final OficinasRepository oficinasRepository;
 
     public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
                                     AcFichajesErroneosRepository acFichajesErroneosRepository, AcHorasTotalesRepository acHorasTotalesRepository,
                                     ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView,
                                     DesgloseMensualExcelView desgloseMensualExcelView, EmpleadosService empleadosService,
-                                    EmpleadosRepository empleadosRepository) {
+                                    EmpleadosRepository empleadosRepository,
+                                    ConsultaHorasTotalesMesCompletoExcelView consultaHorasTotalesMesCompletoExcelView,
+                                    IaImputacionesHorasRepository iaImputacionesHorasRepository,
+                                    OficinasRepository oficinasRepository) {
         this.acFichajesRepository = acFichajesRepository;
         this.acFichajesErroneosRepository = acFichajesErroneosRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
@@ -66,6 +82,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         this.desgloseMensualExcelView = desgloseMensualExcelView;
         this.empleadosService = empleadosService;
         this.empleadosRepository = empleadosRepository;
+        this.consultaHorasTotalesMesCompletoExcelView = consultaHorasTotalesMesCompletoExcelView;
+        this.iaImputacionesHorasRepository = iaImputacionesHorasRepository;
+        this.oficinasRepository = oficinasRepository;
     }
 
 
@@ -491,6 +510,159 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensual.xlsx\"");
             return new ModelAndView(desgloseMensualExcelView, mapaAuxiliar);
         }
+    }
+
+    public ModelAndView getHorasMesCompleto(Date fechaInicio, HttpServletResponse response, String userLogged) throws IntranetException{
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+
+        //Manejo de fechas
+        LocalDate fechaInicioLocal = null;
+        if(fechaInicio != null){
+            fechaInicioLocal = ((java.sql.Date) fechaInicio).toLocalDate();
+        }
+
+        Date fechaFin = null;
+        LocalDate fechaFinLocal = null;
+        if(fechaInicioLocal != null){
+            fechaFinLocal = fechaInicioLocal.with(TemporalAdjusters.lastDayOfMonth());
+            fechaFin = Date.from(fechaFinLocal.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        }
+
+        List<Integer> listaIdsCia = empleadosRepository.getAllIdCiaEmpleadosConFichaje(fechaInicioLocal);
+        Map<Integer, Integer> empleadoYOficina = new HashMap<>();
+
+        boolean desglose = true;
+
+        try {
+            List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIdsCia, desglose, userLogged);
+            List<Date> listaVacacionesEmpleado = new ArrayList<>();
+            Map<Integer, List<Date>> vacacionesPorEmpleado = new HashMap<>();
+            //List<Tuple> tuplaFechas = new ArrayList<>();
+            //List<Date> listaVacacionesDesdeTupla = new ArrayList<>();
+
+            List<Integer> listaFestivosYFuture;
+            Set<Integer> tiposOficina = new HashSet<>();
+
+            for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales) {
+                acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
+                acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
+                EmEmpleados e = empleadosService.findEmpleadoByIdCia(acFichajesHorasTotalesDTO.getIdCiaEmpleado());
+                acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
+                listaVacacionesEmpleado = iaImputacionesHorasRepository.getListaVacacionesFichajes(fechaInicio, fechaFin, acFichajesHorasTotalesDTO.getIdCiaEmpleado());
+                vacacionesPorEmpleado.put(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), listaVacacionesEmpleado);
+                empleadoYOficina.put(e.getIdCiaEmpleado(), e.getIdOficina());
+
+                tiposOficina.add(e.getIdOficina());
+
+                //OPCIÓN TUPLA
+                //tuplaFechas = iaImputacionesHorasRepository.fechasPeriodoVacaciones(fechaInicio, fechaFin, acFichajesHorasTotalesDTO.getIdCiaEmpleado());
+
+
+                /*for(Tuple t: tuplaFechas){
+                    LocalDate inicio = ((java.sql.Date) t.get(0, Date.class)).toLocalDate();
+                    LocalDate rectificarInicio = inicio.isBefore(fechaInicioLocal) ? fechaInicioLocal: inicio;
+                    LocalDate fin = ((java.sql.Date) t.get(1, Date.class)).toLocalDate();
+                    LocalDate rectificarFin = fin.isBefore(fechaFinLocal) ? fechaFinLocal: fin;
+
+                    for(LocalDate d = rectificarInicio; !d.isAfter(rectificarFin); d = d.plusDays(1)){
+                        listaVacacionesDesdeTupla.add(java.sql.Date.valueOf(d));
+                    }
+
+                }*/
+            }
+
+            /*List<java.sql.Date> diasMesCompleto = new ArrayList<>();
+            for(LocalDate d = fechaInicioLocal; !d.isAfter(fechaFinLocal); d = d.plusDays(1)){
+                diasMesCompleto.add(java.sql.Date.valueOf(d));
+            }
+
+
+            List<Integer> diasOficina1 = new ArrayList<>();
+            List<Integer> diasOficina2 = new ArrayList<>();
+            Map<LocalDate, Integer> oficinaFecha = new HashMap<>();
+            for(java.sql.Date dia: diasMesCompleto){
+                LocalDate fecha = dia.toLocalDate();
+                diasOficina1 = empleadosRepository.getIdTipoDia(fecha, 1);
+                System.out.println("DÍA: " + dia);
+                diasOficina2 = empleadosRepository.getIdTipoDia(fecha, 2);
+            }*/
+
+            List<java.sql.Date> diasMesCompleto = new ArrayList<>();
+            for(LocalDate d = fechaInicioLocal; !d.isAfter(fechaFinLocal); d = d.plusDays(1)){
+                diasMesCompleto.add(java.sql.Date.valueOf(d));
+            }
+
+
+            Integer diasOficina1 = 0;
+            Integer diasOficina2 = 0;
+            //Map<LocalDate, Integer> oficinaFecha = new HashMap<>();
+            Map<LocalDate, Integer> oficinaFecha2 = new HashMap<>();
+
+            List<CtOficinas> oficinas = oficinasRepository.getEmployeesOffices();
+
+            Map<Integer, Map<LocalDate, Integer>> oficinaFechasPorId = new HashMap<>();
+
+            for (CtOficinas oficina : oficinas) {
+                Map<LocalDate, Integer> oficinaFecha = new HashMap<>();
+
+                for (java.sql.Date dia : diasMesCompleto) {
+                    LocalDate fecha = dia.toLocalDate();
+                    //diasOficina1 = empleadosRepository.getIdTipoDiaNativa(dia, oficina.getIdOficina());
+                    Integer tipoDia = empleadosRepository.getIdTipoDiaNativa(dia, oficina.getIdOficina());
+                    if (tipoDia != null) {
+                        oficinaFecha.put(fecha, tipoDia);
+                    }
+                    /*diasOficina2 = empleadosRepository.getIdTipoDiaNativa(dia, 2);
+
+                    if (diasOficina2 != null) {
+                        oficinaFecha2.put(fecha, diasOficina2);
+                    }*/
+                }
+
+                oficinaFechasPorId.put(oficina.getIdOficina(), oficinaFecha);
+            }
+
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, listaHorasTotales);
+            mapaAuxiliar.put("vacaciones", vacacionesPorEmpleado);
+            mapaAuxiliar.put("empleadoYOficina", empleadoYOficina);
+            mapaAuxiliar.put("oficinas", oficinaFechasPorId);
+            //mapaAuxiliar.put("oficina2", oficinaFecha2);
+            //mapaAuxiliar.put("vacaciones", listaVacacionesDesdeTupla);
+        } catch (IntranetException e) {
+            e.printStackTrace();
+        }
+
+        response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"ConsultaHorasTotales_" + fechaInicioLocal.getMonth() + "_" + fechaInicioLocal.getYear() + ".xlsx\"");
+        return new ModelAndView(consultaHorasTotalesMesCompletoExcelView, mapaAuxiliar);
+
+
+        /*if (idList == null || idList.isEmpty()) {
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FichajesConstants.FICHAJES_LITERAL);
+            for (EmEmpleados e : empleadosList) {
+                auxIdList.add(e.getIdCiaEmpleado());
+            }
+            idList = auxIdList;
+        }
+        try {
+            List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, idList, desglose, userLogged);
+
+            for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales) {
+                acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
+                acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
+                EmEmpleados e = empleadosService.findEmpleadoByIdCia(acFichajesHorasTotalesDTO.getIdCiaEmpleado());
+                acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
+            }
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, listaHorasTotales);
+        } catch (IntranetException e) {
+            e.printStackTrace();
+        }
+        if (Boolean.TRUE.equals(desglose)) {
+            response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"ConsultaHorasTotales.xlsx\"");
+            return new ModelAndView(consultaHorasTotalesExcelView, mapaAuxiliar);
+        } else {
+            response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensual.xlsx\"");
+            return new ModelAndView(desgloseMensualExcelView, mapaAuxiliar);
+        }*/
     }
 
     /**
