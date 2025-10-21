@@ -528,19 +528,14 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             fechaFin = Date.from(fechaFinLocal.atStartOfDay(ZoneId.systemDefault()).toInstant());
         }
 
-        List<Integer> listaIdsCia = empleadosRepository.getAllIdCiaEmpleadosConFichaje(fechaInicioLocal);
+        List<Integer> listaIdsCia = empleadosRepository.getAllIdCiaEmpleadosConFichaje(fechaInicioLocal, fechaFinLocal);
         Map<Integer, Integer> empleadoYOficina = new HashMap<>();
-
         boolean desglose = true;
 
         try {
             List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIdsCia, desglose, userLogged);
-            List<Date> listaVacacionesEmpleado = new ArrayList<>();
             Map<Integer, List<Date>> vacacionesPorEmpleado = new HashMap<>();
-            //List<Tuple> tuplaFechas = new ArrayList<>();
-            //List<Date> listaVacacionesDesdeTupla = new ArrayList<>();
-
-            List<Integer> listaFestivosYFuture;
+            List<Tuple> tuplaFechas;
             Set<Integer> tiposOficina = new HashSet<>();
 
             for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales) {
@@ -548,58 +543,34 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
                 EmEmpleados e = empleadosService.findEmpleadoByIdCia(acFichajesHorasTotalesDTO.getIdCiaEmpleado());
                 acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
-                listaVacacionesEmpleado = iaImputacionesHorasRepository.getListaVacacionesFichajes(fechaInicio, fechaFin, acFichajesHorasTotalesDTO.getIdCiaEmpleado());
-                vacacionesPorEmpleado.put(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), listaVacacionesEmpleado);
                 empleadoYOficina.put(e.getIdCiaEmpleado(), e.getIdOficina());
-
                 tiposOficina.add(e.getIdOficina());
 
-                //OPCIÓN TUPLA
-                //tuplaFechas = iaImputacionesHorasRepository.fechasPeriodoVacaciones(fechaInicio, fechaFin, acFichajesHorasTotalesDTO.getIdCiaEmpleado());
+                //OPCIÓN TUPLA - Para extraer fecha de inicio y fin de cada período de vacaciones y poder comprobar los días
+                // correspondientes del mes desglosado.
+                tuplaFechas = iaImputacionesHorasRepository.fechasPeriodoVacaciones(fechaInicio, fechaFin, acFichajesHorasTotalesDTO.getIdCiaEmpleado());
 
+                List<Date> listaVacacionesDesdeTupla = new ArrayList<>();
 
-                /*for(Tuple t: tuplaFechas){
+                for(Tuple t: tuplaFechas){
                     LocalDate inicio = ((java.sql.Date) t.get(0, Date.class)).toLocalDate();
                     LocalDate rectificarInicio = inicio.isBefore(fechaInicioLocal) ? fechaInicioLocal: inicio;
                     LocalDate fin = ((java.sql.Date) t.get(1, Date.class)).toLocalDate();
-                    LocalDate rectificarFin = fin.isBefore(fechaFinLocal) ? fechaFinLocal: fin;
+                    LocalDate rectificarFin = fin.isAfter(fechaFinLocal) ? fechaFinLocal: fin;
 
                     for(LocalDate d = rectificarInicio; !d.isAfter(rectificarFin); d = d.plusDays(1)){
                         listaVacacionesDesdeTupla.add(java.sql.Date.valueOf(d));
                     }
-
-                }*/
+                }
+                vacacionesPorEmpleado.put(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), listaVacacionesDesdeTupla);
             }
-
-            /*List<java.sql.Date> diasMesCompleto = new ArrayList<>();
-            for(LocalDate d = fechaInicioLocal; !d.isAfter(fechaFinLocal); d = d.plusDays(1)){
-                diasMesCompleto.add(java.sql.Date.valueOf(d));
-            }
-
-
-            List<Integer> diasOficina1 = new ArrayList<>();
-            List<Integer> diasOficina2 = new ArrayList<>();
-            Map<LocalDate, Integer> oficinaFecha = new HashMap<>();
-            for(java.sql.Date dia: diasMesCompleto){
-                LocalDate fecha = dia.toLocalDate();
-                diasOficina1 = empleadosRepository.getIdTipoDia(fecha, 1);
-                System.out.println("DÍA: " + dia);
-                diasOficina2 = empleadosRepository.getIdTipoDia(fecha, 2);
-            }*/
 
             List<java.sql.Date> diasMesCompleto = new ArrayList<>();
             for(LocalDate d = fechaInicioLocal; !d.isAfter(fechaFinLocal); d = d.plusDays(1)){
                 diasMesCompleto.add(java.sql.Date.valueOf(d));
             }
 
-
-            Integer diasOficina1 = 0;
-            Integer diasOficina2 = 0;
-            //Map<LocalDate, Integer> oficinaFecha = new HashMap<>();
-            Map<LocalDate, Integer> oficinaFecha2 = new HashMap<>();
-
             List<CtOficinas> oficinas = oficinasRepository.getEmployeesOffices();
-
             Map<Integer, Map<LocalDate, Integer>> oficinaFechasPorId = new HashMap<>();
 
             for (CtOficinas oficina : oficinas) {
@@ -607,18 +578,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
                 for (java.sql.Date dia : diasMesCompleto) {
                     LocalDate fecha = dia.toLocalDate();
-                    //diasOficina1 = empleadosRepository.getIdTipoDiaNativa(dia, oficina.getIdOficina());
                     Integer tipoDia = empleadosRepository.getIdTipoDiaNativa(dia, oficina.getIdOficina());
                     if (tipoDia != null) {
                         oficinaFecha.put(fecha, tipoDia);
                     }
-                    /*diasOficina2 = empleadosRepository.getIdTipoDiaNativa(dia, 2);
-
-                    if (diasOficina2 != null) {
-                        oficinaFecha2.put(fecha, diasOficina2);
-                    }*/
                 }
-
                 oficinaFechasPorId.put(oficina.getIdOficina(), oficinaFecha);
             }
 
@@ -626,13 +590,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             mapaAuxiliar.put("vacaciones", vacacionesPorEmpleado);
             mapaAuxiliar.put("empleadoYOficina", empleadoYOficina);
             mapaAuxiliar.put("oficinas", oficinaFechasPorId);
-            //mapaAuxiliar.put("oficina2", oficinaFecha2);
-            //mapaAuxiliar.put("vacaciones", listaVacacionesDesdeTupla);
         } catch (IntranetException e) {
             e.printStackTrace();
         }
 
-        response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"ConsultaHorasTotales_" + fechaInicioLocal.getMonth() + "_" + fechaInicioLocal.getYear() + ".xlsx\"");
+        response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensualFichajes_" + fechaInicioLocal.getMonth() + "_" + fechaInicioLocal.getYear() + ".xlsx\"");
         return new ModelAndView(consultaHorasTotalesMesCompletoExcelView, mapaAuxiliar);
 
     }

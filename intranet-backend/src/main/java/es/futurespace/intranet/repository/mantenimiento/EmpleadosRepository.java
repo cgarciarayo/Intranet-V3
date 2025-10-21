@@ -914,9 +914,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     @Query(value = """
             SELECT e.idCiaEmpleado FROM EmEmpleados as e \
-            WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia >= :primerDiaDelMes\
+            WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= :primerDiaDelMes) \
+            AND e.fechaAltaCia <= :ultimoDiaDelMes\
             """)
-    List<Integer> getAllIdCiaEmpleadosConFichaje(@Param("primerDiaDelMes") LocalDate primerDiaDelMes);
+    List<Integer> getAllIdCiaEmpleadosConFichaje(@Param("primerDiaDelMes") LocalDate primerDiaDelMes,
+                                                 @Param("ultimoDiaDelMes") LocalDate ultimoDiaDelMes);
 
     //Obtiene el nombre y apellidos de un empleado por su idCia
     @Query(value = """
