@@ -250,6 +250,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.SOLICITUDFORMACION).get(0);
                 case ComunicacionConstants.TIPO_RRHHBLOG:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.RRHHBLOG).get(0);
+                case ComunicacionConstants.TIPO_PORTAL_CONOCIMIENTO:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, ComunicacionConstants.PORTALCONOCIMIENTO).get(0);
                 default:
                     return null;
             }

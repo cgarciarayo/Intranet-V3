@@ -416,6 +416,14 @@
       >
         <v-list-item-title style="color: white">{{ $t("menu.dividers.training.request") }}</v-list-item-title>
       </v-list-item>
+
+      <v-list-item @click="linkToDocumentNoOfi('PortalConocimiento'); setActiveItem('PortalConocimiento')"
+        :class="{ 'active-item': activeItem === 'PortalConocimiento' }"
+        target="_blank"
+      >
+        <v-list-item-title style="color: white">{{ $t("menu.dividers.training.portalConocimiento") }}</v-list-item-title>
+      </v-list-item>
+      
     </v-list-group>
 
     <!-- OTROS -->

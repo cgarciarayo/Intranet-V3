@@ -985,7 +985,8 @@ const messages = {
         check: 'Training check',
         request: 'Request training',
         courses: 'Coursos online/meetings',
-        ourKnolege: ' Our knowlege'
+        ourKnolege: ' Our knowlege',
+        portalConocimiento: 'Knowledge Portal'
       },
       video: "Videos",
       documents: "Documents"
