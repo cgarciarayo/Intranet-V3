@@ -1028,6 +1028,8 @@
           {{ $t('bAddGuestCard') }}
         </v-btn>
         <v-btn v-if="addRequestFunction" color="primary" @click="request" class="mb-4">{{ $t('bRequest') }}</v-btn>
+
+        <slot name="extra-actions"></slot>
       </v-row>
     </v-card>
     <UnidadesEjecucionSelector v-if="flagUE || flagUEGMI" :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
