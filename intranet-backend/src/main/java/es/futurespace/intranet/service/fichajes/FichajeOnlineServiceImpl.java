@@ -38,6 +38,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
@@ -594,7 +595,16 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             e.printStackTrace();
         }
 
-        response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensualFichajes_" + fechaInicioLocal.getMonth() + "_" + fechaInicioLocal.getYear() + ".xlsx\"");
+        // MMMM en DateTimeFormatter devuelve el nombre completo del mes.
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("MMMM", new Locale("es", "ES"));
+        String mesMayus = "";
+        if(fechaInicioLocal!=null){
+            String mes = fechaInicioLocal.format(dtf);
+            mesMayus = mes.substring(0,1).toUpperCase() + mes.substring(1);
+        }
+
+
+        response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensualFichajes_" + mesMayus + "_" + fechaInicioLocal.getYear() + ".xlsx\"");
         return new ModelAndView(consultaHorasTotalesMesCompletoExcelView, mapaAuxiliar);
 
     }

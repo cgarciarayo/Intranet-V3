@@ -256,6 +256,12 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                     estadoFichaje.setCellStyle(centrado);
                 }
 
+                Cell tituloTiempoTotal = insercionDatos.createCell(columna + 1);
+                Cell tiempoTotal = filaTiempoFichaje.createCell(columna+1);
+                tituloTiempoTotal.setCellValue("Tiempo total");
+                tituloTiempoTotal.setCellStyle(fondoCelda);
+                tiempoTotal.setCellValue(calculateHyM(horasTotalesEmpleado.getTiempoTotal()));
+
                 if( diaDeLaSemana == 6 || diaDeLaSemana == 7){
                     fechaFichaje.setCellStyle(fondoFinSemana);
                 }
