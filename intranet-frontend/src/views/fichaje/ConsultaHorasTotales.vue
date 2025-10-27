@@ -302,8 +302,8 @@ export default {
           fechaInicio: this.fechaInicio,
           fechaFin: this.fechaFin,
           desglose: this.desglose
-        });
-        console.time("[TIMER] exportHorasTotales");
+        })
+        console.time("[TIMER] exportHorasTotales")
 
         consultasHorasTotales.exportHorasTotalesEmpleados(
           this.selectedIds.toString(),
@@ -311,20 +311,35 @@ export default {
           this.fechaFin,
           this.desglose
         )
-        .then((response) => {
-          console.info("[LOG] Export normal OK (blob recibido).");
-          const url = window.URL.createObjectURL(new Blob([response.data]));
-          const link = document.createElement('a');
-          link.href = url;
-          document.body.appendChild(link);
-          link.click();
+        .then(({ data, headers }) => {
+          console.info("[LOG] Export normal OK (blob recibido).")
+
+          // nombre desde Content-Disposition si viene
+          let filename = 'InformeHorasTotales.xlsx'
+          const dispo = headers?.['content-disposition'] || headers?.['Content-Disposition']
+          const m = dispo && /filename\*?=(?:UTF-8'')?["']?([^;"']+)/i.exec(dispo)
+          if (m?.[1]) filename = decodeURIComponent(m[1])
+
+          const type = headers?.['content-type'] ||
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+          const blob = new Blob([data], { type })
+          const url = URL.createObjectURL(blob)
+
+          const link = document.createElement('a')
+          link.href = url
+          link.setAttribute('download', filename)   // ← imprescindible
+          document.body.appendChild(link)
+          link.click()
+          link.remove()
+          URL.revokeObjectURL(url)
         })
         .catch((error) => {
-          console.error("[LOG] Export normal ERROR:", error);
+          console.error("[LOG] Export normal ERROR:", error)
           this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + (error.response?.headers?.["errorKey"] || '')), false, false)
         })
         .finally(() => {
-          console.timeEnd("[TIMER] exportHorasTotales");
+          console.timeEnd("[TIMER] exportHorasTotales")
           this.desactivarSpinner()
         })
       }
