@@ -254,4 +254,13 @@ public class FichajesController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         return fichajeOnlineService.getHorasTotalesExcel(listaIds, fechaInicio, fechaFin, desglose, response, userLogged);
     }
+
+    @PostMapping(value = "/fichajes/horasTotales/exportarInformeMesCompleto/")
+    public ModelAndView getInformeHorasMesCompleto(@RequestParam java.sql.Date fechaInicio,
+                                                   HttpServletResponse response) throws IntranetException{
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        return fichajeOnlineService.getHorasMesCompleto(fechaInicio, response, userLogged);
+    }
+
 }
