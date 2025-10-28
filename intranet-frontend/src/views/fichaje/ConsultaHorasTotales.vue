@@ -289,59 +289,40 @@ export default {
       }
     },
 
+    /**
+     * Mét0do que envía el mapa de fichajes por empleados que se esta manejando en el front para enviarlo al back
+     * y que este devuelve la exportación a excel
+     */
     exportHorasTotales() {
+      /**Para acceder a variables del hijo */
       this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
       this.desglose = this.$refs.componenteCabecera.desglose
 
       if (this.$refs.form.validate()) {
+        //activamos el LoadSpinner
         this.activarSpinner()
         this.message = this.$t('lProcessingExcel')
-        console.info("[LOG] Export normal →", {
-          selectedIds: this.selectedIds,
-          fechaInicio: this.fechaInicio,
-          fechaFin: this.fechaFin,
-          desglose: this.desglose
-        })
-        console.time("[TIMER] exportHorasTotales")
 
-        consultasHorasTotales.exportHorasTotalesEmpleados(
-          this.selectedIds.toString(),
-          this.fechaInicio,
-          this.fechaFin,
-          this.desglose
-        )
-        .then(({ data, headers }) => {
-          console.info("[LOG] Export normal OK (blob recibido).")
+        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
+          .then((response) => {
+            this.loadingExcel = false
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `ConsultaHorasTotales.${this.fechaInicio}_${this.fechaFin}.xlsx`);
+            document.body.appendChild(link);
+            link.click();
 
-          // nombre desde Content-Disposition si viene
-          let filename = 'InformeHorasTotales.xlsx'
-          const dispo = headers?.['content-disposition'] || headers?.['Content-Disposition']
-          const m = dispo && /filename\*?=(?:UTF-8'')?["']?([^;"']+)/i.exec(dispo)
-          if (m?.[1]) filename = decodeURIComponent(m[1])
 
-          const type = headers?.['content-type'] ||
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          }).catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
 
-          const blob = new Blob([data], { type })
-          const url = URL.createObjectURL(blob)
-
-          const link = document.createElement('a')
-          link.href = url
-          link.setAttribute('download', filename)   // ← imprescindible
-          document.body.appendChild(link)
-          link.click()
-          link.remove()
-          URL.revokeObjectURL(url)
-        })
-        .catch((error) => {
-          console.error("[LOG] Export normal ERROR:", error)
-          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + (error.response?.headers?.["errorKey"] || '')), false, false)
-        })
-        .finally(() => {
-          console.timeEnd("[TIMER] exportHorasTotales")
-          this.desactivarSpinner()
-        })
+          })
+          .finally(() => {
+            this.desactivarSpinner()
+          })
       }
     },
 
