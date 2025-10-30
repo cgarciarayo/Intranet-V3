@@ -144,4 +144,12 @@ public interface PlanningRepository extends JpaRepository<RtPlanning, Integer> {
                                           @Param("idsCostumers") List<Integer> idsCostumers,
                                           @Param("filterActive") Boolean filterActive);
 
+    @Query(value = """
+                SELECT p.valor FROM RtPlanning p WHERE p.idProyecto = :idProyecto 
+                AND p.mes = :mes
+                AND p.idTipoCalculoRentabilidad = 1
+            """)
+    Double getValorTipo1(@Param("idProyecto") Integer idProyecto,
+                      @Param("mes") Date mes);
+
 }
