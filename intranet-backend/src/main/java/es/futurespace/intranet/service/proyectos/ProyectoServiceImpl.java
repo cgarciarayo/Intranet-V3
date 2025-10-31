@@ -470,11 +470,11 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         }*/
 
-        /*for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()) {
+        for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()) {
             if(empleadoEquipoDTOS.getEstado()==3){
                 empleadoEquipoDTOS.setEstado(1);
             }
-        }*/
+        }
 
         validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(), proyectoCreado.getIdProyecto());
         equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
@@ -989,7 +989,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     if(empleadosNuevos.get(i).getIdCiaEmpleado() == idCiaEmpleados.get(j)){
                         if(empleadosNuevos.get(i).getDedicacion()==null){
                             empleadosNuevos.get(i).setDedicacion(10);
-                            //empleadosNuevos.get(i).setEstado(1);
+                            empleadosNuevos.get(i).setEstado(1);
                         }
                         emple.add(empleadosNuevos.get(i));
                     }
@@ -1031,14 +1031,14 @@ public class ProyectoServiceImpl implements ProyectoService {
                  * 3 => Estado temporal para identificar la entrada de un nuevo PL            *
                  ******************************************************************************/
 
-                /*if(empleadoEquipoDTOS.getEstado() == null){
+                if(empleadoEquipoDTOS.getEstado() == null){
                     empleadoEquipoDTOS.setEstado(empleado);
-                }*/
+                }
 
                 Date fechaFinNueva = proyecto.getFechaFin();
 
                 //Modificaciones de estado y fecha de fin de proyecto si entra un nuevo Responsable Técnico (PL)
-               /* if(estados.contains(3)){
+                if(estados.contains(3)){
                     if(empleadoEquipoDTOS.getEstado() == 1){
                         equiposTrabajoRepository.updateEstado(PlAntiguo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
                         equiposTrabajoRepository.updateFechaFinEquipoTrabajo(Date.valueOf(LocalDate.now()), empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
@@ -1047,7 +1047,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                         equiposTrabajoRepository.updateEstado(PlActivo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
                         equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva, empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
                     }
-                }*/
+                }
 
             }
 
