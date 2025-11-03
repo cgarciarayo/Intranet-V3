@@ -33,11 +33,11 @@
         <v-card-subtitle class="pa-0 ma-0">
           <v-row>
             <v-col cols="auto" class="ml-4">
-              <span style="background-color:#026FC1; padding-right:19px; margin-right:5px"></span>
+              <span style="background-color:#4287f580; padding-right:19px; margin-right:5px"></span>
               <label>{{ this.$t('lDayFuture') }}</label>
             </v-col>
             <v-col cols="auto" class="ml-4">
-              <span style="background-color:#F5207C; padding-right:19px; margin-right:5px"></span>
+              <span style="background-color:#fa5a7d80; padding-right:19px; margin-right:5px"></span>
               <label>{{ this.$t('lDayFestive') }}</label>
             </v-col>
             <v-col cols="auto" class="ml-4" v-if="!isDark">
