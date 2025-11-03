@@ -1195,33 +1195,41 @@ export default {
 
 td.jornadaIntensivaClassDark .v-subheader {
   background-color: #123142 ;
+  border-radius: 0;
 }
 
 td.jornadaIntensivaClassDark .v-input {
   background-color: #123142 !important;
+  border-radius: 0;
 }
 
 td.jornadaIntensivaClass .v-subheader {
   background-color: #E6FBFE ;
+  border-radius: 0;
 }
 
 td.jornadaIntensivaClass .v-input {
   background-color: #E6FBFE !important;
+  border-radius: 0;
 }
 
 td.diaFuture .v-subheader {
   background-color: #4287f580;
+  border-radius: 0;
 }
 
 td.diaFuture .v-input {
   background-color: #4287f580 !important;
+  border-radius: 0;
 }
 
 td.diaFestivo .v-subheader {
   background-color: #fa5a7d80;
+  border-radius: 0;
 }
 
 td.diaFestivo .v-input {
   background-color: #fa5a7d80 !important;
+  border-radius: 0;
 }
 </style>
