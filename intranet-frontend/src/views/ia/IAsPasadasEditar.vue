@@ -42,7 +42,7 @@
             </v-col>
             <v-col cols="auto" class="ml-4" v-if="!isDark">
               <span style="background-color:#E6FBFE; padding-right:19px; margin-right:5px"></span>
-              <label>{{ this.$t('lWorkingScheduleSpecial') }}</label>
+              <label>{{ this.$t('lWorkingScheduleSpecial') }}</label> 
             </v-col>
             <v-col cols="auto" class="ml-4" v-else>
               <span style="background-color:#123142; padding-right:19px; margin-right:5px"></span>
