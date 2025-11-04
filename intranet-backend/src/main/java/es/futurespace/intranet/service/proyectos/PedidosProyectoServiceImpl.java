@@ -92,7 +92,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
             nuevoPedido.setProyecto(proyecto);
             nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            nuevoPedido.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            //nuevoPedido.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
             // Guardar el nuevo pedido en la base de datos
             PrPedidos pedidoGuardado = pedidoRepository.save(nuevoPedido);
@@ -217,6 +217,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
             }
             pedido2Update.setUri(path.toString());
+            pedido2Update.setFechaModi(new Date());
+            pedido2Update.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
         }
 
         validateSpecialCharactersFilename(pedido2Update.getUri(), userLoggedIn);
@@ -226,7 +228,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
         try {
 
-            pedidoRepository.editOrder(pedido2Update.getId(), pedido2Update.getUri(), SecurityUtils.getCurrentUserUidCia());
+            //pedidoRepository.editOrder(pedido2Update.getId(), pedido2Update.getUri(), SecurityUtils.getCurrentUserUidCia());
 
             if (file != null){
                 ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file,userLoggedIn);

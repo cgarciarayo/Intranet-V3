@@ -466,6 +466,28 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     }
 
+
+    @Transactional(rollbackFor = Exception.class)
+    public void borrarEjecucionesDespuesFechaFinOGarantia(Integer idProyecto) throws IntranetException{
+
+        final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
+        // obtener información del proyecto
+        PrProyectos proyecto = proyectoRepository.findById(idProyecto)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.INVALID_ID_PROJECT));
+
+        //LocalDate fechaFinOGarantia = proyectoRepository.obtenerFecha(idProyecto);
+
+        if(proyecto.getFechaGarantia()!=null){
+            java.sql.Date fechaDiaUno = java.sql.Date.valueOf(proyecto.getFechaGarantia().toLocalDate().withDayOfMonth(1));
+            ejecucionesRepository.deleteEjecucionesGarantiaRowsOutOfNewDate(idProyecto,fechaDiaUno);
+            ejecucionesRepository.deleteEjecucionesRentGarantiaRowsOutOfNewDate(idProyecto, fechaDiaUno);
+            planningRepository.deletePlanningGarantiaRowsOutOfNewDate(idProyecto, fechaDiaUno);
+        }
+
+    }
+
+
+
     @Transactional(rollbackFor = Exception.class)
     public void borrarEjecucionesDespuesDeFechaFin(Integer idProyecto) throws IntranetException{
         // obtener el usuario logeado para la trazabilidad
@@ -726,7 +748,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         //ejecucionesRepository.deleteAllBeforeDate(idProyecto, new java.sql.Date(new Date().getTime()));
 
         // Se eliminan los registros sobrantes
-        borrarEjecucionesDespuesDeFechaFin(idProyecto);
+        borrarEjecucionesDespuesFechaFinOGarantia(idProyecto);
+        //borrarEjecucionesDespuesDeFechaFin(idProyecto);
         // inicializar matriz si fuera necesario
         generarEjecucionesVacias(idProyecto);
         // calcular la lista de ejecuciones de distribución de ingresos
@@ -794,7 +817,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         //planningRepository.deleteAllBeforeDate(idProyecto, new java.sql.Date(new Date().getTime()));
 
         // Se eliminan los registros sobrantes
-        borrarEjecucionesDespuesDeFechaFinPlanning(idProyecto);
+        //borrarEjecucionesDespuesDeFechaFinPlanning(idProyecto);
         // inicializar matriz si fuera necesario
         generarEjecucionesVaciasPlanning(idProyecto);
         // calcular la lista de ejecuciones de distribución de ingresos
@@ -1029,7 +1052,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                 ejecucion.setValor(mes.getValue());
                                 ejecucion.setEditable(false);
                             } else {
-                                if(ejecucion.getValor() != mes.getValue()){
+                                if(!Objects.equals(ejecucion.getValor(), mes.getValue())){
                                     ejecucion.setValor(mes.getValue());
                                     ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                                     ejecucion.setFechaModi(new Date());

@@ -107,6 +107,12 @@ public interface PlanningRepository extends JpaRepository<RtPlanning, Integer> {
                                            @Param("mesInicio") Date mesInicio,
                                            @Param("mesFin") Date mesFin);
 
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM RtPlanning e WHERE e.idProyecto = :idProyecto AND (e.mes > :mesGarantia)")
+    void deletePlanningGarantiaRowsOutOfNewDate(@Param("idProyecto") Integer idProyecto,
+                                                   @Param("mesGarantia") Date mesGarantia);
+
     ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////
 
     /**

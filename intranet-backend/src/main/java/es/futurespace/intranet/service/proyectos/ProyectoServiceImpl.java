@@ -927,7 +927,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
             //Fin de comparación de los datos de entrada con los que ya estaban registrados
 
-            proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
+            //proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
 
 
 //            //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
@@ -989,7 +989,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     if(empleadosNuevos.get(i).getIdCiaEmpleado() == idCiaEmpleados.get(j)){
                         if(empleadosNuevos.get(i).getDedicacion()==null){
                             empleadosNuevos.get(i).setDedicacion(10);
-                            empleadosNuevos.get(i).setEstado(1);
+                            //empleadosNuevos.get(i).setEstado(1);
                         }
                         emple.add(empleadosNuevos.get(i));
                     }
