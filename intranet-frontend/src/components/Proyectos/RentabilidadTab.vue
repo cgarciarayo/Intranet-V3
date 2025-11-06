@@ -52,7 +52,7 @@
         </v-col>
 
         <v-col xs="12" sm="6" md="auto" class="px-6 custom-width" v-if="userRoles.includes('ROLE_ADMIN') || 
-          (userRoles.includes('ROLE_DIRECTOR') && this.permisoRentDirector)">
+          (userRoles.includes('ROLE_DIRECTOR') && esDirectorAutorizado)">
           <v-text-field
               type="number"
               class="boldCell"
@@ -247,6 +247,7 @@ export default {
   data() {
     return {
       //Avisos
+      unidadesDirector: [],
       permisoRentDirector: true,
       idDelProyecto: null,
       textFieldKey : 0,
@@ -335,18 +336,26 @@ export default {
      * solo estado Propuesta también.                                             *
      ******************************************************************************/
 
+    esDirectorAutorizado() {
+      return (
+        this.userRoles.includes('ROLE_DIRECTOR') &&
+        this.permisoRentDirector &&
+        this.unidadesDirector.includes(this.proyecto.proyecto.idUnidadEjecucion)
+      );
+    },
+
      campoDeshabilitadoValorOferta(){
       return !(
         ((this.proyecto.proyecto.idEstadoProyecto === 3) && this.permisoRentDirector) ||
         ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && (this.userRoles.includes('ROLE_ADMIN') ||
-        (this.userRoles.includes('ROLE_DIRECTOR') && this.permisoRentDirector) ))
+        this.esDirectorAutorizado))
       );
      },
      campoDeshabilitadoRentIni(){
       return !(
         ((this.proyecto.proyecto.idEstadoProyecto === 3) && this.permisoRentDirector) ||
         ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && (this.userRoles.includes('ROLE_ADMIN') ||
-        (this.userRoles.includes('ROLE_DIRECTOR') && this.permisoRentDirector) ))
+        this.esDirectorAutorizado))
       );
      },
     formattedValorOferta: {
@@ -1216,6 +1225,13 @@ export default {
       });
     },
 
+    getUnidadesDirector(){
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      consultasRentabilidadService.getUnidadesDirector(userLogged).then((response) => {
+        this.unidadesDirector = response.data;
+      });
+    },
+
     /************************************************************************************************
      * Modificación: en rentabilidad, solo se pueden editar las columnas del mes actual en adelante.*
      ************************************************************************************************/
@@ -1285,6 +1301,11 @@ export default {
       await this.transparentSave();
     }
     
+    this.getUnidadesDirector();
+    if(this.unidadesDirector.includes(this.proyecto.proyecto.idUnidadEjecucion)){
+      this.permisoRentDirector = true;
+    }
+
     this.getLoggedInRoles();
     this.getTamSdmCliente();
     this.message = this.$t("lRentabilityProgress");
