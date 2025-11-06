@@ -227,4 +227,10 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         }
         return new PageImpl<>(unidadesEjecucionDTOList, unidadesEjecucion.getPageable(), unidadesEjecucion.getTotalElements());
     }
+
+    public List<Integer> getUnidadesDirector(Integer idCiaEmpleado){
+        return unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(idCiaEmpleado);
+    }
+
+
 }

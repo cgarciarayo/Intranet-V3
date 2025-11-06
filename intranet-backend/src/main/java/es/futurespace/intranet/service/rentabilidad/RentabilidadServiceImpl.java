@@ -35,6 +35,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE_ES;
 
 /**
  * Servicio de rentabilidad.
@@ -109,6 +110,15 @@ public class RentabilidadServiceImpl implements RentabilidadService {
          * Modificación: se actúa sobre RT_EJECUCIONES haciendo que dicha tabla se inicialice con todos         *
          * sus campos a cero, pero luego se lee de RT_EJECUCIONES_RENT que es dónde actúa el script de Phyton.  *
          ********************************************************************************************************/
+
+        Integer userPermissions = estadosRentabilidadService.checkPermissions2ReadEstadosRentailidad(idProyecto);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userPermissions.equals(-1)) {
+            log.error(LogConstants.LOG_EMPLOYEE_NOT_ALLOWED_RENTABILITY, userLoggedIn,
+                    idProyecto);
+            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE_ES);
+        }
 
         if(calcularRentabilidad(idProyecto) == null){
             return null;

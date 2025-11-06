@@ -19,7 +19,8 @@ export const consultasRentabilidadService = {
   saveEjecucionesPlanning,
   getEjecucionesByIdProyectoPlanning,
   getValorOferta,
-  planningVacia
+  planningVacia,
+  getUnidadesDirector
 }
 
 
@@ -318,6 +319,20 @@ function planningVacia(idProyecto){
     url: "/api/rentabilidad/planningVacia",
     params: {
       idProyecto: idProyecto,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getUnidadesDirector(idCiaEmpleado){
+  return AXIOS({
+    method: 'get',
+    url: "/api/obtenerUnidadesNegocio",
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
     },
     headers: {
       'Content-Type': 'application/json',

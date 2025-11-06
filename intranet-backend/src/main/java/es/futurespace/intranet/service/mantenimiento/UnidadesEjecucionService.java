@@ -27,4 +27,5 @@ public interface UnidadesEjecucionService {
     EmEmpleados findEmpleadoDirector(UnidadesEjecucionDTO u) throws IntranetException;
     List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion);
     Page<UnidadesEjecucionDTO> setEmpleadosPaginados(Page<CtUnidadesEjecucion> unidadesEjecucion);
+    List<Integer> getUnidadesDirector(Integer idCiaEmpleado);
 }
