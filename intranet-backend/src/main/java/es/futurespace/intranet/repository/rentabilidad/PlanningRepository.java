@@ -107,6 +107,12 @@ public interface PlanningRepository extends JpaRepository<RtPlanning, Integer> {
                                            @Param("mesInicio") Date mesInicio,
                                            @Param("mesFin") Date mesFin);
 
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM RtPlanning e WHERE e.idProyecto = :idProyecto AND (e.mes > :mesGarantia)")
+    void deletePlanningGarantiaRowsOutOfNewDate(@Param("idProyecto") Integer idProyecto,
+                                                   @Param("mesGarantia") Date mesGarantia);
+
     ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////
 
     /**
@@ -143,5 +149,13 @@ public interface PlanningRepository extends JpaRepository<RtPlanning, Integer> {
                                           @Param("idsUnit") List<Integer> idsUnit,
                                           @Param("idsCostumers") List<Integer> idsCostumers,
                                           @Param("filterActive") Boolean filterActive);
+
+    @Query(value = """
+                SELECT p.valor FROM RtPlanning p WHERE p.idProyecto = :idProyecto 
+                AND p.mes = :mes
+                AND p.idTipoCalculoRentabilidad = 1
+            """)
+    Double getValorTipo1(@Param("idProyecto") Integer idProyecto,
+                      @Param("mes") Date mes);
 
 }

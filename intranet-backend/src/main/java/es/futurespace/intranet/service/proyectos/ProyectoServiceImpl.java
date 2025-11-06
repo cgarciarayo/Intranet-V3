@@ -868,16 +868,66 @@ public class ProyectoServiceImpl implements ProyectoService {
                 validarEstadosProyectoAnteriorActual(idProyecto, proyecto, proyectoBeforeUpdate);
             }
 
-            //Guardar Proyecto
-            proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
-                    proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
-                    proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
-                    proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
-                    proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
-                    proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
-                    proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
 
-            proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
+            // Inicio de comparación de los datos de entrada con los que ya estaban registrados
+            LocalDate proyectoInicioLocal = pasarALocalDate(proyecto.getFechaInicio());
+            LocalDate proyectoBeforeInicioLocal = pasarALocalDate(proyectoBeforeUpdate.getFechaInicio());
+            boolean cambiosInicio = !Objects.equals(proyectoInicioLocal, proyectoBeforeInicioLocal);
+
+            LocalDate proyectoFinLocal = pasarALocalDate(proyecto.getFechaFin());
+            LocalDate proyectoBeforeFinLocal = pasarALocalDate(proyectoBeforeUpdate.getFechaFin());
+            boolean cambiosFin = !Objects.equals(proyectoFinLocal, proyectoBeforeFinLocal);
+
+            LocalDate proyectoArranqueLocal = pasarALocalDate(proyecto.getFechaArranqueProyecto());
+            LocalDate pbuArranqueLocal = pasarALocalDate(proyectoBeforeUpdate.getFechaArranqueProyecto());
+            boolean cambiosArranque = !Objects.equals(proyectoArranqueLocal, pbuArranqueLocal);
+
+            LocalDate proyectoGarantiaLocal = pasarALocalDate(proyecto.getFechaGarantia());
+            LocalDate pbuGarantiaLocal = pasarALocalDate(proyectoBeforeUpdate.getFechaGarantia());
+            boolean cambiosGarantia = !Objects.equals(proyectoGarantiaLocal, pbuGarantiaLocal);
+
+            boolean hayCambios =
+                    cambiosInicio || cambiosFin || cambiosArranque || cambiosGarantia ||
+                            !Objects.equals(proyecto.getNombre(), proyectoBeforeUpdate.getNombre()) ||
+                            !Objects.equals(proyecto.getIdCliente(), proyectoBeforeUpdate.getIdCliente()) ||
+                            !Objects.equals(proyecto.getIdEstadoProyecto(), proyectoBeforeUpdate.getIdEstadoProyecto()) ||
+                            !Objects.equals(proyecto.getLugar(), proyectoBeforeUpdate.getLugar()) ||
+                            !Objects.equals(proyecto.getIdTipoProyecto(), proyectoBeforeUpdate.getIdTipoProyecto()) ||
+                            !Objects.equals(proyecto.getIdTipoDesarrollo(), proyectoBeforeUpdate.getIdTipoDesarrollo()) ||
+                            !Objects.equals(proyecto.getIdUnidadEjecucion(), proyectoBeforeUpdate.getIdUnidadEjecucion()) ||
+                            !Objects.equals(proyecto.getIdLineasNegocio(), proyectoBeforeUpdate.getIdLineasNegocio()) ||
+                            !Objects.equals(proyecto.getIdProyectoPadre(), proyectoBeforeUpdate.getIdProyectoPadre()) ||
+                            !Objects.equals(proyecto.getIdTipoGestorDocumental(), proyectoBeforeUpdate.getIdTipoGestorDocumental()) ||
+                            !Objects.equals(proyecto.getObservaciones(), proyectoBeforeUpdate.getObservaciones()) ||
+                            !Objects.equals(proyecto.getIdCiaRT(), proyectoBeforeUpdate.getIdCiaRT()) ||
+                            !Objects.equals(proyecto.getIdCiaSegundoRT(), proyectoBeforeUpdate.getIdCiaSegundoRT()) ||
+                            !Objects.equals(proyecto.getIdCiaRC(), proyectoBeforeUpdate.getIdCiaRC()) ||
+                            !Objects.equals(proyecto.getIdCompania(), proyectoBeforeUpdate.getIdCompania());
+
+            if(hayCambios){
+                //Guardar Proyecto
+                proyectoRepository.updateProjectConUsuarioModi(proyecto.getIdProyecto(), proyecto.getNombre(),
+                        proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
+                        proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
+                        proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
+                        proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
+                        proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
+                        proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto(),
+                        SecurityUtils.getCurrentUserUidCia());
+
+                //proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
+            }else{
+                proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
+                        proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
+                        proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
+                        proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
+                        proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
+                        proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
+                        proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
+            }
+            //Fin de comparación de los datos de entrada con los que ya estaban registrados
+
+            //proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
 
 
 //            //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
@@ -939,7 +989,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     if(empleadosNuevos.get(i).getIdCiaEmpleado() == idCiaEmpleados.get(j)){
                         if(empleadosNuevos.get(i).getDedicacion()==null){
                             empleadosNuevos.get(i).setDedicacion(10);
-                            empleadosNuevos.get(i).setEstado(1);
+                            //empleadosNuevos.get(i).setEstado(1);
                         }
                         emple.add(empleadosNuevos.get(i));
                     }
@@ -1061,6 +1111,11 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(e);
         }
     }
+
+    private LocalDate pasarALocalDate(java.sql.Date fecha) {
+        return (fecha != null) ? fecha.toLocalDate() : null;
+    }
+
 
     private Date formatString(String fecha) {
         if (fecha == null || fecha.isEmpty()) {

@@ -32,7 +32,7 @@ public class PrPedidos {
     private Integer idCiaUsuarioAlta;
 
     @ManyToOne
-    @JoinColumn(name = "idCiaUsuarioModi",
+    @JoinColumn(name = "idCiaUsuarioAlta",
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleadoAlta;
 

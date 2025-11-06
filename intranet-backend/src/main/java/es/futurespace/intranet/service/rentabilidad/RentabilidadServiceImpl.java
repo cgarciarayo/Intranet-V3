@@ -25,13 +25,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 //import jakarta.persistence.EntityManager;
 //import jakarta.persistence.PersistenceContext;
-import lombok.Data;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
@@ -299,6 +293,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 for (List<ProyectoEjecucionDTO> proyectoEjecucionDTOS : rentabilidad.getEjecuciones().values()) {
                     List<RtEjecuciones> ejecucionesActualizadas = proyectoEjecucionDTOS
                             .stream()
+                            .sorted(Comparator.comparing(
+                                    ej -> ej.getIdTipoCalculoRentabilidad() == 3 ? 1 : 0
+                            ))
                             //.filter(ProyectoEjecucionDTO::isEditable)
                             .map(ej -> {
 
@@ -324,11 +321,20 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                     ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                                     ejecucion.setEditable(false);
                                 } else {
-                                    ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                                    if(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue() != ejecucion.getValor()){
+
+                                        boolean noTipo23 = ejecucion.getIdTipoCalculoRentabilidad()!=2
+                                                && ejecucion.getIdTipoCalculoRentabilidad()!=3;
+
+                                        if(noTipo23){
+                                            ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                                            ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                                            ejecucion.setFechaModi(new Date());
+                                        }
+                                    }
                                 }
 
                                 DecimalFormat df = new DecimalFormat("0.00");
-                                ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
                                 return ejecucion;
                             })
                             .collect(Collectors.toList());
@@ -339,17 +345,24 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             // actualizar estados de rentabilidad
             RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
 
+            boolean modificadoValorORentInicial = false;
             if(estadosRentabilidad != null){
                 if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getValorOferta(), estadosRentabilidad.getValorOferta().doubleValue())) {
                     BigDecimal valorDeOfertaBD = new BigDecimal(rentabilidad.getEstadoRentabilidad().getValorOferta());
                     BigDecimal valorDeOfertaRound = valorDeOfertaBD.setScale(2, RoundingMode.HALF_UP);
                     estadosRentabilidad.setValorOferta(valorDeOfertaRound);
+                    modificadoValorORentInicial = true;
                 }
                 if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial(), estadosRentabilidad.getRentabilidadInicial().doubleValue())) {
                     estadosRentabilidad.setRentabilidadInicial(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getRentabilidadInicial()));
+                    modificadoValorORentInicial = true;
                 }
                 if (!Objects.equals(rentabilidad.getEstadoRentabilidad().getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue())) {
                     estadosRentabilidad.setRentabilidadMinimaObjetivo(BigDecimal.valueOf(rentabilidad.getEstadoRentabilidad().getRentabilidadMinimaObjetivo()));
+                }
+                if(modificadoValorORentInicial){
+                    estadosRentabilidad.setFechaModi(new Date());
+                    estadosRentabilidad.setIdCiaUsuarioModi(loggedUserIdCia);
                 }
                 // guardar estados de rentabilidad en BBDD
                 rtEstadosRentabilidadRepository.save(estadosRentabilidad);
@@ -384,6 +397,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 for (List<ProyectoEjecucionDTO> proyectoEjecucionDTOS : rentabilidad.getEjecuciones().values()) {
                     List<RtPlanning> ejecucionesActualizadas = proyectoEjecucionDTOS
                             .stream()
+                            .sorted(Comparator.comparing(
+                                    ej -> ej.getIdTipoCalculoRentabilidad() == 3 ? 1 : 0
+                            ))
                             //.filter(ProyectoEjecucionDTO::isEditable)
                             .map(ej -> {
                                 Optional<RtPlanning> rtPlanningOpt = ejecuciones.stream()
@@ -395,13 +411,26 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                     ejecucion.setIdTipoCalculoRentabilidad(ej.getIdTipoCalculoRentabilidad());
                                     ejecucion.setMes(new java.sql.Date(ej.getMes().getTime()));
                                     ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
+                                    ejecucion.setIdCiaUsuarioModi(null);
                                     ejecucion.setEditable(false);
                                 } else {
-                                    ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                                    if(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue() != ejecucion.getValor()){
+
+                                        boolean noTipo23 = ejecucion.getIdTipoCalculoRentabilidad()!=2
+                                                && ejecucion.getIdTipoCalculoRentabilidad()!=3;
+
+                                        if(noTipo23){
+                                            ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                                            ejecucion.setFechaModi(new Date());
+                                            ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+                                        }
+
+                                    }
+
                                 }
 
                                 DecimalFormat df = new DecimalFormat("0.00");
-                                ejecucion.setValor(BigDecimal.valueOf(ej.getValor()).setScale(2, RoundingMode.HALF_UP).doubleValue());
+
                                 return ejecucion;
                             })
                             .collect(Collectors.toList());
@@ -436,6 +465,28 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         }
 
     }
+
+
+    @Transactional(rollbackFor = Exception.class)
+    public void borrarEjecucionesDespuesFechaFinOGarantia(Integer idProyecto) throws IntranetException{
+
+        final Integer loggedUserIdCia = SecurityUtils.getCurrentUserUidCia();
+        // obtener información del proyecto
+        PrProyectos proyecto = proyectoRepository.findById(idProyecto)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.INVALID_ID_PROJECT));
+
+        //LocalDate fechaFinOGarantia = proyectoRepository.obtenerFecha(idProyecto);
+
+        if(proyecto.getFechaGarantia()!=null){
+            java.sql.Date fechaDiaUno = java.sql.Date.valueOf(proyecto.getFechaGarantia().toLocalDate().withDayOfMonth(1));
+            ejecucionesRepository.deleteEjecucionesGarantiaRowsOutOfNewDate(idProyecto,fechaDiaUno);
+            ejecucionesRepository.deleteEjecucionesRentGarantiaRowsOutOfNewDate(idProyecto, fechaDiaUno);
+            planningRepository.deletePlanningGarantiaRowsOutOfNewDate(idProyecto, fechaDiaUno);
+        }
+
+    }
+
+
 
     @Transactional(rollbackFor = Exception.class)
     public void borrarEjecucionesDespuesDeFechaFin(Integer idProyecto) throws IntranetException{
@@ -697,7 +748,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         //ejecucionesRepository.deleteAllBeforeDate(idProyecto, new java.sql.Date(new Date().getTime()));
 
         // Se eliminan los registros sobrantes
-        borrarEjecucionesDespuesDeFechaFin(idProyecto);
+        borrarEjecucionesDespuesFechaFinOGarantia(idProyecto);
+        //borrarEjecucionesDespuesDeFechaFin(idProyecto);
         // inicializar matriz si fuera necesario
         generarEjecucionesVacias(idProyecto);
         // calcular la lista de ejecuciones de distribución de ingresos
@@ -765,7 +817,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         //planningRepository.deleteAllBeforeDate(idProyecto, new java.sql.Date(new Date().getTime()));
 
         // Se eliminan los registros sobrantes
-        borrarEjecucionesDespuesDeFechaFinPlanning(idProyecto);
+        //borrarEjecucionesDespuesDeFechaFinPlanning(idProyecto);
         // inicializar matriz si fuera necesario
         generarEjecucionesVaciasPlanning(idProyecto);
         // calcular la lista de ejecuciones de distribución de ingresos
@@ -822,10 +874,14 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             distribucionIngresosMes.setIdCiaUsuarioAlta(loggedUserIdCia);
                             distribucionIngresosMes.setEditable(false);
                         } else {
-                            distribucionIngresosMes.setIdCiaUsuarioModi(loggedUserIdCia);
+                            double valor = gradoAvanceMes.getValor();
+                            double valorIngresos = (valor / 100.0) * oferta;
+                            if(distribucionIngresosMes.getValor()!=valorIngresos){
+                                distribucionIngresosMes.setValor(valorIngresos);
+                                distribucionIngresosMes.setIdCiaUsuarioModi(loggedUserIdCia);
+                                distribucionIngresosMes.setFechaModi(new Date());
+                            }
                         }
-
-                        distribucionIngresosMes.setValor((gradoAvanceMes.getValor() / 100.0) * oferta);
                         return distribucionIngresosMes;
                     })
                     .collect(Collectors.toList());
@@ -920,10 +976,19 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                             distribucionIngresosMes.setIdCiaUsuarioAlta(loggedUserIdCia);
                             distribucionIngresosMes.setEditable(false);
                         } else {
-                            distribucionIngresosMes.setIdCiaUsuarioModi(loggedUserIdCia);
-                        }
+                            //distribucionIngresosMes.setIdCiaUsuarioModi(loggedUserIdCia);
+                            if(distribucionIngresosMes.getIdTipoCalculoRentabilidad() == 2){
+                                double porcentaje = planningRepository.getValorTipo1(distribucionIngresosMes.getIdProyecto(), distribucionIngresosMes.getMes());
+                                double porcentajeOferta = (oferta*porcentaje)/100;
+                                if(distribucionIngresosMes.getValor() != porcentajeOferta){
+                                    distribucionIngresosMes.setValor(porcentajeOferta);
+                                    distribucionIngresosMes.setIdCiaUsuarioModi(loggedUserIdCia);
+                                    distribucionIngresosMes.setFechaModi(new Date());
+                                }
 
-                        distribucionIngresosMes.setValor((gradoAvanceMes.getValor() / 100.0) * oferta);
+                            }
+
+                        }
                         return distribucionIngresosMes;
                     })
                     .collect(Collectors.toList());
@@ -987,9 +1052,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                 ejecucion.setValor(mes.getValue());
                                 ejecucion.setEditable(false);
                             } else {
-                                ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                                if(!Objects.equals(ejecucion.getValor(), mes.getValue())){
+                                    ejecucion.setValor(mes.getValue());
+                                    ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                                    ejecucion.setFechaModi(new Date());
+                                }
                             }
-                            ejecucion.setValor(mes.getValue());
                             return ejecucion;
                         })
                         .collect(Collectors.toList()))
@@ -1113,7 +1181,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                 ejecucion.setValor(mes.getValue());
                                 ejecucion.setEditable(false);
                             } else {
-                                ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                                //ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                             }
                             ejecucion.setValor(mes.getValue());
                             return ejecucion;
@@ -1164,9 +1232,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                         ejecucion.setEditable(false);
                     } else {
-                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                        if(ejecucion.getValor()!=horas){
+                            ejecucion.setValor(horas);
+                            ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                            ejecucion.setFechaModi(new Date());
+                        }
                     }
-                    ejecucion.setValor(horas);
+
                     return ejecucion;
                 })
                 .collect(Collectors.toList());
@@ -1260,9 +1332,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                         ejecucion.setEditable(false);
                     } else {
-                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                        if(ejecucion.getValor()!=horas){
+                            ejecucion.setValor(horas);
+                            ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                            ejecucion.setFechaModi(new Date());
+                        }
                     }
-                    ejecucion.setValor(horas);
                     return ejecucion;
                 })
                 .collect(Collectors.toList());
@@ -1324,7 +1399,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                         ejecucion.setEditable(false);
                     } else {
-                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                        //ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                     }
 
                     if (ejecucionOtrosCostes.isPresent()) {
@@ -1468,7 +1543,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                         ejecucion.setEditable(false);
                     } else {
-                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                        //ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                     }
 
                     if (ejecucionOtrosCostes.isPresent()) {
@@ -1513,7 +1588,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                         ejecucion.setEditable(false);
                     } else {
-                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                        //ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                     }
 
                     double ingresos = ejecucionDistribucionIngresos.isPresent() ? ejecucionDistribucionIngresos.get().getValor() : 0;
@@ -1593,7 +1668,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                         ejecucion.setEditable(false);
                     } else {
-                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                        //ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                     }
 
                     double ingresos = ejecucionDistribucionIngresos.isPresent() ? ejecucionDistribucionIngresos.get().getValor() : 0;
@@ -1638,7 +1713,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         ejecucion.setIdCiaUsuarioAlta(loggedUserIdCia);
                         ejecucion.setEditable(false);
                     } else {
-                        ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
+                        //ejecucion.setIdCiaUsuarioModi(loggedUserIdCia);
                     }
 
                     double margenBruto = ejecucionMargenBruto.isPresent() ? ejecucionMargenBruto.get().getValor() : 0;

@@ -28,6 +28,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -185,6 +186,7 @@ public class OfertasServiceImpl implements OfertasService {
         oferta2Update.setNumeroRevision(oferta.getNumeroRevision());
         oferta2Update.setAutor(obtenerAutor(oferta.getAutor(),SecurityUtils.getCurrentUserUidCia()));
         oferta2Update.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+        oferta2Update.setFechaModi(new Date());
 
         Path path = null;
         Path oldPath = Paths.get(oferta2Update.getUrl());
@@ -201,10 +203,10 @@ public class OfertasServiceImpl implements OfertasService {
         this.applyAllValidations(oferta2Update, userLoggedIn);
 
         try {
-            ofertasRepository.editarOferta(oferta2Update.getIdOferta(),
+            /*ofertasRepository.editarOferta(oferta2Update.getIdOferta(),
                     oferta2Update.getNumeroVersion(), oferta2Update.getNumeroRevision(),
                     oferta2Update.getUrl(), oferta2Update.getIdEstadoOferta(),
-                    oferta2Update.getIdResponsableComercial(), oferta2Update.getAutor(), SecurityUtils.getCurrentUserUidCia());
+                    oferta2Update.getIdResponsableComercial(), oferta2Update.getAutor(), SecurityUtils.getCurrentUserUidCia());*/
 
             if (file != null){
                 ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file, userLoggedIn);
