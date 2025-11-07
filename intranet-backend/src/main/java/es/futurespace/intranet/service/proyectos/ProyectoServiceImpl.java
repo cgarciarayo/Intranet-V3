@@ -772,7 +772,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             LocalDate localDateFechafinNueva= proyecto.getFechaFin().toLocalDate();
 
 
-            if(proyectoBeforeUpdate.getFechaGarantia() != null) {
+            /*if(proyectoBeforeUpdate.getFechaGarantia() != null) {
                 LocalDate localDateFechaGarantia = proyectoBeforeUpdate.getFechaGarantia().toLocalDate();
                 Long diferenciaFechaFin = ChronoUnit.DAYS.between(localDateFechaFinAntigua, localDateFechafinNueva);
                 LocalDate resultDate = localDateFechaGarantia.plusDays(diferenciaFechaFin);
@@ -781,7 +781,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 if(diferenciaFechaFin != 0) {
                     proyectoRepository.updateFechaGarantia(proyecto.getIdProyecto(), nuevaFechaGarantia);
                 }
-            }
+            }*/
 
             //Validar responsables y validadores
             Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
