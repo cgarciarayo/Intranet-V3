@@ -70,6 +70,7 @@ import store from '@/store'
 import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
 import lineasNegocio from '@/views/mantenimiento/LineasNegocio'
 import { proyectoService } from '../services/proyectos/proyecto.service';
+import MisFichajes from '@/views/fichaje/MisFichajes';
 
 Vue.use(VueRouter)
 
@@ -119,6 +120,12 @@ const routes = [
                 component: Home,
                 props: true,
                 meta: { requiresAuth: true }
+            },
+            {
+                path: '/intranet/fichaje/misFichajes',
+                name: 'misFichajes',
+                component: MisFichajes,
+                meta: { requiresAuth: true, title: i18n.t('menu.personalSpace.timeEntry') }
             },
             {
                 path: '/intranet/ia/semanal',
