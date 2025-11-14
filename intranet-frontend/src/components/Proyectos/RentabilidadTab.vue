@@ -95,6 +95,13 @@
         </v-col>
       </v-row>
 
+      <componente-tabla ref="componenteTabla" class="mb-8" 
+        :default-items-per-page="itemsPerPage" :flag-historico-rentabilidad="true" :elements="rentabilidadItems" 
+        :headers="rentabilidadHeaders" :flag-title-rent-history="true" 
+        :card-title="this.$t('lRentabilityHistory')" :pageProp="page" :pageCountProp="pageCount" v-show="!historicoVacio">
+      </componente-tabla>
+
+
       <v-row v-if="proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
         <v-col cols="12" md="2" class="px-6" >
         <v-btn
@@ -203,7 +210,7 @@
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled= "/*isMonthPast(header.value) ||*/ item.idRow /*== 16 || item.idRow == 15*/"
+                      :disabled= "/*isMonthPast(header.value) ||*/ true /*== 16 || item.idRow == 15*/"
                       @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       flat
                       dense
@@ -232,12 +239,14 @@ import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from "@/components/LoadSpinner";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteTabla from "@/components/ComponenteTabla";
 
 
 export default {
   name: 'RentabilidadTab',
   components: {
     LoadSpinner,
+    ComponenteTabla,
     dialogAvisos
   },
   mixins: [numberHandlers, dateFormatting],
@@ -247,6 +256,7 @@ export default {
   data() {
     return {
       //Avisos
+      historicoVacio: true,
       unidadesDirector: [],
       permisoRentDirector: true,
       idDelProyecto: null,
@@ -267,6 +277,17 @@ export default {
       estadoRentabilidad: {},
       ejecuciones: null,
       showRentFechaFin: false,
+
+      rentabilidadHeaders: [
+        { text: "Valor de Oferta", value: 'valorOferta' },
+        { text: "Rentabilidad Inicial", value: 'rentabilidadInicial' },
+        { text: "Autor Modificación", value: 'idCiaUsuarioModi' },
+        { text: "Fecha de Modificación", value: 'fechaModi' },
+      ],
+      rentabilidadItems: [],
+      page: 1,
+      pageCount: 0,
+      itemsPerPage: 5,
 
       itemsRentabilidad: [
         'Grado de avance',
@@ -1291,6 +1312,26 @@ export default {
         this.proyecto.proyecto.idProyecto = response.data;
         return this.idDelProyecto;     
     },
+
+    async cargarHistoricoRentabilidad(){
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+
+      const responseHistorico = await consultasRentabilidadService.getHistoricoRentabilidad(
+        this.proyecto.proyecto.idProyecto, 
+        userLogged
+      );
+      this.rentabilidadItems = responseHistorico.data; 
+      this.page = responseHistorico.data.number + 1; 
+      this.pageCount = responseHistorico.data.totalPages; 
+      this.itemsPerPage = responseHistorico.data.size;
+
+      if(this.rentabilidadItems.length == 0){
+        this.historicoVacio = true;
+      } else {
+        this.historicoVacio = false;
+      }
+    },
+
   },
   async mounted() {
     //this.loading = true;
@@ -1452,6 +1493,8 @@ export default {
                 ));
               }
       });
+
+      this.cargarHistoricoRentabilidad();
   },
 };
 </script>

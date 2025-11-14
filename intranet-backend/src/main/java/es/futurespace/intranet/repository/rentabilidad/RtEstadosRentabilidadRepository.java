@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.rentabilidad;
 
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.dto.rentabilidad.RentabilidadHistorico;
 import es.futurespace.intranet.utils.SecurityUtils;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.List;
 
 
@@ -96,4 +98,41 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                             @Param("idRCs") List<Integer> idsRC,
                                             @Param("idClientes") List<Integer> idsCliente);
 
+    @Query(value = """
+            SELECT 
+                valorOferta AS valorOferta, 
+                rentInicial AS rentInicial, 
+                fechaModi AS fechaModi, 
+                idCiaUsuarioModi AS idCiaUsuarioModi ,
+                idCiaUsuarioAlta AS idCiaUsuarioAlta,
+                fechaAlta AS fechaAlta
+            FROM RT_ESTADOS_RENTABILIDAD_H
+            WHERE idProyecto = :idProyecto
+            AND fechaModi >= :fechaModi
+        """,
+            nativeQuery = true)
+    List<RentabilidadHistorico> getHistoricoRentabilidad(@Param("idProyecto") Integer idProyecto,
+                                                         @Param("fechaModi") Timestamp fechaModi);
+
+    @Query(value = """
+            SELECT
+                valorOferta AS valorOferta,
+                rentInicial AS rentInicial,
+                fechaModi AS fechaModi,
+                idCiaUsuarioModi AS idCiaUsuarioModi,
+                idCiaUsuarioAlta AS idCiaUsuarioAlta,
+                fechaAlta AS fechaAlta
+            FROM RT_ESTADOS_RENTABILIDAD_H
+            WHERE idProyecto = :idProyecto
+            AND (fechaModi < :fechaModi OR fechaModi IS NULL)
+            ORDER BY fechaModi DESC LIMIT 1
+            """, nativeQuery = true)
+    RentabilidadHistorico getHistoricoRentabilidadAntesDePedido(@Param("idProyecto") Integer idProyecto,
+                                                                @Param("fechaModi") Timestamp fechaModi);
+
+    @Query(value = """
+            SELECT r.fechaModi FROM RtEstadosRentabilidad r
+            WHERE r.idProyecto = :idProyecto
+            """)
+    Timestamp getFechaModiRegistroActual(@Param("idProyecto") Integer idProyecto);
 }
