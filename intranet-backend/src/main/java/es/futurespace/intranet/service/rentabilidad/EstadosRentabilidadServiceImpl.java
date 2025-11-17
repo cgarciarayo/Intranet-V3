@@ -1,9 +1,6 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
-import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
-import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
-import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -36,6 +33,7 @@ import org.springframework.web.servlet.ModelAndView;
 import jakarta.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -762,5 +760,64 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         return comprobarRentabilidad;
 
 
+    }
+
+    @Override
+    public List<EstadosRentabilidadHistoricoDTO> getHistoricoRentabilidad(Integer idProyecto) throws IntranetException{
+
+        Integer estadoActual = proyectoRepository.getEstadoProyecto(idProyecto);
+        List<Integer> estadosHistorico = proyectoRepository.getEstadosHistorico(idProyecto);
+        List<EstadosRentabilidadHistoricoDTO> historicoDTOS = new ArrayList<>();
+
+        if(estadosHistorico.contains(6) || estadoActual == 6){
+
+            Timestamp fecha = null;
+            if(estadoActual == 6 && !estadosHistorico.contains(6)){
+                fecha = proyectoRepository.getFechaModiProyectoEstadoPedido(idProyecto);
+            } else if (estadosHistorico.contains(6)) {
+                fecha = proyectoRepository.getFechaModiEstadoPedidoHistorico(idProyecto);
+            }
+            List<RentabilidadHistorico> paginaHistorico = rtEstadosRentabilidadRepository.getHistoricoRentabilidad(idProyecto, fecha);
+            RentabilidadHistorico resultadoAntes = rtEstadosRentabilidadRepository.getHistoricoRentabilidadAntesDePedido(idProyecto, fecha);
+            //Integer cuantosRegistros = rtEstadosRentabilidadRepository.getNumeroRegistrosHistoricoRentabilidad(idProyecto);
+
+            Timestamp fechaModiRegistroActual = rtEstadosRentabilidadRepository.getFechaModiRegistroActual(idProyecto);
+
+            if(fechaModiRegistroActual != null && (fechaModiRegistroActual.after(fecha) || fechaModiRegistroActual.equals(fecha))){
+                    paginaHistorico.add(0, resultadoAntes);
+                }
+
+
+            EstadosRentabilidadHistoricoDTO unHistoricoDTO;
+            for(RentabilidadHistorico rentHistorico: paginaHistorico){
+                Optional<EmEmpleados> usuarioModi = empleadosRepository.findByIdCiaEmpleado(rentHistorico.getIdCiaUsuarioModi());
+                String nombreCompleto = "";
+                if(usuarioModi.isPresent()){
+                    nombreCompleto = usuarioModi.get().getNombre() + " " + usuarioModi.get().getPrimerApellido() + " " + usuarioModi.get().getSegundoApellido();
+                }
+                unHistoricoDTO = new EstadosRentabilidadHistoricoDTO();
+                unHistoricoDTO.setValorOferta(rentHistorico.getValorOferta().toString() + " €");
+                unHistoricoDTO.setRentabilidadInicial(rentHistorico.getRentInicial().toString() + "%");
+                if(rentHistorico.getIdCiaUsuarioModi() == null){
+                    String nombreCompletoAlta = "";
+                    Optional<EmEmpleados> usuarioAlta = empleadosRepository.findByIdCiaEmpleado(rentHistorico.getIdCiaUsuarioAlta());
+                    if(usuarioAlta.isPresent()){
+                        nombreCompletoAlta = usuarioAlta.get().getNombre() + " " + usuarioAlta.get().getPrimerApellido() + " " + usuarioAlta.get().getSegundoApellido();
+                    }
+                    unHistoricoDTO.setIdCiaUsuarioModi(rentHistorico.getIdCiaUsuarioAlta().toString() + " - " + nombreCompletoAlta);
+                }else{
+                    unHistoricoDTO.setIdCiaUsuarioModi(rentHistorico.getIdCiaUsuarioModi().toString()+ " - " + nombreCompleto);
+                }
+                if(rentHistorico.getFechaModi() == null){
+                    unHistoricoDTO.setFechaModi(rentHistorico.getFechaAlta().toString());
+                }else{
+                    unHistoricoDTO.setFechaModi(rentHistorico.getFechaModi().toString());
+                }
+                historicoDTOS.add(unHistoricoDTO);
+            }
+            Collections.reverse(historicoDTOS);
+        }
+
+        return historicoDTOS;
     }
 }

@@ -576,6 +576,7 @@ const messages = {
     lRejectedIAs: 'IAs Rechazadas',
     lRejectAlert: 'Operación de rechazo realizada correctamente',
     lRentability: 'Rentabilidad',
+    lRentabilityHistory: "Histórico Estados de rentabilidad",
     lRentabilityProgress: 'Cargando rentabilidad ...',
     lPlanningProgress: 'Cargando planning ...',
     lRequired: 'Campo obligatorio',

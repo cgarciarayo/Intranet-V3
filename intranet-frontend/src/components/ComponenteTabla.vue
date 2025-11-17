@@ -39,6 +39,26 @@
         </div>
       </v-row>
 
+      <v-row v-if="flagTitleRentHistory" class="pt-5 ml-3 pb-5">
+        <h2 class="font-weight-bold mt-1">{{ cardTitle }}</h2>
+        <div
+          class="ml-2 mt-n1"
+          v-show="flagHistoricoRentabilidad && !historial"
+        >
+          <v-btn icon plain @click="historialTrue" large>
+            <v-icon> mdi-menu-down </v-icon>
+          </v-btn>
+        </div>
+        <div
+          class="ml-2 mt-n1"
+          v-show="flagHistoricoRentabilidad && historial"
+        >
+          <v-btn icon plain @click="historialFalse" large>
+            <v-icon> mdi-menu-up </v-icon>
+          </v-btn>
+        </div>
+      </v-row>
+
       <v-row v-if="flagEmpleadoData" class="ml-3 pt-3">
         <h3 class="text_light font-weight-bold">
           {{ empleadoData.idCiaEmpleado }}
@@ -1909,6 +1929,9 @@ export default {
   props: {
     headers: { type: Array, required: true },
     elements: { type: Array, required: true },
+    defaultItemsPerPage: { type: Number, default: 10 },
+    pageProp: { type: Number, default: 1 },
+    pageCountProp: { type: Number, default: 0 },
     callEdit: { type: Function },
     callActiveItem: { type: Function },
     callDelete: { type: Function },
@@ -1918,6 +1941,7 @@ export default {
     viewAlarm: { type: Boolean, default: false },
     redirect: { type: Boolean },
     flagTooltipEstado: { type: Boolean},
+    flagTitleRentHistory: { type: Boolean },
     flagTitleWithRent: { type: Boolean },
     flagTitleWithoutRent: { type: Boolean },
     flagTitle: { type: Boolean },
@@ -1934,6 +1958,7 @@ export default {
     flagRoles: { type: Boolean },
     loadingData: { type: Boolean },
     flagHistorialSolicitudesVacaciones: { type: Boolean },
+    flagHistoricoRentabilidad: { type: Boolean },
     itemsEstadoVacaciones: { type: Array },
     searchFunction: { type: Function },
     flagSearchByState: { type: Boolean },
@@ -1980,9 +2005,9 @@ export default {
 
       //Estado de vacaciones:
       selectEstadoVacaciones: "",
-      page: 1,
-      pageCount: 0,
-      itemsPerPage: 10,
+      page: this.pageProp,
+      pageCount: this.pageCountProp,
+      itemsPerPage: this.defaultItemsPerPage,
       itemsPerPageList: [5, 10, 15, 20],
       information: [
         { text: "Todos los elementos", disabled: false },
@@ -2506,8 +2531,27 @@ export default {
     }
   },
   created() {
-    this.historial = !this.flagHistorialSolicitudesVacaciones;
+    if (this.flagHistoricoRentabilidad) {
+      this.historial = false;
+    } else {
+      this.historial = !this.flagHistorialSolicitudesVacaciones;
+    }
   },
+  /*watch: {
+    elements: {
+      handler() {
+        this.$nextTick(() => {
+          this.page = 1;
+        });
+      },
+      deep: true
+    },
+    itemsPerPage(val) {
+      this.$nextTick(() => {
+        this.page = 1;
+      });
+    }
+  },*/
 };
 </script>
 <style scoped>

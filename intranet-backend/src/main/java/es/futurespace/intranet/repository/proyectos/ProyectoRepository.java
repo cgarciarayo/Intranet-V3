@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 
@@ -688,4 +689,17 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      */
     @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idEstadoProyecto IN (6, 352)")
     List<PrProyectos> getProjectsByIdEstadoProyecto();
+
+    @Query(value = "SELECT p.idEstadoProyecto FROM PrProyectos p WHERE idProyecto = :idProyecto")
+    Integer getEstadoProyecto(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT p.idEstadoProyecto FROM PR_PROYECTOS_H p WHERE idProyecto = :idProyecto", nativeQuery = true)
+    List<Integer> getEstadosHistorico(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT p.fechaModi FROM PrProyectos p WHERE idProyecto = :idProyecto")
+    Timestamp getFechaModiProyectoEstadoPedido(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT p.fechaModi FROM PR_PROYECTOS_H p WHERE idProyecto = :idProyecto AND p.idEstadoProyecto = 6 " +
+            "ORDER by p.fechaModi ASC LIMIT 1", nativeQuery = true)
+    Timestamp getFechaModiEstadoPedidoHistorico(@Param("idProyecto") Integer idProyecto);
 }
