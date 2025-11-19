@@ -16,17 +16,22 @@
     </load-spinner>
 
     <v-data-table class="form" :headers="headers" :items="idRows" :items-per-page="idRows.length" hide-default-footer
-      :single-select="false" item-key="subId" show-select :checkbox-color="'iconColor'" v-model="rowsToDelete"
       :class="isDark ? 'headerTablaDark' : 'headerTablaLight'"  id="tabla-principal"
       :key="componenteKey">
 
+      <!-- Columna Fichaje: solo muestra "Entrada" o "Salida" -->
+      <template v-slot:[`item.fichaje`]="{ item }">
+        <div class="px-4">
+          {{ item.fichaje }}
+        </div>
+      </template>
+      
       <template v-slot:[`item.dias`]="{ item }">
-        <div :class="{ 'iaRechazada': item.idEstado === 4 }">
+        <div>
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
             <!-- LUNES -->
             <template v-slot:[`item.L`]="{ item }">
               <td class="td-width" :class="{
-                'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.L.tipoJornada === 'Dia Future',
                 'diaFestivo': item.L.tipoJornada === 'Dia Festivo',
                 'jornadaIntensivaClass': item.L.tipoJornada === 'Jornada Intensiva' && !isDark,
@@ -35,13 +40,12 @@
                 'jornadaReducidaClassDark': item.L.tipoJornada === 'Jornada Reducida' && isDark
               }">
                 <v-subheader style="text-align:center">{{ $t('hDays.Monday') }}</v-subheader>
-                <v-text-field v-model="item.L.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" />
+                <v-text-field v-model="item.L.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" placeholder="00:00"/>
               </td>
             </template>
             <!-- MARTES -->
             <template v-slot:[`item.M`]="{ item }">
               <td class="td-width" :class="{
-                'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.M.tipoJornada === 'Dia Future' && item.idEstado !== 4,
                 'diaFestivo': item.M.tipoJornada === 'Dia Festivo' && item.idEstado !== 4,
                 'jornadaIntensivaClass': item.M.tipoJornada === 'Jornada Intensiva' && !isDark && item.idEstado !== 4,
@@ -50,13 +54,12 @@
                 'jornadaReducidaClassDark': item.M.tipoJornada === 'Jornada Reducida' && isDark && item.idEstado !== 4
               }">
                 <v-subheader style="text-align:center">{{ $t('hDays.Tuesday') }}</v-subheader>
-                <v-text-field v-model="item.M.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" />
+                <v-text-field v-model="item.M.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" placeholder="00:00"/>
               </td>
             </template>
             <!-- MIÉRCOLES -->
             <template v-slot:[`item.X`]="{ item }">
               <td class="td-width" :class="{
-                'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.X.tipoJornada === 'Dia Future',
                 'diaFestivo': item.X.tipoJornada === 'Dia Festivo',
                 'jornadaIntensivaClass': item.X.tipoJornada === 'Jornada Intensiva' && !isDark,
@@ -65,13 +68,12 @@
                 'jornadaReducidaClassDark': item.X.tipoJornada === 'Jornada Reducida' && isDark,
               }">
                 <v-subheader style="text-align:center">{{ $t('hDays.Wednesday') }}</v-subheader>
-                <v-text-field v-model="item.X.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" />
+                <v-text-field v-model="item.X.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" placeholder="00:00"/>
               </td>
             </template>
             <!-- JUEVES -->
             <template v-slot:[`item.J`]="{ item }">
               <td class="td-width" :class="{
-                'iaRechazada': item.idEstado === 4,
                 'diaFuture': item.J.tipoJornada === 'Dia Future',
                 'diaFestivo': item.J.tipoJornada === 'Dia Festivo',
                 'jornadaIntensivaClass': item.J.tipoJornada === 'Jornada Intensiva' && !isDark,
@@ -80,7 +82,7 @@
                 'jornadaReducidaClassDark': item.J.tipoJornada === 'Jornada Reducida' && isDark,
               }">
                 <v-subheader style="text-align:center">{{ $t('hDays.Thursday') }}</v-subheader>
-                <v-text-field v-model="item.J.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" />
+                <v-text-field v-model="item.J.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" placeholder="00:00"/>
               </td>
             </template>
             <!-- VIERNES -->
@@ -95,19 +97,19 @@
                 'jornadaReducidaClassDark': item.V.tipoJornada === 'Jornada Reducida' && isDark,
               }">
                 <v-subheader style="text-align:center">{{ $t('hDays.Friday') }}</v-subheader>
-                <v-text-field v-model="item.V.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" />
+                <v-text-field v-model="item.V.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" placeholder="00:00"/>
               </td>
             </template>
             <!-- SÁBADO -->
             <template v-slot:[`item.S`]="{ item }">
               <td :class="{
-                'iaRechazada': item.idEstado === 4,
-                'td-dark td-width text-center': item.idEstado !== 4 & isDark,
-                'td-light td-width text-center': item.idEstado !== 4 & !isDark,
+                'td-dark td-width text-center': isDark,
+                'td-light td-width text-center': !isDark,
+                'iaRechazada': item.idEstado === 4
               }">
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
-                  <v-text-field v-model="item.S.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" />
+                  <v-text-field v-model="item.S.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" placeholder="-"/>
                 </div>
               </td>
             </template>
@@ -120,11 +122,10 @@
               }">
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
-                  <v-text-field v-model="item.D.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" />
+                  <v-text-field v-model="item.D.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" placeholder="-"/>
                 </div>
               </td>
             </template>
-            
           </v-data-table>
         </div>
       </template>
@@ -136,6 +137,24 @@
         </v-row>
       </template>
 
+      <!-- Columna Observaciones -->
+      <!-- <template v-slot:[`item.observacion`]="{ item }">
+        <div class="px-2 py-3">
+          <v-text-field
+            v-model="item.observacion"
+            dense
+            solo
+            flat
+            class="observacion-input"
+            background-color="transparent"
+            placeholder="Añadir observación..."
+            hide-details
+            style="width: 100%; max-width: 100% !important;"
+          />
+        </div>
+      </template> -->
+
+
         <!-- Card inferior, con el total de los dias -->
       <template v-slot:[`body.append`]>
         <!-- Separador vertical -->
@@ -143,7 +162,6 @@
           <td style="border: none; height: 20px;"></td>
         </tr>
         <tr :style="{ backgroundColor: totalBackground + '!important' }">
-          <td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td>
           <td :class="isDark ? 'td-dark-total' : 'td-light-total'">
             <span class="font-weight-bold ml-3">{{ $t('lActivityTotal') }}</span>
           </td>
@@ -189,6 +207,35 @@
             </v-data-table>
           </td>
         </tr>
+        
+        <tr class="no-hover">
+          <td :colspan="headers.length" class="td-observaciones">
+            <div class="mensaje-justificacion">
+              {{ $t('tRequestJustificationTimeTrackingMessage') }}
+            </div>
+          </td>
+        </tr>
+        
+        <!-- Fila campo Observaciones debajo del total -->
+        <tr>
+          <!-- colspan grande para ocupar toda la tabla: ajusta si tu tabla tiene más columnas -->
+          <td :colspan="headers.length" class="td-observaciones">
+            <v-textarea
+              class="text-field-class"
+              v-model="observaciones"
+              outlined
+              validate-on-blur
+              label="Justificación"
+              auto-grow
+              rows="3"
+              solo
+              flat
+              background-color="transparent"
+              placeholder="Justificación"
+              hide-details
+            />
+          </td>
+        </tr>
       </template>
 
     </v-data-table>
@@ -197,9 +244,6 @@
 </template>
 
 <script>
-import { proyectoService } from "@/services/proyectos/proyecto.service";
-import proyectoSelector from "@/components/Selectores/ProyectoSelector";
-import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
 import dialogAvisos from "@/components/Avisos/Dialog";
 import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 import loadSpinner from "@/components/LoadSpinner";
@@ -208,16 +252,8 @@ import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
 
 
-
-const ID_TIPO_ACTIVIDAD_DESARROLLO = 21
-const ID_TIPO_ACTIVIDAD_COMERCIAL = 20
-const VACACIONES_ID = 1
-const FIESTAS_OFICIALES_ID = 2
-const DIAS_FUTURE_ID = 13
-const ID_ESTADO_PROYECTO_PROPUESTA = 3
-
 export default {
-  name: "TablaImputacionIas",
+  name: "TablaMisFichajes",
   components: {
     dialogAvisos,
     // TooltipTabla,
@@ -271,7 +307,6 @@ export default {
         { text: this.$t('hDays.Saturday'), value: 'S', sortable: false, width: '%', align: 'center' },
         { text: this.$t('hDays.Sunday'), value: 'D', sortable: false, width: '%', align: 'center' },
       ],
-      rowsToDelete: [],
       idCiaEmpleado: 0,
       horasContrato: '',
       imputaciones: [],
@@ -330,9 +365,6 @@ export default {
     }
   },
   methods: {
-    forceRerender() {
-      this.componentKey += 1;  
-    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -349,7 +381,6 @@ export default {
         this.$refs.modalDialog.popUp()
       }
     },
-
     // Verifica que los valores introducidos sean horas válidas entre 00:00 y 24:00
     checkTimeTrackingNotNull() {
       let isValid = true;
@@ -365,7 +396,6 @@ export default {
       });
       return isValid;
     },
-
     // Devuelve un período de fechas formateado
     getPeriodo() {
       if (this.periodoFinal != null && this.periodoInicial != null) {
@@ -373,104 +403,6 @@ export default {
           + this.periodoFinal.split('-').reverse().join('.') + ')'
       }
     },
-    // Asigna el ID del proyecto al campo de entrada
-    setIdProyectoInput(id) {
-      this.idProyectoInput = id
-
-    },
-
-
-    /**
-    * Método que maneja la lógica específica para el proyecto con ID 0
-    * @param {*} item 
-    */
-    handleProjectZero(item) {
-      item.idProyecto=0;
-      this.rows[this.indexItemSelected].idProyecto = 0;
-      this.rows[this.indexItemSelected].nombre = this.proyectoOriginal.nombre;
-      this.rows[this.indexItemSelected].activities=this.proyectoOriginal.activities
-      this.rows.splice(
-        this.rows.indexOf(item),
-        1,
-        this.addDefaultDayTime({ ...this.proyectoOriginal }, true, true)
-      );
-    },
-    /**
-     * // Crea una representación JSON de la imputación seleccionada.
-     * @param {*} item 
-     */
-    createImputacionSeleccionada(item) {
-      return JSON.stringify({
-        idProyecto: item.idProyecto,
-        idTipoActividad: this.rows[this.indexItemSelected].actividad === null ?
-          null : this.rows[this.indexItemSelected].actividad.idTipoActividad
-      });
-    },
-
-
-    /**
-     * Recupera la información del proyecto desde el servicio.
-     * @param {*} item 
-     */
-    async retrieveProjectInfo(item) {
-      try {
-        let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-        const result = await proyectoService.retrieveProjectInfo(item.idProyecto,userLogged);
-        return result.data ? result : null;
-      } catch (reason) {
-        this.gestionAvisos('error', this.$t('tErrorAlert'), `${this.$t('tErrorProject')} ${item.idProyecto} ${this.$t('tErrordoesNotExistOrNotFound')}`, false, false);
-        item.idProyecto = this.idProyectoInput;
-        return null;
-      }
-    },
- 
-    /**
-     * Actualiza los datos del proyecto con la información recuperada
-     * @param {*} data 
-     * @param {*} item 
-     */
-    async updateProjectData(data, item) {
-      data.proyecto.equiposTrabajo = data.equiposTrabajo;
-
-      if (this.rows[this.indexItemSelected].actividad !== null) {
-        data.proyecto.actividad = this.rows[this.indexItemSelected].actividad;
-      }
-      data.proyecto.activities = this.proyectoOriginal.activities;
-      data.proyecto.idEstado = 2;
-
-      this.rows.splice(
-        this.indexItemSelected,
-        1,
-        this.addDefaultDayTime(data.proyecto, true, true)
-      );
-
-      item.fechaFin = data.proyecto.fechaFin;
-      item.fechaGarantia = data.proyecto.fechaGarantia;
-    },
-
-    openProyectoSelector(item, index) {
-      this.indexItemSelected = index
-      this.proyectoSelected = item
-      this.dialogProyectoSelector = true
-    },
-    activitiesDisabled(item) {
-      let disabled = false
-      let actividadesSeleccionadasP0 = []
-      let imputacionesProyecto0 = this.rows.filter(pr => pr.idProyecto === 0) //Selecciono las imputaciones al pr 0
-      imputacionesProyecto0.forEach((i) => {
-        actividadesSeleccionadasP0.push(i.actividad == null ? null : i.actividad.idTipoActividad)
-      })
-      actividadesSeleccionadasP0.forEach((actividad) => {
-        if (actividad != null && this.idProyectoInput===0) {
-          if (item.idTipoActividad === actividad) { //En el caso de que ya se haya seleccionado esa act, la dehabilito
-            disabled = true
-          }
-        }
-      })
-      return disabled
-
-    },
-
     sumaColumnaL(items) {
 
       let suma = 0
@@ -571,25 +503,9 @@ export default {
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
-    
-    onlyForCurrency($event, item) {
-      let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
-      if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || (item + "").indexOf(',') !== -1 || (item + "").indexOf('.') !== -1)) {
-        $event.preventDefault();
-      } else if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
-        ((item + "").indexOf(".") > -1 && ((item + "").split('.')[1].length > 1)))) {
-        $event.preventDefault();
-      } else if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
-        $event.preventDefault();
-      } else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
-        $event.preventDefault();
-      }
-    },
-
     created() {
       this.rowsBeginning = this.rows;
     },
-    
   }
 }
 </script>

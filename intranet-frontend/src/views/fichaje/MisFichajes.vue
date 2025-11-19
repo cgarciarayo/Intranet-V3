@@ -76,7 +76,8 @@
                   class="mx-2 btn-reporte-ias"
                   v-bind="attrs"
                   v-on="on"
-                  @click="saveIA()"
+                  @click="saveFichaje()"
+                  :disabled="saveButton"
                 >
                   <v-icon>mdi-content-save-outline</v-icon>
                 </v-btn>
@@ -95,7 +96,7 @@
                   v-bind="attrs"
                   v-on="on"
                   v-show="pastWeekButton"
-                  @click="changeWeekIA(false)"
+                  @click="goLastWeek()"
                 >
                   <v-icon>mdi-subdirectory-arrow-left</v-icon>
                 </v-btn>
@@ -114,12 +115,47 @@
                   v-bind="attrs"
                   v-on="on"
                   v-show="currentWeekButton"
-                  @click="changeWeekIA(true)"
+                  @click="goCurrentWeek()"
                 >
                   <v-icon>mdi-subdirectory-arrow-right</v-icon>
                 </v-btn>
               </template>
               <span>{{ this.$t("bCurrentWeek") }}</span>
+            </v-tooltip>
+            <v-tooltip content-class="custom-tooltip" bottom>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                  color="secondary"
+                  tile
+                  fab
+                  small
+                  elevation="0"
+                  class="mx-2 btn-reporte-ias"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="exportFichajes()"
+                >
+                  <v-icon>mdi-file-export-outline</v-icon>
+                </v-btn>
+              </template>
+              <span>{{ this.$t("bExport") }}</span>
+            </v-tooltip>
+            
+            <v-tooltip content-class="custom-tooltip" bottom>
+              <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                class="mx-2 btn-reporte-ias"
+                color="secondary"
+                tile
+                v-bind="attrs"
+                v-on="on"
+                @click="exportFichajes()"
+                style="height: 40px;"
+              >
+                {{ $t("bExport") }}
+              </v-btn>
+              </template>
+              <span>{{ this.$t("bExport") }}</span>
             </v-tooltip>
           </v-col>
         </v-row>
@@ -132,7 +168,6 @@
             :horas-semanales="horasSemanales"
             :periodo-inicial="fechasActual[0]"
             :periodo-final="fechasActual[6]"
-            :proyecto-original="proyecto0"
             :user="user"
             :calendario="calendario"
             :fechas-actual="fechasActual"
@@ -160,6 +195,7 @@ import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.s
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
 import CalendarioSolicitudVacaciones from "../../components/Vacaciones/CalendarioSolicitudVacaciones.vue";
 import TablaFichajes from "../../components/TablaFichajes.vue";
+import { consultasFichajes } from "@/services/fichaje/consultasFichajes.service"; 
 
 const ESTADO_VALIDADA = 3;
 const PENDIENTE = "Pendiente";
@@ -168,11 +204,6 @@ const FUTURE = "Dia Future";
 
 export default {
   name: "imputacionActividadSemanal",
-  /**
-     * Método
-     * @param 
-     * @param 
-     */
 
   /**
      * Método
@@ -180,7 +211,7 @@ export default {
      * @param 
      */
   beforeRouteLeave(to, from, next) {
-    if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
+    if (!this.rowsEqualsFichajes(this.rows, this.rowsBeginning)) {
       this.gestionAvisos(
         "question",
         this.$t("tSaveChanges"),
@@ -213,7 +244,6 @@ export default {
     return {
       mostrarAvisoJornadaEspecial: false,
       semana: {
-        //Objeto para mostrar las filas.
         dias: [
           {
             L: { hora: "0", deshabilitado: true },
@@ -230,7 +260,6 @@ export default {
       contadorHoras: 0,
       contadorComprobante: 0,
       c: 0,
-
       horasSemanales: null,
       empleado: null,
       isPersistent: false,
@@ -248,8 +277,9 @@ export default {
       headers: [
         {
           text: this.$t("lTimeTracking"),
+          value: "fichaje",   
           sortable: false,
-          width: "15%",
+          width: "10%",
           align: "start",
           class: "headerTableColor",
         },
@@ -257,12 +287,47 @@ export default {
           text: this.$t("lDaysOfWeek"),
           value: "dias",
           sortable: false,
-          width: "85%",
+          width: "70%",
           align: "start",
           class: "headerTableColor",
         },
+        // {
+        //   text: "Observaciones",
+        //   value: "observacion",
+        //   sortable: false,
+        //   width: "20%",
+        //   align: "start",
+        //   class: "headerTableColor",
+        // },
       ],
-      rows: [],
+      rows: [
+        {
+          fichaje: "Entrada",
+          dias: [{
+            L: { hora: "", tipoJornada: "" },
+            M: { hora: "", tipoJornada: "" },
+            X: { hora: "", tipoJornada: "" },
+            J: { hora: "", tipoJornada: "" },
+            V: { hora: "", tipoJornada: "" },
+            S: { hora: "", tipoJornada: "" },
+            D: { hora: "", tipoJornada: "" }
+          }],
+          observacion: "",
+        },
+        {
+          fichaje: "Salida",
+          dias: [{
+            L: { hora: "", tipoJornada: "" },
+            M: { hora: "", tipoJornada: "" },
+            X: { hora: "", tipoJornada: "" },
+            J: { hora: "", tipoJornada: "" },
+            V: { hora: "", tipoJornada: "" },
+            S: { hora: "", tipoJornada: "" },
+            D: { hora: "", tipoJornada: "" }
+          }],
+          observacion: "",
+        }
+      ],
       rowsAux: [],
       rowsBeginning: [],
       rowsRechazada: [],
@@ -277,6 +342,7 @@ export default {
       fechas: [],
       fechasAnterior: [],
       fechasActual: [],
+      idCiaEmpleado: null,
       fechaInicio: '',
       fechaFin: '',
       pastWeekButton: true, // Visible en semana actual
@@ -339,33 +405,153 @@ export default {
     },
   },
 
+  watch: {
+    rows: {
+      deep: true,
+      handler(newRows) {
+        const sinCambios = this.rowsEqualsFichajes(newRows, this.rowsBeginning);
+        // Si no hay cambios => botón deshabilitado
+        // Si hay cambios   => botón habilitado
+        this.saveButton = sinCambios;
+      }
+    }
+  },
+
   methods: {
-    
-    
-    obtenerHorasSemanales() {
-      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado;
-      empleadosService
-        .getEmployeesByIdCia(this.idCiaEmpleado,this.idCiaEmpleado)
+    /**
+     * Función que actualiza las fechas y carga los fichajes de la semana pasada
+     */
+    cargarFichajesSemana() {
+      console.log("[cargarFichajesSemana] INICIO");
+
+      // Aseguramos usuario y fechas
+      this.user = JSON.parse(this.$store.getters.user);
+      this.idCiaEmpleado = this.user.idCiaEmpleado;
+
+      console.log("[cargarFichajesSemana] user:", this.user);
+      console.log("[cargarFichajesSemana] fechasActual:", this.fechasActual);
+
+      const idCiaEmpleado = this.idCiaEmpleado;
+      const fechaInicio = this.fechasActual[0]; // 'YYYY-MM-DD'
+      const fechaFin = this.fechasActual[6];    // 'YYYY-MM-DD'
+
+      console.log("[cargarFichajesSemana] idCiaEmpleado:", idCiaEmpleado);
+      console.log("[cargarFichajesSemana] fechaInicio:", fechaInicio);
+      console.log("[cargarFichajesSemana] fechaFin:", fechaFin);
+
+      this.activaSpinner();
+
+      consultasFichajes
+        .getFichajesSemana(idCiaEmpleado, fechaInicio, fechaFin)
         .then((response) => {
-          this.empleado = response.data;
-          this.horasSemanales = this.empleado.horasSemanales;
+          console.log("[cargarFichajesSemana] response completa:", response);
+          const fichajes = response.data || [];
+          console.log("[cargarFichajesSemana] fichajes (response.data):", fichajes);
+
+          // Estructura base: Entrada / Salida
+          const nuevasRows = [
+            {
+              fichaje: "Entrada",
+              dias: [
+                {
+                  L: { hora: "", tipoJornada: "" },
+                  M: { hora: "", tipoJornada: "" },
+                  X: { hora: "", tipoJornada: "" },
+                  J: { hora: "", tipoJornada: "" },
+                  V: { hora: "", tipoJornada: "" },
+                  S: { hora: "", tipoJornada: "" },
+                  D: { hora: "", tipoJornada: "" },
+                },
+              ],
+              observacion: "",
+            },
+            {
+              fichaje: "Salida",
+              dias: [
+                {
+                  L: { hora: "", tipoJornada: "" },
+                  M: { hora: "", tipoJornada: "" },
+                  X: { hora: "", tipoJornada: "" },
+                  J: { hora: "", tipoJornada: "" },
+                  V: { hora: "", tipoJornada: "" },
+                  S: { hora: "", tipoJornada: "" },
+                  D: { hora: "", tipoJornada: "" },
+                },
+              ],
+              observacion: "",
+            },
+          ];
+
+          const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+
+          fichajes.forEach((fila) => {
+            // fila = [fecha, tipoFichaje, hora] (según el List<Object[]> del back)
+            const fecha = fila[0];           // 'YYYY-MM-DD'
+            const tipoFichaje = fila[1];     // 0 = Entrada, 1 = Salida
+            let hora = fila[2];              // Puede venir 'HH:mm' o 'YYYY-MM-DD HH:mm:ss'
+
+            // Si por lo que sea viene con fecha, recortamos:
+            if (hora && hora.length > 5) {
+              // asumiendo formato 'YYYY-MM-DD HH:mm:ss'
+              hora = hora.substring(11, 16); // 'HH:mm'
+            }
+
+            console.log("[cargarFichajesSemana] procesando:", fecha, tipoFichaje, hora);
+
+            const indiceDia = this.fechasActual.indexOf(fecha);
+            if (indiceDia === -1) {
+              console.warn("[cargarFichajesSemana] Fecha fuera de la semana:", fecha);
+              return;
+            }
+
+            const diaKey = diasKeys[indiceDia];
+            const rowIndex = tipoFichaje === 0 ? 0 : 1; // 0 -> Entrada, 1 -> Salida
+
+            nuevasRows[rowIndex].dias[0][diaKey].hora = hora;
+          });
+
+          console.log("[cargarFichajesSemana] nuevasRows calculadas:", nuevasRows);
+
+          this.rows = nuevasRows;
+          this.rowsBeginning = JSON.parse(JSON.stringify(nuevasRows));
+
+          console.log("[cargarFichajesSemana] this.rows final:", this.rows);
+
+          ///////////////
+          this.rows = nuevasRows;
+          this.rowsBeginning = JSON.parse(JSON.stringify(nuevasRows));
+          this.saveButton = true; // botón deshabilitado tras cargar
         })
         .catch((error) => {
+          console.error("[cargarFichajesSemana] ERROR:", error);
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"]),
+            this.$t("e" + (error.response?.headers?.["errorKey"] || "")),
             false,
             false
           );
+        })
+        .finally(() => {
+          this.desactivaSpinner();
+          console.log("[cargarFichajesSemana] FIN");
         });
     },
+      /**
+     * Función que activa el spinner de carga
+     */
     activaSpinner() {
       this.dialogLoadSpinner = true;
     },
+      /**
+     * Función que desactiva el spinner de carga
+     */
     desactivaSpinner() {
       this.dialogLoadSpinner = false;
     },
+    /**
+     * Función que muestra los mensajes de avisos
+     */
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon;
       this.titleAviso = title;
@@ -376,42 +562,107 @@ export default {
       !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
     },
 
-    rowsEquals(rows, rows2) {
-      let equals = true;
+    /**
+     * Devuelve true si las filas de fichajes (Entrada/Salida) son iguales
+     * Compara horas de cada día + observación.
+     */
+    rowsEqualsFichajes(rowsActual, rowsInicial) {
+      if (!rowsActual || !rowsInicial) return true;
+      if (rowsActual.length !== rowsInicial.length) return false;
 
-      if (Object.keys(rows).length !== Object.keys(rows2).length) {
-        if (this.validaImputaciones(rows)) {
-          equals = false;
+      const dias = ["L", "M", "X", "J", "V", "S", "D"];
+
+      for (let i = 0; i < rowsActual.length; i++) {
+        const r1 = rowsActual[i];
+        const r2 = rowsInicial[i];
+
+        // Observación
+        const obs1 = r1.observacion || "";
+        const obs2 = r2.observacion || "";
+        if (obs1 !== obs2) {
+          return false;
         }
-      } else {
-        if (this.validaImputaciones(rows)) {
-          let i = 0;
-          rows.forEach((row) => {
-            if (
-              (row.actividad !== null &&
-                rows2[i].actividad !== null &&
-                row.actividad.idTipoActividad !==
-                  rows2[i].actividad.idTipoActividad) ||
-              (row.actividad !== null && rows2[i].actividad == null) ||
-              (row.actividad == null && rows2[i].actividad !== null) ||
-              row.dias[0].L.hora !== rows2[i].dias[0].L.hora ||
-              row.dias[0].M.hora !== rows2[i].dias[0].M.hora ||
-              row.dias[0].X.hora !== rows2[i].dias[0].X.hora ||
-              row.dias[0].J.hora !== rows2[i].dias[0].J.hora ||
-              row.dias[0].V.hora !== rows2[i].dias[0].V.hora ||
-              row.dias[0].S.hora !== rows2[i].dias[0].S.hora ||
-              row.dias[0].D.hora !== rows2[i].dias[0].D.hora
-            ) {
-              equals = false;
-            }
 
-            i++;
-          });
+        // Horas por día
+        for (const d of dias) {
+          const h1 = r1.dias[0][d]?.hora ?? "";
+          const h2 = r2.dias[0][d]?.hora ?? "";
+          if (h1 !== h2) {
+            return false;
+          }
         }
       }
 
-      return equals;
+      return true; 
     },
+
+
+    async saveFichaje() {
+      console.log("[saveFichaje] INICIO");
+
+      this.activaSpinner();
+
+      try {
+        // 1️⃣ Extraer valores editados de la tabla (Entrada / Salida)
+        const entrada = this.rows[0].dias[0]; // fila Entrada
+        const salida  = this.rows[1].dias[0]; // fila Salida
+
+        // 2️⃣ Preparar payload por día
+        const payload = [];
+        const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+
+        diasKeys.forEach((key, index) => {
+          const fecha = this.fechasActual[index]; // 'YYYY-MM-DD'
+
+          payload.push({
+            idCiaEmpleado: this.idCiaEmpleado,
+            fecha: fecha,
+            entrada: entrada[key].hora || null,   // 'HH:mm' o null
+            salida:  salida[key].hora || null,    // 'HH:mm' o null
+            observacionEntrada: this.rows[0].observacion || "",
+            observacionSalida:  this.rows[1].observacion || ""
+          });
+        });
+
+        console.log("[saveFichaje] payload enviado:", payload);
+
+        // 3️⃣ Llamada al backend
+        const response = await consultasFichajes.saveFichaje(payload);
+        console.log("[saveFichaje] respuesta:", response);
+
+        // 4️⃣ Foto nueva de inicio (estado “sin cambios”)
+        this.rowsBeginning = JSON.parse(JSON.stringify(this.rows));
+
+        // 5️⃣ Deshabilitar botón Guardar (ya no hay cambios pendientes)
+        this.saveButton = true;
+
+        // 6️⃣ Aviso OK
+        this.gestionAvisos(
+          "success",
+          "Fichajes guardados correctamente",
+          "",
+          false,
+          false
+        );
+
+      } catch (error) {
+        console.error("[saveFichaje] ERROR:", error);
+
+        this.gestionAvisos(
+          "error",
+          this.$t("tErrorAlert"),
+          this.$t("e" + (error.response?.headers?.["errorKey"] || "")),
+          false,
+          false
+        );
+      } finally {
+        this.desactivaSpinner();
+        console.log("[saveFichaje] FIN");
+      }
+    },
+
+
+  
     validaImputaciones(rows) {
       let valida = false;
 
@@ -559,71 +810,6 @@ export default {
       this.cargarInformacionNecesariaParaLasIAs();
     },
 
-    saveIARechazadaLeave() {
-      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-      this.alertSaveIARechazada = false;
-      let resultado = false;
-      this.rowsRechazada.forEach((row) => {
-        if (row.actividad === null) {
-          this.alertSaveIARechazada = true;
-          row.actividadNull = true;
-        }
-        //this.idsProyectos.push(row.idProyecto)
-      });
-      if (
-        this.sumaColumnaL(this.rowsRechazada) > 24 ||
-        this.sumaColumnaM(this.rowsRechazada) > 24 ||
-        this.sumaColumnaX(this.rowsRechazada) > 24 ||
-        this.sumaColumnaJ(this.rowsRechazada) > 24 ||
-        this.sumaColumnaV(this.rowsRechazada) > 24 ||
-        this.sumaColumnaS(this.rowsRechazada) > 24 ||
-        this.sumaColumnaD(this.rowsRechazada) > 24
-      ) {
-        this.alertHorasSaveIA = true;
-        resultado = false;
-      }
-      if (this.alertSaveIARechazada) {
-        resultado = false;
-      }
-      this.message = this.$t("lOnlySaving");
-      this.activaSpinner();
-      this.remapeoPrevioAlEnvioDeDatos(true);
-      imputacionesActividadService
-        .saveIA(this.imputacionActividad, 0,userLogged)
-        .then(() => {
-          this.rowsRechazadaBeginning = [];
-          this.rowsRechazada.forEach((row) => {
-            this.rowsRechazadaBeginning.push(row);
-          });
-          this.iaRechazada = false;
-          resultado = true;
-        })
-        .catch(() => {
-          resultado = false;
-        })
-        .finally(() => {
-          this.desactivaSpinner();
-          if (resultado) {
-            this.gestionAvisos(
-              "success",
-              this.$t("tSaveIA"),
-              this.$t("lSaveIA"),
-              false,
-              false
-            );
-            return resultado;
-          } else {
-            this.gestionAvisos(
-              "error",
-              this.$t("e1104"),
-              this.$t("e1105"),
-              false,
-              false
-            );
-            return resultado;
-          }
-        });
-    },
     /**
      * Método basado en getIAsVacacionesPendientes, para volcar en la ia los permisos que estén aprobados dentro de un rango de fechas y de un empleado concreto
      * @param {*} fechaInicio
@@ -934,102 +1120,29 @@ export default {
           this.saveButton = true;
         });
     },
-
-    saveIARechazada() {
-      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
-      this.alertSaveIARechazada = false;
-      this.rowsRechazada.forEach((row) => {
-        if (row.actividad === null) {
-          this.alertSaveIARechazada = true;
-          row.actividadNull = true;
-        }
-      });
-      if (
-        this.sumaColumnaL(this.rowsRechazada) > 24 ||
-        this.sumaColumnaM(this.rowsRechazada) > 24 ||
-        this.sumaColumnaX(this.rowsRechazada) > 24 ||
-        this.sumaColumnaJ(this.rowsRechazada) > 24 ||
-        this.sumaColumnaV(this.rowsRechazada) > 24 ||
-        this.sumaColumnaS(this.rowsRechazada) > 24 ||
-        this.sumaColumnaD(this.rowsRechazada) > 24
-      ) {
-        this.alertHorasSaveIA = true;
-        return false;
-      }
-      if (this.alertSaveIARechazada) {
-        return false;
-      }
-      new Promise((resolve) => {
-        this.gestionAvisos(
-          "warning",
-          this.$t("tSendIA"),
-          this.$t("lSendIA"),
-          true,
-          true
-        );
-        this.$refs.modalDialog.popUpPromise().then((result) => {
-          if (result.isConfirmed) {
-            this.message = this.$t("lSaving");
-            this.activaSpinner();
-            this.remapeoPrevioAlEnvioDeDatos(true);
-            imputacionesActividadService
-              .saveIA(this.imputacionActividad, 0,userLogged)
-              .then(() => {
-                this.rowsRechazadaBeginning = [];
-                this.rowsRechazada.forEach((row) => {
-                  this.rowsRechazadaBeginning.push(row);
-                });
-                this.gestionAvisos(
-                  "success",
-                  this.$t("tSaveIA"),
-                  this.$t("lSaveIA"),
-                  false,
-                  false
-                );
-                this.iaRechazada = false;
-                resolve(true);
-              })
-              .catch(() => {
-                this.gestionAvisos(
-                  "error",
-                  this.$t("e1104"),
-                  this.$t("e1105"),
-                  false,
-                  false
-                );
-                resolve(false);
-              })
-              .finally(() => {
-                this.desactivaSpinner();
-              });
-          } else if (result.isDismissed) {
-            resolve(false);
-          } else {
-            resolve(false);
-          }
-        });
-      }).then((value) => {
-        //return value[0]
-        // ?? -> ¿por que value [0]? Value no es un array, ya que no es la respuesta de un promise.all. Debería ser un booleano.
-        return value;
-      });
-    },
-
+    /**
+     * Función que actualiza las fechas y carga los fichajes de la semana pasada
+     */
     goLastWeek() {
-  this.fechaInicio = this.fechasAnterior[0];
-  this.fechaFin = this.fechasAnterior[6];
-  this.fechasActual = this.fechasAnterior;
-  this.pastWeekButton = false; // Oculta bPreviousWeek
-  this.currentWeekButton = true; // Muestra bCurrentWeek
-  this.currentWeek = false;
+      this.fechaInicio = this.fechasAnterior[0];
+      this.fechaFin = this.fechasAnterior[6];
+      this.fechasActual = this.fechasAnterior;
+      this.pastWeekButton = false; // Oculta bPreviousWeek
+      this.currentWeekButton = true; // Muestra bCurrentWeek
+      this.currentWeek = false;
+      this.cargarFichajesSemana();
     },
+    /**
+     * Función que actualiza las fechas y carga los fichajes de la semana actual
+     */
     goCurrentWeek() {
-  this.fechaInicio = this.fechas[0];
-  this.fechaFin = this.fechas[6];
-  this.fechasActual = this.fechas;
-  this.pastWeekButton = true; // Muestra bPreviousWeek
-  this.currentWeekButton = false; // Oculta bCurrentWeek
-  this.currentWeek = true;
+      this.fechaInicio = this.fechas[0];
+      this.fechaFin = this.fechas[6];
+      this.fechasActual = this.fechas;
+      this.pastWeekButton = true; // Muestra bPreviousWeek
+      this.currentWeekButton = false; // Oculta bCurrentWeek
+      this.currentWeek = true;
+      this.cargarFichajesSemana();
     },
     changeWeekIA(actual) {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
@@ -1736,198 +1849,10 @@ export default {
 
       return item;
     },
-    /**
-     * Modificación: Al añadir un nuevo registro quitamos las actividades vacaciones y permisos para que no puedan se seleccionadas
-     */
-    addRow() {
-      this.rows.push(
-        this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
-      );
-      this.deleteEnabled = true;
-    },
-    addRowRechazada() {
-      this.rowsRechazada.push(
-        this.addDefaultDayTime({ ...this.proyecto0 }, true, true, true)
-      );
-      this.deleteEnabledRechazada = true;
-    },
-    checkNotZero() {
-      let aux = true;
-      let sumaFila = 0;
-      this.rowsAux.forEach((item) => {
-        sumaFila =
-          (parseFloat((item.L + "").replace(",", ".")) || 0) +
-          (parseFloat((item.M + "").replace(",", ".")) || 0) +
-          (parseFloat((item.X + "").replace(",", ".")) || 0) +
-          (parseFloat((item.J + "").replace(",", ".")) || 0) +
-          (parseFloat((item.V + "").replace(",", ".")) || 0) +
-          (parseFloat((item.S + "").replace(",", ".")) || 0) +
-          (parseFloat((item.D + "").replace(",", ".")) || 0);
-        if (sumaFila === 0) {
-          aux = false;
-        }
-      });
-      return aux;
-    },
 
     proveIsValidated() {
       if (this.idEstadoImputacion !== null) {
        // this.saveButton = this.idEstadoImputacion === ESTADO_VALIDADA;
-      }
-    },
-    removeRow() {
-      if (this.rowsToDelete.length !== 0) {
-        // TODO
-        // Revisar este barrido (¿?)
-        this.gestionAvisos(
-          "error",
-          this.$t("tDeleteImputation"),
-          this.$t("lDeleteImputation"),
-          true,
-          true
-        );
-
-        this.$refs.modalDialog.popUpPromise().then((result) => {
-          let deletedRows = 0;
-          this.rowsToDelete.forEach((i) => {
-            let { actividad } = this.rows[i];
-
-            if(!actividad){
-              actividad = {
-                idTipoActividad: 0 
-                //El idTipoActividad 0 no existe, aquí se usa para dar un valor, evitar el null 
-                //y que así se pueda eliminar una línea recién creada antes de guardar.
-              };
-            }
-
-            if (
-              actividad.nombre == "Vacaciones" 
-            ) {
-              this.gestionAvisos(
-                "error",
-                "",
-                this.$t("lErrorDeleteIAHolidaysPermission"),
-                false,
-                false
-              );
-              return;
-            }
-            //En el caso de que la IA contenga más de una imputación
-            if (result.isConfirmed && this.rows.length > 1) {
-              this.gestionAvisos(
-                "success",
-                "",
-                this.$t("lInformDeleteActivity"),
-                false,
-                false
-              );
-
-              this.rows.splice(parseInt(i) - deletedRows, 1);
-              deletedRows++;
-              //Si se cumple alguna condición se deshabilitará el botón
-              this.saveButton =
-                this.sumaColumnaL(this.rows) > 24 ||
-                this.sumaColumnaM(this.rows) > 24 ||
-                this.sumaColumnaX(this.rows) > 24 ||
-                this.sumaColumnaJ(this.rows) > 24 ||
-                this.sumaColumnaV(this.rows) > 24 ||
-                this.sumaColumnaS(this.rows) > 24 ||
-                this.sumaColumnaD(this.rows) > 24 ||
-                !this.checkActivityNotNull() ||
-                !this.checkNotZero();
-
-              //En el caso de que se haya borrado una IA de la semana anterior se comprobará si está validada
-              //para así no permitir volver a enviar el IA
-              if (!this.currentWeek) {
-                this.proveIsValidated();
-              }
-
-              //En el caso de que la IA contenga una imputación
-            } else if (result.isConfirmed && this.rows.length === 1) {
-              this.gestionAvisos(
-                "success",
-                "",
-                this.$t("lInformDeleteActivity"),
-                false,
-                false
-              );
-
-              this.rows.splice(parseInt(i) - deletedRows, 1);
-              deletedRows++;
-              this.deleteEnabled = false;
-              //En el caso de que se haya eliminado la única fila de imputación existente se deshabilitará el botón
-              this.saveButton = true;
-
-              this.rows.push(this.proyecto0);
-            } else if (result.isDismissed) {
-              this.gestionAvisos(
-                "error",
-                "",
-                this.$t("lInformCancelDeleteActivity"),
-                false,
-                false
-              );
-            }
-          });
-          // Empty rowsToDelete
-          this.rowsToDelete = [];
-          this.$refs.tablaImputaciones.rowsToDelete = [];
-
-          if (!this.currentWeek) {
-            this.proveIsValidated();
-          }
-        });
-      }
-    },
-    removeRowRechazada() {
-      if (this.rowsToDeleteRechazada.length !== 0) {
-        // TODO
-        // Revisar este barrido (¿?)
-        this.gestionAvisos(
-          "error",
-          this.$t("tDeleteImputation"),
-          this.$t("lDeleteImputation"),
-          true,
-          true
-        );
-        this.$refs.modalDialog.popUpPromise().then((result) => {
-          let deletedRows = 0;
-          this.isPersistent = false;
-          this.rowsToDeleteRechazada.forEach((i) => {
-            if (result.isConfirmed && this.rowsRechazada.length > 1) {
-              this.titleAviso = "";
-              this.stringAviso = this.$t("lInformDeleteActivity");
-              this.buttonYesOrNo = false;
-              this.icon = "success";
-              this.$refs.modalDialog.popUp();
-
-              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1);
-              deletedRows++;
-              this.saveButtonRechazada = false;
-            } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
-              this.titleAviso = "";
-              this.stringAviso = this.$t("lInformDeleteActivity");
-              this.buttonYesOrNo = false;
-              this.icon = "success";
-              this.$refs.modalDialog.popUp();
-
-              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1);
-              deletedRows++;
-              this.deleteEnabledRechazada = false;
-              this.saveButtonRechazada = true;
-              this.rowsRechazada.push(this.proyecto0);
-            } else if (result.isDismissed) {
-              this.titleAviso = "";
-              this.stringAviso = this.$t("lInformCancelDeleteActivity");
-              this.buttonYesOrNo = false;
-              this.icon = "error";
-              this.$refs.modalDialog.popUp();
-            }
-          });
-          // Empty rowsToDelete
-          this.rowsToDeleteRechazada = [];
-          this.$refs.tablaImputaciones.rowsToDeleteRechazada = [];
-        });
       }
     },
 
@@ -1987,14 +1912,6 @@ export default {
         suma += parseFloat(item.dias[0].D.toString().replace(",", ".")) || 0;
       });
       return +suma.toFixed(2);
-    },
-    sumaColumnaT(items) {
-      let suma = 0;
-      items.forEach((item) => {
-        suma +=
-          parseFloat(item.dias[0].sumaFila.toString().replace(",", ".")) || 0;
-      });
-      return (+suma.toFixed(2)).toString().replace(".", ",");
     },
     compruebaSiExistenDiasFestivosYFuture() {
       //Verificacion dias festivos
@@ -2753,18 +2670,24 @@ export default {
   },
 
   created() {
-    this.obtenerHorasSemanales();
-
     this.message = this.$t("lOnlyLoading");
-    this.activaSpinner();
 
+    // 1) Cargamos las fechas de semana actual / anterior
     this.cargarFechas();
 
-    this.estadoIA = PENDIENTE;
+    // 2) Usuario e idCiaEmpleado
     this.user = JSON.parse(this.$store.getters.user);
+    this.idCiaEmpleado = this.user.idCiaEmpleado;
 
-    this.cargarInformacionNecesariaParaLasIAs();
+    // 3) Rango de fechas de la semana actual
+    this.fechaInicio = this.fechasActual[0];
+    this.fechaFin = this.fechasActual[6];
 
+    // 4) (opcional) seguir usando tus horas semanales del empleado
+    // this.obtenerHorasSemanales();
+
+    // 5) Cargar fichajes de la semana actual
+    this.cargarFichajesSemana();
   },
   
 };
