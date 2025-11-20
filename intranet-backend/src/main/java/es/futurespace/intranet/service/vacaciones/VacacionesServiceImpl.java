@@ -2247,6 +2247,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.info(LogConstants.LOG_ENVIANDO_MAILS_VACACIONES, userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones());
 
         List<String> periodos = new ArrayList<>();
+        List<Date> listaComprobacionEquipoTrabajo = new ArrayList<>();
         List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
         for (VcPeriodosVacaciones per : periodosVacaciones) {
             LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
@@ -2254,13 +2255,16 @@ public class VacacionesServiceImpl implements VacacionesService {
             String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
             String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
             periodos.add(fechaInicio.equals(fechaFin) ? fechaInicioFormated : fechaInicioFormated + " - " + fechaFinFormated);
+            listaComprobacionEquipoTrabajo.add(per.getFechaInicio());
+            listaComprobacionEquipoTrabajo.add(per.getFechaFin());
         }
 
         try {
             switch (tipoOperacion) {
                 case MAIL_OPTION_SAVE:
                     proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(solicitudVacaciones.getIdCiaEmpleado(), new Date(System.currentTimeMillis()));
-                    mailService.solicitudVacaciones(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos);
+                    List<PrProyectos> proyectosValidosFechaFinEqTrabajo = comprobarFechaFinEquipoDeTrabajoEmpleado(solicitudVacaciones.getIdCiaEmpleado(), proyectosEmpleadoList, listaComprobacionEquipoTrabajo);
+                    mailService.solicitudVacaciones(userLoggedIn, empleadoSolicitante, proyectosValidosFechaFinEqTrabajo, periodos);
                     break;
                 case MAIL_OPTION_CANCEL:
                     proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
