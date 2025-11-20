@@ -24,4 +24,12 @@ public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasT
     @Query("SELECT ac FROM AcFichajesHorasTotales ac WHERE ac.fechaJornada BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado")
     List<AcFichajesHorasTotales> obtenerHorasTotalesPorFechasIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
 
+    @Query("SELECT f.fechaJornada, f.tiempoTotal " +
+           "FROM AcFichajesHorasTotales f " +
+           "WHERE f.idCiaEmpleado = :idCiaEmpleado " +
+           "AND f.fechaJornada BETWEEN :fechaInicio AND :fechaFin " +
+           "ORDER BY f.fechaJornada")
+    List<Object[]> findHorasTotalesSemana(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                          @Param("fechaInicio") java.sql.Date fechaInicio,
+                                          @Param("fechaFin") java.sql.Date fechaFin);
 }

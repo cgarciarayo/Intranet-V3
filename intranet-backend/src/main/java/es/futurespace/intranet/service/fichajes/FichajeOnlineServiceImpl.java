@@ -39,7 +39,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
@@ -67,6 +66,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private final OficinasRepository oficinasRepository;
 
+    private final AcHorasTotalesRepository horasTotalesRepository;
+
     public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
                                     AcFichajesErroneosRepository acFichajesErroneosRepository, AcHorasTotalesRepository acHorasTotalesRepository,
                                     ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView,
@@ -74,7 +75,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                                     EmpleadosRepository empleadosRepository,
                                     ConsultaHorasTotalesMesCompletoExcelView consultaHorasTotalesMesCompletoExcelView,
                                     IaImputacionesHorasRepository iaImputacionesHorasRepository,
-                                    OficinasRepository oficinasRepository) {
+                                    OficinasRepository oficinasRepository, AcHorasTotalesRepository horasTotalesRepository) {
         this.acFichajesRepository = acFichajesRepository;
         this.acFichajesErroneosRepository = acFichajesErroneosRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
@@ -86,6 +87,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         this.consultaHorasTotalesMesCompletoExcelView = consultaHorasTotalesMesCompletoExcelView;
         this.iaImputacionesHorasRepository = iaImputacionesHorasRepository;
         this.oficinasRepository = oficinasRepository;
+        this.horasTotalesRepository = horasTotalesRepository;
     }
 
 
@@ -676,4 +678,33 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             return null;
         }
     }
+
+
+    @Override
+    public List<Object[]> getEntradasSalidasSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado)
+            throws IntranetException {
+
+        validateDatesParameters(fechaInicio, fechaFin);
+        empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+
+        return acFichajesRepository.findEntradasSalidasSemana(
+                idCiaEmpleado,
+                new java.sql.Date(fechaInicio.getTime()),
+                new java.sql.Date(fechaFin.getTime())
+        );
+    }
+
+
+    @Override
+    public List<Object[]> getHorasTotalesSemana(java.sql.Date fechaInicio,
+                                                java.sql.Date fechaFin,
+                                                Integer idCiaEmpleado) throws IntranetException {
+        try {
+            return horasTotalesRepository.findHorasTotalesSemana(idCiaEmpleado, fechaInicio, fechaFin);
+        } catch (Exception e) {
+            // adapta el manejo a tu forma de lanzar IntranetException
+            throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR, e);
+        }
+    }
+
 }

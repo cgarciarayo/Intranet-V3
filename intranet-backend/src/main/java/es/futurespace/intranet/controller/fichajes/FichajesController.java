@@ -263,4 +263,37 @@ public class FichajesController {
         return fichajeOnlineService.getHorasMesCompleto(fechaInicio, response, userLogged);
     }
 
+
+    @GetMapping(value = "/fichajes/fichajesSemana/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Object[]>> getEntradasSalidasSemana(
+            @RequestParam("idCiaEmpleado") Integer idCiaEmpleado,
+            @RequestParam("fechaInicio") java.sql.Date fechaInicio,
+            @RequestParam("fechaFin") java.sql.Date fechaFin) throws IntranetException {
+
+        List<Object[]> fichajes =
+                fichajeOnlineService.getEntradasSalidasSemana(fechaInicio, fechaFin, idCiaEmpleado);
+
+        return ResponseEntity.ok(fichajes);
+    }
+
+
+    @GetMapping(value = "/fichajes/horasTotalesSemana/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Object[]>> getHorasTotalesSemana(
+            @RequestParam("idCiaEmpleado") Integer idCiaEmpleado,
+            @RequestParam("fechaInicio") java.sql.Date fechaInicio,
+            @RequestParam("fechaFin") java.sql.Date fechaFin) throws IntranetException {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        log.info("CONSULTA HORAS TOTALES SEMANA - user: {}, idCiaEmpleado: {}, fechaInicio: {}, fechaFin: {}",
+                userLogged, idCiaEmpleado, fechaInicio, fechaFin);
+
+        List<Object[]> horasTotales =
+                fichajeOnlineService.getHorasTotalesSemana(fechaInicio, fechaFin, idCiaEmpleado);
+
+        return ResponseEntity.ok(horasTotales);
+    }
+
+
 }

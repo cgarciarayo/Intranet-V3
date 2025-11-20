@@ -186,4 +186,31 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     @Query("SELECT a FROM AcFichajes a WHERE a.tarjeta = :cardNumber")
     List<AcFichajes> findByCardNumber(@Param("cardNumber") String cardNumber);
+
+    /**
+     * Devuelve, para un empleado y un rango de fechas, la primera ENTRADA (tipoFichaje = 0)
+     * y la última SALIDA (tipoFichaje = 1) de cada día.
+     */
+    @Query(value = """
+        SELECT 
+            DATE(horaFichaje) AS fecha,
+            tipoFichaje       AS tipoFichaje,
+            CASE 
+                WHEN tipoFichaje = 0 THEN DATE_FORMAT(MIN(horaFichaje), '%H:%i')
+                WHEN tipoFichaje = 1 THEN DATE_FORMAT(MAX(horaFichaje), '%H:%i')
+            END AS hora
+        FROM INTRANET_V3.AC_FICHAJES
+        WHERE idCiaEmpleado = :idCiaEmpleado
+          AND DATE(horaFichaje) BETWEEN :fechaInicio AND :fechaFin
+          AND tipoFichaje IN (0, 1)
+        GROUP BY DATE(horaFichaje), tipoFichaje
+        ORDER BY fecha, tipoFichaje
+        """,
+            nativeQuery = true)
+    List<Object[]> findEntradasSalidasSemana(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("fechaInicio") java.sql.Date fechaInicio,
+            @Param("fechaFin") java.sql.Date fechaFin
+    );
+
 }
