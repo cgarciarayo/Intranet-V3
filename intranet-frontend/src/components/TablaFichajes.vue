@@ -137,24 +137,6 @@
         </v-row>
       </template>
 
-      <!-- Columna Observaciones -->
-      <!-- <template v-slot:[`item.observacion`]="{ item }">
-        <div class="px-2 py-3">
-          <v-text-field
-            v-model="item.observacion"
-            dense
-            solo
-            flat
-            class="observacion-input"
-            background-color="transparent"
-            placeholder="Añadir observación..."
-            hide-details
-            style="width: 100%; max-width: 100% !important;"
-          />
-        </div>
-      </template> -->
-
-
         <!-- Card inferior, con el total de los dias -->
       <template v-slot:[`body.append`]>
         <!-- Separador vertical -->
@@ -272,6 +254,18 @@ export default {
     updateRows: { type: Boolean },
     idEstadoImputacion: { type: Number, default: null },
     horasSemanales: { type: Number, default: null },
+    totalesSemana: {
+      type: Object,
+      default: () => ({
+        L: '0',
+        M: '0',
+        X: '0',
+        J: '0',
+        V: '0',
+        S: '0',
+        D: '0',
+      }),
+    },
   },
   data() {
     return {
@@ -308,6 +302,7 @@ export default {
         { text: this.$t('hDays.Sunday'), value: 'D', sortable: false, width: '%', align: 'center' },
       ],
       idCiaEmpleado: 0,
+      observaciones: '',
       horasContrato: '',
       imputaciones: [],
       infoHelp: false, //Modal para v-dialog con la información,
@@ -316,21 +311,7 @@ export default {
     }
   },
   computed: {
-    validaImputacionesProyectos() {
-      let proyectosSeleccionados = []
-      this.rows.forEach((pr) => {
-        proyectosSeleccionados.push(pr.idProyecto)
-      })
-
-      const duplicates = proyectosSeleccionados.filter((item, index) => index !== proyectosSeleccionados.indexOf(item));
-      if (duplicates.length === 0) {
-        return true
-      } else if (duplicates.length === 1) {
-        return duplicates[0] === 0;
-      } else {
-        return false
-      }
-    },
+    
     idRows() {
       let newRows = []
       if (this.rows) {
@@ -345,15 +326,7 @@ export default {
       return this.$vuetify.theme.dark
     },
     totales() {
-      return [{
-        L: this.sumaColumnaL(this.idRows) || 0,
-        M: this.sumaColumnaM(this.idRows) || 0,
-        X: this.sumaColumnaX(this.idRows) || 0,
-        J: this.sumaColumnaJ(this.idRows) || 0,
-        V: this.sumaColumnaV(this.idRows) || 0,
-        S: this.sumaColumnaS(this.idRows) || 0,
-        D: this.sumaColumnaD(this.idRows) || 0,
-      }]
+      return [this.totalesSemana];
     },
     totalBackground() {
       return !this.isDark ? '#F3F7FBFF' : '#F3F7FB07'

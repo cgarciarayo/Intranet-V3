@@ -5,7 +5,9 @@ export const consultasFichajes = {
   exportFichajesEmpleados,
   getAllFichajesErroneos,
   getFichajesSemana,
-  saveFichaje
+  saveFichaje,
+  getHorasTotalesSemana,
+  exportFichajesEmpleados
 }
 
 function getAllFichajesByIdList(listaIds, fechaInicio, fechaFin) {
@@ -77,6 +79,29 @@ function getFichajesSemana(idCiaEmpleado, fechaInicio, fechaFin) {
       Authorization: sessionStorage.getItem('token')
     }
   })
+}
+
+/**
+ * Nuevo servicio: devuelve las horas totales fichadas por día
+ * para un empleado (idCiaEmpleado) entre fechaInicio y fechaFin.
+ *
+ * GET 
+ * params: idCiaEmpleado, fechaInicio (yyyy-MM-dd), fechaFin (yyyy-MM-dd)
+ */
+function getHorasTotalesSemana(idCiaEmpleado, fechaInicio, fechaFin) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/fichajes/horasTotalesSemana/',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+    },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token'),
+    },
+  });
 }
 
 function saveFichaje(data) {

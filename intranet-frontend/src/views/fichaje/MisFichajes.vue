@@ -165,7 +165,8 @@
             class="mt-10"
             :rows="rows"
             :headers="headers"
-            :horas-semanales="horasSemanales"
+            :horas-semanales="horasSemanales" 
+            :totales-semana="totalesSemana"
             :periodo-inicial="fechasActual[0]"
             :periodo-final="fechasActual[6]"
             :user="user"
@@ -393,6 +394,16 @@ export default {
       fechasPermisos: [],
       diasPermisosValidados: [],
       diasVacacionesImputacion: [],
+
+      totalesSemana: {
+        L: '0',
+        M: '0',
+        X: '0',
+        J: '0',
+        V: '0',
+        S: '0',
+        D: '0',
+      },
     };
   },
 
@@ -561,7 +572,7 @@ export default {
 
       !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
     },
-
+    
     /**
      * Devuelve true si las filas de fichajes (Entrada/Salida) son iguales
      * Compara horas de cada día + observación.
@@ -596,6 +607,114 @@ export default {
       return true; 
     },
 
+
+    formateaTiempo(tiempoTotal) {
+      const horas = tiempoTotal / 3600;
+      return horas.toFixed(2).replace('.', ','); 
+    },
+ 
+
+    async cargarHorasTotalesSemana() {
+      console.log("%c[cargarHorasTotalesSemana] INICIO", "color: green; font-weight: bold");
+      console.log("[cargarHorasTotalesSemana] Parámetros:");
+      console.log("   idCiaEmpleado:", this.idCiaEmpleado);
+      console.log("   fechaInicio:", this.fechaInicio);
+      console.log("   fechaFin:", this.fechaFin);
+
+      try {
+        const response = await consultasFichajes.getHorasTotalesSemana(
+          this.idCiaEmpleado,
+          this.fechaInicio,
+          this.fechaFin
+        );
+
+        console.log("%c[cargarHorasTotalesSemana] RESPUESTA BACKEND:", "color: orange; font-weight: bold");
+        console.log(response.data);
+
+        const data = response.data || [];
+        const plantilla = { L: '0', M: '0', X: '0', J: '0', V: '0', S: '0', D: '0' };
+
+        const mapDiaSemana = { 1:'L',2:'M',3:'X',4:'J',5:'V',6:'S',0:'D' };
+
+        data.forEach(row => {
+          console.log("[cargarHorasTotalesSemana] Procesando fila:", row);
+          const fecha       = new Date(row[0]);
+          const tiempoTotal = row[1];
+
+          const key = mapDiaSemana[fecha.getDay()];
+          console.log("   Día convertido:", fecha.getDay(), "→", key);
+
+          if (key) {
+            plantilla[key] = this.formateaTiempo(tiempoTotal);
+          }
+        });
+
+        console.log("%c[cargarHorasTotalesSemana] Resultado final:", "color: purple; font-weight: bold");
+        console.log(plantilla);
+
+        this.totalesSemana = plantilla;
+      } catch (error) {
+        console.error("%c[cargarHorasTotalesSemana] ERROR", "color: red; font-weight: bold", error);
+        console.error("[cargarHorasTotalesSemana] status:", error.response?.status);
+        console.error("[cargarHorasTotalesSemana] data:", error.response?.data);
+        console.error("[cargarHorasTotalesSemana] headers:", error.response?.headers);
+        console.error("[cargarHorasTotalesSemana] request:", error.config);
+      } finally {
+        console.log("%c[cargarHorasTotalesSemana] FIN", "color: green; font-weight: bold");
+      }
+    },
+
+
+    async exportFichajes() {
+      try {
+        const idCiaEmpleado = this.user.idCiaEmpleado;
+        const fechaInicio = this.fechasActual[0]; // 'YYYY-MM-DD'
+        const fechaFin    = this.fechasActual[6]; // 'YYYY-MM-DD'
+
+        const listaIds = [idCiaEmpleado];
+
+        console.log('[exportFichajes] idCiaEmpleado:', idCiaEmpleado);
+        console.log('[exportFichajes] fechaInicio:', fechaInicio);
+        console.log('[exportFichajes] fechaFin:', fechaFin);
+        console.log('[exportFichajes] listaIds:', listaIds);
+
+        const response = await consultasFichajes.exportFichajesEmpleados(
+          listaIds,
+          fechaInicio,
+          fechaFin
+        );
+
+        // Descargar el Excel
+        const blob = new Blob(
+          [response.data],
+          {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          }
+        );
+
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute(
+          'download',
+          `HorasTotales_${idCiaEmpleado}_${fechaInicio}_${fechaFin}.xlsx`
+        );
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+
+      } catch (error) {
+        console.error('[exportFichajes] ERROR:', error);
+        this.gestionAvisos(
+          'error',
+          this.$t('tErrorAlert'),
+          this.$t('e' + (error.response?.headers?.['errorKey'] || '')),
+          false,
+          false
+        );
+      }
+    },
 
     async saveFichaje() {
       console.log("[saveFichaje] INICIO");
@@ -1131,6 +1250,7 @@ export default {
       this.currentWeekButton = true; // Muestra bCurrentWeek
       this.currentWeek = false;
       this.cargarFichajesSemana();
+      this.cargarHorasTotalesSemana(); 
     },
     /**
      * Función que actualiza las fechas y carga los fichajes de la semana actual
@@ -1143,6 +1263,7 @@ export default {
       this.currentWeekButton = false; // Oculta bCurrentWeek
       this.currentWeek = true;
       this.cargarFichajesSemana();
+      this.cargarHorasTotalesSemana(); 
     },
     changeWeekIA(actual) {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
@@ -2686,8 +2807,15 @@ export default {
     // 4) (opcional) seguir usando tus horas semanales del empleado
     // this.obtenerHorasSemanales();
 
+    console.log("[MisFichajes] Usuario:", this.user);
+    console.log("[MisFichajes] idCiaEmpleado:", this.idCiaEmpleado);
+    console.log("[MisFichajes] Semana actual:", this.fechaInicio, "→", this.fechaFin);
+
     // 5) Cargar fichajes de la semana actual
     this.cargarFichajesSemana();
+
+    // 6) Cargar horas totales de la semana actual
+    this.cargarHorasTotalesSemana();
   },
   
 };
