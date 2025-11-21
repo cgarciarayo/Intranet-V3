@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.utils.constants.FichajesConstants;
+import jakarta.persistence.Tuple;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -186,4 +187,22 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     @Query("SELECT a FROM AcFichajes a WHERE a.tarjeta = :cardNumber")
     List<AcFichajes> findByCardNumber(@Param("cardNumber") String cardNumber);
+
+    /**
+     *  Método para obtener las observaciones de un empleado de un rango de tiempo
+     * @param empleado Contiene el Id del empleado
+     * @param inicio Fecha inicial del rango
+     * @param fin Fecha final del rango
+     * @return
+     */
+    @Query(value = """
+            SELECT horaFichaje, observaciones
+            FROM AC_FICHAJES
+            WHERE idCiaEmpleado = :empleado
+            AND horaFichaje BETWEEN :inicio AND :fin
+            AND tipoFichaje = 1 AND Observaciones IS NOT NULL
+            """, nativeQuery = true)
+    List<Tuple> obtenerObservacionesPorEmpleadosYRangoTupla(@Param("empleado") Integer empleado,
+                                                            @Param("inicio") Date inicio,
+                                                            @Param("fin") Date fin);
 }

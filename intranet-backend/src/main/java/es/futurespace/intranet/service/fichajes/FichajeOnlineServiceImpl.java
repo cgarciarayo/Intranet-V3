@@ -537,7 +537,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIdsCia, desglose, userLogged);
             Map<Integer, List<Date>> vacacionesPorEmpleado = new HashMap<>();
             List<Tuple> tuplaFechas;
+            List<Tuple> tuplaObservacion;
+            List<Tuple> tuplaHistorico;
             Set<Integer> tiposOficina = new HashSet<>();
+
+            Map<Integer, Map<LocalDate, String>> observacionesPorEmpleado = new HashMap<>();
+            Map<Integer, Map<LocalDate, Integer>> historicoPorEmpleado = new HashMap<>();
 
             for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales) {
                 acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
@@ -550,8 +555,30 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 //OPCIÓN TUPLA - Para extraer fecha de inicio y fin de cada período de vacaciones y poder comprobar los días
                 // correspondientes del mes desglosado.
                 tuplaFechas = iaImputacionesHorasRepository.fechasPeriodoVacaciones(fechaInicio, fechaFin, acFichajesHorasTotalesDTO.getIdCiaEmpleado());
+                tuplaObservacion = acFichajesRepository.obtenerObservacionesPorEmpleadosYRangoTupla(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), fechaInicio, fechaFin);
+                tuplaHistorico = acHorasTotalesRepository.obtenerRegistroHistrico(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), fechaInicio, fechaFin);
+
+                Map<LocalDate, String> observacionesMap = new HashMap<>();
+                for (Tuple t : tuplaObservacion) {
+                    LocalDate fechaTupla = LocalDate.ofInstant(t.get(0, Date.class).toInstant(),  ZoneId.systemDefault());
+                    observacionesMap.put(fechaTupla, t.get(1, String.class));
+                }
+
+                Map<LocalDate, Integer> historicoFechasMap = new HashMap<>();
+                for (Tuple t : tuplaHistorico) {
+                    LocalDate fechaLocal = ((java.sql.Date) t.get(0, Date.class)).toLocalDate();
+                    historicoFechasMap.put(fechaLocal, t.get(1, Integer.class));
+                }
 
                 List<Date> listaVacacionesDesdeTupla = new ArrayList<>();
+
+                if (!observacionesMap.isEmpty()) {
+                    observacionesPorEmpleado.put(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), observacionesMap);
+                }
+
+                if (!historicoFechasMap.isEmpty()) {
+                    historicoPorEmpleado.put(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), historicoFechasMap);
+                }
 
                 for(Tuple t: tuplaFechas){
                     LocalDate inicio = ((java.sql.Date) t.get(0, Date.class)).toLocalDate();
@@ -591,6 +618,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             mapaAuxiliar.put("vacaciones", vacacionesPorEmpleado);
             mapaAuxiliar.put("empleadoYOficina", empleadoYOficina);
             mapaAuxiliar.put("oficinas", oficinaFechasPorId);
+            mapaAuxiliar.put("observaciones", observacionesPorEmpleado);
+            mapaAuxiliar.put("historico", historicoPorEmpleado);
+
         } catch (IntranetException e) {
             e.printStackTrace();
         }
