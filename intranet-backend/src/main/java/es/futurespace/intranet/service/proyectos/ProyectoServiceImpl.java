@@ -1690,7 +1690,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /**
-     *
+     * Método que se encarga de ver los proyectos que faltan 3 días para su fecha fin
      */
     @Scheduled(cron = "${proyectos.aviso.antesFin}")
     public void avisarProyectosCercanosAFinalizar(){
@@ -1723,13 +1723,20 @@ public class ProyectoServiceImpl implements ProyectoService {
     private void enviarAvisoFinProyecto(PrProyectos proyecto, int diasRestantes) {
         try {
             String asunto = "Aviso: el proyecto está próximo a finalizar";
-            String cuerpo  = String.format(
-                    "Hola,%n%nEl proyecto %s (ID %d) finalizará en %d días, el %s.%n%nUn saludo.",
+
+
+            String cuerpo = String.format(
+                    "Hola," +
+                            "El proyecto %s (ID %d) finalizará en %d días, el %s.<br>" +
+                            "Cualquier modificación para aumentar el plazo de finalización del proyecto deberá ser notificada al responsable comercial del mismo. " +
+                            "Recuerda que a la finalización del proyecto se debe enviar el documento de cierre y la encuesta de satisfacción del cliente.<br><br>" +
+                            "Un Saludo.",
                     proyecto.getNombre(),
                     proyecto.getIdProyecto(),
                     diasRestantes,
                     proyecto.getFechaFin()
             );
+
 
             List<String> destinatarios = new ArrayList<>();
             List<String> cc = new ArrayList<>();
