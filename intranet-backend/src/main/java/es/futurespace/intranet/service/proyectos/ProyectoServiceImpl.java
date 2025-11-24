@@ -1690,6 +1690,80 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /**
+     *
+     */
+    @Scheduled(cron = "${proyectos.aviso.antesFin}")
+    public void avisarProyectosCercanosAFinalizar(){
+
+        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
+        try {
+            final LocalDate hoy = LocalDate.now();
+            int diasAviso = 3; // valor por defecto
+            List<PrProyectos> proyectosActivos = proyectoRepository.getProjectsByIdEstadoProyecto();
+
+            for (PrProyectos proyecto : proyectosActivos) {
+                if (proyecto.getIdProyecto() == 0) continue;
+
+                if (proyecto.getFechaFin() != null) {
+                    LocalDate fechaFin = proyecto.getFechaFin().toLocalDate();
+                    long diasRestantes = ChronoUnit.DAYS.between(hoy, fechaFin);
+                    if (diasRestantes == diasAviso) {
+                        enviarAvisoFinProyecto(proyecto, (int) diasRestantes);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+        }
+
+    }
+
+
+
+    private void enviarAvisoFinProyecto(PrProyectos proyecto, int diasRestantes) {
+        try {
+            String asunto = "Aviso: el proyecto está próximo a finalizar";
+            String cuerpo  = String.format(
+                    "Hola,%n%nEl proyecto %s (ID %d) finalizará en %d días, el %s.%n%nUn saludo.",
+                    proyecto.getNombre(),
+                    proyecto.getIdProyecto(),
+                    diasRestantes,
+                    proyecto.getFechaFin()
+            );
+
+            List<String> destinatarios = new ArrayList<>();
+            List<String> cc = new ArrayList<>();
+            if (proyecto.getIdCiaRT() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(destinatarios::add);
+            }
+            if (proyecto.getIdCiaRC() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(cc::add);
+            }
+            if (proyecto.getIdCiaSegundoRT() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaSegundoRT())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(destinatarios::add);
+            }
+
+            if (destinatarios.isEmpty()) {
+                log.info("Proyecto {} sin destinatarios de aviso (RT/RC/2ºRT vacíos)", proyecto.getIdProyecto());
+                return;
+            }
+
+            emailService.cronFinalizacionProyecto("SYSTEM_CRON_FINALIZACION", destinatarios,cc ,asunto, cuerpo);
+            log.info("Enviado aviso de fin para proyecto {} a {}", proyecto.getIdProyecto(), destinatarios);
+        } catch (MessagingException me) {
+            log.error("Error enviando aviso de fin para proyecto {}: {}", proyecto.getIdProyecto(), me.getMessage(), me);
+        } catch (Exception e) {
+            log.error("Error general en aviso de fin para proyecto {}: {}", proyecto.getIdProyecto(), e.getMessage(), e);
+        }
+    }
+
+    /**
      * Método Cron que se lanza todos los días a una hora establecida. El objetico es cambiar los estados a un proyecto
      * si se cumplen ciertas casuísticas. Establece un proyecto como finalizado si está en estado pedido o garantía y ha
      * pasado la fecha de  fínalización o la fecha de garantía del mismo. También lo establece en garantía, si está en

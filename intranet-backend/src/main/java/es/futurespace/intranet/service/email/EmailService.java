@@ -536,6 +536,14 @@ public class EmailService {
     }
 
     /**
+     * Cron para enviar correo avisando de que faltan 3 dias para que finalice el proyecto
+     */
+    public void cronFinalizacionProyecto(String trId, List<String> to, List<String> cc,String subject, String body) throws MessagingException {
+        log.debug(LogConstants.LOG_MAIL_PROJECT_ALARM, trId, to);
+        enviarCorreo(to, cc, null, trId, new TagAlarmaProyecto(subject, body));
+    }
+
+    /**
      * Método para enviar los correos de avisos de overtime de conexión online
      *
      * @param trId        identificador de la operacion
@@ -573,6 +581,8 @@ public class EmailService {
                     new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite, emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido()));
         }
     }
+
+
 
     /**
      * Método para enviar un correo a RRHH para que establezca los dias de vacaciones
