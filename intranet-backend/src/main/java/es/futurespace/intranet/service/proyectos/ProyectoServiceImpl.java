@@ -1727,8 +1727,8 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             String cuerpo = String.format(
                     "Hola," +
-                            "El proyecto %s (ID %d) finalizará en %d días, el %s.<br>" +
-                            "Cualquier modificación para aumentar el plazo de finalización del proyecto deberá ser notificada al responsable comercial del mismo. " +
+                            "El proyecto %s (ID %d) finalizará en %d días, el %s.<br><br>" +
+                            "Cualquier modificación para aumentar el plazo de finalización del proyecto deberá ser notificada al responsable comercial del mismo. <br><br>" +
                             "Recuerda que a la finalización del proyecto se debe enviar el documento de cierre y la encuesta de satisfacción del cliente.<br><br>" +
                             "Un Saludo.",
                     proyecto.getNombre(),
