@@ -1725,20 +1725,33 @@ public class ProyectoServiceImpl implements ProyectoService {
         try {
             List<String> destinatarios = new ArrayList<>();
             List<String> cc = new ArrayList<>();
+
             if (proyecto.getIdCiaRT() != null) {
                 empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT())
                         .map(EmEmpleados::getEmail)
-                        .ifPresent(destinatarios::add);
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                destinatarios.add(email);
+                            }
+                        });
             }
             if (proyecto.getIdCiaRC() != null) {
                 empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
                         .map(EmEmpleados::getEmail)
-                        .ifPresent(cc::add);
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                cc.add(email);
+                            }
+                        });
             }
             if (proyecto.getIdCiaSegundoRT() != null) {
                 empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaSegundoRT())
                         .map(EmEmpleados::getEmail)
-                        .ifPresent(destinatarios::add);
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                destinatarios.add(email);
+                            }
+                        });
             }
 
             if (destinatarios.isEmpty()) {
