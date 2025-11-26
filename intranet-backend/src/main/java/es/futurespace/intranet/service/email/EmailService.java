@@ -538,9 +538,9 @@ public class EmailService {
     /**
      * Cron para enviar correo avisando de que faltan 3 dias para que finalice el proyecto
      */
-    public void cronFinalizacionProyecto(String trId, List<String> to, List<String> cc,String subject, String body) throws MessagingException {
+    public void cronFinalizacionProyecto(String trId, List<String> to, List<String> cc, PrProyectos proyecto) throws MessagingException {
         log.debug(LogConstants.LOG_MAIL_PROJECT_ALARM, trId, to);
-        enviarCorreo(to, cc, null, trId, new TagAlarmaProyecto(subject, body));
+        enviarCorreo(to, cc, null, trId, new TagCronProyectoFechaFin(proyecto.getIdProyecto().toString(), proyecto.getNombre(), proyecto.getFechaFin().toString()));
     }
 
     /**

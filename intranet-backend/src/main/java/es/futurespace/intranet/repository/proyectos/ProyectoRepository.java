@@ -329,6 +329,14 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     List<PrProyectos> getAllActiveProjects();
 
     /**
+     * Método para obtener todos los proyectos activos que no están en garantía
+     *
+     * @return lista con los proyectos activos
+     */
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + "OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ")")
+    List<PrProyectos> getAllProjectsBeforeFinalDate();
+
+    /**
      * Query que elimina el guardado previo del método "transparentSave" utilizado para la Rentabilidad si
      * se pulsa en Cancelar o Volver en Proyectos.
      * @param idProyecto

@@ -60,6 +60,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.utils.constants.Constants.USER_LOGGED;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.*;
@@ -1699,7 +1700,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         try {
             final LocalDate hoy = LocalDate.now();
             int diasAviso = 3; // valor por defecto
-            List<PrProyectos> proyectosActivos = proyectoRepository.getProjectsByIdEstadoProyecto();
+            List<PrProyectos> proyectosActivos = proyectoRepository.getAllProjectsBeforeFinalDate();
 
             for (PrProyectos proyecto : proyectosActivos) {
                 if (proyecto.getIdProyecto() == 0) continue;
@@ -1722,22 +1723,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private void enviarAvisoFinProyecto(PrProyectos proyecto, int diasRestantes) {
         try {
-            String asunto = "Aviso: el proyecto está próximo a finalizar";
-
-
-            String cuerpo = String.format(
-                    "Hola," +
-                            "El proyecto %s (ID %d) finalizará en %d días, el %s.<br><br>" +
-                            "Cualquier modificación para aumentar el plazo de finalización del proyecto deberá ser notificada al responsable comercial del mismo. <br><br>" +
-                            "Recuerda que a la finalización del proyecto se debe enviar el documento de cierre y la encuesta de satisfacción del cliente.<br><br>" +
-                            "Un Saludo.",
-                    proyecto.getNombre(),
-                    proyecto.getIdProyecto(),
-                    diasRestantes,
-                    proyecto.getFechaFin()
-            );
-
-
             List<String> destinatarios = new ArrayList<>();
             List<String> cc = new ArrayList<>();
             if (proyecto.getIdCiaRT() != null) {
@@ -1761,7 +1746,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 return;
             }
 
-            emailService.cronFinalizacionProyecto("SYSTEM_CRON_FINALIZACION", destinatarios,cc ,asunto, cuerpo);
+            emailService.cronFinalizacionProyecto(USER_LOGGED, destinatarios, cc, proyecto);
             log.info("Enviado aviso de fin para proyecto {} a {}", proyecto.getIdProyecto(), destinatarios);
         } catch (MessagingException me) {
             log.error("Error enviando aviso de fin para proyecto {}: {}", proyecto.getIdProyecto(), me.getMessage(), me);
