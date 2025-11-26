@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.AcFichajesDTO;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
@@ -295,5 +296,21 @@ public class FichajesController {
         return ResponseEntity.ok(horasTotales);
     }
 
+    @PostMapping(value = "/fichajes/misFichajes/guardarSemana/",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> guardarSemanaMisFichajes(
+            @RequestBody List<AcFichajesDTO> diasSemana) throws IntranetException {
+
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUser().getUid();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        log.info("MIS_FICHAJES - guardarSemana - user {}, idCiaEmpleado {}, dias {}",
+                userLogged, idCiaEmpleado, diasSemana.size());
+
+        fichajeOnlineService.guardarFichajesSemanaMisFichajes(idCiaEmpleado, diasSemana);
+
+        return ResponseEntity.ok().build();
+    }
 
 }

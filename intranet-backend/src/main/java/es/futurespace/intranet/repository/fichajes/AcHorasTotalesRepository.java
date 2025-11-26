@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -32,4 +33,21 @@ public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasT
     List<Object[]> findHorasTotalesSemana(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                           @Param("fechaInicio") java.sql.Date fechaInicio,
                                           @Param("fechaFin") java.sql.Date fechaFin);
+
+    /**
+     * Devuelve, si existe, el registro de horas totales de un empleado para un día concreto.
+     * Usamos DATE(fechaJornada) para ignorar la hora y comparar solo por fecha.
+     */
+    @Query(value = """
+        SELECT * 
+        FROM INTRANET_V3.AC_FICHAJES_HORAS_TOTALES
+        WHERE idCiaEmpleado = :idCiaEmpleado
+          AND DATE(fechaJornada) = :fecha
+        LIMIT 1
+        """,
+            nativeQuery = true)
+    Optional<AcFichajesHorasTotales> findByIdCiaEmpleadoAndFechaJornada(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("fecha") java.sql.Date fecha
+    );
 }
