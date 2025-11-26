@@ -103,9 +103,6 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query("DELETE FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")
     void deleteByIdCiaEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
 
-    @Modifying
-    @Query("DELETE FROM PrEquiposTrabajo pe WHERE pe.idEquipoTrabajo = :idEquipoTrabajo")
-    void deleteByIdEquipoTrabajo(@Param("idEquipoTrabajo") Integer idEquipoTrabajo);
 
     @Modifying
     @Query(value = "UPDATE PrEquiposTrabajo pe SET pe.fechaInicio = :fechaInicio, pe.fechaFin = :fechaFin WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")
