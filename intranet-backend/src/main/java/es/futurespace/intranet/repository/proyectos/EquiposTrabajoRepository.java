@@ -41,7 +41,7 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
 
     @Query("""
             SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto
-            WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaArranqueProyecto <= current_date
+            WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.idEstadoProyecto IN (4,6)
             AND (pr.fechaFin >= :fechaInicio OR pr.fechaGarantia  >= :fechaInicio)
             """)
     List<PrProyectos> findProjectsByIdCiaEmpleadoAndDateWithGarantiaOrFechaFin(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
@@ -102,6 +102,7 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Modifying
     @Query("DELETE FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")
     void deleteByIdCiaEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+
 
     @Modifying
     @Query(value = "UPDATE PrEquiposTrabajo pe SET pe.fechaInicio = :fechaInicio, pe.fechaFin = :fechaFin WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")

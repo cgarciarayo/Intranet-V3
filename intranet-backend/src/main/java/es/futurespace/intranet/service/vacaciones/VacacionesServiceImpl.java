@@ -2334,10 +2334,10 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         }
         if (solVac.getIdEstadoVacaciones().equals(13)) {
+            List<VcSolicitudesVacacionesProyecto> listaVcSolicitudes = solicitudesVacacionesProyectoRepository.findByidSolicitudVacacionesLista(solVac.getIdSolicitudVacaciones());
 
-            VcSolicitudesVacacionesProyecto vcSolicitudesVacacionesProyecto = solicitudesVacacionesProyectoRepository.findByidSolicitudVacaciones(solVac.getIdSolicitudVacaciones());
-            if(vcSolicitudesVacacionesProyecto != null) {
-                EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(vcSolicitudesVacacionesProyecto.getIdCiaUsuarioModi())
+            if(!listaVcSolicitudes.isEmpty()) {
+                EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(listaVcSolicitudes.get(0).getIdCiaUsuarioModi())
                         .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
                 nombreRtRechazar = rtRechazar.getNombre() + " " + rtRechazar.getPrimerApellido() + " " + rtRechazar.getSegundoApellido();
