@@ -60,6 +60,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.utils.constants.Constants.USER_LOGGED;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.*;
@@ -1686,6 +1687,86 @@ public class ProyectoServiceImpl implements ProyectoService {
                 && SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
             log.error(LogConstants.LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
+     * Método que se encarga de ver los proyectos que faltan 3 días para su fecha fin
+     */
+    @Scheduled(cron = "${proyectos.aviso.antesFin}")
+    public void avisarProyectosCercanosAFinalizar(){
+
+        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
+        try {
+            final LocalDate hoy = LocalDate.now();
+            int diasAviso = 3; // valor por defecto
+            List<PrProyectos> proyectosActivos = proyectoRepository.getAllProjectsBeforeFinalDate();
+
+            for (PrProyectos proyecto : proyectosActivos) {
+                if (proyecto.getIdProyecto() == 0) continue;
+
+                if (proyecto.getFechaFin() != null) {
+                    LocalDate fechaFin = proyecto.getFechaFin().toLocalDate();
+                    long diasRestantes = ChronoUnit.DAYS.between(hoy, fechaFin);
+                    if (diasRestantes == diasAviso) {
+                        enviarAvisoFinProyecto(proyecto, (int) diasRestantes);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+        }
+
+    }
+
+
+
+    private void enviarAvisoFinProyecto(PrProyectos proyecto, int diasRestantes) {
+        try {
+            List<String> destinatarios = new ArrayList<>();
+            List<String> cc = new ArrayList<>();
+
+            if (proyecto.getIdCiaRT() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                destinatarios.add(email);
+                            }
+                        });
+            }
+
+            if (proyecto.getIdCiaSegundoRT() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaSegundoRT())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                destinatarios.add(email);
+                            }
+                        });
+            }
+
+            if (proyecto.getIdCiaRC() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                cc.add(email);
+                            }
+                        });
+            }
+
+            if (destinatarios.isEmpty()) {
+                log.info("Proyecto {} sin destinatarios de aviso (RT/RC/2ºRT vacíos)", proyecto.getIdProyecto());
+                return;
+            }
+
+            emailService.cronFinalizacionProyecto(USER_LOGGED, destinatarios, cc, proyecto);
+            log.info("Enviado aviso de fin para proyecto {} a {}", proyecto.getIdProyecto(), destinatarios);
+        } catch (MessagingException me) {
+            log.error("Error enviando aviso de fin para proyecto {}: {}", proyecto.getIdProyecto(), me.getMessage(), me);
+        } catch (Exception e) {
+            log.error("Error general en aviso de fin para proyecto {}: {}", proyecto.getIdProyecto(), e.getMessage(), e);
         }
     }
 
