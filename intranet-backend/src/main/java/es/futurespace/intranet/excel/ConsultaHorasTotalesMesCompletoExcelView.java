@@ -143,7 +143,7 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
         cellId.setCellStyle(fondoCelda);
         //Nombre
         Cell nombreEmpleado = datosRow.createCell(1);
-        nombreEmpleado.setCellValue("Nombre del Empleado");
+        nombreEmpleado.setCellValue("Datos del Empleado");
         nombreEmpleado.setCellStyle(fondoCelda);
 
         //Ordenar por idCiaEmpleado
@@ -348,7 +348,7 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
         //Ajustar el ancho de la celda al texto más largo en la columna
         // Ajustar columnas iniciales
         sheet.autoSizeColumn(0);
-        sheet.autoSizeColumn(1);
+        sheet.setColumnWidth(1, 8000);
         sheet.autoSizeColumn(2);
 
         // Ajustar todas las columnas con margen extra

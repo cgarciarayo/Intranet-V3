@@ -548,7 +548,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
                 acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
                 EmEmpleados e = empleadosService.findEmpleadoByIdCia(acFichajesHorasTotalesDTO.getIdCiaEmpleado());
-                acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
+                acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido() + " - " + e.getEmail());
                 empleadoYOficina.put(e.getIdCiaEmpleado(), e.getIdOficina());
                 tiposOficina.add(e.getIdOficina());
 
