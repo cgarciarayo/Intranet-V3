@@ -1735,21 +1735,23 @@ public class ProyectoServiceImpl implements ProyectoService {
                             }
                         });
             }
-            if (proyecto.getIdCiaRC() != null) {
-                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
-                        .map(EmEmpleados::getEmail)
-                        .ifPresent(email -> {
-                            if(!destinatarios.contains(email)) {
-                                cc.add(email);
-                            }
-                        });
-            }
+
             if (proyecto.getIdCiaSegundoRT() != null) {
                 empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaSegundoRT())
                         .map(EmEmpleados::getEmail)
                         .ifPresent(email -> {
                             if(!destinatarios.contains(email)) {
                                 destinatarios.add(email);
+                            }
+                        });
+            }
+
+            if (proyecto.getIdCiaRC() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                cc.add(email);
                             }
                         });
             }
