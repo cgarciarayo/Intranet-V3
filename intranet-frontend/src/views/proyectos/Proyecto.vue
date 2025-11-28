@@ -555,7 +555,7 @@
                               </v-text-field>
                             </template>
                             <v-date-picker v-model="fechaInicioEm"
-                              :min="proyectoDTO.proyecto.fechaArranqueProyecto !== null ? proyectoDTO.proyecto.fechaArranqueProyecto : proyectoDTO.proyecto.fechaInicio"
+                              :min="minFechaInicioEmpleado"
                               :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
                               width="350px" locale="es-ES" first-day-of-week="1" @input="fechaInicioEmDialog = false"></v-date-picker>
                           </v-menu>
@@ -974,6 +974,8 @@ export default {
   },
   data() {
     return {
+      editedItemData: {},
+      empleadoEditData: [],
       planningVacia:false,
       nombreValido: true,
       fechasImputacionesValidas: false, 
@@ -1280,7 +1282,9 @@ export default {
         fechaInicio: null,
         fechaFin: null,
         dedicacion: 0,
-        estado: 0
+        estado: 0,
+        fechaModi: null,
+        idEquipoTrabajo: null
       },
       defaultEditItem: {
         idCiaEmpleado: null,
@@ -1617,6 +1621,7 @@ export default {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
         .then(() => {
+          console.log("PROYECTO DTO: ", this.proyectoDTO);
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           this.$refs.rentabilidad.showEditPresupuesto = false
           this.$refs.rentabilidad.plusBudget = ''
@@ -1950,6 +1955,15 @@ export default {
         this.valorOferta = response.data.valorOferta;
         this.rentabilidadInicial = response.data.rentabilidadInicial
       })
+      /*let responseEquipoDeTrabajo = [];
+      try{
+            responseEquipoDeTrabajo = await proyectoService.retrieveProjectWorkTeamInfo(this.$route.params.id, userLogged);
+            console.log("RESPONSE EQUIPO DE TRABAJO: ", responseEquipoDeTrabajo.data);
+            console.log("EMPLEADOS EQUIPO TRABAJO ASIGNADOS: ", this.proyectoDTO.empleadosEquipo);
+          }catch(error){
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
+          }*/
       proyectoService.retrieveProjectInfo(this.$route.params.id,userLogged)
         .then((response) => {
 
@@ -1971,12 +1985,14 @@ export default {
           {
               f = this.proyectoDTO.proyecto.fechaGarantia
           }
+          //console.log("EMPLEADOS EQUIPO RETRIEVE: ", this.proyectoDTO.empleadosEquipo)
 
           //Se busca al RT y se le coloca en la primera posición del array porque en la tabla a mostrar, es el primer empleado.
           let idCiaRT = this.proyectoDTO.proyecto.idCiaRT;
           for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++)
           {
-            if(this.proyectoDTO.empleadosEquipo[i].idCiaEmpleado == idCiaRT)
+            if(this.proyectoDTO.empleadosEquipo[i].idCiaEmpleado == idCiaRT &&
+              this.proyectoDTO.empleadosEquipo[i].estado === 1)
             {
               //Se extrae el RT...
               const empleado = this.proyectoDTO.empleadosEquipo.splice(i, 1)[0];
@@ -1988,11 +2004,11 @@ export default {
 
           //Si no hay RT, no es necesario asignar las fechas para dicho RT en el Equipo de Trabajo. Así... 
           //...se evita el error con el Proyecto Padre que no muestra su valor en el combo.
-          if(this.proyectoDTO.empleadosEquipo[0] != null)
-          {
-            this.proyectoDTO.empleadosEquipo[0].fechaFin = f
-            this.proyectoDTO.empleadosEquipo[0].fechaInicio = this.proyectoDTO.proyecto.fechaInicio
-          }
+          //if(this.proyectoDTO.empleadosEquipo[0] != null)
+          //{
+          //  this.proyectoDTO.empleadosEquipo[0].fechaFin = f
+          //  this.proyectoDTO.empleadosEquipo[0].fechaInicio = this.proyectoDTO.proyecto.fechaInicio
+          //}
 
           /*******************************************************************************************************************************
            * Modificación: Puesta automática del estado de Garantía cuando la fecha actual ha superado a la fecha de fin del proyecto,   *
@@ -2047,12 +2063,15 @@ export default {
           this.tamañoEquipo = this.workTeamSelected.length
           this.idPr = response.data.proyecto.idProyecto
           this.offers = this.proyectoDTO.ofertas
+          console.log("PROYECTO DTO PEDIDOS: ", this.proyectoDTO.pedidos)
           this.orders = this.proyectoDTO.pedidos
           this.validatorsSelected = this.proyectoDTO.validadores
           this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
           this.nombreProyectoPadreCompuesto = ('{} - {}', this.proyectoDTO.proyecto.idProyectoPadre.toString(), this.proyectoDTO.proyecto.nombreProyectoPadre)
           this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
           this.companiaSelected = this.proyectoDTO.proyecto.nombreCompania
+          console.log("WORK TEAM SELECTED AL FINAL: ", this.workTeamSelected)
+          console.log("EMPLEADOS EQUIPO TRABAJO AL FINAL: ", this.proyectoDTO.empleadosEquipo)
         })
         .catch((error) => {
           //this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2359,96 +2378,67 @@ export default {
         })
     },
     selectRT() {
-      /*if(this.editProyecto == true) //Se guarda el RT inicial para que se siga mostrando en la tabla si se modifica solo al editar el Proyecto.
-      {
-        this.proyectoDTO.empleadosEquipo.push(this.RC_inicial) 
-      }*/
-      let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
-        empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
-      if (indexRT !== -1) {
-        this.proyectoDTO.validadores.splice(indexRT, 1)
-      }
-      
-      if (this.lastRTidCiaBeforeChange !== null && this.proyectoDTO.empleadosEquipo !== null) {
+      const idCiaRTNuevo = this.proyectoDTO.proyecto.idCiaRT;
+      const fechaFinProyecto = this.proyectoDTO.proyecto.fechaGarantia || this.proyectoDTO.proyecto.fechaFin;
+      const fechaInicioProyecto = this.proyectoDTO.proyecto.fechaInicio;
+      const fechaActual = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+      const fechaInicioProyectoDDMMYYYY = this.parseDate(fechaInicioProyecto);
+      const fechaFinProyectoDDMMYYYY = this.parseDate(fechaFinProyecto);
 
-        indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
-          empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
+      // Busca todos los registros del nuevo PL en el equipo
+      const registrosPL = this.proyectoDTO.empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRTNuevo);
 
-        if (indexRT !== -1) {
-          this.proyectoDTO.empleadosEquipo.splice(indexRT, 1)
-          if(this.editProyecto == false) //Casuística para el Alta del proyecto: ambos combos se vacían cuando uno de ellos se borra.
-          {
-            this.proyectoDTO.proyecto.idCiaRT = null;
-            this.proyectoDTO.proyecto.idCiaSegundoRT = null;
-          }
+      // Busca el registro cuyo periodo incluya la fecha actual
+      const registroEnPeriodoActual = registrosPL.find(e => {
+        // Convierte fechas a YYYY-MM-DD para comparar
+        const inicio = e.fechaInicio.split('/').reverse().join('-');
+        const fin = e.fechaFin.split('/').reverse().join('-');
+        return fechaActual >= inicio && fechaActual <= fin;
+      });
+
+      if (registroEnPeriodoActual) {
+        // El estado 1 se está utilizando para identificar al que es o han sido PLs del proyecto
+        // Modifica el registro actual: fecha inicio y fin del proyecto, estado 1
+        registroEnPeriodoActual.fechaInicio = fechaInicioProyectoDDMMYYYY;
+        registroEnPeriodoActual.fechaFin = fechaFinProyectoDDMMYYYY;
+        registroEnPeriodoActual.estado = 1;
+
+        const index = this.proyectoDTO.empleadosEquipo.indexOf(registroEnPeriodoActual);
+        if (index > 0) {
+          this.proyectoDTO.empleadosEquipo.splice(index, 1);
+          this.proyectoDTO.empleadosEquipo.unshift(registroEnPeriodoActual);
         }
-
-      }
-      this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
-      if (this.proyectoDTO.empleadosEquipo === null) {
-        this.proyectoDTO.empleadosEquipo = []
-      }
-      if (this.proyectoDTO.proyecto.idCiaRT !== undefined && this.proyectoDTO.proyecto.idCiaRT !== null) {
-        let date = new Date()
-        let day = date.getDate()
-        let month = date.getMonth() + 1
-        let year = date.getFullYear()
-        let indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
-          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
-        if (indexRT >= -1){
-
-          /********************************************************************************************
-           * Modificación: se ha puesto por defecto que el Jefe de Proyecto y el Responsable Técnico  *
-           * tengan un 10% de dedicación y su fecha fin sea la de fin de proyecto.                    *
-           ********************************************************************************************/
-          /********************************************************************************************
-           * Modificación: se actualiza que la fecha fin sea la de garantia, en caso de que no haya   *
-           * fecha de garantía, se asignará la de fin de proyecto.                                    *
-           ********************************************************************************************/
-
-          let f //Variable que recogerá el valor para la fecha fin para el Jefe de Proyecto y el Responsable Técnico.
-
-          if(this.proyectoDTO.proyecto.fechaGarantia == null)
-          {
-              f = this.proyectoDTO.proyecto.fechaFin
-          }
-          else
-          {
-              f = this.proyectoDTO.proyecto.fechaGarantia
-          }
-
-          if(this.editProyecto == false) //Solo en el caso de dar de alta un nuevo proyecto...
-          {                             //...se mostrará el mismo empleado en PL y en RT.
-            this.proyectoDTO.proyecto.idCiaSegundoRT = this.proyectoDTO.proyecto.idCiaRT; //Cada vez que se cambie el PL, se asiganará... 
-                                                                                       //...también como nuevo RT del proyecto.
-          }
-          for (const empleado of this.responsablesTecnicos) {
-            if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT) {
-              let empleadoEncontrado = {
-                idCiaEmpleado: empleado.idCiaEmpleado,
-                nombre: empleado.nombre,
-                primerApellido: empleado.primerApellido,
-                segundoApellido: empleado.segundoApellido,
-                oficina: null,
-                puesto: empleado.puesto,
-                dedicacion: 10,
-                fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
-                fechaFin:  this.parseDate(f),
-                estado: 3
-              }
-
-              this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
-
-              this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-              this.tamañoEquipo = this.workTeamSelected.length
-              this.forceRerender();
-            }
-          }
+        this.forceRerender();
+      } else {
+        // Si no hay registro que comprenda la fecha actual, añade uno nuevo como PL
+        const empleado = this.responsablesTecnicos.find(e => e.idCiaEmpleado === idCiaRTNuevo);
+        if (empleado) {
+          const nuevoPL = {
+            idCiaEmpleado: empleado.idCiaEmpleado,
+            nombre: empleado.nombre,
+            primerApellido: empleado.primerApellido,
+            segundoApellido: empleado.segundoApellido,
+            oficina: null,
+            puesto: empleado.puesto,
+            dedicacion: 10,
+            fechaInicio: fechaInicioProyectoDDMMYYYY,
+            fechaFin: fechaFinProyectoDDMMYYYY,
+            estado: 1
+          };
+          this.proyectoDTO.empleadosEquipo.push(nuevoPL);
+          this.workTeamSelected = this.proyectoDTO.empleadosEquipo;
+          this.tamañoEquipo = this.workTeamSelected.length;
+          this.forceRerender();
         }
       }
-      this.getAllValidators()
-      if (this.creatingProject == true) {
-        this.proyectoDTO.proyecto.idCiaSegundoRT = this.proyectoDTO.proyecto.idCiaRT
+
+      // Si el RT es el mismo que el PL, no hagas nada extra
+      if (this.proyectoDTO.proyecto.idCiaSegundoRT === idCiaRTNuevo) {
+        return;
+      }
+      this.getAllValidators();
+      if (this.creatingProject === true) {
+        this.proyectoDTO.proyecto.idCiaSegundoRT = idCiaRTNuevo;
       }
     },
     selectRT2() {
@@ -2540,93 +2530,114 @@ export default {
       }    
     },
     saveWorkTeam() {
-
       if (this.$refs.formWorkTeam.validate()) {
-        for(let i=0; i<this.listaEquipoSeleccionado.length; i++) //Se recorre la lista de los empleados seleccionados...
-        {          
-            let emAux = this.listaEquipoSeleccionado[i]
-            
-        //for (const empleado of this.workTeamSelected) {
-          //let emAux = empleado
-          /*this.listaEquipo.push(emAux)
-          let indexEmSelected = this.proyectoDTO.empleadosEquipo.findIndex(empleadoE =>
-            empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
-          )
-          if (indexEmSelected === -1) {*/
-            emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
-            emAux.fechaFin = this.parseDate(this.fechaFinEm)
-            emAux.dedicacion = this.dedicationPorcentage
-            emAux.estado = 0 //...se crea el objeto con todos sus campos...
+    for (let i = 0; i < this.listaEquipoSeleccionado.length; i++) {
+      let emAux = this.listaEquipoSeleccionado[i];
 
-            this.workTeamSelected.push(emAux) //...y se guarda en la lista definitiva.            
-            this.proyectoDTO.empleadosEquipo = this.workTeamSelected            
-            this.aux = 1            
-          }//}
-        //}
-        //this.listaEquipo.concat(this.workTeamSelected)
-        //this.proyectoDTO.empleadosEquipo = this.workTeamSelected
-        this.workTeamSelectedBackup = this.workTeamSelected
-        this.tamañoEquipo = this.workTeamSelected.length
-        //this.listaEquipoSeleccionado = this.workTeamSelected
-        //this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
-        this.closeSaveEquipoTrabajo()
-        this.forceRerender()
+      // Buscar todos los registros previos del empleado
+      const registrosPrevios = this.proyectoDTO.empleadosEquipo
+        .filter(e => e.idCiaEmpleado === emAux.idCiaEmpleado)
+        .sort((a, b) => {
+          const fechaA = a.fechaFin ? a.fechaFin.split('/').reverse().join('-') : '';
+          const fechaB = b.fechaFin ? b.fechaFin.split('/').reverse().join('-') : '';
+          return new Date(fechaB) - new Date(fechaA);
+        });
+
+      // Validar fechas si existe algún registro previo
+      if (registrosPrevios.length > 0 && registrosPrevios[0].fechaFin) {
+        const fechaFinStr = registrosPrevios[0].fechaFin.split('/').reverse().join('-');
+        const fechaFin = new Date(fechaFinStr);
+        const fechaInicioNuevo = new Date(this.fechaInicioEm.split('/').reverse().join('-'));
+        if (fechaInicioNuevo <= fechaFin) {
+          this.gestionAvisos(
+            'warning',
+            this.$t('tWarning'),
+            'La fecha de inicio debe ser posterior a la fecha de fin del último registro de este empleado.',
+            false,
+            false
+          );
+          continue; // No añadir este empleado
+        }
       }
+
+      let nuevoRegistro = { ...emAux }; // <-- Clona el objeto
+      nuevoRegistro.fechaInicio = this.parseDate(this.fechaInicioEm);
+      nuevoRegistro.fechaFin = this.parseDate(this.fechaFinEm);
+      nuevoRegistro.dedicacion = this.dedicationPorcentage;
+      nuevoRegistro.estado = 0;
+
+      this.workTeamSelected.push(nuevoRegistro);
+      this.proyectoDTO.empleadosEquipo = this.workTeamSelected;
+      this.aux = 1;
+    }
+    this.workTeamSelectedBackup = this.workTeamSelected;
+    this.tamañoEquipo = this.workTeamSelected.length;
+    this.closeSaveEquipoTrabajo();
+    this.forceRerender();
+  }
     },
 
     //Editar Empleado del Equipo de Trabajo.
     saveEditEmpleadoEquipo() {
-
-      const equipoAuxiliar = this.workTeamSelectedBackup
-
+      const equipoAuxiliar = this.workTeamSelectedBackup;
       if (this.$refs.formEmpleadoEquipo.validate()) {
-        let empleadoEdit = this.proyectoDTO.empleadosEquipo.find(empleado =>
-          empleado.idCiaEmpleado === this.editedItem.idCiaEmpleado)
-        if (empleadoEdit !== null) {      
-         
-          empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit) //Se guardan los datos nuevos para poder actualizar la tabla...
-          empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit)      //...ya que de no hacerlo aquí, no se actualiza.
-          empleadoEdit.dedicacion = this.dedicationPorcentageEdit
-          empleadoEdit.estado = 0
+        // Encontrar el registro a editar
+        let empleadoEditIndex = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
+          empleado.idCiaEmpleado === this.editedItem.idCiaEmpleado &&
+          empleado.idEquipoTrabajo === this.editedItem.idEquipoTrabajo
+        );
+        if (empleadoEditIndex !== -1) {
+          let empleadoEdit = { ...this.proyectoDTO.empleadosEquipo[empleadoEditIndex] };
 
-          let indice = 0 // ---> Nota: dicha variable se utiliza para que no replique en la tabla el empleado editado y aparezca dos veces.
-          this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(empleadoEdit)
-          indice = this.editedIndex
-          this.workTeamSelectedBackup = equipoAuxiliar
+          // Fechas nuevas a editar
+          const fechaInicioNuevo = new Date(this.fechaInicioEmEdit.split('/').reverse().join('-'));
+          const fechaFinNuevo = new Date(this.fechaFinEmEdit.split('/').reverse().join('-'));
 
-          // ---> Nota: en la petición al back, se realiza la conversión del formato de fecha DD/MM/AA a AA-MM-DD
-          let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-          proyectoService.editEmployeeOfWorkTeam(empleadoEdit.idCiaEmpleado, (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null, 
-                                                                             (this.editedItem.fechaFin !== null && this.editedItem.fechaFin !== "") ? this.editedItem.fechaFin.split('/').reverse().join('-') : null, 
-                                                                              this.fechaInicioEmEdit, this.fechaFinEmEdit, this.dedicationPorcentageEdit, this.idPr,userLogged)
+          // Filtra todos los registros del mismo empleado excepto el que se está editando
+          const registrosOtros = this.proyectoDTO.empleadosEquipo.filter(e =>
+            e.idCiaEmpleado === empleadoEdit.idCiaEmpleado &&
+            e.idEquipoTrabajo !== empleadoEdit.idEquipoTrabajo
+          );
 
-                .then((response) => {                                           
+          // Comprueba si el nuevo periodo solapa con algún otro registro
+          const solapado = registrosOtros.some(e => {
+            const inicio = new Date(e.fechaInicio.split('/').reverse().join('-'));
+            const fin = new Date(e.fechaFin.split('/').reverse().join('-'));
+            // El periodo nuevo solapa si empieza antes de que termine otro y termina después de que empiece otro
+            return (fechaInicioNuevo <= fin && fechaFinNuevo >= inicio);
+          });
 
-                this.proyectoDTO.empleadosEquipo.splice(indice, 1) //Una vez actualizada la BBDD, se actualiza la tabla.
-                this.proyectoDTO.empleadosEquipo.push(empleadoEdit)
-              })
-              .catch((error) => {
-                this.forceRerender();
-                this.gestionAvisos('warning', this.$t('tWarning'),
-                  this.$t('lUpdateWorkTeam'), false, false)
-              })
+          if (solapado) {
+            this.gestionAvisos(
+              'warning',
+              this.$t('tWarning'),
+              this.$t('lIncompatibledatesWorkTeam'),
+              false,
+              false
+            );
+            return; // No continuar con la edición
+          }
+
+          // Asigna los datos editados
+          empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit);
+          empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit);
+          empleadoEdit.dedicacion = this.dedicationPorcentageEdit;
+
+          // Actualiza el registro en el array
+          this.$set(this.proyectoDTO.empleadosEquipo, empleadoEditIndex, empleadoEdit);
+
+          this.workTeamSelectedBackup = equipoAuxiliar;
+          this.forceRerender();
+          this.empleadoEditData = empleadoEdit;
+          this.editedItemData = this.editedItem;
+          this.closeEditEmpleadoEquipo();
         }
-
-        this.closeEditEmpleadoEquipo()
       }
     },
     cancelEditEmpleadoEquipo() {
       this.closeEditEmpleadoEquipo()
     },
     cancelWorkTeam() {
-      //this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-      //this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
-      
-
-      /*for(let i=this.tamañoEquipo-1; i<this.workTeamSelected.length; i++)
-      {
-        this.workTeamSelected.splice(i, 1)
-      }*/
       this.workTeamSelected.splice(this.tamañoEquipo) // ---> Nota: A partir del índice pasado por parámetro, elimina lo restante. Así el equipo se mantiene.
       this.closeSaveEquipoTrabajo()
     },
@@ -2641,37 +2652,28 @@ export default {
 
     //Borrar Empleado del Equipo de Trabajo.
     deleteWorkTeam(item) {
-      if (this.proyectoDTO.proyecto.idCiaRT === item.idCiaEmpleado) {
-        this.gestionAvisos('warning', this.$t('tWarning'), this.$t("lWarningDeletePL"))
-      } else {
-        this.gestionAvisos('question', this.$t("tInfoAlert"), this.$t("lDeleteEmployeeWorkTeam"), true, true)
-        this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
+  // Project Leader actual: estado 1, idCiaEmpleado igual a idCiaRT, y fechaFin igual a la fecha fin del proyecto
+  const esPLActual =
+    item.estado === 1 &&
+    item.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT
+    console.log("ES PL ACTUAL: ", esPLActual);
 
-              /********************************************************************************************
-               * Modificación: se ha habilitado la acción de eliminar al empleado del equipo de trabajo   *
-               * pasando como parámetro el objeto del empleado, de dónde se obtiene su "idCiaEmpleado",   *
-               * junto al proyecto al que pertenece y se está editando en tiempo real.                    *
-               ********************************************************************************************/
-              let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
-              proyectoService.deleteEmployeeOfWorkTeam(item, this.idPr,userLogged)
-              .then((response) => {
-        
-                this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item) //Cuando se recibe la respuesta del borrado desde...
-                this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1)     //...el back, se elimina la fila de la tabla.
-                this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-                this.resetEditedItem()
-
-              })
-              .catch((error) => {
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })
-            }
-          })
-      }
-    },
+  if (esPLActual) {
+    this.gestionAvisos('warning', this.$t('tWarning'), this.$t("lWarningDeletePL"));
+  } else {
+    this.gestionAvisos('question', this.$t("tInfoAlert"), this.$t("lDeleteEmployeeWorkTeam"), true, true);
+    this.$refs.modalDialog.popUpPromise()
+      .then((result) => {
+        if (result.isConfirmed) {
+          this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item);
+          this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1);
+          this.workTeamSelected = this.proyectoDTO.empleadosEquipo;
+          this.workTeamSelectedBackup = [...this.proyectoDTO.empleadosEquipo];
+          this.forceRerender();
+        }
+      });
+  }
+},
     closeSaveEquipoTrabajo() {
       this.workTeamDialog = false
       this.resetEditedItem()
@@ -3474,12 +3476,17 @@ export default {
             
             /**************************************************************
              * Modificación: antes de actualizar el proyecto en BBDD, se  *
-             * actualiza la fecha de garantía para el PL del proyecto.    *
+             * actualiza la fecha de garantía para el PL del proyecto. 
+             * Se ha cambiado el funcionamiento actual. Ahora no se valora el
+             * puesto 13, sino que sea el RT actual del proyecto   *
              **************************************************************/
 
-            for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++){
-              if(this.proyectoDTO.empleadosEquipo[i].puesto.idPuesto == 13){
-                this.proyectoDTO.empleadosEquipo[i].fechaFin = this.proyectoDTO.proyecto.fechaGarantia
+            /*for (let i = 0; i < this.proyectoDTO.empleadosEquipo.length; i++) {
+              const empleado = this.proyectoDTO.empleadosEquipo[i];
+              // Actualiza la fecha de fin solo para el Project Leader actual
+              if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT && 
+                  empleado.estado === 1) {
+                    empleado.fechaFin = this.proyectoDTO.proyecto.fechaGarantia || this.proyectoDTO.proyecto.fechaFin;
               }
             }
 
@@ -3669,7 +3676,7 @@ export default {
                               /** Actualizando los demás datos del proyecto.. **/
                               proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                                 .then((response) => {                       
-                                  
+                                  console.log("PROYECTO DTO: ", this.proyectoDTO);
                                   this.seHaGuardado = true;
                                   this.proyectoEditado = true
                                 })
@@ -3718,7 +3725,7 @@ export default {
                             /** Actualizando los demás datos del proyecto.. **/
                             proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                               .then((response) => {                       
-
+                                console.log("PROYECTO DTO: ", this.proyectoDTO);
                                 this.seHaGuardado = true;
                                 this.proyectoEditado = true
                               })
@@ -3753,6 +3760,7 @@ export default {
                                 this.proyectoDTO.proyecto.idEstadoProyecto = 3
                                 this.creatingProject = false
                                 this.disabledTabs = [false, false, false, false, false, false]
+                                let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
                                 this.desactivarSpinner()
                                 this.eliminarPlanningFueraFecha();
                                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
@@ -3836,7 +3844,7 @@ export default {
                               /** Actualizando los demás datos del proyecto.. **/
                               proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                                 .then((response) => {                       
-
+                                  console.log("PROYECTO DTO: ", this.proyectoDTO);
                                   this.seHaGuardado = true;
                                   this.proyectoEditado = true
                                 })
@@ -3887,7 +3895,7 @@ export default {
                             proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                               .then((response) => {                       
                                 
-                                
+                                console.log("PROYECTO DTO: ", this.proyectoDTO);
                                 this.seHaGuardado = true;
                                 this.proyectoEditado = true
                               })
@@ -3939,8 +3947,7 @@ export default {
               {             
                 /** Actualizando los demás datos del proyecto.. **/
                 proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
-                  .then((response) => {                       
-
+                  .then((response) => {
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                     this.seHaGuardado = true;
                     this.proyectoEditado = true
@@ -4428,7 +4435,7 @@ export default {
        * validadores originales del proyecto.                                              *
        *************************************************************************************/
       
-      proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr,userLogged)
+      /*proyectoService.cancelWorkTeam(this.workTeamSelectedBackup, this.idPr,userLogged)
               .then((response) => {    
 
                 proyectoService.addValidator(this.valDelete, this.idPr,userLogged) //"idCiaEmpleado" de cada validador junto al "idProyecto".
@@ -4444,7 +4451,7 @@ export default {
               .catch((error) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })
+              })*/
       this.redirectGestionProyectosRol();        
       this.clearValidations()
     },
@@ -4671,6 +4678,32 @@ export default {
   },
 
   computed: {
+    
+    minFechaInicioEmpleado() {
+      // Busca el empleado seleccionado en la lista
+      const empleado = this.listaEquipoSeleccionado[0]; // O el que corresponda
+      console.log("EMPLEADO: ", empleado);
+      if (!empleado) return this.proyectoDTO.proyecto.fechaInicio;
+
+      // Busca el último registro de ese empleado en empleadosEquipo
+      const registros = this.proyectoDTO.empleadosEquipo
+        .filter(e => e.idCiaEmpleado === empleado.idCiaEmpleado)
+        .sort((a, b) => {
+          const fechaA = a.fechaFin ? a.fechaFin.split('/').reverse().join('-') : '';
+          const fechaB = b.fechaFin ? b.fechaFin.split('/').reverse().join('-') : '';
+          return new Date(fechaB) - new Date(fechaA);
+        });
+
+      if (registros.length > 0 && registros[0].fechaFin) {
+        // Convierte la fecha fin al formato correcto
+      const fechaFinStr = registros[0].fechaFin.split('/').reverse().join('-');
+      const fechaFin = new Date(fechaFinStr);
+      fechaFin.setDate(fechaFin.getDate() + 1);
+      return fechaFin.toISOString().split('T')[0];
+      }
+      // Si no hay registros previos, usa la fecha de inicio del proyecto
+      return this.proyectoDTO.proyecto.fechaInicio;
+    },
 
     nombreProyectoTrim:{
       get(){

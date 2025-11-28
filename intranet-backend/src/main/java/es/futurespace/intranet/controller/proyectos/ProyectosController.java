@@ -751,6 +751,11 @@ public class ProyectosController {
      * @param idProyecto
      * @throws IntranetException
      */
+    /*
+            Este código se deja comentado para evitar el borrado del equipo
+            de trabajo al cancelar o salir del Proyect, ya que estaba
+            generando registros nuevos en BBDD e impedía llevar un registro histórico (27/11/2025)
+
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CANCELEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public void cancelWorkTeam( @RequestBody List<Object> equipoTrabajo,
@@ -778,7 +783,7 @@ public class ProyectosController {
         } catch (ParseException e) {
             throw new RuntimeException(e);
         }
-    }
+    }*/
 
     /**
      * Método que da de baja un validador modificando su "fechaFin" a la fecha actual.
