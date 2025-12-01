@@ -2398,9 +2398,10 @@ export default {
 
       if (registroEnPeriodoActual) {
         // El estado 1 se está utilizando para identificar al que es o han sido PLs del proyecto
-        // Modifica el registro actual: fecha inicio y fin del proyecto, estado 1
-        registroEnPeriodoActual.fechaInicio = fechaInicioProyectoDDMMYYYY;
-        registroEnPeriodoActual.fechaFin = fechaFinProyectoDDMMYYYY;
+        // Versión actual de fechas: Se dejan la fecha de inicio y de fin tal como estaban en el registro
+        
+        //registroEnPeriodoActual.fechaInicio = fechaActual;
+        //registroEnPeriodoActual.fechaFin = fechaFinProyectoDDMMYYYY;
         registroEnPeriodoActual.estado = 1;
 
         const index = this.proyectoDTO.empleadosEquipo.indexOf(registroEnPeriodoActual);
@@ -2552,7 +2553,7 @@ export default {
           this.gestionAvisos(
             'warning',
             this.$t('tWarning'),
-            'La fecha de inicio debe ser posterior a la fecha de fin del último registro de este empleado.',
+            this.$t('lIncompatibleDatesWorkTeam'),
             false,
             false
           );
@@ -2611,7 +2612,7 @@ export default {
             this.gestionAvisos(
               'warning',
               this.$t('tWarning'),
-              this.$t('lIncompatibledatesWorkTeam'),
+              this.$t('lIncompatibleDatesWorkTeam'),
               false,
               false
             );
