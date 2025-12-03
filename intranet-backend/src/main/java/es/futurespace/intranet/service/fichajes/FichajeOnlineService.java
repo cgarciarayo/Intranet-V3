@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.AcFichajesDTO;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
@@ -31,4 +32,11 @@ public interface FichajeOnlineService {
     List<Object[]> getHorasTotalesSemana(java.sql.Date fechaInicio,
                                          java.sql.Date fechaFin,
                                          Integer idCiaEmpleado) throws IntranetException;
+
+    /**
+     * Guarda/actualiza los fichajes de una semana para el empleado logado
+     * desde la pantalla Mis Fichajes.
+     */
+    void guardarFichajesSemanaMisFichajes(Integer idCiaEmpleado,
+                                          List<AcFichajesDTO> diasSemana) throws IntranetException;
 }
