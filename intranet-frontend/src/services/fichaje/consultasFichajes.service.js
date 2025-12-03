@@ -107,7 +107,7 @@ function getHorasTotalesSemana(idCiaEmpleado, fechaInicio, fechaFin) {
 function saveFichaje(data) {
   return AXIOS({
     method: "post",
-    url: "/api/fichajes/guardarSemana",
+    url: "/api/fichajes/misFichajes/guardarSemana/",
     data: data,
     headers: {
       "Content-Type": "application/json",
@@ -115,4 +115,5 @@ function saveFichaje(data) {
     },
   });
 }
+
 

@@ -205,11 +205,12 @@
             <v-textarea
               class="text-field-class"
               v-model="observaciones"
+              @input="$emit('update-observaciones', observaciones)"
               outlined
               validate-on-blur
               label="Justificación"
               auto-grow
-              rows="3"
+              rows="2"
               solo
               flat
               background-color="transparent"
@@ -305,7 +306,7 @@ export default {
       observaciones: '',
       horasContrato: '',
       imputaciones: [],
-      infoHelp: false, //Modal para v-dialog con la información,
+      infoHelp: false, 
       actividadDesarrollo: null,
       diasAuxiliar: [],
     }
@@ -338,6 +339,10 @@ export default {
     }
   },
   methods: {
+    resetObservaciones() {
+      this.observaciones = '';
+      this.$emit('update-observaciones', '');
+    },
     activaSpinner() {
       this.dialogLoadSpinner = true
     },
@@ -375,106 +380,6 @@ export default {
         return '(' + this.periodoInicial.split('-').reverse().join('.') + ' - '
           + this.periodoFinal.split('-').reverse().join('.') + ')'
       }
-    },
-    sumaColumnaL(items) {
-
-      let suma = 0
-      items.forEach(item => {
-        if (item.dias[0].L.hora === null) {
-          item.dias[0].L.hora = 0
-        }
-        suma += parseFloat("" + item.dias[0].L.hora.toString().replace(",", ".")) || 0
-        if (suma > 24) {
-          //item.dias[0].L.hora = 0
-          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
-        }
-      })
-
-      return (+suma.toFixed(2)).toString().replace(".", ",")
-    },
-    sumaColumnaM(items) {
-      let suma = 0
-      items.forEach(item => {
-        if (item.dias[0].M.hora === null) {
-          item.dias[0].M.hora = 0
-        }
-        suma += parseFloat(item.dias[0].M.hora.toString().replace(",", ".")) || 0
-        if (suma > 24) {
-          //item.dias[0].M.hora = 0
-          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
-        }
-      })
-      return (+suma.toFixed(2)).toString().replace(".", ",")
-    },
-    sumaColumnaX(items) {
-      let suma = 0
-      items.forEach(item => {
-        if (item.dias[0].X.hora === null) {
-          item.dias[0].X.hora = 0
-        }
-        suma += parseFloat(item.dias[0].X.hora.toString().replace(",", ".")) || 0
-        if (suma > 24) {
-          //item.dias[0].X.hora = 0
-          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
-        }
-      })
-      return (+suma.toFixed(2)).toString().replace(".", ",")
-    },
-    sumaColumnaJ(items) {
-      let suma = 0
-      items.forEach(item => {
-        if (item.dias[0].J.hora === null) {
-          item.dias[0].J.hora = 0
-        }
-        suma += parseFloat(item.dias[0].J.hora.toString().replace(",", ".")) || 0
-        if (suma > 24) {
-          //item.dias[0].J.hora = 0
-          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
-        }
-      })
-      return (+suma.toFixed(2)).toString().replace(".", ",")
-    },
-    sumaColumnaV(items) {
-      let suma = 0
-      items.forEach(item => {
-        if (item.dias[0].V.hora === null) {
-          item.dias[0].V.hora = 0
-        }
-        suma += parseFloat(item.dias[0].V.hora.toString().replace(",", ".")) || 0
-        if (suma > 24) {
-          //item.dias[0].V.hora = 0
-          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
-        }
-      })
-      return (+suma.toFixed(2)).toString().replace(".", ",")
-    },
-    sumaColumnaS(items) {
-      let suma = 0
-      items.forEach(item => {
-        if (item.dias[0].S.hora === null) {
-          item.dias[0].S.hora = 0
-        }
-        suma += parseFloat(item.dias[0].S.hora.toString().replace(",", ".")) || 0
-        if (suma > 24) {
-          //item.dias[0].S.hora = 0
-          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
-        }
-      })
-      return (+suma.toFixed(2)).toString().replace(".", ",")
-    },
-    sumaColumnaD(items) {
-      let suma = 0
-      items.forEach(item => {
-        if (item.dias[0].D.hora === null) {
-          item.dias[0].D.hora = 0
-        }
-        suma += parseFloat(item.dias[0].D.hora.toString().replace(",", ".")) || 0
-        if (suma > 24) {
-          item.dias[0].D.hora = 0
-          this.gestionAvisos('error', "Error", "La suma de horas de un día no puede superar las 24 horas", false, false)
-        }
-      })
-      return (+suma.toFixed(2)).toString().replace(".", ",")
     },
     created() {
       this.rowsBeginning = this.rows;
