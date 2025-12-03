@@ -956,7 +956,136 @@ public class ProyectoServiceImpl implements ProyectoService {
              * añadido desde el formulario.                                               *
              ******************************************************************************/
 
+            DateTimeFormatter formatoEntrada = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+            //Recupero Equipo de Base de Datos
             List<PrEquiposTrabajo> equiposTrabajos = equiposTrabajoRepository.findById(idProyecto);
+            List<Integer> listaIdsBBDD = new ArrayList<>();
+
+            for(PrEquiposTrabajo p: equiposTrabajos){
+                listaIdsBBDD.add(p.getIdEquipoTrabajo());
+            }
+
+            //Recupero Empleados DTO
+            List<EmpleadoEquipoDTO> empleadosFront = proyectosDTO.getEmpleadosEquipo();
+            List<Integer> idsEquipoFront = new ArrayList<>();
+            //Formateo las fechas
+            for(EmpleadoEquipoDTO e: empleadosFront){
+                idsEquipoFront.add(e.getIdEquipoTrabajo());
+                if(e.getFechaInicio().charAt(2)=='/'){
+                    String fechaInicioFormateada = LocalDate.parse(e.getFechaInicio(), formatoEntrada).toString();
+                    e.setFechaInicio(fechaInicioFormateada);
+                }
+
+                if(e.getFechaFin().charAt(2)=='/'){
+                    String fechaFinFormateada = LocalDate.parse(e.getFechaFin(), formatoEntrada).toString();
+                    e.setFechaFin(fechaFinFormateada);
+                }
+            }
+
+            List<EmpleadoEquipoDTO> empleadosNuevosFront = new ArrayList<>();
+            List<EmpleadoEquipoDTO> empleadosPresentes = new ArrayList<>();
+
+            //INICIO ELIMINACIÓN Equipo de Trabajo. Si la lista que viene desde front no tiene un idEquipoTrabajo que sí está en
+            //equiposTrabajos, éste se elimina de BBDD.
+            for(PrEquiposTrabajo p: equiposTrabajos){
+                Integer idIteracionEquipo = p.getIdEquipoTrabajo();
+                if(!idsEquipoFront.contains(idIteracionEquipo)){
+                    equiposTrabajoRepository.deleteByIdEquipoTrabajo(idIteracionEquipo);
+                    
+                }
+            }
+            //FIN ELIMINACIÓN Equipo de Trabajo.
+
+            //INICIO INSERCIÓN Equipo de Trabajo. Creo lista de los nuevos empleados y los envío a creación de equipo de trabajo
+            for(EmpleadoEquipoDTO e: empleadosFront){
+                if(e.getIdEquipoTrabajo()==null ){
+                    empleadosNuevosFront.add(e);
+                }
+                if(e.getIdEquipoTrabajo()!=null ){
+                    empleadosPresentes.add(e);
+                }
+            }
+            if(!empleadosNuevosFront.isEmpty()){
+                equiposTrabajoService.saveEquipoTrabajo(empleadosNuevosFront, proyecto.getIdProyecto());
+            }
+            //FIN INSERCIÓN Equipo de Trabajo.
+
+            //INICIO EDICIÓN Equipo de Trabajo
+            for(PrEquiposTrabajo p: equiposTrabajos){
+                for(EmpleadoEquipoDTO e: empleadosPresentes){
+                    boolean equipoModificado = false;
+                    if(Objects.equals(e.getIdEquipoTrabajo(), p.getIdEquipoTrabajo())){
+                        if(!Objects.equals(e.getDedicacion(), p.getDedicacion())){
+                            p.setDedicacion(e.getDedicacion());
+                            equipoModificado = true;
+                        }
+                        if(!Objects.equals(Date.valueOf(e.getFechaInicio()), p.getFechaInicio())){
+                            p.setFechaInicio(Date.valueOf(e.getFechaInicio()));
+                            equipoModificado = true;
+                        }
+                        if(!Objects.equals(Date.valueOf(e.getFechaFin()), p.getFechaFin())){
+                            p.setFechaFin(Date.valueOf(e.getFechaFin()));
+                            equipoModificado = true;
+                        }
+                        if(!Objects.equals(e.getEstado(), p.getEstado())){
+                            p.setEstado(e.getEstado());
+                            equipoModificado = true;
+                        }
+                        if(equipoModificado){
+                            p.setFechaModi(new java.util.Date());
+                            p.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+                        }
+                    }
+                }
+            }
+
+            //FIN EDICIÓN Equipo de Trabajo
+
+
+
+            //List<PrEquiposTrabajo> copiaEquiposTrabajo = new ArrayList<>();
+
+            /*for(PrEquiposTrabajo p: equiposTrabajos){
+                copiaEquiposTrabajo.add(p);
+            }/
+
+            /*for(PrEquiposTrabajo p: copiaEquiposTrabajo){
+                boolean haCoincidido = false;
+                for(EmpleadoEquipoDTO e: empleadosFront){
+                    if(Objects.equals(p.getIdCiaEmpleado(), e.getIdCiaEmpleado()) &&
+                            !haCoincidido && e.getIdEquipoTrabajo()==null && e.getFechaAlta()==null){
+                        e.setIdEquipoTrabajo(p.getIdEquipoTrabajo());
+                        e.setFechaAlta(p.getFechaAlta());
+                        haCoincidido = true;
+                        //copiaEquiposTrabajo.remove(p);
+                    }
+                }
+            }*/
+
+            /*for(EmpleadoEquipoDTO e: empleadosFront){
+                if(e.getIdEquipoTrabajo()!=null){
+                    for(PrEquiposTrabajo p: equiposTrabajos){
+                        if()
+                    }
+                }
+            }*/
+            //List<PrEquiposTrabajo> empleadosEntidadFront = new ArrayList<>();
+
+            /*for(EmpleadoEquipoDTO e: empleadosPresentes){
+                for(EmpleadoEquipoDTO e2: empleadosNuevosFront){
+                    if(Objects.equals(e.getIdCiaEmpleado(), e2.getIdCiaEmpleado())){
+                        if(!Objects.equals(e.getDedicacion(), e2.getDedicacion())){
+                            if(Date.valueOf(e2.getFechaInicio()).after(Date.valueOf(e.getFechaFin())) ){
+                                empleadosEntrantes.add(e2);
+                            }
+                        }
+                    }
+                }
+            }*/
+
+
+
             List<Integer> idCiaEmpleadosAntiguos = new ArrayList<Integer>();
 
             for(int i=0; i<equiposTrabajos.size(); i++) //Relleno Antiguos
@@ -964,93 +1093,14 @@ public class ProyectoServiceImpl implements ProyectoService {
                 idCiaEmpleadosAntiguos.add(equiposTrabajos.get(i).getIdCiaEmpleado());
             }
 
-            List<EmpleadoEquipoDTO> empleadosNuevos = proyectosDTO.getEmpleadosEquipo();
-            List<Integer> idCiaEmpleados = new ArrayList<Integer>();
-
-
-
-            for(int i=0; i<empleadosNuevos.size(); i++) //Relleno Nuevos
-            {
-                if(!idCiaEmpleadosAntiguos.contains(empleadosNuevos.get(i).getIdCiaEmpleado()))
-                {
-                    idCiaEmpleados.add(empleadosNuevos.get(i).getIdCiaEmpleado());
-                }
-            }
-
-            List<EmpleadoEquipoDTO> emple = new ArrayList<EmpleadoEquipoDTO>();
-
-            /*******************************************************************************************************
-             * Modificación: se ha modificado el bucle "for" para evitar filas duplicadas en el equipo de trabajo  *
-             *******************************************************************************************************/
-
-            for(int i=/*idCiaEmpleadosAntiguos.size()*/0; i < /*dCiaEmpleados.size()*/empleadosNuevos.size(); i++) //Repetidos
-            {
-                for(int j=0; j<idCiaEmpleados.size(); j++)
-                {
-                    if(empleadosNuevos.get(i).getIdCiaEmpleado() == idCiaEmpleados.get(j)){
-                        if(empleadosNuevos.get(i).getDedicacion()==null){
-                            empleadosNuevos.get(i).setDedicacion(10);
-                            //empleadosNuevos.get(i).setEstado(1);
-                        }
-                        emple.add(empleadosNuevos.get(i));
-                    }
-                }
-            }
-
-            /* Lista estados para recuperar los estados de cada empleado tal y como nos llega desde el front,
-            antes de realizar el equipo de trabajo en el caso Añadir*/
-            ArrayList<Integer> estados = new ArrayList<>();
-            for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()) {
-                estados.add(empleadoEquipoDTOS.getEstado());
-            }
-
-            if(emple != null) //CASO AÑADIR
-            {
-                equiposTrabajoService.nuevoPeriodoEmpleadoEquipoTrabajo(empleadosNuevos, emple , idProyecto);
-
-            }
-            else { //CASO EDITAR
-                equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
-            }
-
-            /* De momento, no borrar este bloque de código ante posible futura implementación en Equipo de Trabajo (27/08/2024)
-            for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
-                Date fechaFinEquipo = this.formatString(empleadoEquipoDTOS.getFechaFin());
-                Date fechaFinNueva = proyecto.getFechaFin();
-                if(fechaFinEquipo==null || fechaFinNueva.before(fechaFinEquipo)){
-                    equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva,empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
-                }
-            }*/
-
-            for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
 
                 /******************************************************************************
                  * Estados posibles de empleado que se reflejan en la BBDD:                   *
                  * 0 => Empleado                                                              *
-                 * 1 => PL Actual (Responsable Técnico)                                       *
-                 * 2 => Fue PL del proyecto                                                   *
-                 * 3 => Estado temporal para identificar la entrada de un nuevo PL            *
+                 * 1 => Es o ha sido PL                                                       *
                  ******************************************************************************/
 
-                if(empleadoEquipoDTOS.getEstado() == null){
-                    empleadoEquipoDTOS.setEstado(empleado);
-                }
 
-                Date fechaFinNueva = proyecto.getFechaFin();
-
-                //Modificaciones de estado y fecha de fin de proyecto si entra un nuevo Responsable Técnico (PL)
-                if(estados.contains(3)){
-                    if(empleadoEquipoDTOS.getEstado() == 1){
-                        equiposTrabajoRepository.updateEstado(PlAntiguo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
-                        equiposTrabajoRepository.updateFechaFinEquipoTrabajo(Date.valueOf(LocalDate.now()), empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
-                    }
-                    else if(empleadoEquipoDTOS.getEstado() == 3){
-                        equiposTrabajoRepository.updateEstado(PlActivo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
-                        equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva, empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
-                    }
-                }
-
-            }
 
             //Gestionar Documentación
             //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
@@ -1919,77 +1969,77 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @throws IntranetException
      * @throws ParseException
      */
-    public void cancelEquipoTrabajo(List<EmpleadoEquipoDTO> equipo , Integer idProyecto) throws IntranetException, ParseException {
-
-        try {
-            for(int i=0; i<equipo.size(); i++) //Borrado del anterior equipo de trabajo.
-            {
-                equiposTrabajoRepository.deleteByIdCiaEmpleadoAndIdProyecto(equipo.get(i).getIdCiaEmpleado(), idProyecto);
-            }
-
-            for(int i=0; i<equipo.size(); i++) //Guardado del equipo de trabajo original.
-            {
-                PrEquiposTrabajo prEquiposTrabajo = new PrEquiposTrabajo();
-
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                SimpleDateFormat sdf2 = new SimpleDateFormat("yyyy-MM-dd");
-
-                prEquiposTrabajo.setIdCiaEmpleado(equipo.get(i).getIdCiaEmpleado());
-                prEquiposTrabajo.setIdProyecto(idProyecto);
-                prEquiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                prEquiposTrabajo.setFechaAlta(Calendar.getInstance().getTime());
-                prEquiposTrabajo.setDedicacion(equipo.get(i).getDedicacion());
-
-                /**********************************************************************
-                 * Modificación: si las fechas de inicio y fin llegan con el formato  *
-                 * de DD/MM/AAAA, se convertirán al formato AAAA-MM-DD, si ocurre     *
-                 * el caso contrario, no se realizará ninguna conversión.             *
-                 **********************************************************************/
-
-                String[] parts;
-                String fechaDeInicio = null;
-                parts = equipo.get(i).getFechaInicio().split("/");
-                if(parts.length > 1)
-                {
-                    fechaDeInicio = parts[2] + "-" + parts[1] + "-" + parts[0];
-                }
-                else
-                {
-                    fechaDeInicio = equipo.get(i).getFechaInicio();
-                }
-
-                prEquiposTrabajo.setFechaInicio(Date.valueOf(fechaDeInicio/*equipo.get(i).getFechaInicio()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaInicio()))*/));
-
-                if(equipo.get(i).getFechaFin().equals("")) //Para la "fechaFin" del PL.
-                {
-                    prEquiposTrabajo.setFechaFin(null);
-                }
-                else
-                {
-                    String[] parts2;
-                    String fechaDeFin = null;
-                    parts2 = equipo.get(i).getFechaFin().split("/");
-                    if(parts2.length > 1)
-                    {
-                        fechaDeFin = parts2[2] + "-" + parts2[1] + "-" + parts2[0];
-                    }
-                    else
-                    {
-                        fechaDeFin = equipo.get(i).getFechaFin();
-                    }
-
-                    prEquiposTrabajo.setFechaFin(Date.valueOf(fechaDeFin/*equipo.get(i).getFechaFin()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaFin()))*/));
-                }
-                prEquiposTrabajo.setEstado(1);
-
-                equiposTrabajoRepository.save(prEquiposTrabajo);
-            }
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }
+//    public void cancelEquipoTrabajo(List<EmpleadoEquipoDTO> equipo , Integer idProyecto) throws IntranetException, ParseException {
+//
+//        try {
+//            for(int i=0; i<equipo.size(); i++) //Borrado del anterior equipo de trabajo.
+//            {
+//                equiposTrabajoRepository.deleteByIdCiaEmpleadoAndIdProyecto(equipo.get(i).getIdCiaEmpleado(), idProyecto);
+//            }
+//
+//            for(int i=0; i<equipo.size(); i++) //Guardado del equipo de trabajo original.
+//            {
+//                PrEquiposTrabajo prEquiposTrabajo = new PrEquiposTrabajo();
+//
+//                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+//                SimpleDateFormat sdf2 = new SimpleDateFormat("yyyy-MM-dd");
+//
+//                prEquiposTrabajo.setIdCiaEmpleado(equipo.get(i).getIdCiaEmpleado());
+//                prEquiposTrabajo.setIdProyecto(idProyecto);
+//                prEquiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+//                prEquiposTrabajo.setFechaAlta(Calendar.getInstance().getTime());
+//                prEquiposTrabajo.setDedicacion(equipo.get(i).getDedicacion());
+//
+//                /**********************************************************************
+//                 * Modificación: si las fechas de inicio y fin llegan con el formato  *
+//                 * de DD/MM/AAAA, se convertirán al formato AAAA-MM-DD, si ocurre     *
+//                 * el caso contrario, no se realizará ninguna conversión.             *
+//                 **********************************************************************/
+//
+//                String[] parts;
+//                String fechaDeInicio = null;
+//                parts = equipo.get(i).getFechaInicio().split("/");
+//                if(parts.length > 1)
+//                {
+//                    fechaDeInicio = parts[2] + "-" + parts[1] + "-" + parts[0];
+//                }
+//                else
+//                {
+//                    fechaDeInicio = equipo.get(i).getFechaInicio();
+//                }
+//
+//                prEquiposTrabajo.setFechaInicio(Date.valueOf(fechaDeInicio/*equipo.get(i).getFechaInicio()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaInicio()))*/));
+//
+//                if(equipo.get(i).getFechaFin().equals("")) //Para la "fechaFin" del PL.
+//                {
+//                    prEquiposTrabajo.setFechaFin(null);
+//                }
+//                else
+//                {
+//                    String[] parts2;
+//                    String fechaDeFin = null;
+//                    parts2 = equipo.get(i).getFechaFin().split("/");
+//                    if(parts2.length > 1)
+//                    {
+//                        fechaDeFin = parts2[2] + "-" + parts2[1] + "-" + parts2[0];
+//                    }
+//                    else
+//                    {
+//                        fechaDeFin = equipo.get(i).getFechaFin();
+//                    }
+//
+//                    prEquiposTrabajo.setFechaFin(Date.valueOf(fechaDeFin/*equipo.get(i).getFechaFin()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaFin()))*/));
+//                }
+//                prEquiposTrabajo.setEstado(1);
+//
+//                equiposTrabajoRepository.save(prEquiposTrabajo);
+//            }
+//
+//        } catch (Exception e) {
+//            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+//            throw e;
+//        }
+//    }
 
     /**
      * Mëtodo que da de baja un validador modificando su "fechaFin" a la fecha actual.
