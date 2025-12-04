@@ -133,7 +133,7 @@
                   class="mx-2 btn-reporte-ias"
                   v-bind="attrs"
                   v-on="on"
-                  @click="exportFichajes()"
+                  @click="dialogMes = true"
                 >
                   <v-icon>mdi-file-export-outline</v-icon>
                 </v-btn>
@@ -149,7 +149,7 @@
                   tile
                   v-bind="attrs"
                   v-on="on"
-                  @click="exportFichajes()"
+                  @click="dialogMes = true"
                   style="height: 40px;"
                 >
                   {{ $t("bExport") }}
@@ -181,6 +181,26 @@
             @update-rows="(value) => (this.rowsAux = value)"
             @update-observaciones="observaciones = $event"
       />
+
+      <v-dialog v-model="dialogMes" max-width="420px">
+        <v-card>
+          <v-date-picker
+            v-model="selectedMonth"
+            type="month"
+            locale="es-es"
+            full-width
+            reactive
+            :allowed-dates="isMonthAllowed"
+            @input="onMonthInput"
+          />
+          <v-card-actions class="justify-end">
+            <v-btn color="primary" class="rounded-lg" @click="confirmarMes">
+              {{ $t('bExport') || 'Exportar' }}
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+
     </v-card>
     <v-row v-if="mostrarAvisoJornadaEspecial" class="pr-10 justify-end">
       <p class="mb-0 font-weight-bold">{{ $t("lWorkingScheduleSpecialDetail") }}</p>
@@ -245,6 +265,9 @@ export default {
 
   data() {
     return {
+      dialogMes: false,
+      selectedMonth: null,
+      earliestYYYYMM: '2018-01', //BUSCAR DESDE CUANDO HAY DATOS
       observaciones: '',
       cargandoSemana: true,
       mostrarAvisoJornadaEspecial: false,
@@ -418,18 +441,32 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
+    now() {
+      return new Date();
+    },
+    currentYYYYMM() {
+      const y = this.now.getFullYear();
+      const m = String(this.now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    },
   },
 
   watch: {
-  rows: {
-    deep: true,
-    handler(newRows) {
-      if (this.cargandoSemana) return;
-      const sinCambios = this.rowsEqualsFichajes(newRows, this.rowsBeginning);
-      this.saveButton = sinCambios;
+    rows: {
+      deep: true,
+      handler(newRows) {
+        if (this.cargandoSemana) return;
+        const sinCambios = this.rowsEqualsFichajes(newRows, this.rowsBeginning);
+        this.saveButton = sinCambios;
+      }
+    },
+    selectedMonth(newVal, oldVal) {
+      if (newVal !== oldVal) {
+        console.info("[LOG] Mes seleccionado en modal:", newVal, "(antes:", oldVal, ")");
+      }
     }
-  }
-},
+  },
+
 
   methods: {
     async guardarMisFichajes() {
@@ -1011,9 +1048,86 @@ export default {
       this.fechasActual = fecha.GetDaysOfWeek(true);
       this.fechasAnterior = fecha.GetDaysOfWeek(false);
     },
+
+        openExportDialog() {
+      // si no hay valores, inicializamos al mes/año actual
+      if (!this.selectedYear || !this.selectedMonth) {
+        const today = new Date();
+        this.selectedYear = today.getFullYear();
+        this.selectedMonth = today.getMonth() + 1;
+      }
+      this.exportDialog = true;
+    },
+
+    async confirmExportMes() {
+      if (!this.selectedMonth || !this.selectedYear) {
+        this.gestionAvisos(
+          "warning",
+          this.$t("tErrorAlert"),
+          this.$t("lSelectMonthYear") || "Debe seleccionar mes y año",
+          false,
+          false
+        );
+        return;
+      }
+
+      try {
+        this.activaSpinner();
+
+        const month = this.selectedMonth;
+        const year  = this.selectedYear;
+
+        const monthStr = String(month).padStart(2, "0");
+        const firstDay = `${year}-${monthStr}-01`;
+
+        // último día del mes
+        const lastDayDate = new Date(year, month, 0); // día 0 del mes siguiente
+        const lastDayStr  = String(lastDayDate.getDate()).padStart(2, "0");
+        const lastDay     = `${year}-${monthStr}-${lastDayStr}`;
+
+        // listaIds vacío => todos los empleados
+        const listaIds = [];
+
+        const response = await consultasFichajes.exportFichajesEmpleados(
+          listaIds,
+          firstDay,
+          lastDay
+        );
+
+        const blob = new Blob([response.data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute(
+          "download",
+          `Fichajes_${year}_${monthStr}.xlsx`
+        );
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+
+        this.exportDialog = false;
+      } catch (error) {
+        console.error("[confirmExportMes] ERROR:", error);
+        this.gestionAvisos(
+          "error",
+          this.$t("tErrorAlert"),
+          this.$t("e" + (error.response?.headers?.["errorKey"] || "")),
+          false,
+          false
+        );
+      } finally {
+        this.desactivaSpinner();
+      }
+    },
+
   },
 
-  created() {
+    created() {
     this.message = this.$t("lOnlyLoading");
 
     this.cargarFechas();
@@ -1024,6 +1138,12 @@ export default {
     this.fechaInicio = this.fechasActual[0];
     this.fechaFin = this.fechasActual[6];
 
+    // --- NUEVO: mes inicial del date-picker (como en ConsultaHorasTotales) ---
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const candidate = `${now.getFullYear()}-${mm}`;
+    this.selectedMonth = (candidate < this.earliestYYYYMM) ? this.earliestYYYYMM : candidate;
+    // ------------------------------------------------------------------------
 
     console.log("[MisFichajes] Usuario:", this.user);
     console.log("[MisFichajes] idCiaEmpleado:", this.idCiaEmpleado);
@@ -1032,6 +1152,7 @@ export default {
     this.cargarFichajesSemana();
     this.cargarHorasTotalesSemana();
   },
+
   
 };
 </script>
