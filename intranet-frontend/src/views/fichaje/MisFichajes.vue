@@ -1049,7 +1049,7 @@ export default {
       this.fechasAnterior = fecha.GetDaysOfWeek(false);
     },
 
-        openExportDialog() {
+    openExportDialog() {
       // si no hay valores, inicializamos al mes/año actual
       if (!this.selectedYear || !this.selectedMonth) {
         const today = new Date();
@@ -1113,6 +1113,90 @@ export default {
         this.exportDialog = false;
       } catch (error) {
         console.error("[confirmExportMes] ERROR:", error);
+        this.gestionAvisos(
+          "error",
+          this.$t("tErrorAlert"),
+          this.$t("e" + (error.response?.headers?.["errorKey"] || "")),
+          false,
+          false
+        );
+      } finally {
+        this.desactivaSpinner();
+      }
+    },
+
+    isMonthAllowed(date) {
+      if (!date) return false;
+
+      // Normalizamos a 'YYYY-MM'
+      const ym = date.slice(0, 7);
+
+      // Solo permitimos entre earliestYYYYMM y currentYYYYMM (incluidos)
+      return ym >= this.earliestYYYYMM && ym <= this.currentYYYYMM;
+    },
+    onMonthInput(value) {
+      console.info("[onMonthInput] Mes seleccionado:", value);
+      this.selectedMonth = value;
+      // Si quisieras cerrar el modal automáticamente al seleccionar el mes:
+      // this.dialogMes = false;
+    },
+
+    async confirmarMes() {
+      if (!this.selectedMonth) {
+        this.gestionAvisos(
+          "warning",
+          this.$t("tErrorAlert"),
+          this.$t("lSelectMonthYear") || "Debe seleccionar un mes",
+          false,
+          false
+        );
+        return;
+      }
+
+      try {
+        this.activaSpinner();
+
+        const [year, monthStr] = this.selectedMonth.split("-");
+        const yearNum  = Number(year);
+        const monthNum = Number(monthStr); // 1–12
+
+        const firstDay = `${year}-${monthStr}-01`;
+
+        // último día del mes → día 0 del siguiente mes
+        const lastDayDate = new Date(yearNum, monthNum, 0);
+        const lastDayStr  = String(lastDayDate.getDate()).padStart(2, "0");
+        const lastDay     = `${year}-${monthStr}-${lastDayStr}`;
+
+        // Como es "Mis fichajes", filtramos por el empleado actual
+        const listaIds = [this.user.idCiaEmpleado];
+
+        console.log("[confirmarMes] Exportando fichajes de:", firstDay, "a", lastDay, "para", listaIds);
+
+        const response = await consultasFichajes.exportFichajesEmpleados(
+          listaIds,
+          firstDay,
+          lastDay
+        );
+
+        const blob = new Blob([response.data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute(
+          "download",
+          `Fichajes_${this.user.idCiaEmpleado}_${year}_${monthStr}.xlsx`
+        );
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+
+        this.dialogMes = false;
+      } catch (error) {
+        console.error("[confirmarMes] ERROR:", error);
         this.gestionAvisos(
           "error",
           this.$t("tErrorAlert"),
