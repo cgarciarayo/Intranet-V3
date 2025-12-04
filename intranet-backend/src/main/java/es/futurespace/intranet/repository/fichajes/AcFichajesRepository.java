@@ -186,4 +186,64 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     @Query("SELECT a FROM AcFichajes a WHERE a.tarjeta = :cardNumber")
     List<AcFichajes> findByCardNumber(@Param("cardNumber") String cardNumber);
+
+    /**
+     * Devuelve, para un empleado y un rango de fechas, la primera ENTRADA (tipoFichaje = 0)
+     * y la última SALIDA (tipoFichaje = 1) de cada día.
+     */
+    @Query(value = """
+        SELECT 
+            fecha,
+            tipoEntradaSalida,
+            DATE_FORMAT(
+                CASE 
+                    WHEN tipoEntradaSalida = 0 THEN MIN(horaFichaje)
+                    WHEN tipoEntradaSalida = 1 THEN MAX(horaFichaje)
+                END,
+                '%H:%i'
+            ) AS hora
+        FROM (
+            SELECT 
+                DATE(horaFichaje) AS fecha,
+                CASE 
+                    WHEN tipoFichaje IN (0, 6) THEN 0   -- Entrada
+                    WHEN tipoFichaje IN (1, 7) THEN 1   -- Salida
+                END AS tipoEntradaSalida,
+                horaFichaje
+            FROM INTRANET_V3.AC_FICHAJES
+            WHERE idCiaEmpleado = :idCiaEmpleado
+              AND DATE(horaFichaje) BETWEEN :fechaInicio AND :fechaFin
+              AND tipoFichaje IN (0, 1, 6, 7)
+        ) t
+        GROUP BY fecha, tipoEntradaSalida
+        ORDER BY fecha, tipoEntradaSalida
+    """,
+            nativeQuery = true)
+    List<Object[]> findEntradasSalidasSemana(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("fechaInicio") java.sql.Date fechaInicio,
+            @Param("fechaFin") java.sql.Date fechaFin
+    );
+
+
+    /**
+     * Fichajes manuales de usuario (procedencia 5) para un empleado y una fecha concreta.
+     * Se utilizan en la pantalla Mis Fichajes.
+     */
+    @Query(value = """
+        SELECT * 
+        FROM INTRANET_V3.AC_FICHAJES
+        WHERE idCiaEmpleado = :idCiaEmpleado
+          AND DATE(horaFichaje) = :fecha
+          AND idProcedencia = 5
+          AND tipoFichaje IN (6, 7)
+        ORDER BY tipoFichaje
+        """,
+            nativeQuery = true)
+    List<AcFichajes> findFichajesManualesDia(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("fecha") java.sql.Date fecha
+    );
+
+
 }

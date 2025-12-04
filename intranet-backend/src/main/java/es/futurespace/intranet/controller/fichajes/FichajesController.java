@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.AcFichajesDTO;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
@@ -261,6 +262,55 @@ public class FichajesController {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         return fichajeOnlineService.getHorasMesCompleto(fechaInicio, response, userLogged);
+    }
+
+
+    @GetMapping(value = "/fichajes/fichajesSemana/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Object[]>> getEntradasSalidasSemana(
+            @RequestParam("idCiaEmpleado") Integer idCiaEmpleado,
+            @RequestParam("fechaInicio") java.sql.Date fechaInicio,
+            @RequestParam("fechaFin") java.sql.Date fechaFin) throws IntranetException {
+
+        List<Object[]> fichajes =
+                fichajeOnlineService.getEntradasSalidasSemana(fechaInicio, fechaFin, idCiaEmpleado);
+
+        return ResponseEntity.ok(fichajes);
+    }
+
+
+    @GetMapping(value = "/fichajes/horasTotalesSemana/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Object[]>> getHorasTotalesSemana(
+            @RequestParam("idCiaEmpleado") Integer idCiaEmpleado,
+            @RequestParam("fechaInicio") java.sql.Date fechaInicio,
+            @RequestParam("fechaFin") java.sql.Date fechaFin) throws IntranetException {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        log.info("CONSULTA HORAS TOTALES SEMANA - user: {}, idCiaEmpleado: {}, fechaInicio: {}, fechaFin: {}",
+                userLogged, idCiaEmpleado, fechaInicio, fechaFin);
+
+        List<Object[]> horasTotales =
+                fichajeOnlineService.getHorasTotalesSemana(fechaInicio, fechaFin, idCiaEmpleado);
+
+        return ResponseEntity.ok(horasTotales);
+    }
+
+    @PostMapping(value = "/fichajes/misFichajes/guardarSemana/",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> guardarSemanaMisFichajes(
+            @RequestBody List<AcFichajesDTO> diasSemana) throws IntranetException {
+
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUser().getUid();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        log.info("MIS_FICHAJES - guardarSemana - user {}, idCiaEmpleado {}, dias {}",
+                userLogged, idCiaEmpleado, diasSemana.size());
+
+        fichajeOnlineService.guardarFichajesSemanaMisFichajes(idCiaEmpleado, diasSemana);
+
+        return ResponseEntity.ok().build();
     }
 
 }

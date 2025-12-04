@@ -149,7 +149,7 @@
         }
         tbody>tr>td:last-of-type {
             .v-subheader {
-                justify-content: end;
+                justify-content: center;
             }
         }
         // Weekend
@@ -237,7 +237,7 @@
 
     .v-data-table>.v-data-table__wrapper>table>tbody>tr{
         padding: 0px !important;
-        &>td {
+        &>td:not(.td-observaciones){
             padding: 0px !important;
             .v-subheader {
                 max-height: 30px !important;
@@ -265,6 +265,51 @@
             }
         }
     }
+    // estilos para el campo de Observaciones
+    .td-observaciones {
+        padding: 0px 0px !important;
+
+        textarea {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 80px !important;
+        resize: vertical !important; // si quieres que se pueda estirar manualmente
+        text-align: left !important;
+        }
+
+        .v-input__control,
+        .v-input__slot,
+        .v-text-field__slot,
+        .v-textarea__slot {
+        width: 100% !important;
+        max-width: 100% !important;
+        }
+    }
+
+    .borde-observaciones .v-input__control .v-input__slot {
+        border: 1px solid #026FC1 !important;   
+        border-radius: 4px !important;          
+        padding: 24px !important;
+    }
+
+    // Para modo oscuro (si quieres)
+    .theme--dark .borde-observaciones .v-input__control .v-input__slot {
+        border: 1px solid #f7f7f7 !important;
+    }
+
+    .mensaje-justificacion {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        margin-top: 30px;
+    }
+
+    .no-hover:hover,
+        .no-hover td:hover {
+        background-color: transparent !important;
+        cursor: default !important;
+    }
+
 }
 
 // TOTAL TABLE
