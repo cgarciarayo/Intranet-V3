@@ -11,6 +11,7 @@ import es.futurespace.intranet.excel.ConsultaHorasTotalesMesCompletoExcelView;
 import es.futurespace.intranet.excel.DesgloseMensualExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesErroneosRepository;
+import es.futurespace.intranet.repository.fichajes.AcFichajesHRepository;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
@@ -44,7 +45,6 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
@@ -72,6 +72,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private final AcHorasTotalesRepository horasTotalesRepository;
 
+    private final AcFichajesHRepository acFichajesHRepository;
+
     public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
                                     AcFichajesErroneosRepository acFichajesErroneosRepository, AcHorasTotalesRepository acHorasTotalesRepository,
                                     ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView,
@@ -79,7 +81,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                                     EmpleadosRepository empleadosRepository,
                                     ConsultaHorasTotalesMesCompletoExcelView consultaHorasTotalesMesCompletoExcelView,
                                     IaImputacionesHorasRepository iaImputacionesHorasRepository,
-                                    OficinasRepository oficinasRepository, AcHorasTotalesRepository horasTotalesRepository) {
+                                    OficinasRepository oficinasRepository, AcHorasTotalesRepository horasTotalesRepository, AcFichajesHRepository acFichajesHRepository) {
         this.acFichajesRepository = acFichajesRepository;
         this.acFichajesErroneosRepository = acFichajesErroneosRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
@@ -92,6 +94,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         this.iaImputacionesHorasRepository = iaImputacionesHorasRepository;
         this.oficinasRepository = oficinasRepository;
         this.horasTotalesRepository = horasTotalesRepository;
+        this.acFichajesHRepository = acFichajesHRepository;
     }
 
 
@@ -716,13 +719,17 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                                                  List<AcFichajesDTO> diasSemana) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        log.info("MIS_FICHAJES - guardarFichajesSemana - empleado {}, dias {}", idCiaEmpleado, diasSemana.size());
+        Integer idUsuarioActual = SecurityUtils.getCurrentUser().getUid();
+
+        log.info("MIS_FICHAJES - guardarFichajesSemana - empleado {}, dias {}",
+                idCiaEmpleado, diasSemana.size());
 
         for (AcFichajesDTO dia : diasSemana) {
 
             log.info("DIA {} entrada={} salida={} obs='{}'",
                     dia.getFecha(), dia.getHoraEntrada(), dia.getHoraSalida(), dia.getObservaciones());
 
+            // Si no hay ni entrada ni salida informadas, no hacemos nada
             if ((dia.getHoraEntrada() == null || dia.getHoraEntrada().isBlank()) &&
                 (dia.getHoraSalida() == null  || dia.getHoraSalida().isBlank())) {
                 continue;
@@ -730,16 +737,18 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
             java.sql.Date fecha = dia.getFecha();
 
+            // Traemos todos los fichajes relevantes del día (0,1,3,6,7)
             List<AcFichajes> existentes = acFichajesRepository
-                    .findFichajesManualesDia(idCiaEmpleado, fecha);
+                    .findFichajesDiaMisFichajes(idCiaEmpleado, fecha);
 
-            Map<Integer, AcFichajes> existentesPorTipo = existentes.stream()
-                    .collect(Collectors.toMap(
-                            f -> f.getAcTipoFichaje().getTipoFichaje(),
-                            f -> f
-                    ));
+            // Fichaje que se mostraba como entrada en el front: primer (0 ó 6)
+            AcFichajes baseEntrada = getPrimeraEntradaDia(existentes);
 
-            boolean requiereJustificacion = requiereObservaciones(dia, fecha, existentesPorTipo);
+            // Fichaje que se mostraba como salida en el front: último (1, 3 ó 7)
+            AcFichajes baseSalida = getUltimaSalidaDia(existentes);
+
+            // ¿El usuario está modificando algo que ya existía (primer 0/6 o último 1/3/7)?
+            boolean requiereJustificacion = requiereObservaciones(dia, fecha, baseEntrada, baseSalida);
 
             if (requiereJustificacion &&
                 (dia.getObservaciones() == null || dia.getObservaciones().isBlank())) {
@@ -749,37 +758,106 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 throw new IntranetException(ErroresEnum.MISSING_JUSTIFICATION);
             }
 
-            AcFichajes existenteEntrada = existentesPorTipo.get(6);
-            AcFichajes existenteSalida  = existentesPorTipo.get(7);
+            // Flags de cambio real sobre los extremos que se mostraban
+            boolean entradaCambiada = haCambiadoHora(dia.getHoraEntrada(), baseEntrada, fecha);
+            boolean salidaCambiada  = haCambiadoHora(dia.getHoraSalida(), baseSalida, fecha);
 
-            // ENTRADA (tipo 6)
-            if (debeGuardarHora(dia.getHoraEntrada(), existenteEntrada, fecha)) {
-                upsertFichajeManualDia(
-                        idCiaEmpleado,
-                        fecha,
-                        dia.getHoraEntrada(),
-                        dia.getObservaciones(),
-                        6,
-                        existenteEntrada
-                );
+            // ==========================
+            // ENTRADA
+            // ==========================
+            if (dia.getHoraEntrada() != null && !dia.getHoraEntrada().isBlank()) {
+
+                Date nuevaEntrada = combinarFechaYHora(fecha, dia.getHoraEntrada());
+
+                if (baseEntrada != null && entradaCambiada) {
+                    // Había fichaje de entrada (0 o 6) y el usuario lo ha cambiado:
+                    // 1) guardamos el OLD en AC_FICHAJES_H
+                    // 2) actualizamos el mismo registro en AC_FICHAJES
+                    log.info("MIS_FICHAJES - modificando ENTRADA extrema - idFichaje {}",
+                            baseEntrada.getIdFichaje());
+
+                    guardarEnHistoricoYActualizar(baseEntrada, nuevaEntrada, dia.getObservaciones(), idUsuarioActual);
+
+                } else if (baseEntrada == null) {
+                    // No había entrada ese día → alta manual tipo 6 (funcionalidad antigua)
+                    log.info("MIS_FICHAJES - alta manual ENTRADA (no existía extrema para el día)");
+
+                    upsertFichajeManualDia(
+                            idCiaEmpleado,
+                            fecha,
+                            dia.getHoraEntrada(),
+                            dia.getObservaciones(),
+                            6,
+                            null
+                    );
+                }
+                // Si baseEntrada != null pero entradaCambiada == false → no hacemos nada (sin cambios)
             }
 
-            // SALIDA (tipo 7)
-            if (debeGuardarHora(dia.getHoraSalida(), existenteSalida, fecha)) {
-                upsertFichajeManualDia(
-                        idCiaEmpleado,
-                        fecha,
-                        dia.getHoraSalida(),
-                        dia.getObservaciones(),
-                        7,
-                        existenteSalida
-                );
-            }
+            // ==========================
+            // SALIDA
+            // ==========================
+            if (dia.getHoraSalida() != null && !dia.getHoraSalida().isBlank()) {
 
+                Date nuevaSalida = combinarFechaYHora(fecha, dia.getHoraSalida());
+
+                if (baseSalida != null && salidaCambiada) {
+                    // Había fichaje de salida (1,3 o 7) y el usuario lo ha cambiado:
+                    // 1) guardamos el OLD en AC_FICHAJES_H
+                    // 2) actualizamos el mismo registro en AC_FICHAJES
+                    log.info("MIS_FICHAJES - modificando SALIDA extrema - idFichaje {}",
+                            baseSalida.getIdFichaje());
+
+                    guardarEnHistoricoYActualizar(baseSalida, nuevaSalida, dia.getObservaciones(), idUsuarioActual);
+
+                } else if (baseSalida == null) {
+                    // No había salida ese día → alta manual tipo 7 (funcionalidad antigua)
+                    log.info("MIS_FICHAJES - alta manual SALIDA (no existía extrema para el día)");
+
+                    upsertFichajeManualDia(
+                            idCiaEmpleado,
+                            fecha,
+                            dia.getHoraSalida(),
+                            dia.getObservaciones(),
+                            7,
+                            null
+                    );
+                }
+                // Si baseSalida != null pero salidaCambiada == false → no hacemos nada (sin cambios)
+            }
         }
 
         log.info("MIS_FICHAJES - guardarFichajesSemana OK - empleado {}", idCiaEmpleado);
     }
+
+    /**
+     * Devuelve el primer fichaje de ENTRADA del día:
+     * tipoFichaje ∈ {0, 6}, mínimo horaFichaje.
+     */
+    private AcFichajes getPrimeraEntradaDia(List<AcFichajes> fichajesDia) {
+        return fichajesDia.stream()
+                .filter(f -> {
+                    int t = f.getAcTipoFichaje().getTipoFichaje();
+                    return t == 0 || t == 6;
+                })
+                .min(Comparator.comparing(AcFichajes::getHoraFichaje))
+                .orElse(null);
+    }
+
+    /**
+     * Devuelve el último fichaje de SALIDA del día:
+     * tipoFichaje ∈ {1, 3, 7}, máximo horaFichaje.
+     */
+    private AcFichajes getUltimaSalidaDia(List<AcFichajes> fichajesDia) {
+        return fichajesDia.stream()
+                .filter(f -> {
+                    int t = f.getAcTipoFichaje().getTipoFichaje();
+                    return t == 1 || t == 3 || t == 7;
+                })
+                .max(Comparator.comparing(AcFichajes::getHoraFichaje))
+                .orElse(null);
+    }
+
 
     /**
      * Determina si, para este día, estamos modificando fichajes ya existentes
@@ -787,20 +865,25 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
     private boolean requiereObservaciones(AcFichajesDTO dia,
                                           java.sql.Date fecha,
-                                          Map<Integer, AcFichajes> existentesPorTipo) {
+                                          AcFichajes baseEntrada,
+                                          AcFichajes baseSalida) {
 
-        // Entrada (tipo 6)
-        if (haCambiadoHora(dia.getHoraEntrada(), existentesPorTipo.get(6), fecha)) {
+        // Si la entrada que el usuario envía no coincide con la que se mostraba antes
+        // (primer 0/6 del día), es una modificación y requiere observaciones.
+        if (haCambiadoHora(dia.getHoraEntrada(), baseEntrada, fecha)) {
             return true;
         }
 
-        // Salida (tipo 7)
-        if (haCambiadoHora(dia.getHoraSalida(), existentesPorTipo.get(7), fecha)) {
+        // Si la salida que el usuario envía no coincide con la que se mostraba antes
+        // (último 1/3/7 del día), también requiere observaciones.
+        if (haCambiadoHora(dia.getHoraSalida(), baseSalida, fecha)) {
             return true;
         }
 
+        // Si no está cambiando nada que ya existiera, no requiere justificación
         return false;
     }
+
 
     /**
      * Devuelve true si para una hora (entrada o salida) se está modificando
@@ -913,6 +996,47 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         Date nuevaFechaHora = combinarFechaYHora(fecha, nuevaHoraStr);
         return !nuevaFechaHora.equals(existente.getHoraFichaje());
+    }
+
+    /**
+     * Guarda el estado anterior de un fichaje en AC_FICHAJES_H
+     * y actualiza el propio registro en AC_FICHAJES con la nueva hora y observaciones.
+     *
+     * NO crea un nuevo registro en AC_FICHAJES, solo modifica el existente.
+     */
+    private void guardarEnHistoricoYActualizar(AcFichajes existente,
+                                               Date nuevaHora,
+                                               String observacionesNueva,
+                                               Integer idUsuarioActual) {
+
+        // 1) Guardar OLD en histórica
+        AcFichajesH hist = new AcFichajesH();
+
+        hist.setIdFichaje(existente.getIdFichaje());
+        hist.setIdCiaEmpleado(existente.getIdCiaEmpleado());
+        hist.setTipoFichaje(existente.getAcTipoFichaje().getTipoFichaje());
+        hist.setIdProcedencia(existente.getAcTipoProcedencia().getIdProcedencia());
+        hist.setHoraFichaje(existente.getHoraFichaje());
+        hist.setTarjeta(existente.getTarjeta());
+        hist.setObservaciones(existente.getObservaciones());
+        hist.setFechaAltaUsuario(existente.getFechaAltaUsuario());
+        hist.setIdCiaUsuarioAlta(existente.getIdCiaUsuarioAlta());
+        hist.setFechaModiUsuario(existente.getFechaModiUsuario());
+        hist.setIdCiaUsuarioModi(existente.getIdCiaUsuarioModi());
+
+        acFichajesHRepository.save(hist);
+
+        // 2) Actualizar el registro actual en AC_FICHAJES
+        existente.setHoraFichaje(nuevaHora);
+
+        if (observacionesNueva != null && !observacionesNueva.isBlank()) {
+            existente.setObservaciones(observacionesNueva);
+        }
+
+        existente.setFechaModiUsuario(new Date());
+        existente.setIdCiaUsuarioModi(idUsuarioActual);
+
+        acFichajesRepository.save(existente);
     }
 
 

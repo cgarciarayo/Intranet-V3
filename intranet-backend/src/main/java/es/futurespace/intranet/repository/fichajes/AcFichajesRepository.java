@@ -192,31 +192,32 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * y la última SALIDA (tipoFichaje = 1) de cada día.
      */
     @Query(value = """
+    SELECT 
+        fecha,
+        tipoEntradaSalida,
+        DATE_FORMAT(
+            CASE 
+                WHEN tipoEntradaSalida = 0 THEN MIN(horaFichaje)  
+                WHEN tipoEntradaSalida = 1 THEN MAX(horaFichaje)  
+            END,
+            '%H:%i'
+        ) AS hora
+    FROM (
         SELECT 
-            fecha,
-            tipoEntradaSalida,
-            DATE_FORMAT(
-                CASE 
-                    WHEN tipoEntradaSalida = 0 THEN MIN(horaFichaje)
-                    WHEN tipoEntradaSalida = 1 THEN MAX(horaFichaje)
-                END,
-                '%H:%i'
-            ) AS hora
-        FROM (
-            SELECT 
-                DATE(horaFichaje) AS fecha,
-                CASE 
-                    WHEN tipoFichaje IN (0, 6) THEN 0   -- Entrada
-                    WHEN tipoFichaje IN (1, 7) THEN 1   -- Salida
-                END AS tipoEntradaSalida,
-                horaFichaje
-            FROM INTRANET_V3.AC_FICHAJES
-            WHERE idCiaEmpleado = :idCiaEmpleado
-              AND DATE(horaFichaje) BETWEEN :fechaInicio AND :fechaFin
-              AND tipoFichaje IN (0, 1, 6, 7)
-        ) t
-        GROUP BY fecha, tipoEntradaSalida
-        ORDER BY fecha, tipoEntradaSalida
+            DATE(horaFichaje) AS fecha,
+            CASE 
+                WHEN tipoFichaje IN (0, 6) THEN 0
+                WHEN tipoFichaje IN (1, 3, 7) THEN 1
+            END AS tipoEntradaSalida,
+            horaFichaje
+        FROM INTRANET_V3.AC_FICHAJES
+        WHERE idCiaEmpleado = :idCiaEmpleado
+          AND DATE(horaFichaje) BETWEEN :fechaInicio AND :fechaFin
+          AND tipoFichaje IN (0, 1, 3, 6, 7)
+    ) t
+    WHERE tipoEntradaSalida IS NOT NULL 
+    GROUP BY fecha, tipoEntradaSalida
+    ORDER BY fecha, tipoEntradaSalida
     """,
             nativeQuery = true)
     List<Object[]> findEntradasSalidasSemana(
@@ -245,5 +246,18 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
             @Param("fecha") java.sql.Date fecha
     );
 
+    @Query(value = """
+    SELECT * 
+    FROM INTRANET_V3.AC_FICHAJES
+    WHERE idCiaEmpleado = :idCiaEmpleado
+      AND DATE(horaFichaje) = :fecha
+      AND tipoFichaje IN (0, 1, 3, 6, 7)
+    ORDER BY horaFichaje
+    """,
+            nativeQuery = true)
+    List<AcFichajes> findFichajesDiaMisFichajes(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("fecha") java.sql.Date fecha
+    );
 
 }
