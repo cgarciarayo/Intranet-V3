@@ -1511,6 +1511,7 @@ const messages = {
     e1252: 'Algo ha ido mal: Las fechas solicitadas no corresponden con los días gastados. ' +
         'Recarge la página y si el problema persiste contacte con administración',
     e1253: 'No quedan días disponibles y los que hay deben ser consumidos antes de la fecha de caducidad',
+    e1254: 'Los días disponibles no son aplicables a la fecha elegida',
     // ====== Permisos ===========
     e2000: "El permiso ya existe",
     e2001: "Tipo de permiso no encontrado",
