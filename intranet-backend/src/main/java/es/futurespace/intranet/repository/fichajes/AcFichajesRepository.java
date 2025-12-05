@@ -260,4 +260,22 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
             @Param("fecha") java.sql.Date fecha
     );
 
+
+    /**
+     *  Método para obtener las observaciones de un empleado de un rango de tiempo
+     * @param empleado Contiene el Id del empleado
+     * @param inicio Fecha inicial del rango
+     * @param fin Fecha final del rango
+     * @return
+     */
+    @Query(value = """
+            SELECT horaFichaje, observaciones
+            FROM AC_FICHAJES
+            WHERE idCiaEmpleado = :empleado
+            AND horaFichaje BETWEEN :inicio AND :fin
+            AND tipoFichaje = 1 AND Observaciones IS NOT NULL
+            """, nativeQuery = true)
+    List<Tuple> obtenerObservacionesPorEmpleadosYRangoTupla(@Param("empleado") Integer empleado,
+                                                            @Param("inicio") Date inicio,
+                                                            @Param("fin") Date fin);
 }

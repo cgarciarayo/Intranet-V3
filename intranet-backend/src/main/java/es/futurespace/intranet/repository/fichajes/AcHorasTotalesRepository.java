@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
+import jakarta.persistence.Tuple;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -50,4 +51,15 @@ public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasT
             @Param("idCiaEmpleado") Integer idCiaEmpleado,
             @Param("fecha") java.sql.Date fecha
     );
+    /**
+     * Obtiene si hay campos en el historico
+     */
+    @Query(value = """
+        SELECT fechaJornada, tiempoTotal FROM AC_FICHAJES_HORAS_TOTALES_H
+        WHERE idCiaEmpleado = :idEmpleado AND fechaJornada BETWEEN :inicio AND :fin
+        AND tiempototal IS NOT NULL;
+    """, nativeQuery = true)
+    List<Tuple> obtenerRegistroHistrico(@Param("idEmpleado") Integer idEmpleado,
+                                         @Param("inicio") Date inicio,
+                                         @Param("fin") Date fin);
 }
