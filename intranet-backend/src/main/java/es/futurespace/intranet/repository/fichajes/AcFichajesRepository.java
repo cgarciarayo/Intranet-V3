@@ -270,12 +270,12 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @return
      */
     @Query(value = """
-            SELECT horaFichaje, observaciones
-            FROM AC_FICHAJES
-            WHERE idCiaEmpleado = :empleado
-            AND horaFichaje BETWEEN :inicio AND :fin
-            AND tipoFichaje = 1 AND Observaciones IS NOT NULL
-            """, nativeQuery = true)
+        SELECT horaFichaje, observaciones
+        FROM AC_FICHAJES
+        WHERE idCiaEmpleado = :empleado
+        AND horaFichaje BETWEEN :inicio AND :fin
+        AND tipoFichaje in (6,7)  AND Observaciones IS NOT NULL
+        """, nativeQuery = true)
     List<Tuple> obtenerObservacionesPorEmpleadosYRangoTupla(@Param("empleado") Integer empleado,
                                                             @Param("inicio") Date inicio,
                                                             @Param("fin") Date fin);
