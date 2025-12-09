@@ -535,9 +535,17 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.debug(LogConstants.LOG_SOLICITUD_VACACIONES_FECHAS,
                 userLoggedIn, fechasSolicitudes.size(), diasSolicitados.stream().map(Date::toLocalDate).collect(Collectors.toList()));
 
+        LocalDate hoyLocal = LocalDate.now();
+        int year = hoyLocal.getYear();
+
+        Date caducidadActual =
+                calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year).getFechaCaducidad();
+        //Calculamos los días consumidos en la solicitud)
+        Date caducidadSiguiente =
+                calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year+1).getFechaCaducidad();
         //Calculamos los días consumidos en la solicitud
         ContadorVacacionesDTO contadoresDias = calculateVacationCounters(
-                diasSolicitados, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
+                diasSolicitados, caducidadActual, caducidadSiguiente, diasPresenteEmpleado,
                 diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, diasFuturoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
 
         if (!contadoresDias.isPresent()) {
@@ -548,8 +556,9 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         contadorPresente = diasPresenteEmpleado - contadoresDias.getDiasPresente();
         contadorPasado = diasPasadoEmpleado - contadoresDias.getDiasPasado();
-        contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.getDiasSobreEsfuerzo();
         contadorFuturo = diasFuturoEmpleado - contadoresDias.getDiasFuturo();
+        contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.getDiasSobreEsfuerzo();
+
 
         // Generamos tantas solicitudes como divisiones de fechas se hayan hecho anteriormente
         int i = 0;
@@ -1998,7 +2007,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param caducanDiasPasado         flag que indica si los diasPasadoEmpleado caducan en la fecha caducidad
      * @return Optional<Triple < Integer, Integer, Integer>> (En caso de haber error retorna Optional<Void>)
      */
-    private ContadorVacacionesDTO calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad,
+    private ContadorVacacionesDTO calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad, Date caducidadSiguiente,
                                                                                   Integer diasPresenteEmpleado, Integer diasPasadoEmpleado,
                                                                                   Integer diasSobreEsfuerzoEmpleado,Integer diasFuturoEmpleado, boolean caducanDiasPasado) {
 
@@ -2011,14 +2020,14 @@ public class VacacionesServiceImpl implements VacacionesService {
         for (Date fecha : fechasSolicitadas) {
             LocalDate fechaSolicitada = fecha.toLocalDate();
             /* Caso especial en el que se solicita fecha anterior a la caducidad o días a pasado no caducan */
-            if (diasFuturo > 0 && fechaSolicitada.getYear() == (LocalDate.now().getYear()) + 1) {
-                diasFuturo--;
+            if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
+                diasSobreEsfuerzo--;
             } else if ((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)) {
                 diasPasado--;
-            } else if (diasPresente > 0) {     // No quedan días a presente pero sí de sobreesfuerzo
+            } else if (diasPresente > 0 && (fecha.before(caducidadSiguiente) || fecha.equals(caducidadSiguiente))) {     // No quedan días a presente pero sí de sobreesfuerzo
                 diasPresente--;
-            } else if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
-                diasSobreEsfuerzo--;
+            } else if (diasFuturo > 0 && fechaSolicitada.getYear() == (LocalDate.now().getYear()) + 1) {
+                diasFuturo--;
             }
         }
         return new ContadorVacacionesDTO(diasPresente,diasPasado,diasSobreEsfuerzo,diasFuturo);
@@ -2182,7 +2191,15 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         }
 
-        if (!calculateVacationCounters(diasSolicitados, fechaCaducidad,
+        LocalDate hoyLocal = LocalDate.now();
+        int year = hoyLocal.getYear();
+        Date caducidadActual =
+                calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year).getFechaCaducidad();
+        //Calculamos los días consumidos en la solicitud)
+        Date caducidadSiguiente =
+                calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year+1).getFechaCaducidad();
+
+        if (!calculateVacationCounters(diasSolicitados, caducidadActual, caducidadSiguiente,
                 empleadoSolicitante.getDiasVacacionesPresente(), empleadoSolicitante.getDiasVacacionesPasado(),
                 empleadoSolicitante.getDiasSobreesfuerzo(),empleadoSolicitante.getDiasVacacionesFuturo(),
                 !empleadoSolicitante.isVacacionesPasadoNoCaducan()).isPresent()) {

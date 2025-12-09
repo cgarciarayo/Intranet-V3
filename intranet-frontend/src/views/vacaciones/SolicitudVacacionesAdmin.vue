@@ -31,13 +31,14 @@
           @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && !isDark"
           :custom-day-render="customDayRendererLight" :data-source-calendar="this.dataSourceCalendar"
           :info-days="infoDias" :fecha-caducidad="this.fechaCaducidad" :id-cia-empleado="this.idCiaEmpleado"
-          :year-margin="1" :flag-solicitud-vacaciones="true" :view-solicitud="this.$route.name">
+          :year-margin="1" :flag-solicitud-vacaciones="true" :view-solicitud="this.$route.name"
+          :calendar-items-list="calendarItemsList">
         </CalendarioSolicitudVacaciones>
         <CalendarioSolicitudVacaciones class="mt-3" :user="selectedEmpleados" id="calendarDark"
           @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && isDark"
           :custom-day-render="customDayRendererDark" :data-source-calendar="this.dataSourceCalendar" :info-days="infoDias"
           :fecha-caducidad="this.fechaCaducidad" :id-cia-empleado="this.idCiaEmpleado" :year-margin="1"
-          :flag-solicitud-vacaciones="true" :view-solicitud="this.$route.name">
+          :flag-solicitud-vacaciones="true" :view-solicitud="this.$route.name" :calendar-items-list="calendarItemsList">
         </CalendarioSolicitudVacaciones>
       </v-col>
     </v-row>
@@ -630,7 +631,7 @@ export default {
 
           this.calendarItemsList.forEach(element => this.globalCalendarItemsList.push(element))
 
-          if (this.fechaCaducidad.getTime() < new Date().getTime()) {
+          /*if (this.fechaCaducidad.getTime() < new Date().getTime()) {
             vacacionesService.getVacationCalendar(new Date().getFullYear() + 1, idCiaEmpleado,userLogged)
               .then((response) => {
                 if (response.data.length != 0) {
@@ -638,7 +639,7 @@ export default {
                   this.fechaCaducidad.setHours(0)
                 }
               })
-          }
+          }*/
         })
         .catch((error) => {
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),

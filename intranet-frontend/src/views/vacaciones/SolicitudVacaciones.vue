@@ -21,7 +21,7 @@
           @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded"
           :custom-day-render="themeRendererFuntion" :data-source-calendar="this.dataSourceCalendar" :info-days="infoDias"
           :fecha-caducidad="this.fechaCaducidad" :id-cia-empleado="this.idCiaEmpleado" :year-margin="obtenerMaxDate()"
-          :flag-solicitud-vacaciones="true">
+          :flag-solicitud-vacaciones="true" :calendar-items-list="calendarItemsList">
         </CalendarioSolicitudVacaciones>
       </v-col>
     </v-row>
@@ -735,6 +735,30 @@ export default {
           })
       }
     },
+
+    /*getCaducidadPorFecha(fechaSeleccionada) {
+      const yearSeleccionado = new Date(fechaSeleccionada).getFullYear();
+
+      const caducidad = this.calendarItemsList.find(item => {
+        let fechaItem;
+        if (typeof item.first === 'string' && item.first.includes('/')) {
+          // Convierte DD/MM/YYYY a YYYY-MM-DD
+          fechaItem = new Date(item.first.split('/').reverse().join('-'));
+        } else {
+          fechaItem = new Date(item.first);
+        }
+        return item.second === "Caducidad" && fechaItem.getFullYear() === yearSeleccionado;
+      });
+
+      if (caducidad) {
+        if (typeof caducidad.first === 'string' && caducidad.first.includes('/')) {
+          return new Date(caducidad.first.split('/').reverse().join('-'));
+        } else {
+          return new Date(caducidad.first);
+        }
+      }
+      return null;
+    },*/
     //Metodos que van dentro del componente
 
     isFirstDaySelectedPast(daySelected) {
