@@ -229,9 +229,14 @@ public class FichajesCron {
         long finJornada = 0;
         long tiempoTrabajado = 0;
 
+        boolean tieneCorreccionManual = false;
+
         for (AcFichajes fichaje : listaFichajesEmpleado) {
 
             int tipoOriginal = fichaje.getAcTipoFichaje().getTipoFichaje();
+            if(tipoOriginal == 6 || tipoOriginal == 7) {
+                tieneCorreccionManual = true;
+            }
 
             int tipoNormalizado;
             if (tipoOriginal == 6) {
@@ -294,6 +299,10 @@ public class FichajesCron {
                             .toInstant()
             ).getTime();
             tiempoTrabajado += (fin - inicioJornada);
+        }
+
+        if(tieneCorreccionManual) {
+            estado = ESTADO_FICHAJE_MODIFICADO_USUARIO;
         }
 
         result = Pair.of(estado, (int) Math.abs(tiempoTrabajado / 1000));

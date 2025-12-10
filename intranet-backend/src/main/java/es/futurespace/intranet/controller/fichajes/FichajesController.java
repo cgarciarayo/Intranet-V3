@@ -258,10 +258,11 @@ public class FichajesController {
 
     @PostMapping(value = "/fichajes/horasTotales/exportarInformeMesCompleto/")
     public ModelAndView getInformeHorasMesCompleto(@RequestParam java.sql.Date fechaInicio,
+                                                   @RequestParam(defaultValue = "TODOS") String ambito,
                                                    HttpServletResponse response) throws IntranetException{
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        return fichajeOnlineService.getHorasMesCompleto(fechaInicio, response, userLogged);
+        return fichajeOnlineService.getHorasMesCompleto(fechaInicio, ambito, response, userLogged);
     }
 
 

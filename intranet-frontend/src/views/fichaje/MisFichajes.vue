@@ -219,6 +219,7 @@ import { empleadosService } from "@/services/mantenimiento/empleados.service";
 import CalendarioSolicitudVacaciones from "../../components/Vacaciones/CalendarioSolicitudVacaciones.vue";
 import TablaFichajes from "../../components/TablaFichajes.vue";
 import { consultasFichajes } from "@/services/fichaje/consultasFichajes.service"; 
+import { consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
 
 const ESTADO_VALIDADA = 3;
 const PENDIENTE = "Pendiente";
@@ -1161,7 +1162,8 @@ export default {
         const monthNum = Number(monthStr); // 1–12
 
         const firstDay = `${year}-${monthStr}-01`;
-
+        //Variable usada para indicar el uso de solo un usuario en la funcion en la que se usa
+        const ambito = "SOLO_USUARIO"
         // último día del mes → día 0 del siguiente mes
         const lastDayDate = new Date(yearNum, monthNum, 0);
         const lastDayStr  = String(lastDayDate.getDate()).padStart(2, "0");
@@ -1172,10 +1174,8 @@ export default {
 
         console.log("[confirmarMes] Exportando fichajes de:", firstDay, "a", lastDay, "para", listaIds);
 
-        const response = await consultasFichajes.exportFichajesEmpleados(
-          listaIds,
-          firstDay,
-          lastDay
+        const response = await consultasHorasTotales.exportInformeMesCompleto(
+          firstDay, ambito
         );
 
         const blob = new Blob([response.data], {

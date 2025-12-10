@@ -103,7 +103,6 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                 .map(Date::valueOf)
                 .toList();
 
-        int numeroColumnas = 0;
         int iRow = 0;
         // Fila para cabecera
         Row headerRow = sheet.createRow(iRow);
@@ -173,12 +172,10 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
             Cell idCiaCell = insercionDatos.createCell(numCell);
             idCiaCell.setCellValue(horasTotalesEmpleado.getIdCiaEmpleado());
             numCell++;
-            numeroColumnas++;
 
             Cell nombreCell = insercionDatos.createCell(numCell);
             nombreCell.setCellValue(horasTotalesEmpleado.getNombreCompleto());
             numCell++;
-            numeroColumnas++;
 
             Cell tituloFecha = insercionDatos.createCell(numCell);
             tituloFecha.setCellValue("Fecha del fichaje");
@@ -208,7 +205,6 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                 }
             }
 
-            numeroColumnas++;
             boolean esVacaciones = false;
             boolean esFestivo = false;
             boolean esDFuture = false;
@@ -352,7 +348,10 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
         sheet.autoSizeColumn(2);
 
         // Ajustar todas las columnas con margen extra
-        for (int i = 3; i <= numeroColumnas; i++) {
+        Row lastRow = sheet.getRow(sheet.getLastRowNum());
+        int numCols = lastRow.getLastCellNum() + 1;
+
+        for (int i = 3; i <= numCols; i++) {
             int currentWidth = 4000;
             sheet.setColumnWidth(i, currentWidth);
         }

@@ -522,9 +522,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }
     }
 
-    public ModelAndView getHorasMesCompleto(Date fechaInicio, HttpServletResponse response, String userLogged) throws IntranetException{
+    public ModelAndView getHorasMesCompleto(Date fechaInicio, String ambito, HttpServletResponse response, String userLogged) throws IntranetException{
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-
+        Integer currentUserUidCia = SecurityUtils.getCurrentUserUidCia();
         //Manejo de fechas
         LocalDate fechaInicioLocal = null;
         if(fechaInicio != null){
@@ -538,7 +538,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             fechaFin = Date.from(fechaFinLocal.atStartOfDay(ZoneId.systemDefault()).toInstant());
         }
 
-        List<Integer> listaIdsCia = empleadosRepository.getAllIdCiaEmpleadosConFichaje(fechaInicioLocal, fechaFinLocal);
+        List<Integer> listaIdsCia = new ArrayList<>();
+        if(ambito.equals("TODOS")){
+            listaIdsCia = empleadosRepository.getAllIdCiaEmpleadosConFichaje(fechaInicioLocal, fechaFinLocal);
+        }else{
+            listaIdsCia.add(currentUserUidCia);
+        }
+//        List<Integer> listaIdsCia = empleadosRepository.getAllIdCiaEmpleadosConFichaje(fechaInicioLocal, fechaFinLocal);
         Map<Integer, Integer> empleadoYOficina = new HashMap<>();
         boolean desglose = true;
 
