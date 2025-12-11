@@ -94,7 +94,28 @@
     padding-top: 13px !important;
 }
 
-#tabla-imputacion-IAs {
+#tabla-imputacion-IAs, #tabla-mis-fichajes {
+    // AUMENTAR ALTURA FILAS / CELDAS MIS FICHAJES
+  #inner-week-table .v-data-table__wrapper table tbody > tr > td {
+    height: 72px !important;        
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  //slot del input ocupa toda la altura de la celda
+  #inner-week-table .v-input__slot {
+    height: 48px !important;
+    min-height: 48px !important;
+    align-items: center;
+  }
+
+  //input centrado verticalmente
+  #inner-week-table .v-text-field input {
+    height: 48px !important;
+    line-height: 48px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
     .v-data-table {
         background-color: transparent !important;
     }
@@ -165,8 +186,6 @@
             max-width: 70px;
         }
         .v-input__slot {
-            //position: relative;
-            top: -10px;
             align-items: center;
             justify-content: center;
         }
@@ -261,7 +280,7 @@
                 background: rgba(0,0,0,.05)
             }
             .v-text-field__slot {
-                max-width: 55px !important;
+                max-width: 60px !important;
             }
         }
     }

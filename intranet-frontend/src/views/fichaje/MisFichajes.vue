@@ -22,13 +22,13 @@
         <v-row>
           <v-col cols="auto">
             <span
-              style="background-color:#026FC1; border-radius: 3px; padding-right:19px; margin-right:5px"
+              style="background-color:#4287f580; border-radius: 3px; padding-right:19px; margin-right:5px"
             ></span>
             <label>{{ this.$t("lDayFuture") }}</label>
           </v-col>
           <v-col cols="auto" class="ml-4">
             <span
-              style="background-color:#F5207C; border-radius: 3px; padding-right:19px; margin-right:5px"
+              style="background-color:#fa5a7d80; border-radius: 3px; padding-right:19px; margin-right:5px"
             ></span>
             <label>{{ this.$t("lDayFestive") }}</label>
           </v-col>
@@ -141,22 +141,6 @@
               <span>{{ this.$t("bExport") }}</span>
             </v-tooltip>
 
-            <v-tooltip content-class="custom-tooltip" bottom>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                  class="mx-2 btn-reporte-ias"
-                  color="secondary"
-                  tile
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="dialogMes = true"
-                  style="height: 40px;"
-                >
-                  {{ $t("bExport") }}
-                </v-btn>
-              </template>
-              <span>{{ this.$t("bExport") }}</span>
-            </v-tooltip>
 
           </v-col>
         </v-row>
@@ -209,17 +193,13 @@
 </template>
 
 <script>
-import { proyectoService } from "@/services/proyectos/proyecto.service";
-import { calendarioService } from "@/services/mantenimiento/calendario.service";
-import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import LoadSpinner from "../../components/LoadSpinner.vue";
 import DialogAvisos from "@/components/Avisos/Dialog";
-import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
-import { empleadosService } from "@/services/mantenimiento/empleados.service";
-import CalendarioSolicitudVacaciones from "../../components/Vacaciones/CalendarioSolicitudVacaciones.vue";
 import TablaFichajes from "../../components/TablaFichajes.vue";
 import { consultasFichajes } from "@/services/fichaje/consultasFichajes.service"; 
 import { consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
+import { calendarioService } from "@/services/mantenimiento/calendario.service";
+import CalendarioSolicitudVacaciones from "../../components/Vacaciones/CalendarioSolicitudVacaciones.vue";
 
 const ESTADO_VALIDADA = 3;
 const PENDIENTE = "Pendiente";
@@ -470,6 +450,101 @@ export default {
 
 
   methods: {
+
+async cargarCalendario() {
+    try {
+      console.log('[cargarCalendario] INICIO');
+      console.log('[cargarCalendario] idCiaEmpleado:', this.idCiaEmpleado);
+      console.log('[cargarCalendario] fechaInicio:', this.fechaInicio);
+      console.log('[cargarCalendario] fechaFin:', this.fechaFin);
+
+      const response = await calendarioService.getCalendarsByEmployeeAndDates(
+        this.idCiaEmpleado,
+        this.fechaInicio,
+        this.fechaFin
+      );
+
+      console.log('[cargarCalendario] response completa:', response);
+      console.log('[cargarCalendario] response.data:', response.data);
+
+      // misma estructura que imputaciones
+      this.calendario = { data: response.data || [] };
+
+      console.log('[cargarCalendario] this.calendario.data.length:', this.calendario.data.length);
+      this.calendario.data.forEach((d, i) => {
+        console.log(
+          `[cargarCalendario] [${i}] fechaCalendario=${d.fechaCalendario}, tipoDia=${d.tipoDia?.nombre}, tipoJornada=${d.tipoJornada?.nombre}`
+        );
+      });
+
+      // Si ya tuvieras rows cargadas, reaplicas tipos de jornada
+      this.rows = this.aplicarTipoJornadaAFilas(this.rows);
+      this.rowsBeginning = JSON.parse(JSON.stringify(this.rows));
+
+      console.log('[cargarCalendario] FIN OK');
+    } catch (error) {
+      console.error('[cargarCalendario] ERROR:', error);
+    }
+  },
+
+  aplicarTipoJornadaAFilas(rows) {
+  console.log('[aplicarTipoJornadaAFilas] calendario:', this.calendario);
+  console.log('[aplicarTipoJornadaAFilas] fechasActual:', this.fechasActual);
+
+  if (!this.calendario || !this.calendario.data || !this.fechasActual) {
+    console.warn('[aplicarTipoJornadaAFilas] calendario vacío o sin data, no se aplican tipos de jornada');
+    return rows;
+  }
+
+  const diasKeys = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+  // Mapa fecha -> info calendario
+  const mapFechaCalendario = {};
+  this.calendario.data.forEach(element => {
+    mapFechaCalendario[element.fechaCalendario] = element;
+  });
+
+  rows.forEach(row => {
+    const dias = row.dias[0];
+
+    this.fechasActual.forEach((fecha, index) => {
+      const diaKey = diasKeys[index];
+
+      if (!dias[diaKey]) {
+        dias[diaKey] = { hora: '', tipoJornada: 'Jornada Normal' };
+      }
+
+      const infoDia = mapFechaCalendario[fecha];
+      let tipo = 'Jornada Normal';
+
+      if (infoDia) {
+        const nombreTipoDia = (infoDia.tipoDia?.nombre || '').toLowerCase();
+        const nombreTipoJornada = infoDia.tipoJornada?.nombre || null;
+
+        if (nombreTipoDia === 'dia future') {
+          // Día future manda
+          tipo = 'Dia Future';
+        } else if (nombreTipoDia === 'dia festivo') {
+          // Día festivo manda
+          tipo = 'Dia Festivo';
+        } else if (nombreTipoJornada) {
+          // Si no es festivo/future, usamos la jornada (Especial, Reducida, Normal, ...)
+          tipo = nombreTipoJornada;
+        }
+      }
+
+      dias[diaKey].tipoJornada = tipo;
+
+      console.log(
+        `[aplicarTipoJornadaAFilas] fecha=${fecha}, diaKey=${diaKey}, tipoJornada asignado=${tipo}`
+      );
+    });
+  });
+
+  return rows;
+},
+
+  
     async guardarMisFichajes() {
       try {
         this.activaSpinner();
@@ -482,6 +557,11 @@ export default {
         if (this.$refs.tablaImputaciones) { 
           this.$refs.tablaImputaciones.resetObservaciones();
         }
+
+        this.rowsBeginning = JSON.parse(JSON.stringify(this.rows));
+        this.saveButton = true;
+
+        await this.cargarHorasTotalesSemana();
 
         this.desactivaSpinner();
         this.gestionAvisos("success", "Correcto", "Fichajes guardados correctamente", false, false);
@@ -498,6 +578,28 @@ export default {
       }
     },
 
+    formateaHoraBackend(hora) {
+      if (!hora) return null;
+
+      if (typeof hora !== "string") {
+        hora = String(hora);
+      }
+
+      hora = hora.trim();
+      if (!hora) return null;
+
+      // si no cumple el patrón H:mm o HH:mm devolvemos tal cual (por si el usuario mete algo raro)
+      const regex = /^(\d{1,2}):(\d{2})$/;
+      const match = hora.match(regex);
+      if (!match) {
+        return hora; // fallback
+      }
+
+      const h = match[1].padStart(2, "0"); // "7" -> "07"
+      const m = match[2];                  // "34"
+      return `${h}:${m}`;                  // "07:34"
+    },
+
     buildDiasSemanaDTO() {
       const result = [];
       const diasSemana = ["L", "M", "X", "J", "V", "S", "D"];
@@ -507,9 +609,12 @@ export default {
 
       diasSemana.forEach((dia, index) => {
         const fecha = this.fechasActual[index];
-        const horaEntrada = entrada[dia]?.hora || null;
-        const horaSalida  = salida[dia]?.hora || null;
 
+        // OJO: normalizamos al formato backend HH:mm
+        const horaEntrada = this.formateaHoraBackend(entrada[dia]?.hora);
+        const horaSalida  = this.formateaHoraBackend(salida[dia]?.hora);
+
+        // Si no hay nada (null) o son "00:00", no mandamos ese día
         if (
           (!horaEntrada || horaEntrada === "00:00") &&
           (!horaSalida  || horaSalida  === "00:00")
@@ -521,128 +626,167 @@ export default {
           fecha: fecha,
           horaEntrada: horaEntrada && horaEntrada !== "00:00" ? horaEntrada : null,
           horaSalida:  horaSalida  && horaSalida  !== "00:00" ? horaSalida  : null,
-          observaciones: this.observaciones || null  
+          observaciones: this.observaciones || null
         });
       });
 
       return result;
     },
 
+
     /**
-     * Función que actualiza las fechas y carga los fichajes de la semana pasada
-     */
-    cargarFichajesSemana() {
-      console.log("[cargarFichajesSemana] INICIO");
+   * Normaliza la hora para mostrarla sin cero a la izquierda
+   * - "08:01"  -> "8:01"
+   * - "09:30"  -> "9:30"
+   * - "10:05"  -> "10:05" (no se toca)
+   * - "00:00"  -> "00:00" (no se toca)
+   */
+  normalizaHoraVisual(hora) {
+    if (!hora) return "";
 
-      this.cargandoSemana = true;
+    if (typeof hora !== "string") {
+      hora = String(hora);
+    }
 
-      this.user = JSON.parse(this.$store.getters.user);
-      this.idCiaEmpleado = this.user.idCiaEmpleado;
+    hora = hora.trim();
 
-      console.log("[cargarFichajesSemana] user:", this.user);
-      console.log("[cargarFichajesSemana] fechasActual:", this.fechasActual);
+    // Solo quitamos el primer 0 si:
+    //   - longitud 5 ("HH:mm")
+    //   - empieza por '0'
+    //   - la segunda posición NO es '0' (para no convertir "00:00" en "0:00")
+    if (hora.length === 5 && hora.startsWith("0") && hora[1] !== "0") {
+      return hora.substring(1); // "08:01" -> "8:01"
+    }
 
-      const idCiaEmpleado = this.idCiaEmpleado;
-      const fechaInicio = this.fechasActual[0];
-      const fechaFin = this.fechasActual[6];
+    return hora;
+  },
 
-      console.log("[cargarFichajesSemana] idCiaEmpleado:", idCiaEmpleado);
-      console.log("[cargarFichajesSemana] fechaInicio:", fechaInicio);
-      console.log("[cargarFichajesSemana] fechaFin:", fechaFin);
+  /**
+   * Función que actualiza las fechas y carga los fichajes de la semana
+   */
+  cargarFichajesSemana() {
+    console.log("[cargarFichajesSemana] INICIO");
 
-      this.activaSpinner();
+    this.cargandoSemana = true;
 
-      consultasFichajes
-        .getFichajesSemana(idCiaEmpleado, fechaInicio, fechaFin)
-        .then((response) => {
-          console.log("[cargarFichajesSemana] response completa:", response);
-          const fichajes = response.data || [];
-          console.log("[cargarFichajesSemana] fichajes (response.data):", fichajes);
+    this.user = JSON.parse(this.$store.getters.user);
+    this.idCiaEmpleado = this.user.idCiaEmpleado;
 
-          const nuevasRows = [
-            {
-              fichaje: "Entrada",
-              dias: [
-                {
-                  L: { hora: "", tipoJornada: "" },
-                  M: { hora: "", tipoJornada: "" },
-                  X: { hora: "", tipoJornada: "" },
-                  J: { hora: "", tipoJornada: "" },
-                  V: { hora: "", tipoJornada: "" },
-                  S: { hora: "", tipoJornada: "" },
-                  D: { hora: "", tipoJornada: "" },
-                },
-              ],
-              observacion: "",
-            },
-            {
-              fichaje: "Salida",
-              dias: [
-                {
-                  L: { hora: "", tipoJornada: "" },
-                  M: { hora: "", tipoJornada: "" },
-                  X: { hora: "", tipoJornada: "" },
-                  J: { hora: "", tipoJornada: "" },
-                  V: { hora: "", tipoJornada: "" },
-                  S: { hora: "", tipoJornada: "" },
-                  D: { hora: "", tipoJornada: "" },
-                },
-              ],
-              observacion: "",
-            },
-          ];
+    console.log("[cargarFichajesSemana] user:", this.user);
+    console.log("[cargarFichajesSemana] fechasActual:", this.fechasActual);
 
-          const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+    const idCiaEmpleado = this.idCiaEmpleado;
+    const fechaInicio = this.fechasActual[0];
+    const fechaFin = this.fechasActual[6];
 
-          fichajes.forEach((fila) => {
-            const rawFecha = fila[0];
-            const tipoFichaje = fila[1];
-            let hora = fila[2];        
+    console.log("[cargarFichajesSemana] idCiaEmpleado:", idCiaEmpleado);
+    console.log("[cargarFichajesSemana] fechaInicio:", fechaInicio);
+    console.log("[cargarFichajesSemana] fechaFin:", fechaFin);
 
-            let fecha;
-            if (typeof rawFecha === 'string') {
-              fecha = rawFecha.substring(0, 10);
-            } else {
-              fecha = new Date(rawFecha).toISOString().substring(0, 10);
-            }
+    this.activaSpinner();
 
-            const indiceDia = this.fechasActual.indexOf(fecha);
-            if (indiceDia === -1) {
-              console.warn("[cargarFichajesSemana] Fecha fuera de la semana:", rawFecha, "→ normalizada:", fecha);
-              return;
-            }
+    consultasFichajes
+      .getFichajesSemana(idCiaEmpleado, fechaInicio, fechaFin)
+      .then((response) => {
+        console.log("[cargarFichajesSemana] response completa:", response);
+        const fichajes = response.data || [];
+        console.log("[cargarFichajesSemana] fichajes (response.data):", fichajes);
 
-            const diaKey = diasKeys[indiceDia];
-            const rowIndex = tipoFichaje === 0 ? 0 : 1; 
+        const nuevasRows = [
+          {
+            fichaje: "Entrada",
+            dias: [
+              {
+                L: { hora: "", tipoJornada: "" },
+                M: { hora: "", tipoJornada: "" },
+                X: { hora: "", tipoJornada: "" },
+                J: { hora: "", tipoJornada: "" },
+                V: { hora: "", tipoJornada: "" },
+                S: { hora: "", tipoJornada: "" },
+                D: { hora: "", tipoJornada: "" },
+              },
+            ],
+            observacion: "",
+          },
+          {
+            fichaje: "Salida",
+            dias: [
+              {
+                L: { hora: "", tipoJornada: "" },
+                M: { hora: "", tipoJornada: "" },
+                X: { hora: "", tipoJornada: "" },
+                J: { hora: "", tipoJornada: "" },
+                V: { hora: "", tipoJornada: "" },
+                S: { hora: "", tipoJornada: "" },
+                D: { hora: "", tipoJornada: "" },
+              },
+            ],
+            observacion: "",
+          },
+        ];
 
-            nuevasRows[rowIndex].dias[0][diaKey].hora = hora;
-          });
+        const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
 
+        fichajes.forEach((fila) => {
+          const rawFecha = fila[0];
+          const tipoFichaje = fila[1];
+          let hora = fila[2];
 
-          console.log("[cargarFichajesSemana] nuevasRows calculadas:", nuevasRows);
+          let fecha;
+          if (typeof rawFecha === "string") {
+            fecha = rawFecha.substring(0, 10);
+          } else {
+            fecha = new Date(rawFecha).toISOString().substring(0, 10);
+          }
 
-          this.rows = nuevasRows;
-          this.rowsBeginning = JSON.parse(JSON.stringify(nuevasRows));
+          const indiceDia = this.fechasActual.indexOf(fecha);
+          if (indiceDia === -1) {
+            console.warn(
+              "[cargarFichajesSemana] Fecha fuera de la semana:",
+              rawFecha,
+              "→ normalizada:",
+              fecha
+            );
+            return;
+          }
 
-          this.saveButton = true;
-        })
-        .catch((error) => {
-          console.error("[cargarFichajesSemana] ERROR:", error);
-          this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + (error.response?.headers?.["errorKey"] || "")),
-            false,
-            false
-          );
-        })
-        .finally(() => {
-          this.desactivaSpinner();
-          this.cargandoSemana = false;
-          console.log("[cargarFichajesSemana] FIN");
+          const diaKey = diasKeys[indiceDia];
+
+          // 0 = entrada; cualquier otro = salida (como tenías)
+          const rowIndex = tipoFichaje === 0 ? 0 : 1;
+
+          // Normalizamos la hora para quitar el cero a la izquierda cuando proceda
+          hora = this.normalizaHoraVisual(hora);
+
+          nuevasRows[rowIndex].dias[0][diaKey].hora = hora;
         });
+
+        console.log("[cargarFichajesSemana] nuevasRows calculadas:", nuevasRows);
+
+        const nuevasRowsConJornada = this.aplicarTipoJornadaAFilas(nuevasRows);
+
+        this.rows = nuevasRowsConJornada;
+        this.rowsBeginning = JSON.parse(JSON.stringify(nuevasRowsConJornada));
+
+        this.saveButton = true;
+      })
+      .catch((error) => {
+        console.error("[cargarFichajesSemana] ERROR:", error);
+        this.gestionAvisos(
+          "error",
+          this.$t("tErrorAlert"),
+          this.$t("e" + (error.response?.headers?.["errorKey"] || "")),
+          false,
+          false
+        );
+      })
+      .finally(() => {
+        this.desactivaSpinner();
+        this.cargandoSemana = false;
+        console.log("[cargarFichajesSemana] FIN");
+      });
     },
-      /**
+    /**
      * Función que activa el spinner de carga
      */
     activaSpinner() {
@@ -896,158 +1040,30 @@ export default {
     },
     cargarFechas() {
       Date.prototype.GetDaysOfWeek = function(actual) {
-        let fechas = [];
-        if (actual) {
+        const fechas = [];
 
-          const fecha = new Date(this);
-          fecha.setHours(12,0,0,0);
+        const fecha = new Date(this);
+        fecha.setHours(12, 0, 0, 0);
 
-          fechas[0] = new Date(
-            fecha.setDate(
-              fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1)
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[1] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                1
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[2] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                2
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[3] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                3
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[4] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                4
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[5] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                5
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[6] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                6
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-        } else {
-          fechas[0] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) -
-                7
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[1] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                1
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[2] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                2
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[3] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                3
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[4] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                4
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[5] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                5
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
-          fechas[6] = new Date(
-            fecha.setDate(
-              fecha.getDate() -
-                fecha.getDay() +
-                (fecha.getDay() === 0 ? -6 : 1) +
-                6
-            )
-          )
-            .toISOString()
-            .substring(0, 10);
+        const mondayBase =
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1);
+        const startDay = actual ? mondayBase : mondayBase - 7;
+
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(fecha);
+          d.setDate(startDay + i);
+          fechas[i] = d.toISOString().substring(0, 10); 
         }
+
         return fechas;
       };
 
-      let fecha = new Date();
-      this.fechas = fecha.GetDaysOfWeek(true);
-      this.fechasActual = fecha.GetDaysOfWeek(true);
-      this.fechasAnterior = fecha.GetDaysOfWeek(false);
+      const hoy = new Date();
+
+      this.fechas = hoy.GetDaysOfWeek(true);
+      this.fechasActual = hoy.GetDaysOfWeek(true);
+
+      this.fechasAnterior = hoy.GetDaysOfWeek(false);
     },
 
     openExportDialog() {
@@ -1211,31 +1227,49 @@ export default {
 
   },
 
-    created() {
-    this.message = this.$t("lOnlyLoading");
+  created() {
+  this.message = this.$t('lOnlyLoading');
 
-    this.cargarFechas();
+  this.cargarFechas();
 
-    this.user = JSON.parse(this.$store.getters.user);
-    this.idCiaEmpleado = this.user.idCiaEmpleado;
+  this.user = JSON.parse(this.$store.getters.user);
+  this.idCiaEmpleado = this.user.idCiaEmpleado;
 
-    this.fechaInicio = this.fechasActual[0];
-    this.fechaFin = this.fechasActual[6];
+  this.fechaInicio = this.fechasActual[0];
+  this.fechaFin = this.fechasActual[6];
 
-    // --- NUEVO: mes inicial del date-picker (como en ConsultaHorasTotales) ---
-    const now = new Date();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const candidate = `${now.getFullYear()}-${mm}`;
-    this.selectedMonth = (candidate < this.earliestYYYYMM) ? this.earliestYYYYMM : candidate;
-    // ------------------------------------------------------------------------
+  // --- mes inicial del date-picker ---
+  const now = new Date();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const candidate = `${now.getFullYear()}-${mm}`;
+  this.selectedMonth =
+    candidate < this.earliestYYYYMM ? this.earliestYYYYMM : candidate;
+  // ------------------------------------
 
-    console.log("[MisFichajes] Usuario:", this.user);
-    console.log("[MisFichajes] idCiaEmpleado:", this.idCiaEmpleado);
-    console.log("[MisFichajes] Semana actual:", this.fechaInicio, "→", this.fechaFin);
+  console.log('[MisFichajes] Usuario:', this.user);
+  console.log('[MisFichajes] idCiaEmpleado:', this.idCiaEmpleado);
+  console.log('[MisFichajes] Semana actual:', this.fechaInicio, '→', this.fechaFin);
 
+  // NUEVO: primero cargar calendario, luego fichajes
+  console.log(
+    '[MisFichajes] Llamando a cargarCalendario con:',
+    this.idCiaEmpleado,
+    this.fechaInicio,
+    this.fechaFin
+  );
+
+  this.cargarCalendario().then(() => {
+    console.log('[MisFichajes] Calendario cargado, ahora cargarFichajesSemana + cargarHorasTotalesSemana');
     this.cargarFichajesSemana();
     this.cargarHorasTotalesSemana();
-  },
+  }).catch((err) => {
+    console.error('[MisFichajes] Error en cargarCalendario, aun así cargo fichajes:', err);
+    this.cargarFichajesSemana();
+    this.cargarHorasTotalesSemana();
+  });
+}
+
+
 
   
 };
