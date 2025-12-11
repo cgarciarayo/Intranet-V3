@@ -74,6 +74,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private final AcFichajesHRepository acFichajesHRepository;
 
+    private final FichajesCron fichajesCron;
+
     public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
                                     AcFichajesErroneosRepository acFichajesErroneosRepository, AcHorasTotalesRepository acHorasTotalesRepository,
                                     ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView,
@@ -81,7 +83,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                                     EmpleadosRepository empleadosRepository,
                                     ConsultaHorasTotalesMesCompletoExcelView consultaHorasTotalesMesCompletoExcelView,
                                     IaImputacionesHorasRepository iaImputacionesHorasRepository,
-                                    OficinasRepository oficinasRepository, AcHorasTotalesRepository horasTotalesRepository, AcFichajesHRepository acFichajesHRepository) {
+                                    OficinasRepository oficinasRepository, AcHorasTotalesRepository horasTotalesRepository, AcFichajesHRepository acFichajesHRepository, FichajesCron fichajesCron) {
         this.acFichajesRepository = acFichajesRepository;
         this.acFichajesErroneosRepository = acFichajesErroneosRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
@@ -95,6 +97,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         this.oficinasRepository = oficinasRepository;
         this.horasTotalesRepository = horasTotalesRepository;
         this.acFichajesHRepository = acFichajesHRepository;
+        this.fichajesCron = fichajesCron;
     }
 
 
@@ -760,6 +763,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         log.info("MIS_FICHAJES - guardarFichajesSemana - empleado {}, dias {}",
                 idCiaEmpleado, diasSemana.size());
 
+        // Días que realmente han tenido cambios (alta o modificación)
+        Set<LocalDate> diasConCambios = new HashSet<>();
+
         for (AcFichajesDTO dia : diasSemana) {
 
             log.info("DIA {} entrada={} salida={} obs='{}'",
@@ -772,6 +778,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
 
             java.sql.Date fecha = dia.getFecha();
+            boolean huboOperacionEnDia = false;
 
             // Traemos todos los fichajes relevantes del día (0,1,3,6,7)
             List<AcFichajes> existentes = acFichajesRepository
@@ -798,7 +805,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 throw new IntranetException(ErroresEnum.MISSING_JUSTIFICATION);
             }
 
+            // ==========================
             // ENTRADA
+            // ==========================
             if (dia.getHoraEntrada() != null && !dia.getHoraEntrada().isBlank()) {
 
                 Date nuevaEntrada = combinarFechaYHora(fecha, dia.getHoraEntrada());
@@ -816,9 +825,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                             idUsuarioActual,
                             6  // NUEVO tipo de fichaje (entrada manual)
                     );
+                    huboOperacionEnDia = true;
 
                 } else if (baseEntrada == null) {
-                    // Alta manual (igual que antes)
+                    // Alta manual (no existía extrema para el día)
                     log.info("MIS_FICHAJES - alta manual ENTRADA (no existía extrema para el día)");
 
                     upsertFichajeManualDia(
@@ -829,10 +839,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                             6,
                             null
                     );
+                    huboOperacionEnDia = true;
                 }
             }
 
+            // ==========================
             // SALIDA
+            // ==========================
             if (dia.getHoraSalida() != null && !dia.getHoraSalida().isBlank()) {
 
                 Date nuevaSalida = combinarFechaYHora(fecha, dia.getHoraSalida());
@@ -850,9 +863,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                             idUsuarioActual,
                             7  // NUEVO tipo de fichaje (salida manual)
                     );
+                    huboOperacionEnDia = true;
 
                 } else if (baseSalida == null) {
-                    // Alta manual (igual que antes)
+                    // Alta manual (no existía extrema para el día)
                     log.info("MIS_FICHAJES - alta manual SALIDA (no existía extrema para el día)");
 
                     upsertFichajeManualDia(
@@ -863,13 +877,38 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                             7,
                             null
                     );
+                    huboOperacionEnDia = true;
                 }
+            }
+
+            // Si para este día hemos dado de alta o modificado algo, lo añadimos al set
+            if (huboOperacionEnDia) {
+                diasConCambios.add(fecha.toLocalDate());
+            }
+        }
+
+        // ==========================
+        // RECÁLCULO DE HORAS TOTALES
+        // ==========================
+        // Para cada día que ha tenido cambios, recalculamos las horas totales usando la misma
+        // lógica que el cron (saveEmpleadosXDia + calculoTiempoTrabajado, etc.).
+        for (LocalDate fecha : diasConCambios) {
+            try {
+                log.info("MIS_FICHAJES - recalculando horas totales para empleado {} día {}",
+                        idCiaEmpleado, fecha);
+                fichajesCron.recalcularHorasTotalesDiaManual(idCiaEmpleado, fecha);
+            } catch (Exception e) {
+                log.error("MIS_FICHAJES - error recalculando horas totales para empleado {} día {}: {}",
+                        idCiaEmpleado, fecha, e.getMessage(), e);
+                // según negocio, puedes:
+                // - lanzar excepción para abortar todo
+                // - o seguir y solo loguear el error
+                throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR, e);
             }
         }
 
         log.info("MIS_FICHAJES - guardarFichajesSemana OK - empleado {}", idCiaEmpleado);
     }
-
 
     /**
      * Devuelve el primer fichaje de ENTRADA del día:
@@ -1043,10 +1082,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * Guarda el estado anterior de un fichaje en AC_FICHAJES_H
      * y ACTUALIZA el propio registro en AC_FICHAJES:
      *
-     *  - En AC_FICHAJES_H quedan los valores antiguos (procedencia y tipo originales).
+     *  - En AC_FICHAJES_H se guarda SIEMPRE una nueva fila con los valores antiguos
+     *    (procedencia y tipo originales, hora original, etc.), manteniendo el idFichaje original.
      *  - En AC_FICHAJES el registro pasa a ser manual: idProcedencia = 5 y
-     *    tipoFichaje = nuevoTipoFichaje (6 entrada, 7 salida), con la nueva hora
-     *    y, si viene, nuevas observaciones.
+     *    tipoFichaje = nuevoTipoFichaje (6 entrada manual, 7 salida manual),
+     *    con la nueva hora y, si viene, nuevas observaciones.
      */
     private void guardarEnHistoricoYActualizar(AcFichajes existente,
                                                Date nuevaHora,
@@ -1054,10 +1094,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                                                Integer idUsuarioActual,
                                                int nuevoTipoFichaje) {
 
-        // 1) Guardar OLD en histórica con los valores originales
+        // 1) Insertar SIEMPRE una nueva fila en histórico con el estado ANTERIOR
         AcFichajesH hist = new AcFichajesH();
 
-        hist.setIdFichaje(existente.getIdFichaje());
+        // idHistorico se autogenera, NO se toca
+        hist.setIdFichaje(existente.getIdFichaje());  // referencia al registro original de AC_FICHAJES
+
         hist.setIdCiaEmpleado(existente.getIdCiaEmpleado());
         hist.setTipoFichaje(existente.getAcTipoFichaje().getTipoFichaje());
         hist.setIdProcedencia(existente.getAcTipoProcedencia().getIdProcedencia());
@@ -1071,14 +1113,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         acFichajesHRepository.save(hist);
 
-        // 2) Actualizar el registro actual en AC_FICHAJES:
-        //    procedencia = 5 (manual) y tipoFichaje = 6/7 según corresponda
+        // 2) Actualizar el registro actual en AC_FICHAJES (pasa a ser manual)
         AcTipoProcedencia nuevaProc = new AcTipoProcedencia();
-        nuevaProc.setIdProcedencia(5);
+        nuevaProc.setIdProcedencia(5);            // procedencia: fichaje manual
         existente.setAcTipoProcedencia(nuevaProc);
 
         AcTipoFichaje nuevoTipo = new AcTipoFichaje();
-        nuevoTipo.setTipoFichaje(nuevoTipoFichaje);
+        nuevoTipo.setTipoFichaje(nuevoTipoFichaje);  // 6 = entrada manual, 7 = salida manual
         existente.setAcTipoFichaje(nuevoTipo);
 
         existente.setHoraFichaje(nuevaHora);
@@ -1092,6 +1133,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         acFichajesRepository.save(existente);
     }
+
 
 
     /**

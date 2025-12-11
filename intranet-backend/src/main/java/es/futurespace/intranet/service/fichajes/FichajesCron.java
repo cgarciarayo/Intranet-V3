@@ -143,6 +143,64 @@ public class FichajesCron {
     }
 
     /**
+     * Recalcula las horas totales de un empleado para un día concreto
+     * cuando el usuario modifica sus fichajes manualmente desde "Mis Fichajes".
+     *
+     * - Usa la misma lógica que el cron (saveEmpleadosXDia + calculoTiempoTrabajado).
+     * - Marca el registro en AC_FICHAJES_HORAS_TOTALES con estado = 4
+     *   para dejar constancia de que es una modificación de usuario.
+     */
+    public void recalcularHorasTotalesDiaManual(Integer idCiaEmpleado, LocalDate fecha) {
+
+        LocalDateTime fechaPuntero = fecha.atStartOfDay();
+
+        Date fechaJornada = Date.from(
+                fechaPuntero.plusHours(3).atZone(ZoneId.systemDefault()).toInstant()
+        );
+
+        java.sql.Date fechaSql = java.sql.Date.valueOf(fecha);
+
+        // 1) Obtenemos los fichajes del día
+        List<AcFichajes> listaFichajes = acFichajesRepository.obtenerFichajesPorFechasIdCiaEmpleado(
+                Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant()),
+                Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant()),
+                idCiaEmpleado
+        );
+
+        // 2) Obtenemos (o creamos) el registro en AC_FICHAJES_HORAS_TOTALES
+        Optional<AcFichajesHorasTotales> existenteOpt =
+                acHorasTotalesRepository.findByIdCiaEmpleadoAndFechaJornada(
+                        idCiaEmpleado,
+                        fechaSql
+                );
+
+        AcFichajesHorasTotales horasTotales =
+                existenteOpt.orElseGet(AcFichajesHorasTotales::new);
+
+        horasTotales.setIdCiaEmpleado(idCiaEmpleado);
+        horasTotales.setFechaJornada(fechaJornada);
+
+        if (listaFichajes.isEmpty()) {
+            // Misma lógica que saveEmpleadosXDia
+            if (ultimoFichajeDiaAnterior(fechaPuntero, idCiaEmpleado)
+                    .getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
+                horasTotales.setIdEstado(ESTADO_FICHAJE_INCONGRUENTE);
+                horasTotales.setTiempoTotal(86399); // 23:59:59
+            } else {
+                horasTotales.setIdEstado(ESTADO_FICHAJE_VALIDO);
+                horasTotales.setTiempoTotal(0);
+            }
+        } else {
+            Pair<Integer, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
+            // Marcamos como "modificado usuario"
+            horasTotales.setIdEstado(ESTADO_FICHAJE_MODIFICADO_USUARIO);
+            horasTotales.setTiempoTotal(estadoHoras.getSecond());
+        }
+
+        acHorasTotalesRepository.save(horasTotales);
+    }
+
+    /**
      * Método que guarda para cada empleado de la lista el cálculo de horas totales
      * correspondiente a la fechaPuntero.
      *
@@ -210,15 +268,11 @@ public class FichajesCron {
     }
 
     /**
-     * Método que realiza el cálculo de horas trabajadas a partir de una lista con los fichajes
-     * realizados por un empleado en un día.
+     * Calcula el tiempo trabajado de un día tomando:
+     *  - La PRIMERA ENTRADA del día (tipo 0 o 6)
+     *  - La ÚLTIMA SALIDA del día (tipo 1, 3 o 7)
      *
-     * Tiene en cuenta:
-     *  - Entradas: tipoFichaje 0 (conectado) y 6 (entrada manual)
-     *  - Salidas:  tipoFichaje 1 (desconectado) y 7 (salida manual)
-     *
-     * @param listaFichajesEmpleado lista de objetos tipo AcFichajes con los fichajes realizados por un empleado en un día
-     * @return Pair<estado, tiempoTotalEnSegundos>
+     * Devuelve Pair<estado, tiempoTotalEnSegundos>.
      */
     private Pair<Integer, Integer> calculoTiempoTrabajado(List<AcFichajes> listaFichajesEmpleado) {
         Pair<Integer, Integer> result;

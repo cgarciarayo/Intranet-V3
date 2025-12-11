@@ -13,12 +13,14 @@ import java.util.Date;
 @Setter
 public class AcFichajesH {
 
+    /** PK autogenerada de la tabla de histórico */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "idFichajeH") // AJUSTA al nombre real de la PK en la tabla histórica
-    private Long idFichajeH;
+    @Column(name = "idHistorico")
+    private Long idHistorico;
 
-    @Column(name = "idFichaje")
+    /** Id del fichaje original (AC_FICHAJES.idFichaje) */
+    @Column(name = "idFichaje", nullable = false)
     private Integer idFichaje;
 
     @Column(name = "idCiaEmpleado")
