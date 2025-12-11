@@ -292,6 +292,7 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
 
                     if (esDiaEspecial && fichaje.getTiempoTotal() == 0) {
                         tiempoFichaje.setCellValue("-");
+                        estadoFichaje.setCellValue("-");
                     }else{
                         tiempoFichaje.setCellValue(calculateHyM(fichaje.getTiempoTotal()));
                     }
