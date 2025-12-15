@@ -416,13 +416,16 @@ public class FichajesCron {
         String estado = "ENVIADA";
         String mensajeError = null;
 
+        String horaCorte = lastFichajeDateTime
+                .plusHours(cutOffThresholdHours)
+                .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES));
+
         try {
             emailService.cronFichajesOvertime(
                     USER_LOGGED,
                     empleado,
                     notificationThresholdHour,
-                    lastFichajeDateTime.plusSeconds(notificationThresholdHour * 3600L)
-                            .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES))
+                    horaCorte
             );
         } catch (Exception e) {
             estado = "ERROR";
