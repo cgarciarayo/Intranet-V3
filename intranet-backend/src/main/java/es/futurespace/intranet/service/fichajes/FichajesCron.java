@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.fichajes;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
+import es.futurespace.intranet.repository.fichajes.AcHorasTotalesHRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -57,10 +58,15 @@ public class FichajesCron {
     private final ValoresRepository valoresRepository;
     private final EmailService emailService;
     private final ProyectoRepository proyectoRepository;
+    private final AcHorasTotalesHRepository acHorasTotalesHRepository;
+
 
     // Estado especial para registros modificados manualmente desde "Mis Fichajes"
     // (según documento técnico: estado = 4)
     private static final int ESTADO_FICHAJE_MODIFICADO_USUARIO = 4;
+
+    // Nº de días hacia atrás (incluido hoy) para recalcular horas totales
+    private static final int NUM_DIAS_RECALCULO_HORAS_TOTALES = 7;
 
     public FichajesCron(AcHorasTotalesRepository acHorasTotalesRepository,
                         AcFichajesRepository acFichajesRepository,
@@ -70,7 +76,7 @@ public class FichajesCron {
                         ValoresRepository valoresRepository,
                         AcMantenimientoFichajesRepository acMantenimientoFichajesRepository,
                         EmailService emailService,
-                        ProyectoRepository proyectoRepository) {
+                        ProyectoRepository proyectoRepository, AcHorasTotalesHRepository acHorasTotalesHRepository) {
         this.acFichajesRepository = acFichajesRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
         this.empleadosRepository = empleadosRepository;
@@ -80,6 +86,7 @@ public class FichajesCron {
         this.acMantenimientoFichajesRepository = acMantenimientoFichajesRepository;
         this.emailService = emailService;
         this.proyectoRepository = proyectoRepository;
+        this.acHorasTotalesHRepository = acHorasTotalesHRepository;
     }
 
     /**
@@ -119,28 +126,40 @@ public class FichajesCron {
         }
     }
 
-    /**
-     * CRON diario a las 23:00 (propiedad: fichajes.horasTotales)
-     * Calcula las horas totales del DÍA ACTUAL en función de AC_FICHAJES
-     * y las guarda/actualiza en AC_FICHAJES_HORAS_TOTALES, sin machacar
-     * los registros marcados con estado = 4 (modificados desde Mis Fichajes).
-     */
-    @Scheduled(cron = "${fichajes.horasTotales}")
-    public void fichajesCalculoHorasTotalDiaActual() {
-        LocalDateTime hoy = LocalDate.now().atStartOfDay();
+//    /**
+//     * CRON diario a las 23:00 (propiedad: fichajes.horasTotales)
+//     * Calcula las horas totales del DÍA ACTUAL en función de AC_FICHAJES
+//     * y las guarda/actualiza en AC_FICHAJES_HORAS_TOTALES, sin machacar
+//     * los registros marcados con estado = 4 (modificados desde Mis Fichajes).
+//     */
+//    @Scheduled(cron = "${fichajes.horasTotales}")
+//    public void fichajesCalculoHorasTotalDiaActual() {
+//        LocalDate hoy = LocalDate.now();
+//
+//        log.info("Iniciando cron diario de horas totales para los últimos {} días. Día actual: {}",
+//                NUM_DIAS_RECALCULO_HORAS_TOTALES, hoy);
+//
+//        for (int i = 0; i < NUM_DIAS_RECALCULO_HORAS_TOTALES; i++) {
+//            LocalDate fecha = hoy.minusDays(i);              // hoy, ayer, anteayer…
+//            LocalDateTime inicioDia = fecha.atStartOfDay();
+//
+//            List<EmEmpleados> listaEmpleados =
+//                    empleadosRepository.getAllActiveEmployeesOnDateRangeLimited(
+//                            java.sql.Date.valueOf(fecha),
+//                            java.sql.Date.valueOf(fecha.plusDays(1))
+//                    );
+//
+//            log.info("Calculando horas totales para la fecha {}. Empleados activos: {}",
+//                    fecha,
+//                    (listaEmpleados != null ? listaEmpleados.size() : 0));
+//
+//            saveEmpleadosXDia(inicioDia, listaEmpleados);
+//        }
+//
+//        log.info("Finalizado cron diario de horas totales para los últimos {} días. Día actual: {}",
+//                NUM_DIAS_RECALCULO_HORAS_TOTALES, hoy);
+//    }
 
-        log.info("Iniciando cron diario de horas totales para el día actual: {}", hoy.toLocalDate());
-
-        List<EmEmpleados> listaEmpleados =
-                empleadosRepository.getAllActiveEmployeesOnDateRangeLimited(
-                        java.sql.Date.valueOf(hoy.toLocalDate()),
-                        java.sql.Date.valueOf(hoy.plusDays(1).toLocalDate())
-                );
-
-        saveEmpleadosXDia(hoy, listaEmpleados);
-
-        log.info("Finalizado cron diario de horas totales para el día actual: {}", hoy.toLocalDate());
-    }
 
     /**
      * Recalcula las horas totales de un empleado para un día concreto
@@ -174,8 +193,14 @@ public class FichajesCron {
                         fechaSql
                 );
 
-        AcFichajesHorasTotales horasTotales =
-                existenteOpt.orElseGet(AcFichajesHorasTotales::new);
+        AcFichajesHorasTotales horasTotales;
+        if (existenteOpt.isPresent()) {
+            // Guardamos el estado anterior en AC_FICHAJES_HORAS_TOTALES_H
+            guardarHorasTotalesEnHistorico(existenteOpt.get());
+            horasTotales = existenteOpt.get();
+        } else {
+            horasTotales = new AcFichajesHorasTotales();
+        }
 
         horasTotales.setIdCiaEmpleado(idCiaEmpleado);
         horasTotales.setFechaJornada(fechaJornada);
@@ -276,7 +301,7 @@ public class FichajesCron {
      */
     private Pair<Integer, Integer> calculoTiempoTrabajado(List<AcFichajes> listaFichajesEmpleado) {
         Pair<Integer, Integer> result;
-        Integer tipoFichaje = ESTADO_PRIMERO;   // último tipo normalizado (entrada/salida)
+        Integer tipoFichaje = ESTADO_PRIMERO;
         Integer estado = null;
         Integer procedenciaFichaje = ESTADO_PRIMERO;
         long inicioJornada = 0;
@@ -284,12 +309,18 @@ public class FichajesCron {
         long tiempoTrabajado = 0;
 
         boolean tieneCorreccionManual = false;
+        boolean tieneSalida = false; // NUEVO
 
         for (AcFichajes fichaje : listaFichajesEmpleado) {
 
             int tipoOriginal = fichaje.getAcTipoFichaje().getTipoFichaje();
-            if(tipoOriginal == 6 || tipoOriginal == 7) {
+
+            if (tipoOriginal == 6 || tipoOriginal == 7) {
                 tieneCorreccionManual = true;
+            }
+
+            if (tipoOriginal == 1 || tipoOriginal == 3 || tipoOriginal == 7) {
+                tieneSalida = true;
             }
 
             int tipoNormalizado;
@@ -301,7 +332,10 @@ public class FichajesCron {
                 tipoNormalizado = tipoOriginal;
             }
 
+            boolean esManual = (tipoOriginal == 6 || tipoOriginal == 7); // NUEVO
+
             if (tipoNormalizado == ESTADO_CONECTADO) {
+                // ENTRADA
                 inicioJornada = fichaje.getHoraFichaje().getTime();
                 tipoFichaje = ESTADO_CONECTADO;
                 procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdProcedencia();
@@ -321,8 +355,13 @@ public class FichajesCron {
                     tiempoTrabajado += (finJornada - inicioJornada);
                     tipoFichaje = ESTADO_DESCONECTADO;
                     procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdProcedencia();
+
                 } else {
-                    if (fichaje.getAcTipoProcedencia().getIdProcedencia().equals(procedenciaFichaje)) {
+
+                    boolean mismaProcedencia =
+                            esManual || fichaje.getAcTipoProcedencia().getIdProcedencia().equals(procedenciaFichaje);
+
+                    if (mismaProcedencia) {
                         if (tipoNormalizado == tipoFichaje) {
                             tiempoTrabajado += fichaje.getHoraFichaje().getTime() - finJornada;
                             finJornada = fichaje.getHoraFichaje().getTime();
@@ -342,7 +381,9 @@ public class FichajesCron {
             estado = ESTADO_FICHAJE_VALIDO;
         }
 
-        if (tipoFichaje.equals(ESTADO_CONECTADO)) {
+        if (!tieneSalida) {
+            estado = ESTADO_FICHAJE_INCONGRUENTE;
+        } else if (tipoFichaje.equals(ESTADO_CONECTADO)) {
             long fin = java.util.Date.from(
                     new Date(inicioJornada).toInstant()
                             .atZone(ZoneId.systemDefault())
@@ -355,13 +396,14 @@ public class FichajesCron {
             tiempoTrabajado += (fin - inicioJornada);
         }
 
-        if(tieneCorreccionManual) {
+        if (tieneCorreccionManual) {
             estado = ESTADO_FICHAJE_MODIFICADO_USUARIO;
         }
 
         result = Pair.of(estado, (int) Math.abs(tiempoTrabajado / 1000));
         return result;
     }
+
 
     private AcFichajes ultimoFichajeDiaAnterior(LocalDateTime fechaPuntero, Integer idCiaEmpleado) {
         AcFichajes result;
@@ -716,4 +758,21 @@ public class FichajesCron {
             log.error("Error creando la tabla NOTIFICACIONES_OVERTIME: {}", e.getMessage(), e);
         }
     }
+
+    private void guardarHorasTotalesEnHistorico(AcFichajesHorasTotales actual) {
+        if (actual == null || actual.getIdFichajeHorasTotales() == null) {
+            return;
+        }
+
+        AcFichajesHorasTotalesH h = new AcFichajesHorasTotalesH();
+
+        h.setIdFichajeHorasTotales(actual.getIdFichajeHorasTotales());
+        h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
+        h.setFechaJornada(actual.getFechaJornada());
+        h.setTiempoTotal(actual.getTiempoTotal());
+        h.setEstado(actual.getIdEstado());
+
+        acHorasTotalesHRepository.save(h);
+    }
+
 }

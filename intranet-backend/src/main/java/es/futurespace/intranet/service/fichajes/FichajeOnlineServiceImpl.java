@@ -693,17 +693,36 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     private void validateDatesParameters(Date fechaInicio, Date fechaFin) throws IntranetException {
-        if (fechaFin == null || fechaInicio == null) {
-            log.error(LogConstants.LOG_DATE_NOT_NULL,SecurityUtils.getCurrentUserLogin(),
+
+        String user = SecurityUtils.getCurrentUserLogin();
+
+        if (fechaInicio == null || fechaFin == null) {
+            log.error(LogConstants.LOG_DATE_NOT_NULL, user,
                     fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         }
-        if (ValidationUtils.isDateAfterOrEqualToday(fechaInicio)) {
-            log.error(LogConstants.LOG_START_DATE, SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+
+        ZoneId zone = ZoneId.systemDefault();
+
+        LocalDate start = (fechaInicio instanceof java.sql.Date)
+                ? ((java.sql.Date) fechaInicio).toLocalDate()
+                : fechaInicio.toInstant().atZone(zone).toLocalDate();
+
+        LocalDate end = (fechaFin instanceof java.sql.Date)
+                ? ((java.sql.Date) fechaFin).toLocalDate()
+                : fechaFin.toInstant().atZone(zone).toLocalDate();
+
+        LocalDate today = LocalDate.now(zone);
+
+        if (start.isAfter(today)) {
+            log.error(LogConstants.LOG_START_DATE, user,
+                    fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
         }
-        if (ValidationUtils.isDate1AfterDate2(fechaInicio, fechaFin)) {
-            log.error(LogConstants.LOG_START_DATE2,SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+
+        if (start.isAfter(end)) {
+            log.error(LogConstants.LOG_START_DATE2, user,
+                    fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
         }
     }
