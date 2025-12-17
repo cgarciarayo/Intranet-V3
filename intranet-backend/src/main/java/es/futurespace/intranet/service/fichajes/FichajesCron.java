@@ -358,8 +358,14 @@ public class FichajesCron {
 
                 } else {
 
+                    Integer procActual = fichaje.getAcTipoProcedencia().getIdProcedencia();
+
                     boolean mismaProcedencia =
-                            esManual || fichaje.getAcTipoProcedencia().getIdProcedencia().equals(procedenciaFichaje);
+                            esManual
+                            || procedenciaFichaje == null
+                            || Objects.equals(procActual, procedenciaFichaje)
+                            || Objects.equals(procActual, 5)
+                            || Objects.equals(procedenciaFichaje, 5);
 
                     if (mismaProcedencia) {
                         if (tipoNormalizado == tipoFichaje) {
@@ -521,7 +527,7 @@ public class FichajesCron {
                 }
 
                 try {
-                    processFichajeEmpleado(empleado, pageable);
+                    processFichajeEmpleado(empleado);
                 } catch (Exception e) {
                     log.error("Error procesando fichajes para empleado con ID: {}. Error: {}",
                             empleado.getIdCiaEmpleado(), e.getMessage(), e);
@@ -534,25 +540,22 @@ public class FichajesCron {
         log.info(LogConstants.LOG_CRON_FINISH, USER_LOGGED);
     }
 
-    private void processFichajeEmpleado(EmEmpleados empleado, Pageable pageable) {
-        List<AcFichajes> lastFichajes =
-                acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
-                        empleado.getIdCiaEmpleado(),
-                        ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia(),
-                        pageable
-                );
+    private void processFichajeEmpleado(EmEmpleados empleado) {
 
-        if (lastFichajes == null || lastFichajes.isEmpty()) {
-            log.info("No se encontraron fichajes para el empleado con ID: {} y procedencia: {}",
-                    empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE);
+        Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
+        Integer online = ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia();
+
+        AcFichajes entradaAbierta = acFichajesRepository.findEntradaAbiertaOnline(idCiaEmpleado, online);
+
+        if (entradaAbierta == null) {
+            log.debug("No hay entrada abierta ONLINE para idCiaEmpleado={}", idCiaEmpleado);
             return;
         }
 
-        AcFichajes lastFichaje = lastFichajes.get(0);
-        log.info("Último fichaje encontrado para el empleado con ID: {} es de tipo: {}",
-                empleado.getIdCiaEmpleado(), lastFichaje.getAcTipoFichaje().getTipoFichaje());
+        log.info("Entrada abierta encontrada para idCiaEmpleado={} hora={} tipo={}",
+                idCiaEmpleado, entradaAbierta.getHoraFichaje(), entradaAbierta.getAcTipoFichaje().getTipoFichaje());
 
-        checkConnectionTime(lastFichaje, empleado);
+        checkConnectionTime(entradaAbierta, empleado);
     }
 
     public void checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) {
@@ -694,13 +697,13 @@ public class FichajesCron {
 
     private NotificationType getNotificationType(long timeDifferenceInSeconds) {
         long firstThresholdMin = firstNotificationThresholdHours * 3600L;
-        long firstThresholdMax = (firstNotificationThresholdHours * 3600L) + (59 * 60L);
+        long firstThresholdMax = firstThresholdMin + 3600L - 1;   // 10:59:59
 
         long secondThresholdMin = secondNotificationThresholdHours * 3600L;
-        long secondThresholdMax = (secondNotificationThresholdHours * 3600L) + (59 * 60L);
+        long secondThresholdMax = secondThresholdMin + 3600L - 1; // 16:59:59
 
         long cutOffThresholdMin = cutOffThresholdHours * 3600L;
-        long cutOffThresholdMax = (cutOffThresholdHours * 3600L) + (59 * 60L);
+        long cutOffThresholdMax = cutOffThresholdMin + 3600L - 1; // 18:59:59
 
         if (timeDifferenceInSeconds >= firstThresholdMin && timeDifferenceInSeconds <= firstThresholdMax) {
             return NotificationType.FIRST;

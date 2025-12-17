@@ -270,13 +270,50 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @return
      */
     @Query(value = """
-        SELECT horaFichaje, observaciones
+    SELECT f.horaFichaje, f.observaciones
+    FROM AC_FICHAJES f
+    INNER JOIN (
+        SELECT DATE(horaFichaje) AS dia,
+               MAX(FechaModiUsuario) AS max_modi
         FROM AC_FICHAJES
         WHERE idCiaEmpleado = :empleado
-        AND horaFichaje BETWEEN :inicio AND :fin
-        AND tipoFichaje in (6,7)  AND Observaciones IS NOT NULL
-        """, nativeQuery = true)
+          AND horaFichaje BETWEEN :inicio AND :fin
+          AND tipoFichaje IN (6, 7)
+          AND observaciones IS NOT NULL
+        GROUP BY DATE(horaFichaje)
+    ) ult
+      ON DATE(f.horaFichaje) = ult.dia
+     AND f.FechaModiUsuario = ult.max_modi
+    WHERE f.idCiaEmpleado = :empleado
+      AND f.tipoFichaje IN (6, 7)
+      AND f.observaciones IS NOT NULL
+    ORDER BY ult.dia ASC
+    """, nativeQuery = true)
     List<Tuple> obtenerObservacionesPorEmpleadosYRangoTupla(@Param("empleado") Integer empleado,
                                                             @Param("inicio") Date inicio,
                                                             @Param("fin") Date fin);
+
+    @Query(value = """
+    SELECT f.*
+    FROM AC_FICHAJES f
+    WHERE f.idCiaEmpleado = :idCiaEmpleado
+      AND f.idProcedencia = :idProcedencia
+      AND f.tipoFichaje IN (0, 6) -- entradas (0) y entrada manual (6)
+      AND f.horaFichaje >= (NOW() - INTERVAL 2 DAY) -- ventana razonable para "ayer" (ajustable)
+      AND NOT EXISTS (
+          SELECT 1
+          FROM AC_FICHAJES s
+          WHERE s.idCiaEmpleado = f.idCiaEmpleado
+            AND s.idProcedencia = f.idProcedencia
+            AND s.horaFichaje > f.horaFichaje
+            AND s.tipoFichaje IN (1, 3, 7) -- salidas (1/3) y salida manual (7)
+      )
+    ORDER BY f.horaFichaje ASC
+    LIMIT 1
+""", nativeQuery = true)
+    AcFichajes findEntradaAbiertaOnline(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("idProcedencia") Integer idProcedencia
+    );
+
 }
