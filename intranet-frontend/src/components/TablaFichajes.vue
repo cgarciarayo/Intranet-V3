@@ -12,14 +12,20 @@
       :text-area-label="labelTextArea" 
       :persistent="isPersistent">
     </dialog-avisos>
-    <load-spinner :dialog-load-spinner="dialogLoadSpinner" :message="message">
-    </load-spinner>
 
-    <v-data-table class="form" :headers="headers" :items="idRows" :items-per-page="idRows.length" hide-default-footer
-      :class="isDark ? 'headerTablaDark' : 'headerTablaLight'"  id="tabla-principal"
-      :key="componenteKey">
+    <load-spinner :dialog-load-spinner="dialogLoadSpinner" :message="message"></load-spinner>
 
-      <!-- Columna Fichaje: solo muestra "Entrada" o "Salida" -->
+    <v-data-table
+      class="form"
+      :headers="headers"
+      :items="idRows"
+      :items-per-page="idRows.length"
+      hide-default-footer
+      :class="isDark ? 'headerTablaDark' : 'headerTablaLight'"
+      id="tabla-principal"
+      :key="componenteKey"
+    >
+      <!-- Columna Fichaje -->
       <template v-slot:[`item.fichaje`]="{ item }">
         <div class="px-4">
           {{ item.fichaje }}
@@ -28,134 +34,146 @@
       
       <template v-slot:[`item.dias`]="{ item }">
         <div>
-          <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
+          <v-data-table
+            id="inner-week-table"
+            :headers="subheaders"
+            :items="item.dias"
+            hide-default-footer
+            hide-default-header
+          >
             <!-- LUNES -->
             <template v-slot:[`item.L`]="{ item }">
-              <td class="td-width" :class="{
-                'diaFuture': item.L.tipoJornada === 'Dia Future',
-                'diaFestivo': item.L.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.L.tipoJornada === 'Jornada Especial' && !isDark,
-                'jornadaIntensivaClassDark': item.L.tipoJornada === 'Jornada Especial' && isDark,
-                'jornadaReducidaClass': item.L.tipoJornada === 'Jornada Reducida' && !isDark,
-                'jornadaReducidaClassDark': item.L.tipoJornada === 'Jornada Reducida' && isDark
-              }">
+              <td class="td-width" :class="dayCellClass(item.L)">
                 <v-text-field
                   v-model="item.L.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
-                  @input="checkTimeTrackingNotNull"
                   placeholder="00:00"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  @keydown="onTimeKeydown($event, item.L)"
+                  @paste="onTimePaste($event, item.L)"
+                  @input="onDirectInput()"
                 />
               </td>
             </template>
+
             <!-- MARTES -->
             <template v-slot:[`item.M`]="{ item }">
-              <td class="td-width" :class="{
-                'diaFuture': item.M.tipoJornada === 'Dia Future',
-                'diaFestivo': item.M.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.M.tipoJornada === 'Jornada Especial' && !isDark,
-                'jornadaIntensivaClassDark': item.M.tipoJornada === 'Jornada Especial' && isDark,
-                'jornadaReducidaClass': item.M.tipoJornada === 'Jornada Reducida' && !isDark,
-                'jornadaReducidaClassDark': item.M.tipoJornada === 'Jornada Reducida' && isDark
-              }">
+              <td class="td-width" :class="dayCellClass(item.M)">
                 <v-text-field
                   v-model="item.M.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
-                  @input="checkTimeTrackingNotNull"
                   placeholder="00:00"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  @keydown="onTimeKeydown($event, item.M)"
+                  @paste="onTimePaste($event, item.M)"
+                  @input="onDirectInput()"
                 />
               </td>
             </template>
+
             <!-- MIÉRCOLES -->
             <template v-slot:[`item.X`]="{ item }">
-              <td class="td-width" :class="{
-                'diaFuture': item.X.tipoJornada === 'Dia Future',
-                'diaFestivo': item.X.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.X.tipoJornada === 'Jornada Especial' && !isDark,
-                'jornadaIntensivaClassDark': item.X.tipoJornada === 'Jornada Especial' && isDark,
-                'jornadaReducidaClass': item.X.tipoJornada === 'Jornada Reducida' && !isDark,
-                'jornadaReducidaClassDark': item.X.tipoJornada === 'Jornada Reducida' && isDark
-              }">
+              <td class="td-width" :class="dayCellClass(item.X)">
                 <v-text-field
                   v-model="item.X.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
-                  @input="checkTimeTrackingNotNull"
                   placeholder="00:00"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  @keydown="onTimeKeydown($event, item.X)"
+                  @paste="onTimePaste($event, item.X)"
+                  @input="onDirectInput()"
                 />
               </td>
             </template>
+
             <!-- JUEVES -->
             <template v-slot:[`item.J`]="{ item }">
-              <td class="td-width" :class="{
-                'diaFuture': item.J.tipoJornada === 'Dia Future',
-                'diaFestivo': item.J.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.J.tipoJornada === 'Jornada Especial' && !isDark,
-                'jornadaIntensivaClassDark': item.J.tipoJornada === 'Jornada Especial' && isDark,
-                'jornadaReducidaClass': item.J.tipoJornada === 'Jornada Reducida' && !isDark,
-                'jornadaReducidaClassDark': item.J.tipoJornada === 'Jornada Reducida' && isDark
-              }">
+              <td class="td-width" :class="dayCellClass(item.J)">
                 <v-text-field
                   v-model="item.J.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
-                  @input="checkTimeTrackingNotNull"
                   placeholder="00:00"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  @keydown="onTimeKeydown($event, item.J)"
+                  @paste="onTimePaste($event, item.J)"
+                  @input="onDirectInput()"
                 />
               </td>
             </template>
+
             <!-- VIERNES -->
             <template v-slot:[`item.V`]="{ item }">
-              <td class="td-width" :class="{
-                'diaFuture': item.V.tipoJornada === 'Dia Future',
-                'diaFestivo': item.V.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.V.tipoJornada === 'Jornada Especial' && !isDark,
-                'jornadaIntensivaClassDark': item.V.tipoJornada === 'Jornada Especial' && isDark,
-                'jornadaReducidaClass': item.V.tipoJornada === 'Jornada Reducida' && !isDark,
-                'jornadaReducidaClassDark': item.V.tipoJornada === 'Jornada Reducida' && isDark
-              }">
+              <td class="td-width" :class="dayCellClass(item.V)">
                 <v-text-field
                   v-model="item.V.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
-                  @input="checkTimeTrackingNotNull"
                   placeholder="00:00"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  @keydown="onTimeKeydown($event, item.V)"
+                  @paste="onTimePaste($event, item.V)"
+                  @input="onDirectInput()"
                 />
               </td>
             </template>
+
             <!-- SÁBADO -->
             <template v-slot:[`item.S`]="{ item }">
-              <td class="td-width" :class="{
-                'diaFuture': item.S.tipoJornada === 'Dia Future',
-                'diaFestivo': item.S.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.S.tipoJornada === 'Jornada Especial' && !isDark,
-                'jornadaIntensivaClassDark': item.S.tipoJornada === 'Jornada Especial' && isDark,
-                'jornadaReducidaClass': item.S.tipoJornada === 'Jornada Reducida' && !isDark,
-                'jornadaReducidaClassDark': item.S.tipoJornada === 'Jornada Reducida' && isDark
-              }">
+              <td class="td-width" :class="dayCellClass(item.S)">
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
-                  <v-text-field v-model="item.S.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" placeholder="-"/>
+                  <v-text-field
+                    v-model="item.S.hora"
+                    dense solo flat
+                    background-color="transparent"
+                    style="text-align:center"
+                    placeholder="00:00"
+                    maxlength="5"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    @keydown="onTimeKeydown($event, item.S)"
+                    @paste="onTimePaste($event, item.S)"
+                    @input="onDirectInput()"
+                  />
                 </div>
               </td>
             </template>
+
             <!-- DOMINGO -->
             <template v-slot:[`item.D`]="{ item }">
-              <td class="td-width" :class="{
-                'diaFuture': item.D.tipoJornada === 'Dia Future',
-                'diaFestivo': item.D.tipoJornada === 'Dia Festivo',
-                'jornadaIntensivaClass': item.D.tipoJornada === 'Jornada Especial' && !isDark,
-                'jornadaIntensivaClassDark': item.D.tipoJornada === 'Jornada Especial' && isDark,
-                'jornadaReducidaClass': item.D.tipoJornada === 'Jornada Reducida' && !isDark,
-                'jornadaReducidaClassDark': item.D.tipoJornada === 'Jornada Reducida' && isDark
-              }">
+              <td class="td-width" :class="dayCellClass(item.D)">
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
-                  <v-text-field v-model="item.D.hora" dense solo flat background-color="transparent" style="text-align:center" @input="checkTimeTrackingNotNull" placeholder="-"/>
+                  <v-text-field
+                    v-model="item.D.hora"
+                    dense solo flat
+                    background-color="transparent"
+                    style="text-align:center"
+                    placeholder="00:00"
+                    maxlength="5"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    @keydown="onTimeKeydown($event, item.D)"
+                    @paste="onTimePaste($event, item.D)"
+                    @input="onDirectInput()"
+                  />
                 </div>
               </td>
             </template>
@@ -163,26 +181,19 @@
         </div>
       </template>
 
-      <!-- Header con título + periodo (sin nombres de días aquí) -->
+      <!-- Header con título + periodo -->
       <template v-slot:[`header.dias`]="{ header }">
         <span>{{ header.text }}</span>
         <span style="color: #026FC1; padding-left: 10px">{{ getPeriodo() }}</span>
       </template>
 
-      <!-- Fila extra antes de Entrada/Salida con los nombres de los días -->
+      <!-- Nombres de días -->
       <template v-slot:body.prepend>
         <tr class="fila-dias-semana">
-          <!-- Primera columna (Fichaje) vacía, solo para cuadrar -->
           <td class="fichaje-header-empty"></td>
-
-          <!-- Segunda columna: los 7 días de la semana -->
           <td class="dias-header-cell">
             <div class="dias-grid">
-              <div
-                v-for="day in dayHeaderKeys"
-                :key="day"
-                class="dia-header"
-              >
+              <div v-for="day in dayHeaderKeys" :key="day" class="dia-header">
                 {{ $t('hDays.' + day) }}
               </div>
             </div>
@@ -190,75 +201,58 @@
         </tr>
       </template>
 
-
-        <!-- Card inferior, con el total de los dias -->
+      <!-- Totales + observaciones -->
       <template v-slot:[`body.append`]>
-        <!-- Separador vertical -->
         <tr>
           <td style="border: none; height: 20px;"></td>
         </tr>
+
         <tr :style="{ backgroundColor: totalBackground + '!important' }">
           <td :class="isDark ? 'td-dark-total' : 'td-light-total'">
             <span class="font-weight-bold ml-3">{{ $t('lActivityTotal') }}</span>
           </td>
 
           <td class="font-weight-bold">
-            <v-data-table id="total-day-table" :class="isDark ? 'td-dark-total' : 'td-light-total'" :headers="subheaders"
-              :items="totales" hide-default-footer hide-default-header>
+            <v-data-table
+              id="total-day-table"
+              :class="isDark ? 'td-dark-total' : 'td-light-total'"
+              :headers="subheaders"
+              :items="totales"
+              hide-default-footer
+              hide-default-header
+            >
               <template v-slot:[`item.L`]="{ item }">
-                <v-text-field
-                  :value="formatHorasMinutos(item.L)"
-                  :class="{ 'text-red': totalHours(item.L) > 24 }"
-                  readonly dense solo flat background-color="transparent">
-                </v-text-field>
+                <v-text-field :value="formatHorasMinutos(item.L)" :class="{ 'text-red': totalHours(item.L) > 24 }"
+                  readonly dense solo flat background-color="transparent"></v-text-field>
               </template>
-
               <template v-slot:[`item.M`]="{ item }">
-                <v-text-field
-                  :value="formatHorasMinutos(item.M)"
-                  :class="{ 'text-red': totalHours(item.M) > 24 }"
-                  readonly dense solo flat background-color="transparent">
-                </v-text-field>
+                <v-text-field :value="formatHorasMinutos(item.M)" :class="{ 'text-red': totalHours(item.M) > 24 }"
+                  readonly dense solo flat background-color="transparent"></v-text-field>
               </template>
               <template v-slot:[`item.X`]="{ item }">
-                <v-text-field
-                  :value="formatHorasMinutos(item.X)"
-                  :class="{ 'text-red': totalHours(item.X) > 24 }"
-                  readonly dense solo flat background-color="transparent">
-                </v-text-field>
+                <v-text-field :value="formatHorasMinutos(item.X)" :class="{ 'text-red': totalHours(item.X) > 24 }"
+                  readonly dense solo flat background-color="transparent"></v-text-field>
               </template>
               <template v-slot:[`item.J`]="{ item }">
-                <v-text-field
-                  :value="formatHorasMinutos(item.J)"
-                  :class="{ 'text-red': totalHours(item.J) > 24 }"
-                  readonly dense solo flat background-color="transparent">
-                </v-text-field>
+                <v-text-field :value="formatHorasMinutos(item.J)" :class="{ 'text-red': totalHours(item.J) > 24 }"
+                  readonly dense solo flat background-color="transparent"></v-text-field>
               </template>
               <template v-slot:[`item.V`]="{ item }">
-                <v-text-field
-                  :value="formatHorasMinutos(item.V)"
-                  :class="{ 'text-red': totalHours(item.V) > 24 }"
-                  readonly dense solo flat background-color="transparent">
-                </v-text-field>
+                <v-text-field :value="formatHorasMinutos(item.V)" :class="{ 'text-red': totalHours(item.V) > 24 }"
+                  readonly dense solo flat background-color="transparent"></v-text-field>
               </template>
               <template v-slot:[`item.S`]="{ item }">
-                <v-text-field
-                  :value="formatHorasMinutos(item.S)"
-                  :class="{ 'text-red': totalHours(item.S) > 24 }"
-                  readonly dense solo flat background-color="transparent">
-                </v-text-field>
+                <v-text-field :value="formatHorasMinutos(item.S)" :class="{ 'text-red': totalHours(item.S) > 24 }"
+                  readonly dense solo flat background-color="transparent"></v-text-field>
               </template>
               <template v-slot:[`item.D`]="{ item }">
-                <v-text-field
-                  :value="formatHorasMinutos(item.D)"
-                  :class="{ 'text-red': totalHours(item.D) > 24 }"
-                  readonly dense solo flat background-color="transparent">
-                </v-text-field>
+                <v-text-field :value="formatHorasMinutos(item.D)" :class="{ 'text-red': totalHours(item.D) > 24 }"
+                  readonly dense solo flat background-color="transparent"></v-text-field>
               </template>
             </v-data-table>
           </td>
         </tr>
-        
+
         <tr class="no-hover">
           <td :colspan="headers.length" class="td-observaciones">
             <div class="mensaje-justificacion">
@@ -266,10 +260,8 @@
             </div>
           </td>
         </tr>
-        
-        <!-- Fila campo Observaciones debajo del total -->
+
         <tr>
-          <!-- colspan grande para ocupar toda la tabla: ajusta si tu tabla tiene más columnas -->
           <td :colspan="headers.length" class="td-observaciones">
             <v-textarea
               class="text-field-class"
@@ -289,27 +281,19 @@
           </td>
         </tr>
       </template>
-
     </v-data-table>
-
   </div>
 </template>
 
 <script>
 import dialogAvisos from "@/components/Avisos/Dialog";
-import TooltipTabla from '@/components/ui/TooltipTabla.vue'
 import loadSpinner from "@/components/LoadSpinner";
-import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service"
-import { vacacionesService } from "@/services/vacaciones/vacaciones.service";
-import { empleadosService } from "@/services/mantenimiento/empleados.service";
-
 
 export default {
   name: "TablaMisFichajes",
   components: {
     dialogAvisos,
-    // TooltipTabla,
-    loadSpinner
+    loadSpinner,
   },
   props: {
     headers: { type: Array, required: true },
@@ -327,172 +311,422 @@ export default {
     totalesSemana: {
       type: Object,
       default: () => ({
-        L: '0',
-        M: '0',
-        X: '0',
-        J: '0',
-        V: '0',
-        S: '0',
-        D: '0',
+        L: "0",
+        M: "0",
+        X: "0",
+        J: "0",
+        V: "0",
+        S: "0",
+        D: "0",
       }),
     },
   },
   data() {
     return {
-      dayHeaderKeys: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-    
-      //Avisos
-      stringAviso: '',
-      titleAviso: '',
-      icon: '',
+      baselineRequiredByDate: {},
+      baselineWeekKey: '',
+      dayHeaderKeys: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+
+      // Avisos
+      stringAviso: "",
+      titleAviso: "",
+      icon: "",
       buttonYesOrNo: false,
-      labelTextArea: '',
+      labelTextArea: "",
       flagTextArea: false,
-      textAreaValidation: '',
+      textAreaValidation: "",
       isPersistent: false,
       buttonAccpetOrReject: false,
-      //LoadSpinner
+
+      // LoadSpinner
       dialogLoadSpinner: false,
-      message: '',
+      message: "",
       disableDay: false,
 
       componenteKey: 0,
 
       rowsBeginning: null,
-      indexItemSelected: null,
-      proyectoSelected: null,
-      idProyectoInput: '',
-      dialogProyectoSelector: false,
+
       subheaders: [
-        { text: '', value: 'data-table-select' },
-        { text: this.$t('hDays.Monday'), value: 'L', sortable: false, width: '1%', align: 'center' },
-        { text: this.$t('hDays.Tuesday'), value: 'M', sortable: false, width: '%', align: 'center' },
-        { text: this.$t('hDays.Wednesday'), value: 'X', sortable: false, width: '%', align: 'center' },
-        { text: this.$t('hDays.Thursday'), value: 'J', sortable: false, width: '%', align: 'center' },
-        { text: this.$t('hDays.Friday'), value: 'V', sortable: false, width: '%', align: 'center' },
-        { text: this.$t('hDays.Saturday'), value: 'S', sortable: false, width: '%', align: 'center' },
-        { text: this.$t('hDays.Sunday'), value: 'D', sortable: false, width: '%', align: 'center' },
+        { text: "", value: "data-table-select" },
+        { text: this.$t("hDays.Monday"), value: "L", sortable: false, width: "1%", align: "center" },
+        { text: this.$t("hDays.Tuesday"), value: "M", sortable: false, width: "%", align: "center" },
+        { text: this.$t("hDays.Wednesday"), value: "X", sortable: false, width: "%", align: "center" },
+        { text: this.$t("hDays.Thursday"), value: "J", sortable: false, width: "%", align: "center" },
+        { text: this.$t("hDays.Friday"), value: "V", sortable: false, width: "%", align: "center" },
+        { text: this.$t("hDays.Saturday"), value: "S", sortable: false, width: "%", align: "center" },
+        { text: this.$t("hDays.Sunday"), value: "D", sortable: false, width: "%", align: "center" },
       ],
-      idCiaEmpleado: 0,
-      observaciones: '',
-      horasContrato: '',
-      imputaciones: [],
-      infoHelp: false, 
-      actividadDesarrollo: null,
-      diasAuxiliar: [],
-    }
+
+      observaciones: "",
+    };
   },
   computed: {
-    
     idRows() {
-      let newRows = []
+      let newRows = [];
       if (this.rows) {
-        newRows = this.rows
+        newRows = this.rows;
         newRows.forEach((item, i) => {
           item.subId = i;
-        })
+        });
       }
-      return newRows
+      return newRows;
     },
     isDark() {
-      return this.$vuetify.theme.dark
+      return this.$vuetify.theme.dark;
     },
     totales() {
       return [this.totalesSemana];
     },
     totalBackground() {
-      return !this.isDark ? '#F3F7FBFF' : '#F3F7FB07'
-    }
+      return !this.isDark ? "#F3F7FBFF" : "#F3F7FB07";
+    },
   },
+
   watch: {
-    updateRows: () => {
-      this.$emit(this.idRows)
-    }
+    rows: {
+      deep: true,
+      handler() {
+        const wk = this.getWeekKey();
+        if (wk && wk !== this.baselineWeekKey) {
+          this.baselineWeekKey = wk;
+          this.buildBaselineRequiredDays();
+        }
+
+        this.recalcTotalsFromFront();
+        this.validateAllAndEmit();
+      },
+    },
+
+    updateRows() {
+      this.$emit("update-rows", this.idRows);
+    },
   },
+
+  mounted() {
+  this.baselineWeekKey = this.getWeekKey();
+  this.buildBaselineRequiredDays();
+  this.recalcTotalsFromFront();
+  this.validateAllAndEmit();
+},
+
+
+  created() {
+    this.rowsBeginning = JSON.parse(JSON.stringify(this.rows || []));
+  },
+
   methods: {
-    resetObservaciones() {
-      this.observaciones = '';
-      this.$emit('update-observaciones', '');
+    getWeekKey() {
+      return (this.fechasActual || []).join('|');
     },
-    activaSpinner() {
-      this.dialogLoadSpinner = true
+
+    isEmptyOrPartial(value) {
+      const v = (value || '').toString().trim();
+      if (!v) return true;
+      if (/^\d{1,2}:$/.test(v)) return true;
+      return false;
     },
-    desactivaSpinner() {
-      this.dialogLoadSpinner = false
-    },
-    gestionAvisos(icon, title, message, persistent, buttons) {
-      this.icon = icon
-      this.titleAviso = title
-      this.stringAviso = message
-      this.isPersistent = persistent
-      this.buttonYesOrNo = buttons
-      if (!this.buttonYesOrNo) {
-        this.$refs.modalDialog.popUp()
-      }
-    },
-    // Verifica que los valores introducidos sean horas válidas entre 00:00 y 24:00
-    checkTimeTrackingNotNull() {
-      let isValid = true;
 
-      this.idRows.forEach(row => {
-        const dias = row.dias[0];
-        const keys = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    buildBaselineRequiredDays() {
+      const diasKeys = ['L','M','X','J','V','S','D'];
+      const entrada = this.rows?.[0]?.dias?.[0] || {};
+      const salida  = this.rows?.[1]?.dias?.[0] || {};
 
-        keys.forEach(dia => {
-          let valor = dias[dia].hora || '';
+      const required = {};
+      diasKeys.forEach((k, idx) => {
+        const fechaIso = this.fechasActual?.[idx];
+        if (!fechaIso) return;
 
-          // Normalizar visualmente: quitar "0" inicial si la hora es "0X:YY"
-          if (valor.length === 5 && valor.startsWith('0')) {
-            valor = valor.substring(1);        // "08:01" -> "8:01"
-            this.$set(dias[dia], 'hora', valor);
-          }
+        const hE = (entrada[k]?.hora || '').trim();
+        const hS = (salida[k]?.hora || '').trim();
 
-          // Si hay valor, validar formato H:MM / HH:MM
-          if (valor && !/^([01]?\d|2[0-4]):[0-5]\d$/.test(valor)) {
-            isValid = false;
-          }
-        });
+        if (hE || hS) {
+          required[fechaIso] = true;
+        }
       });
 
-      return isValid;
+      this.baselineRequiredByDate = required;
     },
-    // Devuelve un período de fechas formateado
-    getPeriodo() {
-      if (this.periodoFinal != null && this.periodoInicial != null) {
-        return '(' + this.periodoInicial.split('-').reverse().join('.') + ' - '
-          + this.periodoFinal.split('-').reverse().join('.') + ')'
+
+    parseTimeToMinutes(hhmm) {
+      if (!hhmm) return null;
+      const m = String(hhmm).trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+      const hh = Number(m[1]);
+      const mm = Number(m[2]);
+      if (Number.isNaN(hh) || Number.isNaN(mm)) return null;
+      if (hh < 0 || hh > 23) return null;
+      if (mm < 0 || mm > 59) return null;
+      return hh * 60 + mm;
+    },
+
+    minutesToHoursDecimal(minutes) {
+      const hours = minutes / 60;
+      return hours.toFixed(2).replace('.', ',');
+    },
+
+    recalcTotalsFromFront() {
+      const diasKeys = ['L','M','X','J','V','S','D'];
+      const entrada = this.rows?.[0]?.dias?.[0] || {};
+      const salida  = this.rows?.[1]?.dias?.[0] || {};
+
+      const totals = { L:'0', M:'0', X:'0', J:'0', V:'0', S:'0', D:'0' };
+
+      diasKeys.forEach(k => {
+        const inMin  = this.parseTimeToMinutes(entrada[k]?.hora);
+        const outMin = this.parseTimeToMinutes(salida[k]?.hora);
+
+        if (inMin == null || outMin == null) {
+          totals[k] = '0';
+          return;
+        }
+        if (outMin <= inMin) {
+          totals[k] = '0';
+          return;
+        }
+
+        totals[k] = this.minutesToHoursDecimal(outMin - inMin);
+      });
+
+      this.$emit('update-totales-semana', totals);
+    },
+    dayCellClass(dayObj) {
+      return {
+        diaFuture: dayObj.tipoJornada === "Dia Future",
+        diaFestivo: dayObj.tipoJornada === "Dia Festivo",
+        jornadaIntensivaClass: dayObj.tipoJornada === "Jornada Especial" && !this.isDark,
+        jornadaIntensivaClassDark: dayObj.tipoJornada === "Jornada Especial" && this.isDark,
+        jornadaReducidaClass: dayObj.tipoJornada === "Jornada Reducida" && !this.isDark,
+        jornadaReducidaClassDark: dayObj.tipoJornada === "Jornada Reducida" && this.isDark,
+      };
+    },
+
+    onDirectInput() {
+      this.validateAllAndEmit();
+    },
+
+    onTimeKeydown(e, cell) {
+      const k = e.key;
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const allowed = [
+        "Backspace",
+        "Delete",
+        "Tab",
+        "Enter",
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End",
+      ];
+
+      if (allowed.includes(k)) {
+        if (k === "Backspace" || k === "Delete") {
+          e.preventDefault();
+          const digits = this.getDigits(cell.hora);
+          const newDigits = digits.slice(0, -1);
+          cell.hora = this.formatDigitsToTime(newDigits);
+          this.validateAllAndEmit();
+        }
+        return;
+      }
+
+      if (!/^\d$/.test(k)) {
+        e.preventDefault();
+        return;
+      }
+
+      e.preventDefault();
+
+      const digits = this.getDigits(cell.hora);
+
+      const max = this.maxDigitsAllowed(digits, k);
+      if (digits.length >= max) return;
+
+      const newDigits = digits + k;
+      cell.hora = this.formatDigitsToTime(newDigits);
+
+      this.validateAllAndEmit();
+    },
+
+    onTimePaste(e, cell) {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData("text") || "";
+      const pastedDigits = (text.match(/\d/g) || []).join("");
+      if (!pastedDigits) return;
+
+      let digits = this.getDigits(cell.hora);
+      for (const d of pastedDigits) {
+        const max = this.maxDigitsAllowed(digits, d);
+        if (digits.length >= max) break;
+        digits += d;
+      }
+      cell.hora = this.formatDigitsToTime(digits);
+
+      this.validateAllAndEmit();
+    },
+
+    getDigits(value) {
+      return (value || "").toString().replace(/\D/g, "");
+    },
+
+    maxDigitsAllowed(existingDigits, nextDigit) {
+      const first = existingDigits.length === 0 ? Number(nextDigit) : Number(existingDigits[0]);
+      if (first > 2) return 3; 
+      return 4;
+    },
+
+    formatDigitsToTime(digits) {
+      if (!digits) return "";
+
+      const first = Number(digits[0]);
+
+      if (first > 2) {
+        const h = digits[0];
+        const m = digits.slice(1, 3);
+        if (digits.length === 1) return `${h}:`;
+        return `${h}:${m}`;
+      }
+
+      if (digits.length === 1) return digits;
+      const h = digits.slice(0, 2);
+      const m = digits.slice(2, 4);
+      if (digits.length === 2) return `${h}:`;
+      return `${h}:${m}`;
+    },
+    formatFechaDDMMYYYY(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}-${m}-${y}`;
+    },
+
+    isValidTimeComplete(value) {
+      if (value == null) return false;
+      const v = String(value).trim();
+      if (!v) return false;
+
+      const m = v.match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return false;
+
+      const hh = Number(m[1]);
+      const mm = Number(m[2]);
+
+      return Number.isInteger(hh) && Number.isInteger(mm) && hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59;
+    },
+
+    toMinutes(value) {
+      const m = String(value).trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+      const hh = Number(m[1]);
+      const mm = Number(m[2]);
+      if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+      return hh * 60 + mm;
+    },
+
+    validateAllAndEmit() {
+      const errors = [];
+      const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+
+      const entrada = this.rows?.[0]?.dias?.[0] || {};
+      const salida = this.rows?.[1]?.dias?.[0] || {};
+
+      diasKeys.forEach((diaKey, idx) => {
+        const fechaIso = this.fechasActual?.[idx];
+        const fechaTxt = this.formatFechaDDMMYYYY(fechaIso);
+
+        const hEntrada = (entrada[diaKey]?.hora || "").trim();
+        const hSalida = (salida[diaKey]?.hora || "").trim();
+
+        if (this.baselineRequiredByDate?.[fechaIso]) {
+          const entradaIncompleta = this.isEmptyOrPartial(hEntrada);
+          const salidaIncompleta  = this.isEmptyOrPartial(hSalida);
+
+          if (entradaIncompleta || salidaIncompleta) {
+            errors.push(`Se debe completar los fichajes del dia ${fechaTxt}`);
+            return;
+          }
+        }
+        
+        const entradaCompleta = /^(\d{1,2}):(\d{2})$/.test(hEntrada);
+        const salidaCompleta = /^(\d{1,2}):(\d{2})$/.test(hSalida);
+
+        if (entradaCompleta && !this.isValidTimeComplete(hEntrada)) {
+          errors.push(`Hora incorrecta en el fichaje de entrada del día ${fechaTxt}`);
+        }
+        if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
+          errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
+        }
+
+        if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
+          const eMin = this.toMinutes(hEntrada);
+          const sMin = this.toMinutes(hSalida);
+          if (eMin != null && sMin != null && sMin <= eMin) {
+            errors.push(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
+          }
+        }
+      });
+
+      this.$emit("validation-errors", { hasErrors: errors.length > 0, errors });
+      return errors;
+    },
+
+    resetObservaciones() {
+      this.observaciones = "";
+      this.$emit("update-observaciones", "");
+    },
+
+    activaSpinner() {
+      this.dialogLoadSpinner = true;
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false;
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
+      this.icon = icon;
+      this.titleAviso = title;
+      this.stringAviso = message;
+      this.isPersistent = persistent;
+      this.buttonYesOrNo = buttons;
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
       }
     },
+
+    getPeriodo() {
+      if (this.periodoFinal != null && this.periodoInicial != null) {
+        return (
+          "(" +
+          this.periodoInicial.split("-").reverse().join(".") +
+          " - " +
+          this.periodoFinal.split("-").reverse().join(".") +
+          ")"
+        );
+      }
+    },
+
     totalHours(value) {
       if (value === null || value === undefined || value === "") return 0;
-
-      // Aceptamos "8,5" o "8.5"
-      const normalized = String(value).replace(',', '.');
+      const normalized = String(value).replace(",", ".");
       const num = parseFloat(normalized);
-
-      return isNaN(num) ? 0 : num;   // ≈ horas en float
+      return isNaN(num) ? 0 : num;
     },
+
     formatHorasMinutos(value) {
       if (value === null || value === undefined || value === "") return "0h 00m";
-
-      // Aceptar "8,5", "8.5" o incluso un número
-      const normalized = String(value).replace(',', '.');
+      const normalized = String(value).replace(",", ".");
       const num = parseFloat(normalized);
       if (isNaN(num)) return "0h 00m";
 
-      const horas   = Math.floor(num);
+      const horas = Math.floor(num);
       const minutos = Math.round((num - horas) * 60);
-
       const minutosStr = minutos.toString().padStart(2, "0");
-
       return `${horas}h ${minutosStr}m`;
     },
-
-    created() {
-      this.rowsBeginning = this.rows;
-    },
-  }
-}
+  },
+};
 </script>
 
 <style>
@@ -525,43 +759,36 @@ export default {
   background-color: #f4f6fa25;
 }
 
-/* Quitamos padding horizontal de todas las celdas de esta tabla */
 #tabla-principal .v-data-table__wrapper table th,
 #tabla-principal .v-data-table__wrapper table td {
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
 
-/* Contenedor del texto "Días de la semana (periodo)" */
 .period-label {
   margin-left: 8px;
   color: #026FC1;
   font-weight: 500;
 }
 
-/* Fila extra de días de la semana encima de Entrada */
 .fila-dias-semana td {
-  border-bottom: none; 
-  height: 32px;  
+  border-bottom: none;
+  height: 32px;
 }
 
-/* Primera celda (columna Fichaje) de esa fila: la dejamos vacía */
 .fichaje-header-empty {
-  width: 10%;   
+  width: 10%;
 }
 
-/* Segunda celda: contenedor de los 7 días */
 .dias-header-cell {
   width: 90%;
 }
 
-/* Rejilla de 7 columnas, una por día */
 .dias-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
 }
 
-/* Cada día ocupa exactamente 1/7, centrado */
 .dia-header {
   text-align: center;
   font-size: 0.78rem;
@@ -571,10 +798,7 @@ export default {
   opacity: 0.9;
 }
 
-/* Las celdas internas de la tabla de horas usan 1/7 del ancho también */
 .td-width {
   width: calc(100% / 7);
 }
-
-
 </style>

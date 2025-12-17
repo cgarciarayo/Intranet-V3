@@ -552,7 +552,7 @@ const messages = {
   tActivitiesDescription: 'Activities Description',
   tAdministracion: 'Administration',
   tRequestJustificationMessage: "Please, if the employee is assigned to more than one project, include in the justification the projects for which the request is made.",
-  tRequestJustificationTimeTrackingMessage: ,
+  tRequestJustificationTimeTrackingMessage: "Please, in case of modifying the time records, add a justification",
   tAddressChange: 'Address Change',
   tAssign: 'Assign',
   tAssignEmployees: 'Assign Employees',

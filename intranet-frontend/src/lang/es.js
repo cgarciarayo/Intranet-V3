@@ -553,7 +553,7 @@ const messages = {
     tPermissionAccept: "Validación permiso",
     tPermissionCancelOk: "Permiso cancelado correctamente",
     tRequestJustificationMessage: 'Por favor, en caso de que el empleado esté adherido a más de un proyecto, incluir en la justificación los proyectos sobre los que se realiza la solicitud',
-    tRequestJustificationTimeTrackingMessage: 'Por favor, en caso de editar los fichajes, agregue una justificación de la modificación.',
+    tRequestJustificationTimeTrackingMessage: 'Por favor, en caso de modificar los fichajes, agregue una justificación',
     tDeactivatePermission: "Dar de baja el permiso",
     lAddressType:"Tipo de vía",
     lAddressName:"Nombre de la vía",

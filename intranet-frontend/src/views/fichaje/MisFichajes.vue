@@ -67,30 +67,41 @@
           <v-col cols="12" sm="12" align="right">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                  color="secondary"
-                  tile
-                  fab
-                  small
-                  elevation="0"
-                  class="mx-2 btn-reporte-ias"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="guardarMisFichajes()"
-                  :disabled="saveButton"
-                >
-                  <v-icon>mdi-content-save-outline</v-icon>
-                </v-btn>
+                <!-- IMPORTANTE: el span es el activador, no el v-btn -->
+                <span v-bind="attrs" v-on="on">
+                  <v-btn
+                    color="secondary"
+                    tile
+                    fab
+                    small
+                    elevation="0"
+                    class="mx-2 btn-reporte-ias"
+                    @click="guardarMisFichajes()"
+                    :disabled="saveButton || hasValidationErrors"
+                  >
+                    <v-icon>mdi-content-save-outline</v-icon>
+                  </v-btn>
+                </span>
               </template>
-              <span>{{ this.$t("bSave") }}</span>
+
+              <div v-if="hasValidationErrors" style="max-width: 380px">
+                <div class="font-weight-bold mb-2">Errores en los fichajes:</div>
+                <ul class="ma-0 pa-0" style="list-style: none">
+                  <li v-for="(err, i) in validationErrors" :key="i">• {{ err }}</li>
+                </ul>
+              </div>
+
+              <span v-else>
+                {{ $t("bSave") }}
+              </span>
             </v-tooltip>
+
+
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn
                   color="secondary"
-                  tile
-                  fab
-                  small
+                  tile fab small
                   elevation="0"
                   class="mx-2 btn-reporte-ias"
                   v-bind="attrs"
@@ -107,9 +118,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-btn
                   color="secondary"
-                  tile
-                  fab
-                  small
+                  tile fab small
                   elevation="0"
                   class="mx-2 btn-reporte-ias"
                   v-bind="attrs"
@@ -126,9 +135,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-btn
                   color="secondary"
-                  tile
-                  fab
-                  small
+                  tile fab small
                   elevation="0"
                   class="mx-2 btn-reporte-ias"
                   v-bind="attrs"
@@ -164,6 +171,8 @@
             @rows-beginning="(value) => (this.rows = value)"
             @update-rows="(value) => (this.rowsAux = value)"
             @update-observaciones="observaciones = $event"
+            @update-totales-semana="totalesSemana = $event"
+            @validation-errors="onValidationErrors"
       />
 
       <v-dialog v-model="dialogMes" max-width="420px">
@@ -177,8 +186,8 @@
             :allowed-dates="isMonthAllowed"
             @input="onMonthInput"
           />
-          <v-card-actions class="justify-end">
-            <v-btn color="primary" class="rounded-lg" @click="confirmarMes">
+          <v-card-actions class="pa-4">
+            <v-btn block color="primary" class="rounded-lg" @click="confirmarMes">
               {{ $t('bExport') || 'Exportar' }}
             </v-btn>
           </v-card-actions>
@@ -412,6 +421,8 @@ export default {
         S: '0',
         D: '0',
       },
+      hasValidationErrors: false,
+      validationErrors: [],
     };
   },
 
@@ -451,7 +462,12 @@ export default {
 
   methods: {
 
-async cargarCalendario() {
+  onValidationErrors(payload) {
+    this.hasValidationErrors = !!payload?.hasErrors;
+    this.validationErrors = payload?.errors || [];
+  },
+
+  async cargarCalendario() {
     try {
       console.log('[cargarCalendario] INICIO');
       console.log('[cargarCalendario] idCiaEmpleado:', this.idCiaEmpleado);
@@ -467,7 +483,6 @@ async cargarCalendario() {
       console.log('[cargarCalendario] response completa:', response);
       console.log('[cargarCalendario] response.data:', response.data);
 
-      // misma estructura que imputaciones
       this.calendario = { data: response.data || [] };
 
       console.log('[cargarCalendario] this.calendario.data.length:', this.calendario.data.length);
@@ -477,7 +492,6 @@ async cargarCalendario() {
         );
       });
 
-      // Si ya tuvieras rows cargadas, reaplicas tipos de jornada
       this.rows = this.aplicarTipoJornadaAFilas(this.rows);
       this.rowsBeginning = JSON.parse(JSON.stringify(this.rows));
 
@@ -498,7 +512,6 @@ async cargarCalendario() {
 
   const diasKeys = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-  // Mapa fecha -> info calendario
   const mapFechaCalendario = {};
   this.calendario.data.forEach(element => {
     mapFechaCalendario[element.fechaCalendario] = element;
@@ -522,13 +535,10 @@ async cargarCalendario() {
         const nombreTipoJornada = infoDia.tipoJornada?.nombre || null;
 
         if (nombreTipoDia === 'dia future') {
-          // Día future manda
           tipo = 'Dia Future';
         } else if (nombreTipoDia === 'dia festivo') {
-          // Día festivo manda
           tipo = 'Dia Festivo';
         } else if (nombreTipoJornada) {
-          // Si no es festivo/future, usamos la jornada (Especial, Reducida, Normal, ...)
           tipo = nombreTipoJornada;
         }
       }
@@ -588,16 +598,15 @@ async cargarCalendario() {
       hora = hora.trim();
       if (!hora) return null;
 
-      // si no cumple el patrón H:mm o HH:mm devolvemos tal cual (por si el usuario mete algo raro)
       const regex = /^(\d{1,2}):(\d{2})$/;
       const match = hora.match(regex);
       if (!match) {
-        return hora; // fallback
+        return hora; 
       }
 
-      const h = match[1].padStart(2, "0"); // "7" -> "07"
-      const m = match[2];                  // "34"
-      return `${h}:${m}`;                  // "07:34"
+      const h = match[1].padStart(2, "0"); 
+      const m = match[2]; 
+      return `${h}:${m}`;
     },
 
     buildDiasSemanaDTO() {
@@ -610,11 +619,9 @@ async cargarCalendario() {
       diasSemana.forEach((dia, index) => {
         const fecha = this.fechasActual[index];
 
-        // OJO: normalizamos al formato backend HH:mm
         const horaEntrada = this.formateaHoraBackend(entrada[dia]?.hora);
         const horaSalida  = this.formateaHoraBackend(salida[dia]?.hora);
 
-        // Si no hay nada (null) o son "00:00", no mandamos ese día
         if (
           (!horaEntrada || horaEntrada === "00:00") &&
           (!horaSalida  || horaSalida  === "00:00")
@@ -649,11 +656,6 @@ async cargarCalendario() {
     }
 
     hora = hora.trim();
-
-    // Solo quitamos el primer 0 si:
-    //   - longitud 5 ("HH:mm")
-    //   - empieza por '0'
-    //   - la segunda posición NO es '0' (para no convertir "00:00" en "0:00")
     if (hora.length === 5 && hora.startsWith("0") && hora[1] !== "0") {
       return hora.substring(1); // "08:01" -> "8:01"
     }
@@ -751,11 +753,8 @@ async cargarCalendario() {
           }
 
           const diaKey = diasKeys[indiceDia];
-
-          // 0 = entrada; cualquier otro = salida (como tenías)
           const rowIndex = tipoFichaje === 0 ? 0 : 1;
 
-          // Normalizamos la hora para quitar el cero a la izquierda cuando proceda
           hora = this.normalizaHoraVisual(hora);
 
           nuevasRows[rowIndex].dias[0][diaKey].hora = hora;
@@ -1145,17 +1144,13 @@ async cargarCalendario() {
     isMonthAllowed(date) {
       if (!date) return false;
 
-      // Normalizamos a 'YYYY-MM'
       const ym = date.slice(0, 7);
 
-      // Solo permitimos entre earliestYYYYMM y currentYYYYMM (incluidos)
       return ym >= this.earliestYYYYMM && ym <= this.currentYYYYMM;
     },
     onMonthInput(value) {
       console.info("[onMonthInput] Mes seleccionado:", value);
       this.selectedMonth = value;
-      // Si quisieras cerrar el modal automáticamente al seleccionar el mes:
-      // this.dialogMes = false;
     },
 
     async confirmarMes() {
@@ -1178,14 +1173,11 @@ async cargarCalendario() {
         const monthNum = Number(monthStr); // 1–12
 
         const firstDay = `${year}-${monthStr}-01`;
-        //Variable usada para indicar el uso de solo un usuario en la funcion en la que se usa
         const ambito = "SOLO_USUARIO"
-        // último día del mes → día 0 del siguiente mes
         const lastDayDate = new Date(yearNum, monthNum, 0);
         const lastDayStr  = String(lastDayDate.getDate()).padStart(2, "0");
         const lastDay     = `${year}-${monthStr}-${lastDayStr}`;
 
-        // Como es "Mis fichajes", filtramos por el empleado actual
         const listaIds = [this.user.idCiaEmpleado];
 
         console.log("[confirmarMes] Exportando fichajes de:", firstDay, "a", lastDay, "para", listaIds);
@@ -1238,19 +1230,16 @@ async cargarCalendario() {
   this.fechaInicio = this.fechasActual[0];
   this.fechaFin = this.fechasActual[6];
 
-  // --- mes inicial del date-picker ---
   const now = new Date();
   const mm = String(now.getMonth() + 1).padStart(2, '0');
   const candidate = `${now.getFullYear()}-${mm}`;
   this.selectedMonth =
     candidate < this.earliestYYYYMM ? this.earliestYYYYMM : candidate;
-  // ------------------------------------
 
   console.log('[MisFichajes] Usuario:', this.user);
   console.log('[MisFichajes] idCiaEmpleado:', this.idCiaEmpleado);
   console.log('[MisFichajes] Semana actual:', this.fechaInicio, '→', this.fechaFin);
 
-  // NUEVO: primero cargar calendario, luego fichajes
   console.log(
     '[MisFichajes] Llamando a cargarCalendario con:',
     this.idCiaEmpleado,
@@ -1268,9 +1257,6 @@ async cargarCalendario() {
     this.cargarHorasTotalesSemana();
   });
 }
-
-
-
   
 };
 </script>
