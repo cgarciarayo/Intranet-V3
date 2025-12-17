@@ -296,6 +296,8 @@ export default {
     loadSpinner,
   },
   props: {
+    isDirty: { type: Boolean, default: false },
+    justificacion: { type: String, default: "" },
     headers: { type: Array, required: true },
     rows: { type: Array, required: true },
     periodoInicial: { type: String },
@@ -502,6 +504,7 @@ export default {
     },
 
     onDirectInput() {
+      this.recalcTotalsFromFront(); 
       this.validateAllAndEmit();
     },
 
@@ -631,27 +634,17 @@ export default {
       const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
 
       const entrada = this.rows?.[0]?.dias?.[0] || {};
-      const salida = this.rows?.[1]?.dias?.[0] || {};
+      const salida  = this.rows?.[1]?.dias?.[0] || {};
 
       diasKeys.forEach((diaKey, idx) => {
         const fechaIso = this.fechasActual?.[idx];
         const fechaTxt = this.formatFechaDDMMYYYY(fechaIso);
 
         const hEntrada = (entrada[diaKey]?.hora || "").trim();
-        const hSalida = (salida[diaKey]?.hora || "").trim();
+        const hSalida  = (salida[diaKey]?.hora || "").trim();
 
-        if (this.baselineRequiredByDate?.[fechaIso]) {
-          const entradaIncompleta = this.isEmptyOrPartial(hEntrada);
-          const salidaIncompleta  = this.isEmptyOrPartial(hSalida);
-
-          if (entradaIncompleta || salidaIncompleta) {
-            errors.push(`Se debe completar los fichajes del dia ${fechaTxt}`);
-            return;
-          }
-        }
-        
         const entradaCompleta = /^(\d{1,2}):(\d{2})$/.test(hEntrada);
-        const salidaCompleta = /^(\d{1,2}):(\d{2})$/.test(hSalida);
+        const salidaCompleta  = /^(\d{1,2}):(\d{2})$/.test(hSalida);
 
         if (entradaCompleta && !this.isValidTimeComplete(hEntrada)) {
           errors.push(`Hora incorrecta en el fichaje de entrada del día ${fechaTxt}`);
@@ -659,7 +652,6 @@ export default {
         if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
           errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
         }
-
         if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
           const eMin = this.toMinutes(hEntrada);
           const sMin = this.toMinutes(hSalida);
@@ -669,9 +661,11 @@ export default {
         }
       });
 
+      // Emitimos solo estos errores
       this.$emit("validation-errors", { hasErrors: errors.length > 0, errors });
       return errors;
     },
+
 
     resetObservaciones() {
       this.observaciones = "";

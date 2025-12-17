@@ -77,17 +77,17 @@
                     elevation="0"
                     class="mx-2 btn-reporte-ias"
                     @click="guardarMisFichajes()"
-                    :disabled="saveButton || hasValidationErrors"
+                    :disabled="saveButton || hasValidationErrors || hasJustificationError"
                   >
                     <v-icon>mdi-content-save-outline</v-icon>
                   </v-btn>
                 </span>
               </template>
 
-              <div v-if="hasValidationErrors" style="max-width: 380px">
+              <div v-if="hasAnyTooltipErrors" style="max-width: 380px">
                 <div class="font-weight-bold mb-2">Errores en los fichajes:</div>
                 <ul class="ma-0 pa-0" style="list-style: none">
-                  <li v-for="(err, i) in validationErrors" :key="i">• {{ err }}</li>
+                  <li v-for="(err, i) in tooltipErrors" :key="i">• {{ err }}</li>
                 </ul>
               </div>
 
@@ -173,6 +173,8 @@
             @update-observaciones="observaciones = $event"
             @update-totales-semana="totalesSemana = $event"
             @validation-errors="onValidationErrors"
+            :is-dirty="isDirty"
+            :justificacion="observaciones"
       />
 
       <v-dialog v-model="dialogMes" max-width="420px">
@@ -441,12 +443,37 @@ export default {
       const m = String(this.now.getMonth() + 1).padStart(2, '0');
       return `${y}-${m}`;
     },
+    isDirty() {
+      if (this.cargandoSemana) return false;
+      return !this.rowsEqualsFichajes(this.rows, this.rowsBeginning);
+    },
+
+    hasJustificationError() {
+      if (!this.isDirty) return false;
+      const just = (this.observaciones || "").trim();
+      return just.length === 0;
+    },
+
+    tooltipErrors() {
+      const errs = [];
+      if (this.hasJustificationError) {
+        errs.push("Para modificar los fichajes es obligatorio indicar una justificación");
+      }
+      if (this.hasValidationErrors && Array.isArray(this.validationErrors)) {
+        errs.push(...this.validationErrors);
+      }
+      return [...new Set(errs)];
+    },
+
+    hasAnyTooltipErrors() {
+      return this.tooltipErrors.length > 0;
+    },
   },
 
   watch: {
     rows: {
       deep: true,
-      handler(newRows) {
+       handler(newRows) {
         if (this.cargandoSemana) return;
         const sinCambios = this.rowsEqualsFichajes(newRows, this.rowsBeginning);
         this.saveButton = sinCambios;
