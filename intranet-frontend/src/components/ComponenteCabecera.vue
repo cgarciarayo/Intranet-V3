@@ -150,7 +150,7 @@
                 @input="calendarInitialMonth=false"
                 v-if="calendarInitialMonth"
                 v-model="filterStartMonth"
-                :max="filterFinalMonth || nowDate"
+                :max="(flagExpandDateRange ? (filterFinalMonth || lastDayOfTheYear) : (filterFinalMonth || nowDate))"
                 width="350px" type="month"
                 locale="es-ES">
             </v-date-picker>
@@ -1289,7 +1289,7 @@ export default {
 
       //fecha de hoy para limitar date-pikcers
       nowDate: new Date().toISOString().slice(0, 10),
-      lastDayOfTheYear: new Date().getFullYear() + "-12-31",
+      //lastDayOfTheYear: (new Date().getFullYear()+1) + "-12-31",
       filterActive: true,
       filterOnlyActive: true,
       filterEquipoTrabajo: false,
@@ -2087,6 +2087,16 @@ export default {
       },
       set(){
         return
+      }
+    },
+    lastDayOfTheYear() {
+      console.log("PAGE TITLE:", this.pageTitle);
+      if (this.pageTitle.includes("Consulta Vacaciones")
+      ) {
+         return (new Date().getFullYear() + 1) + "-12-31";
+      } else {
+        const now = new Date();
+        return `${now.getFullYear()}-12-31`;
       }
     },
 
