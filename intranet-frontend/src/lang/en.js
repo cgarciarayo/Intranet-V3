@@ -956,7 +956,7 @@ const messages = {
       advisory: 'Advisory'
     },
     system: {
-      title: 'Systems',
+      title: 'IT Department',
       incidents: 'Incidents',
       resources: 'Resources',
       securityCertificate: 'Security Certificate',
