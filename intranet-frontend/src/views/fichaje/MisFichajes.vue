@@ -77,7 +77,7 @@
                     elevation="0"
                     class="mx-2 btn-reporte-ias"
                     @click="guardarMisFichajes()"
-                    :disabled="saveButton || hasValidationErrors || hasJustificationError"
+                    :disabled="saveButton || hasValidationErrors || hasJustificationError || hasIncompleteTime"
                   >
                     <v-icon>mdi-content-save-outline</v-icon>
                   </v-btn>
@@ -258,6 +258,8 @@ export default {
 
   data() {
     return {
+      hasIncompleteTime: false,
+      incompleteTooltip: "",
       dialogMes: false,
       selectedMonth: null,
       earliestYYYYMM: '2018-01', //BUSCAR DESDE CUANDO HAY DATOS
@@ -487,6 +489,9 @@ export default {
 
   tooltipErrors() {
     const errs = [];
+    if (this.hasIncompleteTime && this.incompleteTooltip) {
+      errs.push(this.incompleteTooltip);
+    }
     if (this.hasJustificationError) {
       errs.push("Para modificar fichajes ya existentes es obligatorio indicar una justificación");
     }
@@ -523,6 +528,9 @@ export default {
   onValidationErrors(payload) {
     this.hasValidationErrors = !!payload?.hasErrors;
     this.validationErrors = payload?.errors || [];
+
+    this.hasIncompleteTime = !!payload?.hasIncomplete;
+    this.incompleteTooltip = payload?.incompleteTooltip || "";
   },
 
   async cargarCalendario() {
@@ -653,6 +661,16 @@ export default {
 
   
     async guardarMisFichajes() {
+      if (this.hasIncompleteTime) {
+        const msg = this.incompleteTooltip
+          || "Termine de rellenar el fichaje de entrada/salida del día seleccionado";
+        this.gestionAvisos("warning", "Aviso", msg, false, false);
+        return;
+      }
+      if (this.hasValidationErrors || this.hasJustificationError) {
+        return;
+      }
+        
       try {
         this.activaSpinner();
 

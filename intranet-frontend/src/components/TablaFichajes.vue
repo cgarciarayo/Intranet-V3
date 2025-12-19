@@ -419,6 +419,48 @@ export default {
   },
 
   methods: {
+
+    buildIncompleteTooltip() {
+      const first = this.getFirstIncompleteCell();
+      if (!first) return "";
+
+      const fechaTxt = this.formatFechaDDMMYYYY(first.fechaIso);
+      return `Termine de rellenar el fichaje de ${first.tipo} del día ${fechaTxt}`;
+    },
+
+
+    getFirstIncompleteCell() {
+      const diasKeys = ["L","M","X","J","V","S","D"];
+
+      const entrada = this.rows?.[0]?.dias?.[0] || {};
+      const salida  = this.rows?.[1]?.dias?.[0] || {};
+
+      for (let idx = 0; idx < diasKeys.length; idx++) {
+        const k = diasKeys[idx];
+        const fechaIso = this.fechasActual?.[idx];
+        if (!fechaIso) continue;
+
+        const hE = (entrada[k]?.hora || "").trim();
+        if (this.isIncompleteTime(hE)) {
+          return { tipo: "entrada", fechaIso };
+        }
+
+        const hS = (salida[k]?.hora || "").trim();
+        if (this.isIncompleteTime(hS)) {
+          return { tipo: "salida", fechaIso };
+        }
+      }
+      return null;
+    },
+
+    isIncompleteTime(value) {
+      const v = (value || "").toString().trim();
+      if (!v) return false;
+      if (/^\d{1,2}:$/.test(v)) return true; 
+      if (/^\d{1,2}:\d$/.test(v)) return true; 
+      return false;
+    },
+
     getWeekKey() {
       return (this.fechasActual || []).join('|');
     },
@@ -630,75 +672,79 @@ export default {
     },
 
     validateAllAndEmit() {
-  const errors = [];
-  const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+      const errors = [];
+      const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
 
-  const entrada = this.rows?.[0]?.dias?.[0] || {};
-  const salida  = this.rows?.[1]?.dias?.[0] || {};
+      const entrada = this.rows?.[0]?.dias?.[0] || {};
+      const salida  = this.rows?.[1]?.dias?.[0] || {};
 
-  // const todayIso = new Date().toISOString().slice(0,10); // YYYY-MM-DD
+      // const todayIso = new Date().toISOString().slice(0,10); // YYYY-MM-DD
 
-  const pad = (n) => String(n).padStart(2,'0');
-  const d = new Date();
-  const todayIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      const pad = (n) => String(n).padStart(2,'0');
+      const d = new Date();
+      const todayIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 
-  diasKeys.forEach((diaKey, idx) => {
-    const fechaIso = this.fechasActual?.[idx];
-    if (!fechaIso) return;
+      diasKeys.forEach((diaKey, idx) => {
+        const fechaIso = this.fechasActual?.[idx];
+        if (!fechaIso) return;
 
-    const fechaTxt = this.formatFechaDDMMYYYY(fechaIso);
+        const fechaTxt = this.formatFechaDDMMYYYY(fechaIso);
 
-    const hEntrada = (entrada[diaKey]?.hora || "").trim();
-    const hSalida  = (salida[diaKey]?.hora  || "").trim();
+        const hEntrada = (entrada[diaKey]?.hora || "").trim();
+        const hSalida  = (salida[diaKey]?.hora  || "").trim();
 
-    const isPast = fechaIso < todayIso;
-    const isToday = fechaIso === todayIso;
+        const isPast = fechaIso < todayIso;
+        const isToday = fechaIso === todayIso;
 
-    // día pasado => o ambas o ninguna
-    if (isPast) {
-      const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
-      if (oneFilled) {
-        errors.push(`En días anteriores (${fechaTxt}) es obligatorio informar Entrada y Salida`);
-      }
-    }
+        // día pasado => o ambas o ninguna
+        if (isPast) {
+          const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
+          if (oneFilled) {
+            errors.push(`En días anteriores (${fechaTxt}) es obligatorio informar Entrada y Salida`);
+          }
+        }
 
-    // día futuro => no permitir fichar
-    // const isFuture = fechaIso > todayIso;
-    // if (isFuture && (hEntrada || hSalida)) {
-    //   errors.push(`No se permite fichar en días futuros (${fechaTxt})`);
-    // }
+        // día futuro => no permitir fichar
+        // const isFuture = fechaIso > todayIso;
+        // if (isFuture && (hEntrada || hSalida)) {
+        //   errors.push(`No se permite fichar en días futuros (${fechaTxt})`);
+        // }
 
-    // día futuro => solo ent + sal
-    // const isFuture = fechaIso > todayIso;
-    // if (isFuture) {
-    //   const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
-    //   if (oneFilled) {
-    //     errors.push(`En días futuros (${fechaTxt}) debes informar Entrada y Salida`);
-    //   }
-    // }
+        // día futuro => solo ent + sal
+        // const isFuture = fechaIso > todayIso;
+        // if (isFuture) {
+        //   const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
+        //   if (oneFilled) {
+        //     errors.push(`En días futuros (${fechaTxt}) debes informar Entrada y Salida`);
+        //   }
+        // }
 
-    const entradaCompleta = /^(\d{1,2}):(\d{2})$/.test(hEntrada);
-    const salidaCompleta  = /^(\d{1,2}):(\d{2})$/.test(hSalida);
+        const entradaCompleta = /^(\d{1,2}):(\d{2})$/.test(hEntrada);
+        const salidaCompleta  = /^(\d{1,2}):(\d{2})$/.test(hSalida);
 
-    if (entradaCompleta && !this.isValidTimeComplete(hEntrada)) {
-      errors.push(`Hora incorrecta en el fichaje de entrada del día ${fechaTxt}`);
-    }
-    if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
-      errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
-    }
-    if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
-      const eMin = this.toMinutes(hEntrada);
-      const sMin = this.toMinutes(hSalida);
-      if (eMin != null && sMin != null && sMin <= eMin) {
-        errors.push(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
-      }
-    }
-  });
+        if (entradaCompleta && !this.isValidTimeComplete(hEntrada)) {
+          errors.push(`Hora incorrecta en el fichaje de entrada del día ${fechaTxt}`);
+        }
+        if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
+          errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
+        }
+        if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
+          const eMin = this.toMinutes(hEntrada);
+          const sMin = this.toMinutes(hSalida);
+          if (eMin != null && sMin != null && sMin <= eMin) {
+            errors.push(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
+          }
+        }
+      });
 
-  this.$emit("validation-errors", { hasErrors: errors.length > 0, errors });
-  return errors;
-},
 
+      const incompleteInfo = this.getFirstIncompleteCell();
+      const hasIncomplete = !!incompleteInfo;
+      const incompleteTooltip = hasIncomplete ? this.buildIncompleteTooltip() : "";
+
+      this.$emit("validation-errors", { hasErrors: errors.length > 0, errors, hasIncomplete, incompleteTooltip});
+      return errors;
+    },
 
 
     resetObservaciones() {
