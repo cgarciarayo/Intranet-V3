@@ -300,6 +300,7 @@ export default {
     justificacion: { type: String, default: "" },
     headers: { type: Array, required: true },
     rows: { type: Array, required: true },
+    rowsBeginning: { type: Array, default: () => [] },
     periodoInicial: { type: String },
     periodoFinal: { type: String },
     proyectoOriginal: { type: Object },
@@ -347,7 +348,7 @@ export default {
 
       componenteKey: 0,
 
-      rowsBeginning: null,
+      // rowsBeginning: null,
 
       subheaders: [
         { text: "", value: "data-table-select" },
@@ -431,20 +432,19 @@ export default {
 
     buildBaselineRequiredDays() {
       const diasKeys = ['L','M','X','J','V','S','D'];
-      const entrada = this.rows?.[0]?.dias?.[0] || {};
-      const salida  = this.rows?.[1]?.dias?.[0] || {};
+
+      const baseEntrada = this.rowsBeginning?.[0]?.dias?.[0] || {};
+      const baseSalida  = this.rowsBeginning?.[1]?.dias?.[0] || {};
 
       const required = {};
       diasKeys.forEach((k, idx) => {
         const fechaIso = this.fechasActual?.[idx];
         if (!fechaIso) return;
 
-        const hE = (entrada[k]?.hora || '').trim();
-        const hS = (salida[k]?.hora || '').trim();
+        const hE = (baseEntrada[k]?.hora || '').trim();
+        const hS = (baseSalida[k]?.hora || '').trim();
 
-        if (hE || hS) {
-          required[fechaIso] = true;
-        }
+        if (hE || hS) required[fechaIso] = true;
       });
 
       this.baselineRequiredByDate = required;
@@ -630,41 +630,75 @@ export default {
     },
 
     validateAllAndEmit() {
-      const errors = [];
-      const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+  const errors = [];
+  const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
 
-      const entrada = this.rows?.[0]?.dias?.[0] || {};
-      const salida  = this.rows?.[1]?.dias?.[0] || {};
+  const entrada = this.rows?.[0]?.dias?.[0] || {};
+  const salida  = this.rows?.[1]?.dias?.[0] || {};
 
-      diasKeys.forEach((diaKey, idx) => {
-        const fechaIso = this.fechasActual?.[idx];
-        const fechaTxt = this.formatFechaDDMMYYYY(fechaIso);
+  // const todayIso = new Date().toISOString().slice(0,10); // YYYY-MM-DD
 
-        const hEntrada = (entrada[diaKey]?.hora || "").trim();
-        const hSalida  = (salida[diaKey]?.hora || "").trim();
+  const pad = (n) => String(n).padStart(2,'0');
+  const d = new Date();
+  const todayIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 
-        const entradaCompleta = /^(\d{1,2}):(\d{2})$/.test(hEntrada);
-        const salidaCompleta  = /^(\d{1,2}):(\d{2})$/.test(hSalida);
+  diasKeys.forEach((diaKey, idx) => {
+    const fechaIso = this.fechasActual?.[idx];
+    if (!fechaIso) return;
 
-        if (entradaCompleta && !this.isValidTimeComplete(hEntrada)) {
-          errors.push(`Hora incorrecta en el fichaje de entrada del día ${fechaTxt}`);
-        }
-        if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
-          errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
-        }
-        if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
-          const eMin = this.toMinutes(hEntrada);
-          const sMin = this.toMinutes(hSalida);
-          if (eMin != null && sMin != null && sMin <= eMin) {
-            errors.push(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
-          }
-        }
-      });
+    const fechaTxt = this.formatFechaDDMMYYYY(fechaIso);
 
-      // Emitimos solo estos errores
-      this.$emit("validation-errors", { hasErrors: errors.length > 0, errors });
-      return errors;
-    },
+    const hEntrada = (entrada[diaKey]?.hora || "").trim();
+    const hSalida  = (salida[diaKey]?.hora  || "").trim();
+
+    const isPast = fechaIso < todayIso;
+    const isToday = fechaIso === todayIso;
+
+    // día pasado => o ambas o ninguna
+    if (isPast) {
+      const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
+      if (oneFilled) {
+        errors.push(`En días anteriores (${fechaTxt}) es obligatorio informar Entrada y Salida`);
+      }
+    }
+
+    // día futuro => no permitir fichar
+    // const isFuture = fechaIso > todayIso;
+    // if (isFuture && (hEntrada || hSalida)) {
+    //   errors.push(`No se permite fichar en días futuros (${fechaTxt})`);
+    // }
+
+    // día futuro => solo ent + sal
+    // const isFuture = fechaIso > todayIso;
+    // if (isFuture) {
+    //   const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
+    //   if (oneFilled) {
+    //     errors.push(`En días futuros (${fechaTxt}) debes informar Entrada y Salida`);
+    //   }
+    // }
+
+    const entradaCompleta = /^(\d{1,2}):(\d{2})$/.test(hEntrada);
+    const salidaCompleta  = /^(\d{1,2}):(\d{2})$/.test(hSalida);
+
+    if (entradaCompleta && !this.isValidTimeComplete(hEntrada)) {
+      errors.push(`Hora incorrecta en el fichaje de entrada del día ${fechaTxt}`);
+    }
+    if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
+      errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
+    }
+    if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
+      const eMin = this.toMinutes(hEntrada);
+      const sMin = this.toMinutes(hSalida);
+      if (eMin != null && sMin != null && sMin <= eMin) {
+        errors.push(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
+      }
+    }
+  });
+
+  this.$emit("validation-errors", { hasErrors: errors.length > 0, errors });
+  return errors;
+},
+
 
 
     resetObservaciones() {

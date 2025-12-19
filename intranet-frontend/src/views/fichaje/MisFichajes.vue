@@ -156,6 +156,7 @@
       <TablaFichajes
             class="mt-10"
             :rows="rows"
+            :rows-beginning="rowsBeginning"
             :headers="headers"
             :horas-semanales="horasSemanales" 
             :totales-semana="totalesSemana"
@@ -429,6 +430,35 @@ export default {
   },
 
   computed: {
+  requiresJustification() {
+    if (this.cargandoSemana) return false;
+
+    const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+
+    const curIn  = this.rows?.[0]?.dias?.[0] || {};
+    const curOut = this.rows?.[1]?.dias?.[0] || {};
+
+    const baseIn  = this.rowsBeginning?.[0]?.dias?.[0] || {};
+    const baseOut = this.rowsBeginning?.[1]?.dias?.[0] || {};
+
+    for (const k of diasKeys) {
+      const beforeIn  = (baseIn[k]?.hora  || "").trim();
+      const beforeOut = (baseOut[k]?.hora || "").trim();
+
+      // Si antes NO había nada guardado ese día, crear fichaje nuevo NO exige justificación
+      const hadBefore = !!(beforeIn || beforeOut);
+      if (!hadBefore) continue;
+
+      const nowIn  = (curIn[k]?.hora  || "").trim();
+      const nowOut = (curOut[k]?.hora || "").trim();
+
+      // Si cambia cualquier cosa de un día que ya tenía fichajes, exigimos justificación
+      if (nowIn !== beforeIn || nowOut !== beforeOut) return true;
+    }
+
+    return false;
+  },
+
     pageTitle() {
       return this.$route.meta.title;
     },
@@ -449,21 +479,22 @@ export default {
     },
 
     hasJustificationError() {
-      if (!this.isDirty) return false;
-      const just = (this.observaciones || "").trim();
-      return just.length === 0;
-    },
+    if (!this.isDirty) return false;
+    if (!this.requiresJustification) return false; // <- clave
+    const just = (this.observaciones || "").trim();
+    return just.length === 0;
+  },
 
-    tooltipErrors() {
-      const errs = [];
-      if (this.hasJustificationError) {
-        errs.push("Para modificar los fichajes es obligatorio indicar una justificación");
-      }
-      if (this.hasValidationErrors && Array.isArray(this.validationErrors)) {
-        errs.push(...this.validationErrors);
-      }
-      return [...new Set(errs)];
-    },
+  tooltipErrors() {
+    const errs = [];
+    if (this.hasJustificationError) {
+      errs.push("Para modificar fichajes ya existentes es obligatorio indicar una justificación");
+    }
+    if (this.hasValidationErrors && Array.isArray(this.validationErrors)) {
+      errs.push(...this.validationErrors);
+    }
+    return [...new Set(errs)];
+  },
 
     hasAnyTooltipErrors() {
       return this.tooltipErrors.length > 0;
@@ -529,57 +560,96 @@ export default {
   },
 
   aplicarTipoJornadaAFilas(rows) {
-  console.log('[aplicarTipoJornadaAFilas] calendario:', this.calendario);
-  console.log('[aplicarTipoJornadaAFilas] fechasActual:', this.fechasActual);
+    console.log('[aplicarTipoJornadaAFilas] calendario:', this.calendario);
+    console.log('[aplicarTipoJornadaAFilas] fechasActual:', this.fechasActual);
 
-  if (!this.calendario || !this.calendario.data || !this.fechasActual) {
-    console.warn('[aplicarTipoJornadaAFilas] calendario vacío o sin data, no se aplican tipos de jornada');
-    return rows;
-  }
+    if (!Array.isArray(rows) || !this.fechasActual || !Array.isArray(this.fechasActual)) {
+      console.warn('[aplicarTipoJornadaAFilas] rows/fechasActual inválidos, no se aplican tipos de jornada');
+      return rows;
+    }
 
-  const diasKeys = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    if (!this.calendario || !Array.isArray(this.calendario.data)) {
+      console.warn('[aplicarTipoJornadaAFilas] calendario vacío o sin data, no se aplican tipos de jornada');
+      return rows;
+    }
 
-  const mapFechaCalendario = {};
-  this.calendario.data.forEach(element => {
-    mapFechaCalendario[element.fechaCalendario] = element;
-  });
+    const diasKeys = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-  rows.forEach(row => {
-    const dias = row.dias[0];
+    const normalizeISODate = (f) => {
+      if (!f) return null;
 
-    this.fechasActual.forEach((fecha, index) => {
-      const diaKey = diasKeys[index];
-
-      if (!dias[diaKey]) {
-        dias[diaKey] = { hora: '', tipoJornada: 'Jornada Normal' };
+      if (typeof f === 'string') {
+        const s = f.trim();
+        if (s.length >= 10) return s.substring(0, 10);
+        return s;
       }
 
-      const infoDia = mapFechaCalendario[fecha];
-      let tipo = 'Jornada Normal';
-
-      if (infoDia) {
-        const nombreTipoDia = (infoDia.tipoDia?.nombre || '').toLowerCase();
-        const nombreTipoJornada = infoDia.tipoJornada?.nombre || null;
-
-        if (nombreTipoDia === 'dia future') {
-          tipo = 'Dia Future';
-        } else if (nombreTipoDia === 'dia festivo') {
-          tipo = 'Dia Festivo';
-        } else if (nombreTipoJornada) {
-          tipo = nombreTipoJornada;
-        }
+      try {
+        return new Date(f).toISOString().substring(0, 10);
+      } catch (e) {
+        return null;
       }
+    };
 
-      dias[diaKey].tipoJornada = tipo;
+    const normalizeText = (s) => {
+      return (s || '')
+        .toString()
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    };
 
-      console.log(
-        `[aplicarTipoJornadaAFilas] fecha=${fecha}, diaKey=${diaKey}, tipoJornada asignado=${tipo}`
-      );
+    const mapFechaCalendario = {};
+    this.calendario.data.forEach((element) => {
+      const key = normalizeISODate(element?.fechaCalendario);
+      if (key) mapFechaCalendario[key] = element;
     });
-  });
 
-  return rows;
-},
+    rows.forEach((row) => {
+      const dias = row?.dias?.[0];
+      if (!dias) return;
+
+      this.fechasActual.forEach((fechaRaw, index) => {
+        const diaKey = diasKeys[index];
+        if (!diaKey) return;
+
+        if (!dias[diaKey]) {
+          dias[diaKey] = { hora: '', tipoJornada: 'Jornada Normal' };
+        } else {
+          if (dias[diaKey].tipoJornada == null) dias[diaKey].tipoJornada = 'Jornada Normal';
+          if (dias[diaKey].hora == null) dias[diaKey].hora = '';
+        }
+
+        const fechaKey = normalizeISODate(fechaRaw);
+        const infoDia = fechaKey ? mapFechaCalendario[fechaKey] : null;
+
+        let tipo = 'Jornada Normal';
+
+        if (infoDia) {
+          const nombreTipoDia = normalizeText(infoDia?.tipoDia?.nombre);
+          const nombreTipoJornada = infoDia?.tipoJornada?.nombre || null;
+
+          if (nombreTipoDia === 'dia future') {
+            tipo = 'Dia Future';
+          } else if (nombreTipoDia === 'dia festivo') {
+            tipo = 'Dia Festivo';
+          } else if (nombreTipoJornada) {
+            tipo = nombreTipoJornada;
+          }
+        }
+
+        dias[diaKey].tipoJornada = tipo;
+
+        console.log(
+          `[aplicarTipoJornadaAFilas] fechaRaw=${fechaRaw}, fechaKey=${fechaKey}, diaKey=${diaKey}, tipoJornada asignado=${tipo}`
+        );
+      });
+    });
+
+    return rows;
+  },
+
 
   
     async guardarMisFichajes() {
@@ -1041,26 +1111,28 @@ export default {
     /**
      * Función que actualiza las fechas y carga los fichajes de la semana pasada
      */
-    goLastWeek() {
+    async goLastWeek() {
       this.fechaInicio = this.fechasAnterior[0];
       this.fechaFin = this.fechasAnterior[6];
       this.fechasActual = this.fechasAnterior;
       this.pastWeekButton = false; // Oculta bPreviousWeek
       this.currentWeekButton = true; // Muestra bCurrentWeek
       this.currentWeek = false;
+      await this.cargarCalendario();
       this.cargarFichajesSemana();
       this.cargarHorasTotalesSemana(); 
     },
     /**
      * Función que actualiza las fechas y carga los fichajes de la semana actual
      */
-    goCurrentWeek() {
+    async goCurrentWeek() {
       this.fechaInicio = this.fechas[0];
       this.fechaFin = this.fechas[6];
       this.fechasActual = this.fechas;
       this.pastWeekButton = true; // Muestra bPreviousWeek
       this.currentWeekButton = false; // Oculta bCurrentWeek
       this.currentWeek = true;
+      await this.cargarCalendario();
       this.cargarFichajesSemana();
       this.cargarHorasTotalesSemana(); 
     },
