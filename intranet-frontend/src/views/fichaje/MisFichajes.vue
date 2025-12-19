@@ -660,109 +660,101 @@ export default {
 
 
   
-    async guardarMisFichajes() {
-      if (this.hasIncompleteTime) {
-        const msg = this.incompleteTooltip
-          || "Termine de rellenar el fichaje de entrada/salida del día seleccionado";
-        this.gestionAvisos("warning", "Aviso", msg, false, false);
+  async guardarMisFichajes() {
+    if (this.hasIncompleteTime) {
+      const msg = this.incompleteTooltip
+        || "Termine de rellenar el fichaje de entrada/salida del día seleccionado";
+      this.gestionAvisos("warning", "Aviso", msg, false, false);
+      return;
+    }
+    if (this.hasValidationErrors || this.hasJustificationError) {
+      return;
+    }
+
+    try {
+      this.activaSpinner();
+
+      const dias = this.buildDiasSemanaDTO();
+
+      await consultasFichajes.saveFichaje(dias);
+
+      this.observaciones = ''; 
+      if (this.$refs.tablaImputaciones) { 
+        this.$refs.tablaImputaciones.resetObservaciones();
+      }
+
+      this.rowsBeginning = JSON.parse(JSON.stringify(this.rows));
+      this.saveButton = true;
+
+      await this.cargarHorasTotalesSemana();
+
+      this.desactivaSpinner();
+      this.gestionAvisos("success", "Correcto", "Fichajes guardados correctamente", false, false);
+
+    } catch (error) {
+      this.desactivaSpinner();
+
+      let msg = "Error inesperado guardando fichajes";
+      if (error.response?.data?.message) {
+        msg = error.response.data.message;
+      }
+
+      this.gestionAvisos("error", "Error", msg, false, false);
+    }
+  },
+
+  formateaHoraBackend(hora) {
+    if (!hora) return null;
+
+    if (typeof hora !== "string") {
+      hora = String(hora);
+    }
+
+    hora = hora.trim();
+    if (!hora) return null;
+
+    const regex = /^(\d{1,2}):(\d{2})$/;
+    const match = hora.match(regex);
+    if (!match) {
+      return hora; 
+    }
+
+    const h = match[1].padStart(2, "0"); 
+    const m = match[2]; 
+    return `${h}:${m}`;
+  },
+
+  buildDiasSemanaDTO() {
+    const result = [];
+    const diasSemana = ["L", "M", "X", "J", "V", "S", "D"];
+
+    const entrada = this.rows[0]?.dias?.[0] || {};
+    const salida  = this.rows[1]?.dias?.[0] || {};
+
+    diasSemana.forEach((dia, index) => {
+      const fecha = this.fechasActual[index];
+
+      const horaEntrada = this.formateaHoraBackend(entrada[dia]?.hora);
+      const horaSalida  = this.formateaHoraBackend(salida[dia]?.hora);
+
+      if (
+        (!horaEntrada || horaEntrada === "00:00") &&
+        (!horaSalida  || horaSalida  === "00:00")
+      ) {
         return;
       }
-      if (this.hasValidationErrors || this.hasJustificationError) {
-        return;
-      }
-        
-      try {
-        this.activaSpinner();
 
-        const dias = this.buildDiasSemanaDTO();
-
-        await consultasFichajes.saveFichaje(dias);
-
-        this.observaciones = ''; 
-        if (this.$refs.tablaImputaciones) { 
-          this.$refs.tablaImputaciones.resetObservaciones();
-        }
-
-        this.rowsBeginning = JSON.parse(JSON.stringify(this.rows));
-        this.saveButton = true;
-
-        await this.cargarHorasTotalesSemana();
-
-        this.desactivaSpinner();
-        this.gestionAvisos("success", "Correcto", "Fichajes guardados correctamente", false, false);
-
-      } catch (error) {
-        this.desactivaSpinner();
-
-        let msg = "Error inesperado guardando fichajes";
-        if (error.response?.data?.message) {
-          msg = error.response.data.message;
-        }
-
-        this.gestionAvisos("error", "Error", msg, false, false);
-      }
-    },
-
-    formateaHoraBackend(hora) {
-      if (!hora) return null;
-
-      if (typeof hora !== "string") {
-        hora = String(hora);
-      }
-
-      hora = hora.trim();
-      if (!hora) return null;
-
-      const regex = /^(\d{1,2}):(\d{2})$/;
-      const match = hora.match(regex);
-      if (!match) {
-        return hora; 
-      }
-
-      const h = match[1].padStart(2, "0"); 
-      const m = match[2]; 
-      return `${h}:${m}`;
-    },
-
-    buildDiasSemanaDTO() {
-      const result = [];
-      const diasSemana = ["L", "M", "X", "J", "V", "S", "D"];
-
-      const entrada = this.rows[0]?.dias?.[0] || {};
-      const salida  = this.rows[1]?.dias?.[0] || {};
-
-      diasSemana.forEach((dia, index) => {
-        const fecha = this.fechasActual[index];
-
-        const horaEntrada = this.formateaHoraBackend(entrada[dia]?.hora);
-        const horaSalida  = this.formateaHoraBackend(salida[dia]?.hora);
-
-        if (
-          (!horaEntrada || horaEntrada === "00:00") &&
-          (!horaSalida  || horaSalida  === "00:00")
-        ) {
-          return;
-        }
-
-        result.push({
-          fecha: fecha,
-          horaEntrada: horaEntrada && horaEntrada !== "00:00" ? horaEntrada : null,
-          horaSalida:  horaSalida  && horaSalida  !== "00:00" ? horaSalida  : null,
-          observaciones: this.observaciones || null
-        });
+      result.push({
+        fecha: fecha,
+        horaEntrada: horaEntrada && horaEntrada !== "00:00" ? horaEntrada : null,
+        horaSalida:  horaSalida  && horaSalida  !== "00:00" ? horaSalida  : null,
+        observaciones: this.observaciones || null
       });
+    });
 
-      return result;
-    },
+    return result;
+  },
 
-
-    /**
-   * Normaliza la hora para mostrarla sin cero a la izquierda
-   * - "08:01"  -> "8:01"
-   * - "09:30"  -> "9:30"
-   * - "10:05"  -> "10:05" (no se toca)
-   * - "00:00"  -> "00:00" (no se toca)
-   */
   normalizaHoraVisual(hora) {
     if (!hora) return "";
 
