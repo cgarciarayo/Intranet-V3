@@ -2457,7 +2457,17 @@ export default {
 
       // 3. Busca si ya hay un registro en el periodo actual
       const registrosPL = this.proyectoDTO.empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRTNuevo);
-      if (fechaActual < fechaInicioProyecto && registrosPL.length > 0) return;
+      if (fechaActual < fechaInicioProyecto && registrosPL.length > 0){
+        // Si ya existe, actualiza su estado a 1 y lo pone en primera posición
+        registrosPL[0].estado = 1;
+        const index = this.proyectoDTO.empleadosEquipo.indexOf(registrosPL[0]);
+        if (index > 0) {
+          this.proyectoDTO.empleadosEquipo.splice(index, 1);
+          this.proyectoDTO.empleadosEquipo.unshift(registrosPL[0]);
+        }
+        this.forceRerender();
+        return;
+      }
       
       const registroEnPeriodoActual = registrosPL.find(e => {
         const inicio = e.fechaInicio.split('/').reverse().join('-');
