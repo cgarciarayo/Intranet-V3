@@ -2443,9 +2443,12 @@ export default {
 
       // 1. Elimina PLs añadidos en esta sesión que no sean el último seleccionado
       this.proyectoDTO.empleadosEquipo = this.proyectoDTO.empleadosEquipo.filter(e => {
-        // Si es PL provisional (estado 1), no estaba en el backup original y no es el nuevo PL, lo quitamos
-        const esPLProvisional = e.estado === 1 && !this.workTeamSelectedBackup.some(orig => orig.idCiaEmpleado === e.idCiaEmpleado && orig.fechaInicio === e.fechaInicio && orig.fechaFin === e.fechaFin);
-        return !(esPLProvisional && e.idCiaEmpleado !== idCiaRTNuevo);
+        // Es original si tiene idEquipoTrabajo (viene de BBDD)
+        const esOriginal = !!e.idEquipoTrabajo;
+        // Solo filtra PLs provisionales (estado 1, no original, y no el nuevo PL)
+        const esPLProvisional = e.estado === 1 && !esOriginal && e.idCiaEmpleado !== idCiaRTNuevo;
+        // Elimina solo los PLs provisionales que no son el nuevo PL
+        return !esPLProvisional;
       });
 
       // 2. Comprueba si el nuevo PL ya estaba en el equipo original (por id y fechas)
