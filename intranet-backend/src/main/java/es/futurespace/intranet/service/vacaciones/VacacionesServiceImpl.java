@@ -542,7 +542,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                 calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year).getFechaCaducidad();
         //Calculamos los días consumidos en la solicitud)
         Date caducidadSiguiente =
-                calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year+1).getFechaCaducidad();
+                    calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year+1).getFechaCaducidad();
+
+        if(caducidadSiguiente == null){
+            int actualYear = LocalDate.now().getYear();
+            LocalDate ultimoDia = LocalDate.of(actualYear, 12, 31);
+            caducidadSiguiente = Date.valueOf(ultimoDia);
+        }
         //Calculamos los días consumidos en la solicitud
         ContadorVacacionesDTO contadoresDias = calculateVacationCounters(
                 diasSolicitados, caducidadActual, caducidadSiguiente, diasPresenteEmpleado,
@@ -2197,7 +2203,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                 calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year).getFechaCaducidad();
         //Calculamos los días consumidos en la solicitud)
         Date caducidadSiguiente =
-                calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year+1).getFechaCaducidad();
+                    calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year+1).getFechaCaducidad();
+
+        if(caducidadSiguiente == null){
+            int actualYear = LocalDate.now().getYear();
+            LocalDate ultimoDia = LocalDate.of(actualYear, 12, 31);
+            caducidadSiguiente = Date.valueOf(ultimoDia);
+        }
 
         if (!calculateVacationCounters(diasSolicitados, caducidadActual, caducidadSiguiente,
                 empleadoSolicitante.getDiasVacacionesPresente(), empleadoSolicitante.getDiasVacacionesPasado(),

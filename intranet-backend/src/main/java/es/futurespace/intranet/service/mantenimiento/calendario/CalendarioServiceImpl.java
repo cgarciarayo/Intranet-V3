@@ -140,8 +140,12 @@ public class CalendarioServiceImpl implements CalendarioService {
             // Validaciones
             validateIdOffice(idOffice, userLoggedIn);
             validateYear(year, userLoggedIn);
+            CaCalendariosVacaciones calendarioVacaciones = calendarioVacacionesRepository.getCalendariosVacacionesPorAnio(year);
 
-            return calendarioVacacionesRepository.getCalendariosVacacionesPorAnio(year);
+            if(calendarioVacaciones == null){
+                calendarioVacaciones = new CaCalendariosVacaciones();
+            }
+            return calendarioVacaciones;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
