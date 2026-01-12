@@ -693,16 +693,27 @@ export default {
         const hEntrada = (entrada[diaKey]?.hora || "").trim();
         const hSalida  = (salida[diaKey]?.hora  || "").trim();
 
-        const isPast = fechaIso < todayIso;
         const isToday = fechaIso === todayIso;
+        const isNotToday = !isToday;
 
-        // día pasado => o ambas o ninguna
-        if (isPast) {
-          const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
+        const hasEntrada = !!hEntrada;
+        const hasSalida  = !!hSalida;
+
+        // 1) Días NO hoy (pasado o futuro): o ambas o ninguna
+        if (isNotToday) {
+          const oneFilled = (hasEntrada && !hasSalida) || (!hasEntrada && hasSalida);
           if (oneFilled) {
-            errors.push(`En días anteriores (${fechaTxt}) es obligatorio informar Entrada y Salida`);
+            errors.push(`En días distintos del actual (${fechaTxt}) es obligatorio guardar el fichaje de entrada y el fichaje de salida`);
           }
         }
+
+        // 2) Hoy: se permite solo Entrada, pero NO solo Salida
+        if (isToday) {
+          if (!hasEntrada && hasSalida) {
+            errors.push(`En el día actual (${fechaTxt}) no se permite guardar solo el fichaje de salida. Se debe guardar también el fichaje de entrada`);
+          }
+        }
+
 
         // día futuro => no permitir fichar
         // const isFuture = fechaIso > todayIso;

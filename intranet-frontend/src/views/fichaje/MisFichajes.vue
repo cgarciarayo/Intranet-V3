@@ -212,6 +212,7 @@ import { consultasFichajes } from "@/services/fichaje/consultasFichajes.service"
 import { consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
 import CalendarioSolicitudVacaciones from "../../components/Vacaciones/CalendarioSolicitudVacaciones.vue";
+import { EventBus } from "@/eventBus";
 
 const ESTADO_VALIDADA = 3;
 const PENDIENTE = "Pendiente";
@@ -432,74 +433,113 @@ export default {
   },
 
   computed: {
-  requiresJustification() {
-    if (this.cargandoSemana) return false;
-
-    const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
-
-    const curIn  = this.rows?.[0]?.dias?.[0] || {};
-    const curOut = this.rows?.[1]?.dias?.[0] || {};
-
-    const baseIn  = this.rowsBeginning?.[0]?.dias?.[0] || {};
-    const baseOut = this.rowsBeginning?.[1]?.dias?.[0] || {};
-
-    for (const k of diasKeys) {
-      const beforeIn  = (baseIn[k]?.hora  || "").trim();
-      const beforeOut = (baseOut[k]?.hora || "").trim();
-
-      // Si antes NO había nada guardado ese día, crear fichaje nuevo NO exige justificación
-      const hadBefore = !!(beforeIn || beforeOut);
-      if (!hadBefore) continue;
-
-      const nowIn  = (curIn[k]?.hora  || "").trim();
-      const nowOut = (curOut[k]?.hora || "").trim();
-
-      // Si cambia cualquier cosa de un día que ya tenía fichajes, exigimos justificación
-      if (nowIn !== beforeIn || nowOut !== beforeOut) return true;
-    }
-
-    return false;
-  },
-
-    pageTitle() {
-      return this.$route.meta.title;
-    },
-    isDark() {
-      return this.$vuetify.theme.dark;
-    },
-    now() {
-      return new Date();
-    },
-    currentYYYYMM() {
-      const y = this.now.getFullYear();
-      const m = String(this.now.getMonth() + 1).padStart(2, '0');
-      return `${y}-${m}`;
-    },
-    isDirty() {
+    requiresJustification() {
       if (this.cargandoSemana) return false;
-      return !this.rowsEqualsFichajes(this.rows, this.rowsBeginning);
+
+      const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+
+      const curIn  = this.rows?.[0]?.dias?.[0] || {};
+      const curOut = this.rows?.[1]?.dias?.[0] || {};
+
+      const baseIn  = this.rowsBeginning?.[0]?.dias?.[0] || {};
+      const baseOut = this.rowsBeginning?.[1]?.dias?.[0] || {};
+
+      // Normaliza comparación de horas (evita falsos cambios tipo "8:03" vs "08:03")
+      const toMinutes = (hhmm) => {
+        const v = (hhmm || "").toString().trim();
+        if (!v) return null;
+        const m = v.match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return null;
+        const hh = Number(m[1]);
+        const mm = Number(m[2]);
+        if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+        return hh * 60 + mm;
+      };
+
+      const isDifferentTime = (aStr, bStr) => {
+        const a = (aStr || "").toString().trim();
+        const b = (bStr || "").toString().trim();
+        if (!a && !b) return false;
+        if (!a || !b) return true;
+
+        const aMin = toMinutes(a);
+        const bMin = toMinutes(b);
+
+        // Si ambas parsean, comparamos por minutos (robusto ante ceros a la izquierda)
+        if (aMin != null && bMin != null) return aMin !== bMin;
+
+        // Fallback por texto
+        return a !== b;
+      };
+
+      /**
+       * "Modificación" = antes había valor (baseline) y ahora es distinto.
+       * "Alta" = antes NO había valor y ahora sí -> NO requiere justificación.
+       */
+      const isModification = (beforeStr, nowStr) => {
+        const before = (beforeStr || "").toString().trim();
+        const now    = (nowStr || "").toString().trim();
+
+        if (!before) return false;          // alta o vacío: no es modificación
+        return isDifferentTime(before, now); // cambia o se borra -> modificación
+      };
+
+      for (const k of diasKeys) {
+        const beforeIn  = baseIn[k]?.hora;
+        const beforeOut = baseOut[k]?.hora;
+
+        const nowIn  = curIn[k]?.hora;
+        const nowOut = curOut[k]?.hora;
+
+        // Si se modifica una ENTRADA ya existente => requiere justificación
+        if (isModification(beforeIn, nowIn)) return true;
+
+        // Si se modifica una SALIDA ya existente => requiere justificación
+        if (isModification(beforeOut, nowOut)) return true;
+      }
+
+      return false;
     },
 
-    hasJustificationError() {
-    if (!this.isDirty) return false;
-    if (!this.requiresJustification) return false; // <- clave
-    const just = (this.observaciones || "").trim();
-    return just.length === 0;
-  },
+      pageTitle() {
+        return this.$route.meta.title;
+      },
+      isDark() {
+        return this.$vuetify.theme.dark;
+      },
+      now() {
+        return new Date();
+      },
+      currentYYYYMM() {
+        const y = this.now.getFullYear();
+        const m = String(this.now.getMonth() + 1).padStart(2, '0');
+        return `${y}-${m}`;
+      },
+      isDirty() {
+        if (this.cargandoSemana) return false;
+        return !this.rowsEqualsFichajes(this.rows, this.rowsBeginning);
+      },
 
-  tooltipErrors() {
-    const errs = [];
-    if (this.hasIncompleteTime && this.incompleteTooltip) {
-      errs.push(this.incompleteTooltip);
-    }
-    if (this.hasJustificationError) {
-      errs.push("Para modificar fichajes ya existentes es obligatorio indicar una justificación");
-    }
-    if (this.hasValidationErrors && Array.isArray(this.validationErrors)) {
-      errs.push(...this.validationErrors);
-    }
-    return [...new Set(errs)];
-  },
+      hasJustificationError() {
+      if (!this.isDirty) return false;
+      if (!this.requiresJustification) return false; // <- clave
+      const just = (this.observaciones || "").trim();
+      return just.length === 0;
+    },
+
+    tooltipErrors() {
+      const errs = [];
+      if (this.hasIncompleteTime && this.incompleteTooltip) {
+        errs.push(this.incompleteTooltip);
+      }
+      if (this.hasJustificationError) {
+        errs.push("Para modificar fichajes ya existentes es obligatorio indicar una justificación");
+      }
+      if (this.hasValidationErrors && Array.isArray(this.validationErrors)) {
+        errs.push(...this.validationErrors);
+      }
+      return [...new Set(errs)];
+    },
 
     hasAnyTooltipErrors() {
       return this.tooltipErrors.length > 0;
@@ -524,6 +564,105 @@ export default {
 
 
   methods: {
+
+  getTodayIsoLocal() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0"),
+  ].join("-");
+},
+
+getDiaKeyByFechaIso(fechaIso) {
+  const idx = this.fechasActual?.indexOf(fechaIso);
+  if (idx === -1) return null;
+  const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+  return diasKeys[idx] || null;
+},
+
+getHorasHoyFromRows() {
+  const todayIso = this.getTodayIsoLocal();
+  const diaKey = this.getDiaKeyByFechaIso(todayIso);
+
+  if (!diaKey) {
+    return { fechaIso: todayIso, horaEntrada: null, horaSalida: null };
+  }
+
+  const entrada = (this.rows?.[0]?.dias?.[0]?.[diaKey]?.hora || "").trim();
+  const salida  = (this.rows?.[1]?.dias?.[0]?.[diaKey]?.hora || "").trim();
+
+  const horaEntrada = this.formateaHoraBackend(entrada);
+  const horaSalida  = this.formateaHoraBackend(salida);
+
+  return {
+    fechaIso: todayIso,
+    horaEntrada: horaEntrada || null,
+    horaSalida: horaSalida || null,
+  };
+},
+
+
+  onFichajeUpdatedFromMenu(payload) {
+  if (!payload?.fechaIso || !payload?.hora || !payload?.tipo) return;
+
+  // solo actualiza si el día está dentro de la semana visible (fechasActual)
+  const idx = this.fechasActual?.indexOf(payload.fechaIso);
+  if (idx === -1) return;
+
+  const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+  const diaKey = diasKeys[idx];
+
+  // rows[0] = Entrada, rows[1] = Salida
+  const rowIndex = payload.tipo === "entrada" ? 0 : 1;
+
+  const cell = this.rows?.[rowIndex]?.dias?.[0]?.[diaKey];
+  if (!cell) return;
+
+  const existing = (cell.hora || "").trim();
+  const incoming = (payload.hora || "").trim();
+  if (!incoming) return;
+
+  const finalHora = this.mergeHora(existing, incoming, payload.tipo);
+
+  if (finalHora === existing) return;
+
+  // reactivo en Vue2
+  this.$set(this.rows[rowIndex].dias[0][diaKey], "hora", finalHora);
+
+  // Opcional (no estrictamente necesario): recalcular/validar por si quieres forzar
+  // this.$nextTick(() => {
+  //   this.$refs.tablaImputaciones?.recalcTotalsFromFront?.();
+  // });
+},
+
+mergeHora(existing, incoming, tipo) {
+  if (!existing) return incoming;
+
+  const a = this.hhmmToMinutes(existing);
+  const b = this.hhmmToMinutes(incoming);
+
+  // Si algo es inválido, conservador: no machacar existing
+  if (b == null) return existing;
+  if (a == null) return incoming;
+
+  if (tipo === "entrada") {
+    // conservar la más temprana
+    return b < a ? incoming : existing;
+  }
+  // salida: conservar la más tardía
+  return b > a ? incoming : existing;
+},
+
+hhmmToMinutes(hhmm) {
+  const m = String(hhmm).trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+  return hh * 60 + mm;
+},
+
 
   onValidationErrors(payload) {
     this.hasValidationErrors = !!payload?.hasErrors;
@@ -660,48 +799,107 @@ export default {
 
 
   
-  async guardarMisFichajes() {
-    if (this.hasIncompleteTime) {
-      const msg = this.incompleteTooltip
-        || "Termine de rellenar el fichaje de entrada/salida del día seleccionado";
-      this.gestionAvisos("warning", "Aviso", msg, false, false);
-      return;
-    }
-    if (this.hasValidationErrors || this.hasJustificationError) {
-      return;
-    }
+async guardarMisFichajes() {
+  if (this.hasIncompleteTime) {
+    const msg =
+      this.incompleteTooltip ||
+      "Termine de rellenar el fichaje de entrada/salida del día seleccionado";
+    this.gestionAvisos("warning", "Aviso", msg, false, false);
+    return;
+  }
 
+  if (this.hasValidationErrors || this.hasJustificationError) {
+    return;
+  }
+
+  try {
+    this.activaSpinner();
+
+    const dias = this.buildDiasSemanaDTO();
+    await consultasFichajes.saveFichaje(dias);
+
+    // 1) Releer desde backend para asegurar coherencia con lo que realmente se ha guardado (incluye tipos 6/7)
     try {
-      this.activaSpinner();
+      const today = new Date();
+      const todayIso = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0"),
+      ].join("-");
 
-      const dias = this.buildDiasSemanaDTO();
+      const resp = await consultasFichajes.getFichajesSemana(
+        this.idCiaEmpleado,
+        this.fechaInicio,
+        this.fechaFin
+      );
 
-      await consultasFichajes.saveFichaje(dias);
+      const fichajes = resp?.data || [];
+      // Estructura que tú usas al cargar semana: fila = [fecha, tipoFichaje, hora]
+      // tipoFichaje: 0 entrada / 1 salida (o lo que devuelva tu query semanal)
+      // hora: "8:03" o "08:03" etc.
 
-      this.observaciones = ''; 
-      if (this.$refs.tablaImputaciones) { 
-        this.$refs.tablaImputaciones.resetObservaciones();
-      }
+      let horaEntrada = null;
+      let horaSalida = null;
 
-      this.rowsBeginning = JSON.parse(JSON.stringify(this.rows));
-      this.saveButton = true;
+      fichajes.forEach((fila) => {
+        const rawFecha = fila[0];
+        const tipo = fila[1];
+        const hora = (fila[2] || "").toString().trim();
 
-      await this.cargarHorasTotalesSemana();
+        const fecha = typeof rawFecha === "string"
+          ? rawFecha.substring(0, 10)
+          : new Date(rawFecha).toISOString().substring(0, 10);
 
-      this.desactivaSpinner();
-      this.gestionAvisos("success", "Correcto", "Fichajes guardados correctamente", false, false);
+        if (fecha !== todayIso) return;
 
-    } catch (error) {
-      this.desactivaSpinner();
+        // Si tu endpoint semanal ya “aplana” a entrada/salida (0/1), perfecto:
+        if (tipo === 0) horaEntrada = hora;
+        if (tipo === 1) horaSalida = hora;
 
-      let msg = "Error inesperado guardando fichajes";
-      if (error.response?.data?.message) {
-        msg = error.response.data.message;
-      }
+        // Si en tu backend semanal te devuelve 6/7, descomenta:
+        // if (tipo === 6) horaEntrada = hora;
+        // if (tipo === 7) horaSalida = hora;
+      });
 
-      this.gestionAvisos("error", "Error", msg, false, false);
+      EventBus.$emit("fichaje:day-saved", {
+        fechaIso: todayIso,
+        horaEntrada: horaEntrada ? this.formateaHoraBackend(horaEntrada) : null,
+        horaSalida: horaSalida ? this.formateaHoraBackend(horaSalida) : null,
+      });
+
+      console.log("[MisFichajes] EMIT fichaje:day-saved", {
+        fechaIso: todayIso,
+        horaEntrada,
+        horaSalida,
+      });
+    } catch (e) {
+      console.warn("[MisFichajes] No se pudo refrescar y emitir fichaje:day-saved", e);
     }
-  },
+
+    this.observaciones = "";
+    if (this.$refs.tablaImputaciones) {
+      this.$refs.tablaImputaciones.resetObservaciones();
+    }
+
+    this.rowsBeginning = JSON.parse(JSON.stringify(this.rows));
+    this.saveButton = true;
+
+    await this.cargarHorasTotalesSemana();
+
+    this.desactivaSpinner();
+    this.gestionAvisos("success", "Correcto", "Fichajes guardados correctamente", false, false);
+  } catch (error) {
+    this.desactivaSpinner();
+
+    let msg = "Error inesperado guardando fichajes";
+    if (error.response?.data?.message) {
+      msg = error.response.data.message;
+    }
+
+    this.gestionAvisos("error", "Error", msg, false, false);
+  }
+},
+
 
   formateaHoraBackend(hora) {
     if (!hora) return null;
@@ -734,21 +932,17 @@ export default {
     diasSemana.forEach((dia, index) => {
       const fecha = this.fechasActual[index];
 
-      const horaEntrada = this.formateaHoraBackend(entrada[dia]?.hora);
+      const horaEntrada = this.formateaHoraBackend(entrada[dia]?.hora); // "" -> null, "00:00" -> "00:00"
       const horaSalida  = this.formateaHoraBackend(salida[dia]?.hora);
 
-      if (
-        (!horaEntrada || horaEntrada === "00:00") &&
-        (!horaSalida  || horaSalida  === "00:00")
-      ) {
-        return;
-      }
+      // Si no hay nada en ese día (ambas null) no enviamos fila
+      if (!horaEntrada && !horaSalida) return;
 
       result.push({
-        fecha: fecha,
-        horaEntrada: horaEntrada && horaEntrada !== "00:00" ? horaEntrada : null,
-        horaSalida:  horaSalida  && horaSalida  !== "00:00" ? horaSalida  : null,
-        observaciones: this.observaciones || null
+        fecha,
+        horaEntrada: horaEntrada || null,
+        horaSalida: horaSalida || null,
+        observaciones: (this.observaciones || "").trim() || null,
       });
     });
 
@@ -1365,7 +1559,11 @@ export default {
     this.cargarFichajesSemana();
     this.cargarHorasTotalesSemana();
   });
-}
+EventBus.$on("fichaje:updated", this.onFichajeUpdatedFromMenu);
+},
+beforeDestroy() {
+  EventBus.$off("fichaje:updated", this.onFichajeUpdatedFromMenu);
+},
   
 };
 </script>
