@@ -902,7 +902,23 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
             // Si para este día hemos dado de alta o modificado algo, lo añadimos al set
             if (huboOperacionEnDia) {
-                diasConCambios.add(fecha.toLocalDate());
+
+                LocalDate diaLocal = fecha.toLocalDate();
+                LocalDate hoy = LocalDate.now(ZoneId.systemDefault());
+
+                boolean tieneEntrada = dia.getHoraEntrada() != null && !dia.getHoraEntrada().isBlank();
+                boolean tieneSalida  = dia.getHoraSalida()  != null && !dia.getHoraSalida().isBlank();
+                boolean diaCompleto  = tieneEntrada && tieneSalida;
+
+                // Regla: SOLO recalcular horas totales si:
+                //  - es un día anterior a hoy, o
+                //  - el día está completo (entrada+salida)
+                if (diaLocal.isBefore(hoy) || diaCompleto) {
+                    diasConCambios.add(diaLocal);
+                } else {
+                    log.info("MIS_FICHAJES - NO recalculo horas totales para {} (hoy e incompleto: entrada={}, salida={})",
+                            diaLocal, tieneEntrada, tieneSalida);
+                }
             }
         }
 
