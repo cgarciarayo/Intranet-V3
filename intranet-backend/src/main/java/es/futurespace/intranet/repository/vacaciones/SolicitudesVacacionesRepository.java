@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -189,4 +190,33 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
 
     boolean existsByIdEstadoVacaciones(Integer estado);
 
+    @Query("SELECT v.diasPresenteConsumidos " +
+            "FROM VcSolicitudesVacaciones v " +
+            "WHERE v.diasPresenteConsumidos IS NOT NULL " +
+            "AND v.diasPresenteConsumidos > 0 " +
+            "AND v.idEstadoVacaciones IN (10, 11, 12, 16, 18, 19)" +
+            "AND v.fechaAlta BETWEEN :startOfYear AND :endOfYear")
+    List<Integer> findDiasPresenteConsumidosPorRango(
+            @Param("startOfYear") Date startOfYear,
+            @Param("endOfYear") Date endOfYear);
+
+    @Query("SELECT v.diasPasadoConsumidos " +
+            "FROM VcSolicitudesVacaciones v " +
+            "WHERE v.diasPasadoConsumidos IS NOT NULL " +
+            "AND v.diasPasadoConsumidos > 0 " +
+            "AND v.idEstadoVacaciones IN (10, 11, 12, 16, 18, 19)" +
+            "AND v.fechaAlta BETWEEN :startOfYear AND :endOfYear")
+    List<Integer> findDiasPasadoConsumidosPorRango(
+            @Param("startOfYear") Date startOfYear,
+            @Param("endOfYear") Date endOfYear);
+
+    @Query("SELECT v.diasSobreEsfuerzoConsumidos " +
+            "FROM VcSolicitudesVacaciones v " +
+            "WHERE v.diasSobreEsfuerzoConsumidos IS NOT NULL " +
+            "AND v.diasSobreEsfuerzoConsumidos > 0 " +
+            "AND v.idEstadoVacaciones IN (10, 11, 12, 16, 18, 19)" +
+            "AND v.fechaAlta BETWEEN :startOfYear AND :endOfYear")
+    List<Integer> findDiasSobreesfuerzoConsumidosPorRango(
+            @Param("startOfYear") Date startOfYear,
+            @Param("endOfYear") Date endOfYear);
 }
