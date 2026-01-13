@@ -183,16 +183,6 @@
       </template>
 
       <v-list-item 
-        @click="linkToDocumentNoOfi('Asesoria'); setActiveItem('Asesoria')"
-        :class="{ 'active-item': activeItem === 'Asesoria' }"
-        target="_blank"
-      >
-        <v-list-item-title style="color: white">
-          {{ $t("menu.rrhh.advisory") }}
-        </v-list-item-title>
-      </v-list-item>
-
-      <v-list-item 
         @click="linkToDocumentNoOfi('RRHHBlog'); setActiveItem('RRHHBlog')"
         :class="{ 'active-item': activeItem === 'RRHHBlog' }"
         target="_blank"
