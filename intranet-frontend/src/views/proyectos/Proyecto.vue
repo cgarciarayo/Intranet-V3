@@ -431,7 +431,7 @@
                       :items="proyectoDTO.empleadosEquipo"
                       :item-text="item => item.idCiaEmpleado + ' - ' + item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
                       item-value="idCiaEmpleado" clearable :rules="[rules.val.required]" :label="$t('lRoleFilter1')"
-                      @change="selectRT">
+                     >
                       <template v-slot:label>
                         <div>
                           {{ $t('lRoleFilter1') }}
@@ -556,7 +556,9 @@
                             </template>
                             <v-date-picker v-model="fechaInicioEm"
                               :min="minFechaInicioEmpleado"
-                              :max="proyectoDTO.proyecto.fechaGarantia !== null ? proyectoDTO.proyecto.fechaGarantia : proyectoDTO.proyecto.fechaFin"
+                              :max="fechaFinEm && fechaFinEm < (proyectoDTO.proyecto.fechaGarantia || proyectoDTO.proyecto.fechaFin)
+                                  ? fechaFinEm
+                                  : (proyectoDTO.proyecto.fechaGarantia || proyectoDTO.proyecto.fechaFin)"
                               width="350px" locale="es-ES" first-day-of-week="1" @input="fechaInicioEmDialog = false"></v-date-picker>
                           </v-menu>
                         </v-col>
@@ -640,7 +642,9 @@
                                 </template>
                                 <v-date-picker v-model="fechaInicioEmEdit"
                                   :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
-                                  :max="proyectoDTO.proyecto.fechaFin" width="350px" locale="es-ES"
+                                  :max="fechaFinEmEdit && fechaFinEmEdit < (proyectoDTO.proyecto.fechaGarantia || proyectoDTO.proyecto.fechaFin)
+                                      ? fechaFinEmEdit
+                                      : (proyectoDTO.proyecto.fechaGarantia || proyectoDTO.proyecto.fechaFin)"
                                   @input="fechaInicioEmDialogEdit = false"></v-date-picker>
                               </v-menu>
                             </v-col>
@@ -1985,22 +1989,9 @@ export default {
           {
               f = this.proyectoDTO.proyecto.fechaGarantia
           }
-          //console.log("EMPLEADOS EQUIPO RETRIEVE: ", this.proyectoDTO.empleadosEquipo)
 
           //Se busca al RT y se le coloca en la primera posición del array porque en la tabla a mostrar, es el primer empleado.
-          let idCiaRT = this.proyectoDTO.proyecto.idCiaRT;
-          for(let i=0; i<this.proyectoDTO.empleadosEquipo.length; i++)
-          {
-            if(this.proyectoDTO.empleadosEquipo[i].idCiaEmpleado == idCiaRT &&
-              this.proyectoDTO.empleadosEquipo[i].estado === 1)
-            {
-              //Se extrae el RT...
-              const empleado = this.proyectoDTO.empleadosEquipo.splice(i, 1)[0];
-              
-              //...y se inserta en la primera posición
-              this.proyectoDTO.empleadosEquipo.unshift(empleado);
-            }
-          }
+          this.proyectoDTO.empleadosEquipo = this.mostrarPLPrimero(this.proyectoDTO.empleadosEquipo, this.proyectoDTO.proyecto.idCiaRT);
 
           //Si no hay RT, no es necesario asignar las fechas para dicho RT en el Equipo de Trabajo. Así... 
           //...se evita el error con el Proyecto Padre que no muestra su valor en el combo.
@@ -2102,6 +2093,70 @@ export default {
               this.gestionAvisos('warning', "Error en la creación", error.response.data.message, false, false) 
           } 
         })
+    },
+
+    /**************************** mostrarPLPrimero ****************************** 
+     ****** Método para mostrar primero al PL, en distintos casos posibles ******/
+    mostrarPLPrimero(empleadosEquipo, idCiaRT) {
+      const fechaActualDate = new Date(new Date().toISOString().split('T')[0]);
+      // Busca todos los registros del empleado RT
+      const registrosRT = empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRT);
+
+      // Si solo hay uno y es PL, lo pone primero
+      if (
+        registrosRT.length === 1 &&
+        registrosRT[0].estado === 1
+      ) {
+        const index = empleadosEquipo.indexOf(registrosRT[0]);
+        if (index > 0) {
+          const empleado = empleadosEquipo.splice(index, 1)[0];
+          empleadosEquipo.unshift(empleado);
+        }
+      } else {
+        // Si hay varios, busca el que está en el periodo actual
+        const indexPL = empleadosEquipo.findIndex(e => {
+          if (!e.fechaInicio || !e.fechaFin) return false;
+          const fechaInicioItem = new Date(e.fechaInicio.split('/').reverse().join('-'));
+          const fechaFinItem = new Date(e.fechaFin.split('/').reverse().join('-'));
+          return (
+            e.idCiaEmpleado === idCiaRT &&
+            e.estado === 1 &&
+            fechaInicioItem <= fechaActualDate &&
+            fechaFinItem >= fechaActualDate
+          );
+        });
+
+        if (indexPL > 0) {
+          const empleado = empleadosEquipo.splice(indexPL, 1)[0];
+          empleadosEquipo.unshift(empleado);
+        }else if (registrosRT.length > 1) {
+      // Si ninguno está en periodo actual, muestra el más reciente (fechaFin más próxima a hoy)
+      const indexMasReciente = empleadosEquipo.findIndex(e =>
+        e.idCiaEmpleado === idCiaRT &&
+        e.estado === 1
+      );
+      if (indexMasReciente > 0) {
+        // Busca el de fechaFin más alta
+        let maxFechaFin = null;
+        let indexMax = -1;
+        empleadosEquipo.forEach((e, idx) => {
+          if (e.idCiaEmpleado === idCiaRT && e.estado === 1) {
+            const fechaFin = new Date(e.fechaFin.split('/').reverse().join('-'));
+            if (!maxFechaFin || fechaFin > maxFechaFin) {
+              maxFechaFin = fechaFin;
+              indexMax = idx;
+            }
+          }
+        });
+        if (indexMax > 0) {
+          const empleado = empleadosEquipo.splice(indexMax, 1)[0];
+          empleadosEquipo.unshift(empleado);
+        }
+      }
+    }
+      }
+      // Devuelve el array modificado (opcional)
+      return empleadosEquipo;
     },
     updateOfferList(){
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
@@ -2381,37 +2436,59 @@ export default {
       const idCiaRTNuevo = this.proyectoDTO.proyecto.idCiaRT;
       const fechaFinProyecto = this.proyectoDTO.proyecto.fechaGarantia || this.proyectoDTO.proyecto.fechaFin;
       const fechaInicioProyecto = this.proyectoDTO.proyecto.fechaInicio;
-      const fechaActual = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+      const fechaActual = new Date().toISOString().split('T')[0];
       const fechaInicioProyectoDDMMYYYY = this.parseDate(fechaInicioProyecto);
       const fechaFinProyectoDDMMYYYY = this.parseDate(fechaFinProyecto);
+      
 
-      // Busca todos los registros del nuevo PL en el equipo
+      // 1. Elimina PLs añadidos en esta sesión que no sean el último seleccionado
+      this.proyectoDTO.empleadosEquipo = this.proyectoDTO.empleadosEquipo.filter(e => {
+        // Es original si tiene idEquipoTrabajo (viene de BBDD)
+        const esOriginal = !!e.idEquipoTrabajo;
+        // Solo filtra PLs provisionales (estado 1, no original, y no el nuevo PL)
+        const esPLProvisional = e.estado === 1 && !esOriginal && e.idCiaEmpleado !== idCiaRTNuevo;
+        // Elimina solo los PLs provisionales que no son el nuevo PL
+        return !esPLProvisional;
+      });
+
+      // 2. Comprueba si el nuevo PL ya estaba en el equipo original (por id y fechas)
+      const yaEstaba = this.workTeamSelectedBackup.some(orig =>
+        orig.idCiaEmpleado === idCiaRTNuevo &&
+        orig.fechaInicio === fechaInicioProyectoDDMMYYYY &&
+        orig.fechaFin === fechaFinProyectoDDMMYYYY
+      );
+
+      // 3. Busca si ya hay un registro en el periodo actual
       const registrosPL = this.proyectoDTO.empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRTNuevo);
-
-      // Busca el registro cuyo periodo incluya la fecha actual
+      if ((fechaActual < fechaInicioProyecto || fechaActual > fechaFinProyecto) 
+        && registrosPL.length > 0){
+        // Si ya existe, actualiza su estado a 1 y lo pone en primera posición
+        registrosPL[0].estado = 1;
+        const index = this.proyectoDTO.empleadosEquipo.indexOf(registrosPL[0]);
+        if (index > 0) {
+          this.proyectoDTO.empleadosEquipo.splice(index, 1);
+          this.proyectoDTO.empleadosEquipo.unshift(registrosPL[0]);
+        }
+        this.forceRerender();
+        return;
+      }
+      
       const registroEnPeriodoActual = registrosPL.find(e => {
-        // Convierte fechas a YYYY-MM-DD para comparar
         const inicio = e.fechaInicio.split('/').reverse().join('-');
         const fin = e.fechaFin.split('/').reverse().join('-');
         return fechaActual >= inicio && fechaActual <= fin;
       });
 
       if (registroEnPeriodoActual) {
-        // El estado 1 se está utilizando para identificar al que es o han sido PLs del proyecto
-        // Versión actual de fechas: Se dejan la fecha de inicio y de fin tal como estaban en el registro
-        
-        //registroEnPeriodoActual.fechaInicio = fechaActual;
-        //registroEnPeriodoActual.fechaFin = fechaFinProyectoDDMMYYYY;
         registroEnPeriodoActual.estado = 1;
-
         const index = this.proyectoDTO.empleadosEquipo.indexOf(registroEnPeriodoActual);
         if (index > 0) {
           this.proyectoDTO.empleadosEquipo.splice(index, 1);
           this.proyectoDTO.empleadosEquipo.unshift(registroEnPeriodoActual);
         }
         this.forceRerender();
-      } else {
-        // Si no hay registro que comprenda la fecha actual, añade uno nuevo como PL
+      } else if (!yaEstaba) {
+        // Si no estaba, añade el nuevo PL
         const empleado = this.responsablesTecnicos.find(e => e.idCiaEmpleado === idCiaRTNuevo);
         if (empleado) {
           const nuevoPL = {
@@ -2426,21 +2503,91 @@ export default {
             fechaFin: fechaFinProyectoDDMMYYYY,
             estado: 1
           };
-          this.proyectoDTO.empleadosEquipo.push(nuevoPL);
+          this.proyectoDTO.empleadosEquipo.unshift(nuevoPL);
           this.workTeamSelected = this.proyectoDTO.empleadosEquipo;
           this.tamañoEquipo = this.workTeamSelected.length;
           this.forceRerender();
         }
       }
 
-      // Si el RT es el mismo que el PL, no hagas nada extra
-      if (this.proyectoDTO.proyecto.idCiaSegundoRT === idCiaRTNuevo) {
-        return;
-      }
       this.getAllValidators();
       if (this.creatingProject === true) {
         this.proyectoDTO.proyecto.idCiaSegundoRT = idCiaRTNuevo;
       }
+    },
+    actualizarEstadosEquipoDeTrabajo() {
+      const idCiaRT = this.proyectoDTO.proyecto.idCiaRT;
+      const fechaActual = new Date().toISOString().split('T')[0];
+      const fechaActualDate = new Date(fechaActual);
+      const fechaInicioProyecto = this.proyectoDTO.proyecto.fechaInicio;
+      const fechaFinProyecto = this.proyectoDTO.proyecto.fechaGarantia || this.proyectoDTO.proyecto.fechaFin;
+      const fechaInicioProyectoDate = new Date(fechaInicioProyecto);
+      const fechaFinProyectoDate = new Date(fechaFinProyecto);
+
+      let plVigente = null;
+      const registrosPL = this.proyectoDTO.empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRT);
+
+      // 1. Busca PL vigente (periodo actual)
+      plVigente = registrosPL.find(e => {
+        const inicio = new Date(e.fechaInicio.split('/').reverse().join('-'));
+        const fin = new Date(e.fechaFin.split('/').reverse().join('-'));
+        return fechaActualDate >= inicio && fechaActualDate <= fin;
+      });
+
+      // 2. Si no hay PL vigente
+      if (!plVigente) {
+        if (fechaActualDate > fechaFinProyectoDate) {
+          // Proyecto pasado: el de fecha fin más próxima a hoy
+          let minDiff = null;
+          registrosPL.forEach(e => {
+            const fin = new Date(e.fechaFin.split('/').reverse().join('-'));
+            const diff = Math.abs(fin - fechaActualDate);
+            if (minDiff === null || diff < minDiff) {
+              minDiff = diff;
+              plVigente = e;
+            }
+          });
+        } else if (fechaActualDate < fechaInicioProyectoDate) {
+          // Proyecto futuro: el de fecha inicio más próxima a la fecha de inicio del proyecto
+          let minDiff = null;
+          registrosPL.forEach(e => {
+            const inicio = new Date(e.fechaInicio.split('/').reverse().join('-'));
+            const diff = Math.abs(inicio - fechaInicioProyectoDate);
+            if (minDiff === null || diff < minDiff) {
+              minDiff = diff;
+              plVigente = e;
+            }
+          });
+        } else {
+          // Proyecto en curso pero sin PL vigente: busca uno cuyo rango comprenda la fecha actual, o el más cercano a la fecha actual
+          let minDiff = null;
+          registrosPL.forEach(e => {
+            const inicio = new Date(e.fechaInicio.split('/').reverse().join('-'));
+            const fin = new Date(e.fechaFin.split('/').reverse().join('-'));
+            // Si la fecha actual está dentro del rango, lo selecciona
+            if (fechaActualDate >= inicio && fechaActualDate <= fin) {
+              plVigente = e;
+              minDiff = 0;
+            } else {
+              // Si no, busca el más cercano a la fecha actual
+              const diff = Math.min(Math.abs(inicio - fechaActualDate), Math.abs(fin - fechaActualDate));
+              if (minDiff === null || diff < minDiff) {
+                minDiff = diff;
+                plVigente = e;
+              }
+            }
+          });
+        }
+      }
+
+      // Asigna estado 1 solo al registro seleccionado, el resto a 0
+      this.proyectoDTO.empleadosEquipo.forEach(e => {
+        if (e === plVigente && e.idCiaEmpleado === idCiaRT) {
+          e.estado = 1;
+        } else {
+          e.estado = 0;
+        }
+      });
     },
     selectRT2() {
 
@@ -2653,28 +2800,59 @@ export default {
 
     //Borrar Empleado del Equipo de Trabajo.
     deleteWorkTeam(item) {
-  // Project Leader actual: estado 1, idCiaEmpleado igual a idCiaRT, y fechaFin igual a la fecha fin del proyecto
-  const esPLActual =
-    item.estado === 1 &&
-    item.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT
-    console.log("ES PL ACTUAL: ", esPLActual);
 
-  if (esPLActual) {
-    this.gestionAvisos('warning', this.$t('tWarning'), this.$t("lWarningDeletePL"));
-  } else {
-    this.gestionAvisos('question', this.$t("tInfoAlert"), this.$t("lDeleteEmployeeWorkTeam"), true, true);
-    this.$refs.modalDialog.popUpPromise()
-      .then((result) => {
-        if (result.isConfirmed) {
-          this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item);
-          this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1);
-          this.workTeamSelected = this.proyectoDTO.empleadosEquipo;
-          this.workTeamSelectedBackup = [...this.proyectoDTO.empleadosEquipo];
-          this.forceRerender();
-        }
-      });
-  }
-},
+      const fechaFinProyecto = this.proyectoDTO.proyecto.fechaGarantia || this.proyectoDTO.proyecto.fechaFin;
+      const fechaInicioProyecto = this.proyectoDTO.proyecto.fechaInicio;
+      const fechaActual = new Date().toISOString().split('T')[0];
+      const idCiaRT = this.proyectoDTO.proyecto.idCiaRT;
+      const registrosPL = this.proyectoDTO.empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRT);
+
+      // Si el item es el PL actual y solo hay un registro, no se puede borrar
+      if (item.idCiaEmpleado === idCiaRT && registrosPL.length === 1) {
+        this.gestionAvisos('warning', this.$t('tWarning'), this.$t("lWarningDeletePL"));
+        return;
+      }
+
+      if ((fechaActual < fechaInicioProyecto || fechaActual > fechaFinProyecto) &&
+        item.idCiaEmpleado === idCiaRT){
+          if (registrosPL.length === 1){
+            this.gestionAvisos('warning', this.$t('tWarning'), this.$t("lWarningDeletePL"));
+            return;
+          }
+
+          if(item.idCiaEmpleado === idCiaRT && item.estado === 1){
+            this.gestionAvisos('warning', this.$t('tWarning'), this.$t("lWarningDeletePL"));
+            return;
+          }
+      }
+      // Project Leader actual: estado 1, idCiaEmpleado igual a idCiaRT, y fechaFin igual a la fecha fin del proyecto
+      //const fechaActual = new Date().toISOString().split('T')[0];
+      const fechaInicioItem = new Date(item.fechaInicio.split('/').reverse().join('-'));
+      const fechaFinItem = new Date(item.fechaFin.split('/').reverse().join('-'));
+      const fechaActualDate = new Date(fechaActual);
+
+      const esPLActual =
+        item.estado === 1 &&
+        item.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT &&
+        fechaInicioItem <= fechaActualDate &&
+        fechaFinItem >= fechaActualDate;
+
+      if (esPLActual) {
+        this.gestionAvisos('warning', this.$t('tWarning'), this.$t("lWarningDeletePL"));
+      } else {
+        this.gestionAvisos('question', this.$t("tInfoAlert"), this.$t("lDeleteEmployeeWorkTeam"), true, true);
+        this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item);
+              this.proyectoDTO.empleadosEquipo.splice(this.editedIndex, 1);
+              this.workTeamSelected = this.proyectoDTO.empleadosEquipo;
+              this.workTeamSelectedBackup = [...this.proyectoDTO.empleadosEquipo];
+              this.forceRerender();
+            }
+          });
+      }
+    },
     closeSaveEquipoTrabajo() {
       this.workTeamDialog = false
       this.resetEditedItem()
@@ -3675,6 +3853,7 @@ export default {
                             else
                             {
                               /** Actualizando los demás datos del proyecto.. **/
+                              this.actualizarEstadosEquipoDeTrabajo()
                               proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                                 .then((response) => {                       
                                   console.log("PROYECTO DTO: ", this.proyectoDTO);
@@ -3724,6 +3903,7 @@ export default {
                           else
                           {                          
                             /** Actualizando los demás datos del proyecto.. **/
+                            this.actualizarEstadosEquipoDeTrabajo();
                             proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                               .then((response) => {                       
                                 console.log("PROYECTO DTO: ", this.proyectoDTO);
@@ -3843,6 +4023,7 @@ export default {
                             else
                             {
                               /** Actualizando los demás datos del proyecto.. **/
+                              this.actualizarEstadosEquipoDeTrabajo();
                               proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                                 .then((response) => {                       
                                   console.log("PROYECTO DTO: ", this.proyectoDTO);
@@ -3893,9 +4074,10 @@ export default {
                           else
                           {
                             /** Actualizando los demás datos del proyecto.. **/
+                            this.actualizarEstadosEquipoDeTrabajo();
                             proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                               .then((response) => {                       
-                                
+                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                                 console.log("PROYECTO DTO: ", this.proyectoDTO);
                                 this.seHaGuardado = true;
                                 this.proyectoEditado = true
@@ -3918,9 +4100,9 @@ export default {
                                   this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),
                                     this.$t('tLackOfData3CreateAProject'), false, false)
                                 }
-                                else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
+                                /*else if(this.proyectoDTO.proyecto.idEstadoProyecto === 3){
                                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-                                }
+                                }*/
                                 else {
                                   this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.data["errorKey"]), false, false)
                                 }
@@ -3933,7 +4115,7 @@ export default {
                                 this.disabledTabs = [false, false, false, false, false, false]
                                 this.desactivarSpinner()
                                 this.eliminarPlanningFueraFecha();
-                                this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+                                //this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                                 this.getProjectInfo();
                                 
                               })
@@ -3947,6 +4129,7 @@ export default {
               else
               {             
                 /** Actualizando los demás datos del proyecto.. **/
+                this.actualizarEstadosEquipoDeTrabajo();
                 proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto, this.proyectoDTO,userLogged)
                   .then((response) => {
                     this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
@@ -4013,6 +4196,10 @@ export default {
             proyectoService.pasarActividad(this.proyectoDTO.proyecto.idProyectoPadre,userLogged)
               .then((result) => {
                 if (result.data.length === 0) {
+                  const idCiaRT = this.proyectoDTO.proyecto.idCiaRT;
+                  this.proyectoDTO.empleadosEquipo = this.proyectoDTO.empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRT);
+
+                  this.actualizarEstadosEquipoDeTrabajo()
                   proyectoService.saveNewProject(this.proyectoDTO, false,false,userLogged)
                     .then(() => {
                       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -4052,6 +4239,10 @@ export default {
 
                     this.proyectoDTO.empleadosEquipo[0].fechaInicio = fechaDeInicioRT
                     this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT
+                    const idCiaRT = this.proyectoDTO.proyecto.idCiaRT;
+                    this.proyectoDTO.empleadosEquipo = this.proyectoDTO.empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRT);
+
+                    this.actualizarEstadosEquipoDeTrabajo()
                     proyectoService.saveNewProject(this.proyectoDTO, false, false,userLogged)
                       .then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -4114,7 +4305,10 @@ export default {
             this.proyectoDTO.empleadosEquipo[0].fechaFin = fechaDeFinRT 
 
             this.activarSpinner() 
+            const idCiaRT = this.proyectoDTO.proyecto.idCiaRT;
+            this.proyectoDTO.empleadosEquipo = this.proyectoDTO.empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRT);
 
+            this.actualizarEstadosEquipoDeTrabajo();
             proyectoService.saveNewProject(this.proyectoDTO, false, false, user) 
               .then(() => { 
                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false) 
@@ -4139,6 +4333,10 @@ export default {
                if(this.proyectoDTO.proyecto.idProyectoPadre!=0){
                 this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lIasAvisoMigracion', { totalHoras: totalHoras }), false, false); 
                }
+            const idCiaRT = this.proyectoDTO.proyecto.idCiaRT;
+            this.proyectoDTO.empleadosEquipo = this.proyectoDTO.empleadosEquipo.filter(e => e.idCiaEmpleado === idCiaRT);
+
+            this.actualizarEstadosEquipoDeTrabajo();
             proyectoService.saveNewProject(this.proyectoDTO, true, true, user) 
               .then(() => { 
                 this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false) 
