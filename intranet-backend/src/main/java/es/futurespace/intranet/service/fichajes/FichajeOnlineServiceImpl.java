@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.AcFichajesDTO;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -10,6 +11,7 @@ import es.futurespace.intranet.excel.ConsultaHorasTotalesMesCompletoExcelView;
 import es.futurespace.intranet.excel.DesgloseMensualExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesErroneosRepository;
+import es.futurespace.intranet.repository.fichajes.AcFichajesHRepository;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
@@ -37,9 +39,10 @@ import org.springframework.web.servlet.ModelAndView;
 import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
@@ -67,6 +70,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private final OficinasRepository oficinasRepository;
 
+    private final AcHorasTotalesRepository horasTotalesRepository;
+
+    private final AcFichajesHRepository acFichajesHRepository;
+
+    private final FichajesCron fichajesCron;
+
     public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
                                     AcFichajesErroneosRepository acFichajesErroneosRepository, AcHorasTotalesRepository acHorasTotalesRepository,
                                     ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView,
@@ -74,7 +83,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                                     EmpleadosRepository empleadosRepository,
                                     ConsultaHorasTotalesMesCompletoExcelView consultaHorasTotalesMesCompletoExcelView,
                                     IaImputacionesHorasRepository iaImputacionesHorasRepository,
-                                    OficinasRepository oficinasRepository) {
+                                    OficinasRepository oficinasRepository, AcHorasTotalesRepository horasTotalesRepository, AcFichajesHRepository acFichajesHRepository, FichajesCron fichajesCron) {
         this.acFichajesRepository = acFichajesRepository;
         this.acFichajesErroneosRepository = acFichajesErroneosRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
@@ -86,6 +95,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         this.consultaHorasTotalesMesCompletoExcelView = consultaHorasTotalesMesCompletoExcelView;
         this.iaImputacionesHorasRepository = iaImputacionesHorasRepository;
         this.oficinasRepository = oficinasRepository;
+        this.horasTotalesRepository = horasTotalesRepository;
+        this.acFichajesHRepository = acFichajesHRepository;
+        this.fichajesCron = fichajesCron;
     }
 
 
@@ -513,9 +525,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }
     }
 
-    public ModelAndView getHorasMesCompleto(Date fechaInicio, HttpServletResponse response, String userLogged) throws IntranetException{
+    public ModelAndView getHorasMesCompleto(Date fechaInicio, String ambito, HttpServletResponse response, String userLogged) throws IntranetException{
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-
+        Integer currentUserUidCia = SecurityUtils.getCurrentUserUidCia();
         //Manejo de fechas
         LocalDate fechaInicioLocal = null;
         if(fechaInicio != null){
@@ -529,7 +541,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             fechaFin = Date.from(fechaFinLocal.atStartOfDay(ZoneId.systemDefault()).toInstant());
         }
 
-        List<Integer> listaIdsCia = empleadosRepository.getAllIdCiaEmpleadosConFichaje(fechaInicioLocal, fechaFinLocal);
+        List<Integer> listaIdsCia = new ArrayList<>();
+        if(ambito.equals("TODOS")){
+            listaIdsCia = empleadosRepository.getAllIdCiaEmpleadosConFichaje(fechaInicioLocal, fechaFinLocal);
+        }else{
+            listaIdsCia.add(currentUserUidCia);
+        }
+//        List<Integer> listaIdsCia = empleadosRepository.getAllIdCiaEmpleadosConFichaje(fechaInicioLocal, fechaFinLocal);
         Map<Integer, Integer> empleadoYOficina = new HashMap<>();
         boolean desglose = true;
 
@@ -537,21 +555,48 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIdsCia, desglose, userLogged);
             Map<Integer, List<Date>> vacacionesPorEmpleado = new HashMap<>();
             List<Tuple> tuplaFechas;
+            List<Tuple> tuplaObservacion;
+            List<Tuple> tuplaHistorico;
             Set<Integer> tiposOficina = new HashSet<>();
+
+            Map<Integer, Map<LocalDate, String>> observacionesPorEmpleado = new HashMap<>();
+            Map<Integer, Map<LocalDate, Integer>> historicoPorEmpleado = new HashMap<>();
 
             for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales) {
                 acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
                 acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
                 EmEmpleados e = empleadosService.findEmpleadoByIdCia(acFichajesHorasTotalesDTO.getIdCiaEmpleado());
-                acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
+                acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido() + " - " + e.getEmail());
                 empleadoYOficina.put(e.getIdCiaEmpleado(), e.getIdOficina());
                 tiposOficina.add(e.getIdOficina());
 
                 //OPCIÓN TUPLA - Para extraer fecha de inicio y fin de cada período de vacaciones y poder comprobar los días
                 // correspondientes del mes desglosado.
                 tuplaFechas = iaImputacionesHorasRepository.fechasPeriodoVacaciones(fechaInicio, fechaFin, acFichajesHorasTotalesDTO.getIdCiaEmpleado());
+                tuplaObservacion = acFichajesRepository.obtenerObservacionesPorEmpleadosYRangoTupla(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), fechaInicio, fechaFin);
+                tuplaHistorico = acHorasTotalesRepository.obtenerRegistroHistrico(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), fechaInicio, fechaFin);
+
+                Map<LocalDate, String> observacionesMap = new HashMap<>();
+                for (Tuple t : tuplaObservacion) {
+                    LocalDate fechaTupla = LocalDate.ofInstant(t.get(0, Date.class).toInstant(),  ZoneId.systemDefault());
+                    observacionesMap.put(fechaTupla, t.get(1, String.class));
+                }
+
+                Map<LocalDate, Integer> historicoFechasMap = new HashMap<>();
+                for (Tuple t : tuplaHistorico) {
+                    LocalDate fechaLocal = ((java.sql.Date) t.get(0, Date.class)).toLocalDate();
+                    historicoFechasMap.put(fechaLocal, t.get(1, Integer.class));
+                }
 
                 List<Date> listaVacacionesDesdeTupla = new ArrayList<>();
+
+                if (!observacionesMap.isEmpty()) {
+                    observacionesPorEmpleado.put(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), observacionesMap);
+                }
+
+                if (!historicoFechasMap.isEmpty()) {
+                    historicoPorEmpleado.put(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), historicoFechasMap);
+                }
 
                 for(Tuple t: tuplaFechas){
                     LocalDate inicio = ((java.sql.Date) t.get(0, Date.class)).toLocalDate();
@@ -591,6 +636,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             mapaAuxiliar.put("vacaciones", vacacionesPorEmpleado);
             mapaAuxiliar.put("empleadoYOficina", empleadoYOficina);
             mapaAuxiliar.put("oficinas", oficinaFechasPorId);
+            mapaAuxiliar.put("observaciones", observacionesPorEmpleado);
+            mapaAuxiliar.put("historico", historicoPorEmpleado);
+
         } catch (IntranetException e) {
             e.printStackTrace();
         }
@@ -645,17 +693,36 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     private void validateDatesParameters(Date fechaInicio, Date fechaFin) throws IntranetException {
-        if (fechaFin == null || fechaInicio == null) {
-            log.error(LogConstants.LOG_DATE_NOT_NULL,SecurityUtils.getCurrentUserLogin(),
+
+        String user = SecurityUtils.getCurrentUserLogin();
+
+        if (fechaInicio == null || fechaFin == null) {
+            log.error(LogConstants.LOG_DATE_NOT_NULL, user,
                     fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         }
-        if (ValidationUtils.isDateAfterOrEqualToday(fechaInicio)) {
-            log.error(LogConstants.LOG_START_DATE, SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+
+        ZoneId zone = ZoneId.systemDefault();
+
+        LocalDate start = (fechaInicio instanceof java.sql.Date)
+                ? ((java.sql.Date) fechaInicio).toLocalDate()
+                : fechaInicio.toInstant().atZone(zone).toLocalDate();
+
+        LocalDate end = (fechaFin instanceof java.sql.Date)
+                ? ((java.sql.Date) fechaFin).toLocalDate()
+                : fechaFin.toInstant().atZone(zone).toLocalDate();
+
+        LocalDate today = LocalDate.now(zone);
+
+        if (start.isAfter(today)) {
+            log.error(LogConstants.LOG_START_DATE, user,
+                    fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
         }
-        if (ValidationUtils.isDate1AfterDate2(fechaInicio, fechaFin)) {
-            log.error(LogConstants.LOG_START_DATE2,SecurityUtils.getCurrentUserLogin() ,fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+
+        if (start.isAfter(end)) {
+            log.error(LogConstants.LOG_START_DATE2, user,
+                    fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
         }
     }
@@ -676,4 +743,465 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             return null;
         }
     }
+
+
+    @Override
+    public List<Object[]> getEntradasSalidasSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado)
+            throws IntranetException {
+
+        validateDatesParameters(fechaInicio, fechaFin);
+        empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+
+        return acFichajesRepository.findEntradasSalidasSemana(
+                idCiaEmpleado,
+                new java.sql.Date(fechaInicio.getTime()),
+                new java.sql.Date(fechaFin.getTime())
+        );
+    }
+
+
+    @Override
+    public List<Object[]> getHorasTotalesSemana(java.sql.Date fechaInicio,
+                                                java.sql.Date fechaFin,
+                                                Integer idCiaEmpleado) throws IntranetException {
+        try {
+            return horasTotalesRepository.findHorasTotalesSemana(idCiaEmpleado, fechaInicio, fechaFin);
+        } catch (Exception e) {
+            throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR, e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void guardarFichajesSemanaMisFichajes(Integer idCiaEmpleado,
+                                                 List<AcFichajesDTO> diasSemana) throws IntranetException {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        Integer idUsuarioActual = SecurityUtils.getCurrentUser().getUid();
+
+        log.info("MIS_FICHAJES - guardarFichajesSemana - empleado {}, dias {}",
+                idCiaEmpleado, diasSemana.size());
+
+        // Días que realmente han tenido cambios (alta o modificación)
+        Set<LocalDate> diasConCambios = new HashSet<>();
+
+        for (AcFichajesDTO dia : diasSemana) {
+
+            log.info("DIA {} entrada={} salida={} obs='{}'",
+                    dia.getFecha(), dia.getHoraEntrada(), dia.getHoraSalida(), dia.getObservaciones());
+
+            // Si no hay ni entrada ni salida informadas, no hacemos nada para ese día
+            if ((dia.getHoraEntrada() == null || dia.getHoraEntrada().isBlank()) &&
+                (dia.getHoraSalida() == null  || dia.getHoraSalida().isBlank())) {
+                continue;
+            }
+
+            java.sql.Date fecha = dia.getFecha();
+            boolean huboOperacionEnDia = false;
+
+            // Traemos todos los fichajes relevantes del día (0,1,3,6,7)
+            List<AcFichajes> existentes = acFichajesRepository
+                    .findFichajesDiaMisFichajes(idCiaEmpleado, fecha);
+
+            // Fichaje que se mostraba como ENTRADA en el front: primer (0 ó 6)
+            AcFichajes baseEntrada = getPrimeraEntradaDia(existentes);
+
+            // Fichaje que se mostraba como SALIDA en el front: último (1, 3 ó 7)
+            AcFichajes baseSalida = getUltimaSalidaDia(existentes);
+
+            // ¿El usuario está modificando lo que veía en el front?
+            boolean entradaCambiada = haCambiadoHoraRespectoExtremo(dia.getHoraEntrada(), baseEntrada);
+            boolean salidaCambiada  = haCambiadoHoraRespectoExtremo(dia.getHoraSalida(), baseSalida);
+
+            boolean requiereJustificacion = entradaCambiada || salidaCambiada;
+
+            // Si se está modificando un extremo existente, observaciones es obligatoria
+            if (requiereJustificacion &&
+                (dia.getObservaciones() == null || dia.getObservaciones().isBlank())) {
+
+                log.error("MIS_FICHAJES - falta justificación para fecha {} empleado {}",
+                        fecha, idCiaEmpleado);
+                throw new IntranetException(ErroresEnum.MISSING_JUSTIFICATION);
+            }
+
+            // ==========================
+            // ENTRADA
+            // ==========================
+            if (dia.getHoraEntrada() != null && !dia.getHoraEntrada().isBlank()) {
+
+                Date nuevaEntrada = combinarFechaYHora(fecha, dia.getHoraEntrada());
+
+                if (baseEntrada != null && entradaCambiada) {
+                    // Modifico la ENTRADA extrema: guardo OLD en H y actualizo el registro
+                    // con procedencia=5 y tipoFichaje=6
+                    log.info("MIS_FICHAJES - modificando ENTRADA extrema - idFichaje {}",
+                            baseEntrada.getIdFichaje());
+
+                    guardarEnHistoricoYActualizar(
+                            baseEntrada,
+                            nuevaEntrada,
+                            dia.getObservaciones(),
+                            idUsuarioActual,
+                            6  // NUEVO tipo de fichaje (entrada manual)
+                    );
+                    huboOperacionEnDia = true;
+
+                } else if (baseEntrada == null) {
+                    // Alta manual (no existía extrema para el día)
+                    log.info("MIS_FICHAJES - alta manual ENTRADA (no existía extrema para el día)");
+
+                    upsertFichajeManualDia(
+                            idCiaEmpleado,
+                            fecha,
+                            dia.getHoraEntrada(),
+                            dia.getObservaciones(),
+                            6,
+                            null
+                    );
+                    huboOperacionEnDia = true;
+                }
+            }
+
+            // ==========================
+            // SALIDA
+            // ==========================
+            if (dia.getHoraSalida() != null && !dia.getHoraSalida().isBlank()) {
+
+                Date nuevaSalida = combinarFechaYHora(fecha, dia.getHoraSalida());
+
+                if (baseSalida != null && salidaCambiada) {
+                    // Modifico la SALIDA extrema: guardo OLD en H y actualizo el registro
+                    // con procedencia=5 y tipoFichaje=7
+                    log.info("MIS_FICHAJES - modificando SALIDA extrema - idFichaje {}",
+                            baseSalida.getIdFichaje());
+
+                    guardarEnHistoricoYActualizar(
+                            baseSalida,
+                            nuevaSalida,
+                            dia.getObservaciones(),
+                            idUsuarioActual,
+                            7  // NUEVO tipo de fichaje (salida manual)
+                    );
+                    huboOperacionEnDia = true;
+
+                } else if (baseSalida == null) {
+                    // Alta manual (no existía extrema para el día)
+                    log.info("MIS_FICHAJES - alta manual SALIDA (no existía extrema para el día)");
+
+                    upsertFichajeManualDia(
+                            idCiaEmpleado,
+                            fecha,
+                            dia.getHoraSalida(),
+                            dia.getObservaciones(),
+                            7,
+                            null
+                    );
+                    huboOperacionEnDia = true;
+                }
+            }
+
+            // Si para este día hemos dado de alta o modificado algo, lo añadimos al set
+            if (huboOperacionEnDia) {
+
+                LocalDate diaLocal = fecha.toLocalDate();
+                LocalDate hoy = LocalDate.now(ZoneId.systemDefault());
+
+                boolean tieneEntrada = dia.getHoraEntrada() != null && !dia.getHoraEntrada().isBlank();
+                boolean tieneSalida  = dia.getHoraSalida()  != null && !dia.getHoraSalida().isBlank();
+                boolean diaCompleto  = tieneEntrada && tieneSalida;
+
+                // Regla: SOLO recalcular horas totales si:
+                //  - es un día anterior a hoy, o
+                //  - el día está completo (entrada+salida)
+                if (diaLocal.isBefore(hoy) || diaCompleto) {
+                    diasConCambios.add(diaLocal);
+                } else {
+                    log.info("MIS_FICHAJES - NO recalculo horas totales para {} (hoy e incompleto: entrada={}, salida={})",
+                            diaLocal, tieneEntrada, tieneSalida);
+                }
+            }
+        }
+
+        // ==========================
+        // RECÁLCULO DE HORAS TOTALES
+        // ==========================
+        // Para cada día que ha tenido cambios, recalculamos las horas totales usando la misma
+        // lógica que el cron (saveEmpleadosXDia + calculoTiempoTrabajado, etc.).
+        for (LocalDate fecha : diasConCambios) {
+            try {
+                log.info("MIS_FICHAJES - recalculando horas totales para empleado {} día {}",
+                        idCiaEmpleado, fecha);
+                fichajesCron.recalcularHorasTotalesDiaManual(idCiaEmpleado, fecha);
+            } catch (Exception e) {
+                log.error("MIS_FICHAJES - error recalculando horas totales para empleado {} día {}: {}",
+                        idCiaEmpleado, fecha, e.getMessage(), e);
+                // según negocio, puedes:
+                // - lanzar excepción para abortar todo
+                // - o seguir y solo loguear el error
+                throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR, e);
+            }
+        }
+
+        log.info("MIS_FICHAJES - guardarFichajesSemana OK - empleado {}", idCiaEmpleado);
+    }
+
+    /**
+     * Devuelve el primer fichaje de ENTRADA del día:
+     * tipoFichaje ∈ {0, 6}, mínimo horaFichaje.
+     */
+    private AcFichajes getPrimeraEntradaDia(List<AcFichajes> fichajesDia) {
+        return fichajesDia.stream()
+                .filter(f -> {
+                    int t = f.getAcTipoFichaje().getTipoFichaje();
+                    return t == 0 || t == 6;
+                })
+                .min(Comparator.comparing(AcFichajes::getHoraFichaje))
+                .orElse(null);
+    }
+
+    /**
+     * Devuelve el último fichaje de SALIDA del día:
+     * tipoFichaje ∈ {1, 3, 7}, máximo horaFichaje.
+     */
+    private AcFichajes getUltimaSalidaDia(List<AcFichajes> fichajesDia) {
+        return fichajesDia.stream()
+                .filter(f -> {
+                    int t = f.getAcTipoFichaje().getTipoFichaje();
+                    return t == 1 || t == 3 || t == 7;
+                })
+                .max(Comparator.comparing(AcFichajes::getHoraFichaje))
+                .orElse(null);
+    }
+
+
+    /**
+     * Determina si, para este día, estamos modificando fichajes ya existentes
+     * (y por tanto debemos exigir observaciones).
+     */
+    private boolean requiereObservaciones(AcFichajesDTO dia,
+                                          java.sql.Date fecha,
+                                          AcFichajes baseEntrada,
+                                          AcFichajes baseSalida) {
+
+        // Si la entrada que el usuario envía no coincide con la que se mostraba antes
+        // (primer 0/6 del día), es una modificación y requiere observaciones.
+        if (haCambiadoHora(dia.getHoraEntrada(), baseEntrada, fecha)) {
+            return true;
+        }
+
+        // Si la salida que el usuario envía no coincide con la que se mostraba antes
+        // (último 1/3/7 del día), también requiere observaciones.
+        if (haCambiadoHora(dia.getHoraSalida(), baseSalida, fecha)) {
+            return true;
+        }
+
+        // Si no está cambiando nada que ya existiera, no requiere justificación
+        return false;
+    }
+
+
+    /**
+     * Devuelve true si para una hora (entrada o salida) se está modificando
+     * algo que ya había guardado.
+     *
+     * Casos:
+     *  - No había fichaje manual y ahora se informa → alta manual → NO requiere obs.
+     *  - Había fichaje manual y ahora se cambia la hora → modificación → SÍ requiere obs.
+     *  - Había fichaje manual y ahora se deja vacío → lo consideramos modificación → SÍ requiere obs.
+     *  - Había fichaje manual y se manda la misma hora → sin cambios → NO requiere obs.
+     */
+    private boolean haCambiadoHora(String nuevaHoraStr,
+                                   AcFichajes existente,
+                                   java.sql.Date fecha) {
+
+        if (existente == null) {
+            return false;
+        }
+
+        if (nuevaHoraStr == null || nuevaHoraStr.isBlank()) {
+            return true;
+        }
+
+        Date nuevaFechaHora = combinarFechaYHora(fecha, nuevaHoraStr);
+
+        return !nuevaFechaHora.equals(existente.getHoraFichaje());
+    }
+
+    /**
+     * Inserta o actualiza un fichaje manual (procedencia 5, tipo 6 o 7).
+     * - Si no existe fichaje de ese tipo para ese día → INSERT (alta manual).
+     *      Rellenamos: FechaAltaUsuario, IdCiaUsuarioAlta.
+     * - Si existe → UPDATE (modificación).
+     *      Rellenamos: FechaModiUsuario, IdCiaUsuarioModi.
+     * En ambos casos guardamos Observaciones (si viene informada).
+     * Los triggers seguirán funcionando, pero ya no dependemos de ellos.
+     */
+    private void upsertFichajeManualDia(Integer idCiaEmpleado,
+                                        java.sql.Date fecha,
+                                        String horaStr,
+                                        String observaciones,
+                                        int tipoFichaje,
+                                        AcFichajes existente) throws IntranetException {
+
+        Date fechaHora = combinarFechaYHora(fecha, horaStr);
+        Integer idCiaUsuarioActual = SecurityUtils.getCurrentUser().getUid();
+
+        if (existente == null) {
+            AcFichajes nuevo = new AcFichajes();
+            nuevo.setIdCiaEmpleado(idCiaEmpleado);
+
+            AcTipoProcedencia procedencia = new AcTipoProcedencia();
+            procedencia.setIdProcedencia(5);
+            nuevo.setAcTipoProcedencia(procedencia);
+
+            AcTipoFichaje tipo = new AcTipoFichaje();
+            tipo.setTipoFichaje(tipoFichaje);
+            nuevo.setAcTipoFichaje(tipo);
+
+            nuevo.setHoraFichaje(fechaHora);
+            nuevo.setObservaciones(observaciones);
+
+            nuevo.setFechaAltaUsuario(new Date());
+            nuevo.setIdCiaUsuarioAlta(idCiaUsuarioActual);
+
+            acFichajesRepository.save(nuevo);
+        } else {
+            existente.setHoraFichaje(fechaHora);
+            if (observaciones != null && !observaciones.isBlank()) {
+                existente.setObservaciones(observaciones);
+            }
+
+            existente.setFechaModiUsuario(new Date());
+            existente.setIdCiaUsuarioModi(idCiaUsuarioActual);
+
+            acFichajesRepository.save(existente);
+        }
+    }
+
+
+
+    /**
+     * Convierte (fecha, "HH:mm") a java.util.Date en la zona horaria del servidor.
+     */
+    private Date combinarFechaYHora(java.sql.Date fecha, String horaStr) {
+        LocalDate ld = fecha.toLocalDate();
+        LocalTime lt = LocalTime.parse(horaStr);
+        ZonedDateTime zdt = ZonedDateTime.of(ld, lt, ZoneId.systemDefault());
+        return Date.from(zdt.toInstant());
+    }
+
+    /**
+     * Devuelve true si debemos guardar (INSERT o UPDATE) este fichaje:
+     *  - No existía fichaje de ese tipo y ahora sí hay hora → INSERT.
+     *  - Existía fichaje y la hora ha cambiado → UPDATE.
+     *  - Si existía y la hora es la misma → NO guardar.
+     *  - Si no hay hora informada → NO guardar (no tratamos borrados aquí).
+     */
+    private boolean debeGuardarHora(String nuevaHoraStr,
+                                    AcFichajes existente,
+                                    java.sql.Date fecha) {
+
+        if (nuevaHoraStr == null || nuevaHoraStr.isBlank()) {
+            return false;
+        }
+
+        if (existente == null) {
+            return true;
+        }
+
+        Date nuevaFechaHora = combinarFechaYHora(fecha, nuevaHoraStr);
+        return !nuevaFechaHora.equals(existente.getHoraFichaje());
+    }
+
+    /**
+     * Guarda el estado anterior de un fichaje en AC_FICHAJES_H
+     * y ACTUALIZA el propio registro en AC_FICHAJES:
+     *
+     *  - En AC_FICHAJES_H se guarda SIEMPRE una nueva fila con los valores antiguos
+     *    (procedencia y tipo originales, hora original, etc.), manteniendo el idFichaje original.
+     *  - En AC_FICHAJES el registro pasa a ser manual: idProcedencia = 5 y
+     *    tipoFichaje = nuevoTipoFichaje (6 entrada manual, 7 salida manual),
+     *    con la nueva hora y, si viene, nuevas observaciones.
+     */
+    private void guardarEnHistoricoYActualizar(AcFichajes existente,
+                                               Date nuevaHora,
+                                               String observacionesNueva,
+                                               Integer idUsuarioActual,
+                                               int nuevoTipoFichaje) {
+
+        // 1) Insertar SIEMPRE una nueva fila en histórico con el estado ANTERIOR
+        AcFichajesH hist = new AcFichajesH();
+
+        // idHistorico se autogenera, NO se toca
+        hist.setIdFichaje(existente.getIdFichaje());  // referencia al registro original de AC_FICHAJES
+
+        hist.setIdCiaEmpleado(existente.getIdCiaEmpleado());
+        hist.setTipoFichaje(existente.getAcTipoFichaje().getTipoFichaje());
+        hist.setIdProcedencia(existente.getAcTipoProcedencia().getIdProcedencia());
+        hist.setHoraFichaje(existente.getHoraFichaje());
+        hist.setTarjeta(existente.getTarjeta());
+        hist.setObservaciones(existente.getObservaciones());
+        hist.setFechaAltaUsuario(existente.getFechaAltaUsuario());
+        hist.setIdCiaUsuarioAlta(existente.getIdCiaUsuarioAlta());
+        hist.setFechaModiUsuario(existente.getFechaModiUsuario());
+        hist.setIdCiaUsuarioModi(existente.getIdCiaUsuarioModi());
+
+        acFichajesHRepository.save(hist);
+
+        // 2) Actualizar el registro actual en AC_FICHAJES (pasa a ser manual)
+        AcTipoProcedencia nuevaProc = new AcTipoProcedencia();
+        nuevaProc.setIdProcedencia(5);            // procedencia: fichaje manual
+        existente.setAcTipoProcedencia(nuevaProc);
+
+        AcTipoFichaje nuevoTipo = new AcTipoFichaje();
+        nuevoTipo.setTipoFichaje(nuevoTipoFichaje);  // 6 = entrada manual, 7 = salida manual
+        existente.setAcTipoFichaje(nuevoTipo);
+
+        existente.setHoraFichaje(nuevaHora);
+
+        if (observacionesNueva != null && !observacionesNueva.isBlank()) {
+            existente.setObservaciones(observacionesNueva);
+        }
+
+        existente.setFechaModiUsuario(new Date());
+        existente.setIdCiaUsuarioModi(idUsuarioActual);
+
+        acFichajesRepository.save(existente);
+    }
+
+
+
+    /**
+     * Devuelve true si la hora enviada desde el front es distinta
+     * de la que se mostraba como extremo en ese día (baseEntrada/baseSalida).
+     *
+     * - Si no había fichaje extremo (base == null) → es alta nueva → NO se considera "cambio".
+     * - Si había fichaje y ahora la hora viene vacía → lo consideramos cambio.
+     * - Si había fichaje y la hora cambia (comparando solo HH:mm, ignorando segundos) → cambio.
+     */
+    private boolean haCambiadoHoraRespectoExtremo(String nuevaHoraStr,
+                                                  AcFichajes extremoDia) {
+
+        // No había fichaje que se mostrara en el front → lo que ponga el usuario es alta nueva, no "modificación"
+        if (extremoDia == null) {
+            return false;
+        }
+
+        // Antes había hora, ahora la borran → lo consideramos cambio
+        if (nuevaHoraStr == null || nuevaHoraStr.isBlank()) {
+            return true;
+        }
+
+        // Comparamos solo por HH:mm, ignorando segundos de la hora almacenada
+        LocalTime nueva = LocalTime.parse(nuevaHoraStr); // formato "HH:mm"
+        LocalTime actual = extremoDia.getHoraFichaje().toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalTime()
+                .withSecond(0)
+                .withNano(0);
+
+        return !nueva.equals(actual);
+    }
+
+
 }

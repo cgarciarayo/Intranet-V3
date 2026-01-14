@@ -94,7 +94,28 @@
     padding-top: 13px !important;
 }
 
-#tabla-imputacion-IAs {
+#tabla-imputacion-IAs, #tabla-mis-fichajes {
+    // AUMENTAR ALTURA FILAS / CELDAS MIS FICHAJES
+  #inner-week-table .v-data-table__wrapper table tbody > tr > td {
+    height: 72px !important;        
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  //slot del input ocupa toda la altura de la celda
+  #inner-week-table .v-input__slot {
+    height: 48px !important;
+    min-height: 48px !important;
+    align-items: center;
+  }
+
+  //input centrado verticalmente
+  #inner-week-table .v-text-field input {
+    height: 48px !important;
+    line-height: 48px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
     .v-data-table {
         background-color: transparent !important;
     }
@@ -149,7 +170,7 @@
         }
         tbody>tr>td:last-of-type {
             .v-subheader {
-                justify-content: end;
+                justify-content: center;
             }
         }
         // Weekend
@@ -165,8 +186,6 @@
             max-width: 70px;
         }
         .v-input__slot {
-            //position: relative;
-            top: -10px;
             align-items: center;
             justify-content: center;
         }
@@ -237,7 +256,7 @@
 
     .v-data-table>.v-data-table__wrapper>table>tbody>tr{
         padding: 0px !important;
-        &>td {
+        &>td:not(.td-observaciones){
             padding: 0px !important;
             .v-subheader {
                 max-height: 30px !important;
@@ -255,16 +274,61 @@
             .v-input input {
                 text-align: center;
                 font-size: 14px;
-                max-width: 56px;
+                max-width: 60px;
             }
             .v-input input:hover {
                 background: rgba(0,0,0,.05)
             }
             .v-text-field__slot {
-                max-width: 55px !important;
+                max-width: 60px !important;
             }
         }
     }
+    // estilos para el campo de Observaciones
+    .td-observaciones {
+        padding: 0px 0px !important;
+
+        textarea {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 80px !important;
+        resize: vertical !important; // si quieres que se pueda estirar manualmente
+        text-align: left !important;
+        }
+
+        .v-input__control,
+        .v-input__slot,
+        .v-text-field__slot,
+        .v-textarea__slot {
+        width: 100% !important;
+        max-width: 100% !important;
+        }
+    }
+
+    .borde-observaciones .v-input__control .v-input__slot {
+        border: 1px solid #026FC1 !important;   
+        border-radius: 4px !important;          
+        padding: 24px !important;
+    }
+
+    // Para modo oscuro (si quieres)
+    .theme--dark .borde-observaciones .v-input__control .v-input__slot {
+        border: 1px solid #f7f7f7 !important;
+    }
+
+    .mensaje-justificacion {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        margin-top: 30px;
+    }
+
+    .no-hover:hover,
+        .no-hover td:hover {
+        background-color: transparent !important;
+        cursor: default !important;
+    }
+
 }
 
 // TOTAL TABLE
