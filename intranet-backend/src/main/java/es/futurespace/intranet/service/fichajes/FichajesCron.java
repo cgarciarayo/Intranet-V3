@@ -543,9 +543,8 @@ public class FichajesCron {
     private void processFichajeEmpleado(EmEmpleados empleado) {
 
         Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
-        Integer online = ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia();
 
-        AcFichajes entradaAbierta = acFichajesRepository.findEntradaAbiertaOnline(idCiaEmpleado, online);
+        AcFichajes entradaAbierta = acFichajesRepository.findEntradaAbiertaOnline(idCiaEmpleado);
 
         if (entradaAbierta == null) {
             log.debug("No hay entrada abierta ONLINE para idCiaEmpleado={}", idCiaEmpleado);

@@ -294,26 +294,43 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
                                                             @Param("fin") Date fin);
 
     @Query(value = """
+    WITH last_exit AS (
+      SELECT MAX(s.horaFichaje) AS lastExit
+      FROM AC_FICHAJES s
+      WHERE s.idCiaEmpleado = :idCiaEmpleado
+        AND s.horaFichaje >= (NOW() - INTERVAL 2 DAY)
+        AND s.tipoFichaje IN (1,3,7)
+    ),
+    start_entry AS (
+      SELECT MIN(e.horaFichaje) AS startHora
+      FROM AC_FICHAJES e
+      WHERE e.idCiaEmpleado = :idCiaEmpleado
+        AND e.horaFichaje >= (NOW() - INTERVAL 2 DAY)
+        AND e.tipoFichaje IN (0,6)
+        AND (
+          (SELECT lastExit FROM last_exit) IS NULL
+          OR e.horaFichaje > (SELECT lastExit FROM last_exit)
+        )
+    ),
+    open_session AS (
+      SELECT 1
+      FROM AC_FICHAJES x
+      WHERE x.idCiaEmpleado = :idCiaEmpleado
+        AND x.horaFichaje >= (NOW() - INTERVAL 2 DAY)
+        AND x.tipoFichaje IN (1,3,7)
+        AND x.horaFichaje > (SELECT startHora FROM start_entry)
+      LIMIT 1
+    )
     SELECT f.*
     FROM AC_FICHAJES f
     WHERE f.idCiaEmpleado = :idCiaEmpleado
-      AND f.idProcedencia = :idProcedencia
-      AND f.tipoFichaje IN (0, 6) -- entradas (0) y entrada manual (6)
-      AND f.horaFichaje >= (NOW() - INTERVAL 2 DAY) -- ventana razonable para "ayer" (ajustable)
-      AND NOT EXISTS (
-          SELECT 1
-          FROM AC_FICHAJES s
-          WHERE s.idCiaEmpleado = f.idCiaEmpleado
-            AND s.idProcedencia = f.idProcedencia
-            AND s.horaFichaje > f.horaFichaje
-            AND s.tipoFichaje IN (1, 3, 7) -- salidas (1/3) y salida manual (7)
-      )
-    ORDER BY f.horaFichaje ASC
+      AND f.tipoFichaje IN (0,6)
+      AND f.horaFichaje = (SELECT startHora FROM start_entry)
+      AND (SELECT startHora FROM start_entry) IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM open_session)   -- si hay salida posterior, no está abierto
     LIMIT 1
-""", nativeQuery = true)
-    AcFichajes findEntradaAbiertaOnline(
-            @Param("idCiaEmpleado") Integer idCiaEmpleado,
-            @Param("idProcedencia") Integer idProcedencia
-    );
+    """, nativeQuery = true)
+        AcFichajes findEntradaAbiertaOnline(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
 
 }
