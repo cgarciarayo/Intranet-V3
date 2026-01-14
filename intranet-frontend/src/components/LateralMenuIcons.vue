@@ -45,13 +45,6 @@
       </v-list-item>
     </v-list-group>
 
-    <!-- Mis fichajes-->
-      <v-list-item link :to="{ name: 'misFichajes' }" @click.native="setActiveItem('misFichajes')">
-        <v-list-item-title style="color: white">
-          {{ $t("menu.personalSpace.timeEntry") }}
-        </v-list-item-title>
-      </v-list-item>
-
       <!-- Cambio de cuenta bancaria -->
       <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }" @click.native="setActiveItem('modificacionCuentaBancaria')">
         <v-list-item-title style="color: white">
