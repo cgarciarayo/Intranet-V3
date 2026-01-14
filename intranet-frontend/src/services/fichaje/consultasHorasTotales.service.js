@@ -34,11 +34,11 @@ function exportHorasTotalesEmpleados(listaIds, fechaInicio, fechaFin, desglose){
 /**
  * GET /api/fichajes/horasTotales/exportarInformeMesCompleto/?fechaInicio=YYYY-MM-01
  */
-function exportInformeMesCompleto (fechaInicio, ambito) {
+function exportInformeMesCompleto (fechaInicio) {
   return AXIOS({
     method: 'post',
     url: '/api/fichajes/horasTotales/exportarInformeMesCompleto/',
-    params: { fechaInicio, ambito },
+    params: { fechaInicio },
     responseType: 'blob',
     headers: {
       'Content-Type': 'application/json',

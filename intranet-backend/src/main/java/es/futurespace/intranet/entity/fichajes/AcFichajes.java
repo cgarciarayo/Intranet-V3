@@ -38,21 +38,4 @@ public class AcFichajes {
     // En base de datos se setea la hora automaticamente al insertar y al actualizar
     @Column(name = "horaFichaje", nullable = false)
     private Date horaFichaje;
-
-    @Column(name = "FechaAltaUsuario")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaAltaUsuario;
-
-    @Column(name = "IdCiaUsuarioAlta")
-    private Integer idCiaUsuarioAlta;
-
-    @Column(name = "FechaModiUsuario")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaModiUsuario;
-
-    @Column(name = "IdCiaUsuarioModi")
-    private Integer idCiaUsuarioModi;
-
-    @Column(name = "Observaciones", length = 500)
-    private String observaciones;
 }

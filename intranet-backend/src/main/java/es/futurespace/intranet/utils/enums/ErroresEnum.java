@@ -389,7 +389,6 @@ public enum ErroresEnum {
     CARD_ALREADY_IN_USE("1823", "La tarjeta ya está en uso."),
     EMPLOYEE_PREPARATION_FAILED("1828", "Error al preparar el empleado para su registro."),
     INVALID_CARD_DATA("1832", "Datos de tarjeta inválidos"),
-    MISSING_JUSTIFICATION("1833", "Es obligatorio introducir una justificación cuando se modifican fichajes ya existentes."),
 
     //Modulo rentabilidad (1900- 1999)
     EXECUTION_DATA_SAVE_ERROR("1900", "Error when try to save or update an execution data register"),

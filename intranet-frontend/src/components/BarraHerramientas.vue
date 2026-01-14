@@ -61,11 +61,11 @@
 
       <!-- Menu de fichajes -->
       <v-toolbar-items class="mx-2">
-        <v-menu v-model="isOpenSigning" :close-on-content-click="false" eager origin="center center" transition="slide-y-transition" offset-y nudge-left="295px">
+        <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y nudge-left="295px">
           <template v-slot:activator="{ on:menu, attrs }">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on:tooltip }">
-                <v-btn class="signing_btn" icon v-bind="attrs" v-on="{...tooltip,...menu}">
+                <v-btn class="signing_btn" @click="openSigning" icon v-bind="attrs" v-on="{...tooltip,...menu}">
                   <v-icon>mdi-history</v-icon>
                 </v-btn>
               </template>
@@ -203,10 +203,10 @@ export default {
     closeMyAccount() {
       this.isMyAccountOpened = false
     },
-    // openSigning(){
-    //   this.isOpenSigning = true;
-    //   this.isAltVisible = false;
-    // },
+    openSigning(){
+      this.isOpenSigning = true;
+      this.isAltVisible = false;
+    },
     // My accounts Settings
     openMyAccountMini(item) {
       if(item === 'Perfil'){
@@ -238,7 +238,7 @@ export default {
           this.statusColor = 'yellow';  // Cambia a rojo si es pausa
           break;
         default:
-          this.statusColor = 'red';  // Default es rojo
+          this.statusColor = 'gray';  // Default es gris
           break;
       }
     },
@@ -276,13 +276,7 @@ export default {
   },
   mounted(){
     this.getEstadoFichaje();
-  },
-  watch: {
-    isOpenSigning(val) {
-      this.isAltVisible = !val;
-    }
   }
-
 }
 </script>
 
