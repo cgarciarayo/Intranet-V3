@@ -501,6 +501,11 @@ public class FichajesCron {
     private final int secondNotificationThresholdHours = 16;  // Segunda notificación
     private final int cutOffThresholdHours = 18;              // Desconexión forzosa
 
+    private static final int SEGUNDOS_DIA = 86399; // 23:59:59
+    private static final int TIPO_DESCONEXION_FORZOSA = TipoFichajesEnum.DESCONEXION_FORZOSA.getIdTipoFichaje();
+
+
+
     @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
     public void checkConnectionTimeOfEmployees() {
         log.info(LogConstants.LOG_CRON_CHECK_LOG, USER_LOGGED);
@@ -598,7 +603,8 @@ public class FichajesCron {
     }
 
     private boolean shouldSendNotification(int idCiaEmpleado, NotificationType notificationType) {
-        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
+//        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
+        return true;
     }
 
     private void saveNotificationRecord(int idCiaEmpleado, Date fechaFichaje,
@@ -667,6 +673,13 @@ public class FichajesCron {
 
         acFichajesRepository.save(nuevaDesconexion);
 
+        try {
+            recalcularHorasTotalesDiaCutOff(empleado.getIdCiaEmpleado(), lastFichajeDateTime.toLocalDate());
+        } catch (Exception e) {
+            log.error("Error recalculando horas totales tras desconexión forzosa. idCiaEmpleado={} fecha={}",
+                    empleado.getIdCiaEmpleado(), lastFichajeDateTime.toLocalDate(), e);
+        }
+
         String estado = "ENVIADA";
         String mensajeError = null;
 
@@ -693,6 +706,160 @@ public class FichajesCron {
                 mensajeError
         );
     }
+
+    /**
+     * Recalcula horas totales del día de entrada cuando el cierre (cut-off)
+     * puede caer en el día siguiente.
+     *
+     * Importante:
+     * - NO machaca si el registro tiene estado=4 (modificado por usuario).
+     * - Permite usar una DESCONEXION_FORZOSA del día siguiente como "salida" del día objetivo.
+     */
+    public void recalcularHorasTotalesDiaCutOff(Integer idCiaEmpleado, LocalDate fecha) {
+
+        LocalDateTime inicioDia = fecha.atStartOfDay();
+        LocalDateTime finVentana = inicioDia.plusDays(2); // cubre día objetivo + día siguiente completo
+
+        Date fechaJornada = Date.from(
+                inicioDia.plusHours(3).atZone(ZoneId.systemDefault()).toInstant()
+        );
+        java.sql.Date fechaSql = java.sql.Date.valueOf(fecha);
+
+        // 1) Traer fichajes en ventana ampliada
+        List<AcFichajes> lista = acFichajesRepository.obtenerFichajesPorFechasIdCiaEmpleado(
+                Date.from(inicioDia.atZone(ZoneId.systemDefault()).toInstant()),
+                Date.from(finVentana.atZone(ZoneId.systemDefault()).toInstant()),
+                idCiaEmpleado
+        );
+
+        // 2) Obtener registro existente de horas totales
+        Optional<AcFichajesHorasTotales> existenteOpt =
+                acHorasTotalesRepository.findByIdCiaEmpleadoAndFechaJornada(idCiaEmpleado, fechaSql);
+
+        // Si estado=4 (modificado por usuario) => NO tocar
+        if (existenteOpt.isPresent()
+            && Objects.equals(existenteOpt.get().getIdEstado(), ESTADO_FICHAJE_MODIFICADO_USUARIO)) {
+            log.debug("NO recalculo (cut-off) idCiaEmpleado={} fecha={} porque estado=4 (modificado usuario)",
+                    idCiaEmpleado, fechaSql);
+            return;
+        }
+
+        AcFichajesHorasTotales horasTotales;
+        if (existenteOpt.isPresent()) {
+            guardarHorasTotalesEnHistorico(existenteOpt.get());
+            horasTotales = existenteOpt.get();
+        } else {
+            horasTotales = new AcFichajesHorasTotales();
+        }
+
+        horasTotales.setIdCiaEmpleado(idCiaEmpleado);
+        horasTotales.setFechaJornada(fechaJornada);
+
+        // 3) Calcular tiempo del día objetivo usando salida cruzada si aplica
+        Pair<Integer, Integer> estadoHoras = calculoTiempoTrabajadoDiaConSalidaCruzada(lista, fecha);
+
+        horasTotales.setIdEstado(estadoHoras.getFirst());
+        horasTotales.setTiempoTotal(estadoHoras.getSecond());
+
+        acHorasTotalesRepository.save(horasTotales);
+    }
+
+    /**
+     * Calcula las horas del "día objetivo" pero permitiendo que la salida
+     * sea una DESCONEXION_FORZOSA en el día siguiente.
+     *
+     * Reglas:
+     * - Entrada: primera del día objetivo (tipo 0 o 6)
+     * - Salida:
+     *    - última salida del día objetivo (tipo 1,3,7) si existe
+     *    - si no existe, buscar DESCONEXION_FORZOSA a partir de 00:00 del día siguiente
+     *    - si tampoco existe, cerrar a fin de día (00:00 del siguiente día)
+     *
+     * Devuelve Pair<estado, segundos>.
+     */
+    private Pair<Integer, Integer> calculoTiempoTrabajadoDiaConSalidaCruzada(List<AcFichajes> lista, LocalDate diaObjetivo) {
+
+        if (lista == null || lista.isEmpty()) {
+            return Pair.of(ESTADO_FICHAJE_VALIDO, 0);
+        }
+
+        // Ordenar por hora
+        lista.sort(Comparator.comparing(AcFichajes::getHoraFichaje));
+
+        // 1) Buscar primera entrada del día objetivo (0 o 6)
+        AcFichajes entrada = null;
+        for (AcFichajes f : lista) {
+            int t = f.getAcTipoFichaje().getTipoFichaje();
+            if ((t == 0 || t == 6) && isSameLocalDate(f.getHoraFichaje(), diaObjetivo)) {
+                entrada = f;
+                break;
+            }
+        }
+
+        if (entrada == null) {
+            return Pair.of(ESTADO_FICHAJE_VALIDO, 0);
+        }
+
+        ZonedDateTime zEntrada = ZonedDateTime.ofInstant(entrada.getHoraFichaje().toInstant(), ZoneId.systemDefault());
+        ZonedDateTime inicioDiaSiguiente = diaObjetivo.plusDays(1).atStartOfDay(ZoneId.systemDefault());
+
+        // 2) Buscar última salida del día objetivo (1,3,7)
+        AcFichajes salidaMismoDia = null;
+        for (AcFichajes f : lista) {
+            int t = f.getAcTipoFichaje().getTipoFichaje();
+            if ((t == 1 || t == 3 || t == 7) && isSameLocalDate(f.getHoraFichaje(), diaObjetivo)) {
+                salidaMismoDia = f; // al estar ordenado, se irá quedando la última
+            }
+        }
+
+        ZonedDateTime zSalida = null;
+
+        if (salidaMismoDia != null) {
+            zSalida = ZonedDateTime.ofInstant(salidaMismoDia.getHoraFichaje().toInstant(), ZoneId.systemDefault());
+        } else {
+            // 3) Si no hay salida ese día, buscar DESCONEXION_FORZOSA en el día siguiente
+            AcFichajes salidaForzosa = null;
+            for (AcFichajes f : lista) {
+                int t = f.getAcTipoFichaje().getTipoFichaje();
+                if (t == TIPO_DESCONEXION_FORZOSA) {
+                    ZonedDateTime z = ZonedDateTime.ofInstant(f.getHoraFichaje().toInstant(), ZoneId.systemDefault());
+                    if (!z.isBefore(inicioDiaSiguiente)) {
+                        salidaForzosa = f;
+                        break; // primera forzosa a partir de las 00:00 del día siguiente
+                    }
+                }
+            }
+
+            if (salidaForzosa != null) {
+                zSalida = ZonedDateTime.ofInstant(salidaForzosa.getHoraFichaje().toInstant(), ZoneId.systemDefault());
+            } else {
+                // 4) Si no hay salida ni forzosa, cerramos a fin de día (00:00 del día siguiente)
+                zSalida = inicioDiaSiguiente;
+            }
+        }
+
+        long segundos = ChronoUnit.SECONDS.between(zEntrada, zSalida);
+        if (segundos < 0) segundos = 0;
+
+        // Si quieres asegurarte de que en cut-off quede EXACTAMENTE en 18h
+        // (solo si la salida usada es la forzosa o el cierre al fin de día)
+        segundos = Math.min(segundos, cutOffThresholdHours * 3600L);
+
+        int estado = ESTADO_FICHAJE_VALIDO;
+
+        // Si no había salida real ese día, podrías marcar incongruente, pero para cut-off
+        // interesa mantenerlo como válido porque estamos cerrando de manera controlada.
+        // Si quieres marcar un estado específico, puedes hacerlo aquí.
+
+        return Pair.of(estado, (int) segundos);
+    }
+
+    private boolean isSameLocalDate(Date date, LocalDate day) {
+        if (date == null || day == null) return false;
+        LocalDate d = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        return d.equals(day);
+    }
+
 
     private NotificationType getNotificationType(long timeDifferenceInSeconds) {
         long firstThresholdMin = firstNotificationThresholdHours * 3600L;
