@@ -45,6 +45,13 @@
       </v-list-item>
     </v-list-group>
 
+    <!-- Mis fichajes-->
+      <v-list-item link :to="{ name: 'misFichajes' }" @click.native="setActiveItem('misFichajes')">
+        <v-list-item-title style="color: white">
+          {{ $t("menu.personalSpace.timeEntry") }}
+        </v-list-item-title>
+      </v-list-item>
+
       <!-- Cambio de cuenta bancaria -->
       <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }" @click.native="setActiveItem('modificacionCuentaBancaria')">
         <v-list-item-title style="color: white">
@@ -88,10 +95,10 @@
     </v-list-group>
 
     <!-- Herramientas -->
-    <v-list-group 
-      style="color: white" 
+    <v-list-group
+      style="color: white"
       group
-      no-action 
+      no-action
       :value="activeGroup === $t('menu.tools.title')"
       @click="toggleGroupState($t('menu.tools.title'))"
     >
@@ -104,7 +111,7 @@
         </v-list-item-title>
       </template>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Git'); setActiveItem('Git')"
         :class="{ 'active-item': activeItem === 'Git' }"
         target="_blank"
@@ -114,7 +121,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Jenkins'); setActiveItem('Jenkins')"
         :class="{ 'active-item': activeItem === 'Jenkins' }"
         target="_blank"
@@ -124,7 +131,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Mantis'); setActiveItem('Mantis')"
         :class="{ 'active-item': activeItem === 'Mantis' }"
         target="_blank"
@@ -134,7 +141,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Nexus'); setActiveItem('Nexus')"
         :class="{ 'active-item': activeItem === 'Nexus' }"
         target="_blank"
@@ -144,7 +151,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Sonar'); setActiveItem('Sonar')"
         :class="{ 'active-item': activeItem === 'Sonar' }"
         target="_blank"
@@ -154,7 +161,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Azure Boards'); setActiveItem('Azure Boards')"
         :class="{ 'active-item': activeItem === 'Azure Boards' }"
         target="_blank"
@@ -166,10 +173,10 @@
     </v-list-group>
 
     <!-- Recursos humanos -->
-    <v-list-group 
-      style="color: white" 
+    <v-list-group
+      style="color: white"
       group
-      no-action 
+      no-action
       :value="activeGroup === $t('menu.rrhh.title')"
       @click="toggleGroupState($t('menu.rrhh.title'))"
     >
@@ -182,7 +189,17 @@
         </v-list-item-title>
       </template>
 
-      <v-list-item 
+      <v-list-item
+        @click="linkToDocumentNoOfi('Asesoria'); setActiveItem('Asesoria')"
+        :class="{ 'active-item': activeItem === 'Asesoria' }"
+        target="_blank"
+      >
+        <v-list-item-title style="color: white">
+          {{ $t("menu.rrhh.advisory") }}
+        </v-list-item-title>
+      </v-list-item>
+
+      <v-list-item
         @click="linkToDocumentNoOfi('RRHHBlog'); setActiveItem('RRHHBlog')"
         :class="{ 'active-item': activeItem === 'RRHHBlog' }"
         target="_blank"
@@ -192,7 +209,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocument('Calendario'); setActiveItem('Calendario')"
         :class="{ 'active-item': activeItem === 'Calendario' }"
         target="_blank"
@@ -202,7 +219,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Corporate'); setActiveItem('Corporate')"
         :class="{ 'active-item': activeItem === 'Corporate' }"
         target="_blank"
@@ -212,7 +229,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocument('Conciliación'); setActiveItem('Conciliación')"
         :class="{ 'active-item': activeItem === 'Conciliación' }"
         target="_blank"
@@ -222,7 +239,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Traete'); setActiveItem('Traete')"
         :class="{ 'active-item': activeItem === 'Traete' }"
         target="_blank"
@@ -234,10 +251,10 @@
     </v-list-group>
 
     <!-- Sistemas -->
-    <v-list-group 
+    <v-list-group
       style="color: white"
       group
-      no-action 
+      no-action
       :value="activeGroup === $t('menu.system.title')"
       @click="toggleGroupState($t('menu.system.title'))"
     >
@@ -250,7 +267,7 @@
         </v-list-item-title>
       </template>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('SMAX'); setActiveItem('SMAX')"
         :class="{ 'active-item': activeItem === 'SMAX' }"
         target="_blank"
@@ -260,7 +277,7 @@
         </v-list-item-title>
       </v-list-item>
 
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Recursos'); setActiveItem('Recursos')"
         :class="{ 'active-item': activeItem === 'Recursos' }"
         target="_blank"
@@ -272,8 +289,8 @@
     </v-list-group>
 
     <!-- RGPD -->
-    <v-list-item 
-      @click="linkToDocumentNoOfi('RGPD'); setActiveItem('RGPD')" 
+    <v-list-item
+      @click="linkToDocumentNoOfi('RGPD'); setActiveItem('RGPD')"
       :class="{ 'active-item': activeItem === 'RGPD' }"
       target="_blank"
     >
@@ -315,10 +332,10 @@
     </v-list-item>
 
     <!-- Comunicación -->
-    <v-list-group 
-      style="color: white" 
+    <v-list-group
+      style="color: white"
       group
-      no-action 
+      no-action
       :value="activeGroup === $t('menu.dividers.communication.title')"
       @click="toggleGroupState($t('menu.dividers.communication.title'))"
     >
@@ -332,7 +349,7 @@
       </template>
 
       <!-- Logotipos -->
-      <v-list-item 
+      <v-list-item
         @click="linkToDocumentNoOfi('Logotipos'); setActiveItem('Logotipos')"
         :class="{ 'active-item': activeItem === 'Logotipos' }"
         target="_blank">
@@ -364,7 +381,7 @@
     </v-list-group>
 
     <!-- Eventos -->
-    <v-list-item 
+    <v-list-item
       @click="linkToDocumentNoOfi('FutureB'); setActiveItem('FutureB')"
       :class="{ 'active-item': activeItem === 'FutureB' }"
       target="_blank"
@@ -379,10 +396,10 @@
     </v-list-item>
 
     <!-- Formación -->
-    <v-list-group 
+    <v-list-group
       style="color: white"
       group
-      no-action 
+      no-action
       :value="activeGroup === $t('menu.dividers.training.title')"
       @click="toggleGroupState($t('menu.dividers.training.title'))"
     >
@@ -413,13 +430,13 @@
       >
         <v-list-item-title style="color: white">{{ $t("menu.dividers.training.portalConocimiento") }}</v-list-item-title>
       </v-list-item>
-      
+
     </v-list-group>
 
     <!-- OTROS -->
-    <v-list-item 
-      style="color: white" 
-      no-action 
+    <v-list-item
+      style="color: white"
+      no-action
       v-if="isAdmin || isPL || isValidator || isRC || isManager || isDirector || isComunicacion"
     >
       <div>
@@ -436,11 +453,11 @@
     </v-list-item>
 
     <!-- Project Leader -->
-    <v-list-group 
-      style="color: white" 
+    <v-list-group
+      style="color: white"
       group
-      no-action 
-      v-if="isPL" 
+      no-action
+      v-if="isPL"
       :value="activeGroup === $t('menu.others.projectLeader.title')"
       @click="toggleGroupState($t('menu.others.projectLeader.title'))"
     >
@@ -475,9 +492,9 @@
       </v-list-item>
 
       <!-- Consultas Proyectos Subgroup PL -->
-      <v-list-group 
-        style="color: white" 
-        sub-group 
+      <v-list-group
+        style="color: white"
+        sub-group
         no-action
         :value="activeSubGroup === 'projectLeaderConsultsPL'"
         @click="toggleSubGroupState('projectLeaderConsultsPL')"
@@ -514,10 +531,10 @@
     </v-list-group>
 
     <!-- Espacio Validadores -->
-    <v-list-group 
-      style="color: white" 
+    <v-list-group
+      style="color: white"
       group
-      no-action  
+      no-action
       v-if="isValidator"
       :value="activeGroup === $t('menu.others.validatorsSpace.title')"
       @click="toggleGroupState($t('menu.others.validatorsSpace.title'))"
@@ -541,9 +558,9 @@
         }}</v-list-item-title>
       </v-list-item>
 
-      <v-list-group 
-        style="color: white" 
-        sub-group 
+      <v-list-group
+        style="color: white"
+        sub-group
         no-action
         :value="activeSubGroup === $t('menu.others.validatorsSpace.consults.title')"
         @click="toggleSubGroupState($t('menu.others.validatorsSpace.consults.title'))"
@@ -567,11 +584,11 @@
     </v-list-group>
 
     <!-- Responsable comercial -->
-    <v-list-group 
-      style="color: white" 
+    <v-list-group
+      style="color: white"
       group
-      no-action 
-      v-if="isRC" 
+      no-action
+      v-if="isRC"
       :value="activeGroup === $t('menu.others.comercialResponsable.title')"
       @click="toggleGroupState($t('menu.others.comercialResponsable.title'))"
     >
@@ -594,9 +611,9 @@
       </v-list-item>
 
       <!-- Consultas Proyectos Subgroup RC -->
-      <v-list-group 
-        style="color: white" 
-        sub-group 
+      <v-list-group
+        style="color: white"
+        sub-group
         no-action
         :value="activeSubGroup === $t('menu.others.comercialResponsable.consults.title')"
         @click="toggleSubGroupState($t('menu.others.comercialResponsable.consults.title'))"
@@ -629,11 +646,11 @@
     </v-list-group>
 
     <!-- Managers -->
-    <v-list-group 
-      style="color:white" 
+    <v-list-group
+      style="color:white"
       group
-      no-action 
-      v-if="isManager" 
+      no-action
+      v-if="isManager"
       :value="activeGroup === $t('menu.others.managers.title')"
       @click="toggleGroupState($t('menu.others.managers.title'))"
     >
@@ -646,7 +663,7 @@
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.managers.title")
         }}</v-list-item-title>
-      </template>         
+      </template>
         <v-list-item link :to="{ name: 'solicitudSobreesfuerzo', params: { originView: 'manager' } }" @click.native="setActiveItem('solicitudSobreesfuerzoM')">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.overexertion")
@@ -662,11 +679,11 @@
           $t("menu.others.projectLeader.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
-      
-      <v-list-group 
-        style="color:white" 
-        sub-group 
-        no-action 
+
+      <v-list-group
+        style="color:white"
+        sub-group
+        no-action
         :value="activeSubGroup === $t('menu.others.managers.consults.title')"
         @click="toggleSubGroupState($t('menu.others.managers.consults.title'))"
       >
@@ -694,11 +711,11 @@
     </v-list-group>
 
     <!-- Directores -->
-    <v-list-group 
+    <v-list-group
       style="color: white"
       group
-      no-action 
-      v-if="isDirector" 
+      no-action
+      v-if="isDirector"
       :value="activeGroup === $t('menu.others.directors.title')"
       @click="toggleGroupState($t('menu.others.directors.title'))"
     >
@@ -713,7 +730,7 @@
         }}</v-list-item-title>
       </template>
 
-      <v-list-item 
+      <v-list-item
         @click="saveAndRedirectDirector(); setActiveItem('projectsD')"
         :class="{ 'active-item': activeItem === 'projectsD' }"
       >
@@ -722,10 +739,10 @@
         }}</v-list-item-title>
       </v-list-item>
 
-      <v-list-group 
-        style="color: white" 
-        sub-group 
-        no-action 
+      <v-list-group
+        style="color: white"
+        sub-group
+        no-action
         :value="activeSubGroup === $t('menu.others.directors.consults.title')"
         @click="toggleSubGroupState($t('menu.others.directors.consults.title'))"
       >
@@ -761,11 +778,11 @@
     </v-list-group>
 
     <!-- RRHH y Administracion -->
-    <v-list-group 
-      style="color:white" 
+    <v-list-group
+      style="color:white"
       group
-      no-action 
-      v-if="isAdmin" 
+      no-action
+      v-if="isAdmin"
       :value="activeGroup === $t('menu.others.administrationRrhh.title')"
       @click="toggleGroupState($t('menu.others.administrationRrhh.title'))"
     >
@@ -776,12 +793,12 @@
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">
           {{ $t("menu.others.administrationRrhh.title") }}
         </v-list-item-title>
-      </template>  
+      </template>
       <v-list-item link :to="{ name: 'calendario' }" @click.native="setActiveItem('calendario')">
         <v-list-item-title style="color:white">
           {{ $t("menu.others.administrationRrhh.calendar.title") }}
         </v-list-item-title>
-      </v-list-item>    
+      </v-list-item>
       <v-list-item link :to="{ name: 'empleado' }" @click.native="setActiveItem('empleado')">
         <v-list-item-title style="color:white">
           {{ $t("menu.others.administrationRrhh.employees") }}
@@ -794,9 +811,9 @@
       </v-list-item>
 
       <!-- empleados y equipos -->
-      <v-list-group 
-        style="color:white" 
-        sub-group 
+      <v-list-group
+        style="color:white"
+        sub-group
         no-action
         :value="activeSubGroup === 'EmployeesAndWorkteams'"
         @click="toggleSubGroupState('EmployeesAndWorkteams')"
@@ -820,10 +837,10 @@
         </v-list-item>
       </v-list-group>
 
-      <v-list-group 
-        style="color:white" 
-        sub-group 
-        no-action 
+      <v-list-group
+        style="color:white"
+        sub-group
+        no-action
         :value="activeSubGroup === $t('menu.others.administrationRrhh.signing.title')"
         @click="toggleSubGroupState($t('menu.others.administrationRrhh.signing.title'))"
       >
@@ -846,7 +863,7 @@
           <v-list-item-title style="color:white">
             {{ $t("menu.others.administrationRrhh.signing.totalHours") }}
           </v-list-item-title>
-        </v-list-item>        
+        </v-list-item>
         <v-list-item link :to="{ name: 'tarjetas' }">
           <v-list-item-title style="color:white">
             {{ $t("menu.others.administrationRrhh.signing.tarjets") }}
@@ -855,10 +872,10 @@
       </v-list-group>
 
       <!-- IAs -->
-      <v-list-group 
-        style="color:white" 
-        sub-group 
-        no-action 
+      <v-list-group
+        style="color:white"
+        sub-group
+        no-action
         :value="activeSubGroup === $t('menu.others.administrationRrhh.menuIAs.title')"
         @click="toggleSubGroupState($t('menu.others.administrationRrhh.menuIAs.title'))"
       >
@@ -903,12 +920,12 @@
           <v-list-item-title style="color:white">{{
               $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
           }}</v-list-item-title>
-      </v-list-item>    
+      </v-list-item>
 
-      
-      <v-list-group 
-        style="color:white" 
-        sub-group 
+
+      <v-list-group
+        style="color:white"
+        sub-group
         no-action
         :value="activeSubGroup === $t('menu.others.administrationRrhh.consults.title')"
         @click="toggleSubGroupState($t('menu.others.administrationRrhh.consults.title'))"
@@ -930,7 +947,7 @@
           <v-list-item-title style="color:white">
             {{ $t("menu.others.administrationRrhh.consults.IAs") }}
           </v-list-item-title>
-        </v-list-item>   
+        </v-list-item>
          <v-list-item link to="/intranet/gestionProyectos/administraciónRRHH">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.projects")
@@ -945,17 +962,17 @@
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.IAsState")
           }}</v-list-item-title>
-        </v-list-item>   
+        </v-list-item>
         <v-list-item link :to="{ name: 'informeProductividad' }">
           <v-list-item-title style="color:white">
             {{ $t("menu.others.administrationRrhh.consults.yieldDocument") }}
           </v-list-item-title>
-        </v-list-item>  
+        </v-list-item>
         <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/administraciónRRHH">
           <v-list-item-title style="color:white">{{
               $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
             }}</v-list-item-title>
-        </v-list-item>       
+        </v-list-item>
         <v-list-item link to="/intranet/vacaciones/consulta/administraciónRRHH">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.holidays")
@@ -965,15 +982,15 @@
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.PastHolidays")
           }}</v-list-item-title>
-        </v-list-item>       
+        </v-list-item>
       </v-list-group>
     </v-list-group>
 
     <!-- Mantenimiento Intranet -->
-    <v-list-group 
-      style="color: white" 
+    <v-list-group
+      style="color: white"
       group
-      no-action 
+      no-action
       :value="activeGroup === $t('menu.others.maintenance.title')"
       @click="toggleGroupState($t('menu.others.maintenance.title'))"
       v-if="isAdmin || isComunicacion || isRC"
@@ -984,8 +1001,8 @@
             >mdi-traffic-cone</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title 
-          class="pl-3 menu-title-bold" 
+        <v-list-item-title
+          class="pl-3 menu-title-bold"
           style="color: white"
         >
           {{ $t("menu.others.maintenance.title")}}
@@ -1006,16 +1023,16 @@
           {{ $t("menu.others.maintenance.company") }}
         </v-list-item-title>
       </v-list-item>
-      <v-list-group 
-        style="color: white" 
+      <v-list-group
+        style="color: white"
         v-if="isAdmin || isComunicacion"
-        sub-group 
+        sub-group
         no-action
         :value="activeSubGroup === $t('menu.others.maintenance.title')"
         @click="toggleSubGroupState($t('menu.others.maintenance.title'))"
       >
         <template v-slot:activator>
-          <v-list-item-title 
+          <v-list-item-title
             style="color: white"
           >
             {{ $t("menu.others.maintenance.communication.title") }}
@@ -1037,13 +1054,13 @@
           {{ $t("menu.others.maintenance.offertStatus") }}
         </v-list-item-title>
       </v-list-item>
-      
+
       <v-list-item v-if="isAdmin" link :to="{ name: 'estadosProyecto' }" @click.native="setActiveItem('estadosProyecto')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.projectsStatus") }}
         </v-list-item-title>
       </v-list-item>
-      
+
       <v-list-item link v-if="isAdmin" :to="{ name: 'puestos' }" @click.native="setActiveItem('puestos')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.stalls") }}
@@ -1097,7 +1114,7 @@
           {{ $t("menu.others.maintenance.businessLines") }}
         </v-list-item-title>
       </v-list-item>
-      
+
       <v-list-item link v-if="isAdmin" :to="{ name: 'valores' }" @click.native="setActiveItem('tipoCliente')">
         <v-list-item-title style="color: white">
           {{ $t("menu.others.maintenance.values") }}
@@ -1197,7 +1214,7 @@ export default {
     saveAndRedirectRC() {
         this.limpiarVariablesSesion(); //Limpia variable de sesión
         sessionStorage.setItem('responsableComercial', true) //Selecciona opción del menú lateral y guarda la opción.
-        this.$router.push('/intranet/gestionProyectos/responsableComercial/proyectos');        
+        this.$router.push('/intranet/gestionProyectos/responsableComercial/proyectos');
     },
     saveAndRedirectPL() {
       const targetRoute = '/intranet/gestionProyectos/responsableTécnico/proyectos';
@@ -1210,19 +1227,19 @@ export default {
     saveAndRedirectAdmin() {
         this.limpiarVariablesSesion();
         sessionStorage.setItem('admin', true)
-        this.$router.push('/intranet/gestionProyectos/rrhh/proyectos');        
+        this.$router.push('/intranet/gestionProyectos/rrhh/proyectos');
     },
 
     saveAndRedirectDirector() {
         this.limpiarVariablesSesion();
         sessionStorage.setItem('admin', true)
         sessionStorage.setItem('director', true)
-        this.$router.push('/intranet/gestionProyectos/director/proyectos');        
+        this.$router.push('/intranet/gestionProyectos/director/proyectos');
     },
 
     /**
-     * Método que recibe como parámetro el rol que vamos a guardar en el almacenamiento de sesión. Elimina las variables de sesión existente 
-     * y redirige al usuario a la página correspondiente. 
+     * Método que recibe como parámetro el rol que vamos a guardar en el almacenamiento de sesión. Elimina las variables de sesión existente
+     * y redirige al usuario a la página correspondiente.
      * @param {*} rol rol del empleado que corresponde con la sección del menú lateral por la que ha accedido a Distribución Mensual Ingresos
      */
     saveAndRedirectConsultaDistMenIngr(rol) {
@@ -1233,11 +1250,11 @@ export default {
           if (err.name !== 'NavigationDuplicated') {
             console.error(err); // Solo registra errores distintos a NavigationDuplicated
           }
-      });        
+      });
     },
 
     saveAndRedirectMantenimientoClientesRC() {
-        this.$router.push('/intranet/mantenimiento/clientes');        
+        this.$router.push('/intranet/mantenimiento/clientes');
     },
 
     limpiarVariablesSesion(){
