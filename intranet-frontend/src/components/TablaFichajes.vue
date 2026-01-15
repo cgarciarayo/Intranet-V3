@@ -45,6 +45,7 @@
             <template v-slot:[`item.L`]="{ item }">
               <td class="td-width" :class="dayCellClass(item.L)">
                 <v-text-field
+                  :class="{ 'disabled-today': isTodayKey('L') }"
                   v-model="item.L.hora"
                   dense solo flat
                   background-color="transparent"
@@ -53,8 +54,10 @@
                   maxlength="5"
                   inputmode="numeric"
                   autocomplete="off"
-                  @keydown="onTimeKeydown($event, item.L)"
-                  @paste="onTimePaste($event, item.L)"
+                  :readonly="isTodayKey('L')"
+                  :disabled="isTodayKey('L')"
+                  @keydown="onTimeKeydown($event, item.L, 'L')"
+                  @paste="onTimePaste($event, item.L, 'L')"
                   @input="onDirectInput()"
                 />
               </td>
@@ -64,6 +67,7 @@
             <template v-slot:[`item.M`]="{ item }">
               <td class="td-width" :class="dayCellClass(item.M)">
                 <v-text-field
+                  :class="{ 'disabled-today': isTodayKey('M') }"
                   v-model="item.M.hora"
                   dense solo flat
                   background-color="transparent"
@@ -72,8 +76,10 @@
                   maxlength="5"
                   inputmode="numeric"
                   autocomplete="off"
-                  @keydown="onTimeKeydown($event, item.M)"
-                  @paste="onTimePaste($event, item.M)"
+                  :readonly="isTodayKey('M')"
+                  :disabled="isTodayKey('M')"
+                  @keydown="onTimeKeydown($event, item.M, 'M')"
+                  @paste="onTimePaste($event, item.M, 'M')"
                   @input="onDirectInput()"
                 />
               </td>
@@ -83,6 +89,7 @@
             <template v-slot:[`item.X`]="{ item }">
               <td class="td-width" :class="dayCellClass(item.X)">
                 <v-text-field
+                  :class="{ 'disabled-today': isTodayKey('X') }"
                   v-model="item.X.hora"
                   dense solo flat
                   background-color="transparent"
@@ -91,8 +98,10 @@
                   maxlength="5"
                   inputmode="numeric"
                   autocomplete="off"
-                  @keydown="onTimeKeydown($event, item.X)"
-                  @paste="onTimePaste($event, item.X)"
+                  :readonly="isTodayKey('X')"
+                  :disabled="isTodayKey('X')"
+                  @keydown="onTimeKeydown($event, item.X, 'X')"
+                  @paste="onTimePaste($event, item.X, 'X')"
                   @input="onDirectInput()"
                 />
               </td>
@@ -102,6 +111,7 @@
             <template v-slot:[`item.J`]="{ item }">
               <td class="td-width" :class="dayCellClass(item.J)">
                 <v-text-field
+                  :class="{ 'disabled-today': isTodayKey('J') }"
                   v-model="item.J.hora"
                   dense solo flat
                   background-color="transparent"
@@ -110,8 +120,10 @@
                   maxlength="5"
                   inputmode="numeric"
                   autocomplete="off"
-                  @keydown="onTimeKeydown($event, item.J)"
-                  @paste="onTimePaste($event, item.J)"
+                  :readonly="isTodayKey('J')"
+                  :disabled="isTodayKey('J')"
+                  @keydown="onTimeKeydown($event, item.J, 'J')"
+                  @paste="onTimePaste($event, item.J, 'J')"
                   @input="onDirectInput()"
                 />
               </td>
@@ -121,6 +133,7 @@
             <template v-slot:[`item.V`]="{ item }">
               <td class="td-width" :class="dayCellClass(item.V)">
                 <v-text-field
+                  :class="{ 'disabled-today': isTodayKey('V') }"
                   v-model="item.V.hora"
                   dense solo flat
                   background-color="transparent"
@@ -129,8 +142,10 @@
                   maxlength="5"
                   inputmode="numeric"
                   autocomplete="off"
-                  @keydown="onTimeKeydown($event, item.V)"
-                  @paste="onTimePaste($event, item.V)"
+                  :readonly="isTodayKey('V')"
+                  :disabled="isTodayKey('V')"
+                  @keydown="onTimeKeydown($event, item.V, 'V')"
+                  @paste="onTimePaste($event, item.V, 'V')"
                   @input="onDirectInput()"
                 />
               </td>
@@ -141,6 +156,7 @@
               <td class="td-width" :class="dayCellClass(item.S)">
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-text-field
+                    :class="{ 'disabled-today': isTodayKey('S') }"
                     v-model="item.S.hora"
                     dense solo flat
                     background-color="transparent"
@@ -149,8 +165,10 @@
                     maxlength="5"
                     inputmode="numeric"
                     autocomplete="off"
-                    @keydown="onTimeKeydown($event, item.S)"
-                    @paste="onTimePaste($event, item.S)"
+                    :readonly="isTodayKey('S')"
+                    :disabled="isTodayKey('S')"
+                    @keydown="onTimeKeydown($event, item.S, 'S')"
+                    @paste="onTimePaste($event, item.S, 'S')"
                     @input="onDirectInput()"
                   />
                 </div>
@@ -162,6 +180,7 @@
               <td class="td-width" :class="dayCellClass(item.D)">
                 <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
                   <v-text-field
+                    :class="{ 'disabled-today': isTodayKey('D') }"
                     v-model="item.D.hora"
                     dense solo flat
                     background-color="transparent"
@@ -170,8 +189,10 @@
                     maxlength="5"
                     inputmode="numeric"
                     autocomplete="off"
-                    @keydown="onTimeKeydown($event, item.D)"
-                    @paste="onTimePaste($event, item.D)"
+                    :readonly="isTodayKey('D')"
+                    :disabled="isTodayKey('D')"
+                    @keydown="onTimeKeydown($event, item.D, 'D')"
+                    @paste="onTimePaste($event, item.D, 'D')"
                     @input="onDirectInput()"
                   />
                 </div>
@@ -420,6 +441,23 @@ export default {
 
   methods: {
 
+    getTodayIsoLocal() {
+      const pad = (n) => String(n).padStart(2, "0");
+      const d = new Date();
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    },
+
+    getFechaIsoByDayKey(dayKey) {
+      const map = { L: 0, M: 1, X: 2, J: 3, V: 4, S: 5, D: 6 };
+      const idx = map[dayKey];
+      return this.fechasActual?.[idx] || null;
+    },
+
+    isTodayKey(dayKey) {
+      const fechaIso = this.getFechaIsoByDayKey(dayKey);
+      return !!fechaIso && fechaIso === this.getTodayIsoLocal();
+    },
+
     buildIncompleteTooltip() {
       const first = this.getFirstIncompleteCell();
       if (!first) return "";
@@ -550,7 +588,12 @@ export default {
       this.validateAllAndEmit();
     },
 
-    onTimeKeydown(e, cell) {
+    onTimeKeydown(e, cell, dayKey) {
+      if (this.isTodayKey(dayKey)) {
+        e.preventDefault();
+        return;
+      }
+
       const k = e.key;
 
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -597,7 +640,12 @@ export default {
       this.validateAllAndEmit();
     },
 
-    onTimePaste(e, cell) {
+    onTimePaste(e, cell, dayKey) {
+      if (this.isTodayKey(dayKey)) {
+        e.preventDefault();
+        return;
+      }
+
       e.preventDefault();
       const text = (e.clipboardData || window.clipboardData).getData("text") || "";
       const pastedDigits = (text.match(/\d/g) || []).join("");
@@ -613,6 +661,7 @@ export default {
 
       this.validateAllAndEmit();
     },
+
 
     getDigits(value) {
       return (value || "").toString().replace(/\D/g, "");
@@ -874,5 +923,10 @@ export default {
 
 .td-width {
   width: calc(100% / 7);
+}
+
+.disabled-today input {
+  opacity: 0.6;
+  cursor: not-allowed !important;
 }
 </style>

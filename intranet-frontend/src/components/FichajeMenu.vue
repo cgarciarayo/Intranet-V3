@@ -114,6 +114,7 @@
 import { fichajesOnlineService } from "@/services/fichaje/fichajesOnline.service";
 import dialogAvisos from "@/components/Avisos/Dialog";
 import dateFormatting from "@/mixins/dateFormatting";
+import { EventBus } from "@/eventBus";
 
 export default {
   name: "FichajeMenu",
@@ -391,7 +392,8 @@ export default {
 
       fichajesOnlineService.newFichajeConexion()
         .then(() => {
-          this.estadoFichaje = 0;           
+          this.estadoFichaje = 0;
+          EventBus.$emit("fichaje:changed");
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'), 
@@ -425,6 +427,7 @@ export default {
             this.tiempoConexionString = '';
             this.getEstadoFichaje();
             this.getLastConnection();
+            EventBus.$emit("fichaje:changed");
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),

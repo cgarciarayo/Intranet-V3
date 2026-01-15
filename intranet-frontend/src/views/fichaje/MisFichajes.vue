@@ -211,7 +211,7 @@ import TablaFichajes from "../../components/TablaFichajes.vue";
 import { consultasFichajes } from "@/services/fichaje/consultasFichajes.service";
 import { consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
-import CalendarioSolicitudVacaciones from "../../components/Vacaciones/CalendarioSolicitudVacaciones.vue";
+import { EventBus } from "@/eventBus";
 
 const ESTADO_VALIDADA = 3;
 const PENDIENTE = "Pendiente";
@@ -524,6 +524,82 @@ export default {
 
 
   methods: {
+
+  getTodayIsoLocal() {
+    const pad = (n) => String(n).padStart(2, "0");
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  },
+
+  async onFichajeChangedFromMenu(payload) {
+    try {
+      const fechaIso = payload?.fechaIso || this.getTodayIsoLocal();
+
+      // Si hoy no está en la semana que se está visualizando, no tocamos nada
+      const idx = (this.fechasActual || []).indexOf(fechaIso);
+      if (idx === -1) return;
+
+      await this.refrescarSoloDia(fechaIso);
+
+      // Opcional pero recomendable para coherencia de totales:
+      // (no afecta a ediciones manuales de otras celdas)
+      await this.cargarHorasTotalesSemana();
+
+    } catch (e) {
+      console.error("[MisFichajes] Error procesando fichaje:changed:", e);
+    }
+  },
+
+  async refrescarSoloDia(fechaIso) {
+    const idCiaEmpleado = this.idCiaEmpleado || this.user?.idCiaEmpleado;
+    if (!idCiaEmpleado) return;
+
+    // Pedimos al backend solo ese día (el backend ya te da primer/último)
+    const resp = await consultasFichajes.getFichajesSemana(idCiaEmpleado, fechaIso, fechaIso);
+    const fichajes = resp?.data || [];
+
+    // Mapas locales
+    const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+    const dayKey = diasKeys[(this.fechasActual || []).indexOf(fechaIso)];
+    if (!dayKey) return;
+
+    // Inicializamos lo que vamos a poner en la celda de hoy
+    let horaEntrada = "";
+    let horaSalida = "";
+
+    fichajes.forEach((fila) => {
+      const rawFecha = fila[0];
+      const tipoFichaje = fila[1]; // 0 entrada, 1 salida
+      let hora = fila[2];
+
+      // Normalizamos la fecha a YYYY-MM-DD
+      let fecha;
+      if (typeof rawFecha === "string") fecha = rawFecha.substring(0, 10);
+      else fecha = new Date(rawFecha).toISOString().substring(0, 10);
+
+      if (fecha !== fechaIso) return;
+
+      hora = this.normalizaHoraVisual(hora);
+
+      if (tipoFichaje === 0) horaEntrada = hora;
+      if (tipoFichaje === 1) horaSalida = hora;
+    });
+
+    // Actualizamos SOLO el día actual en rows (manteniendo el resto intacto)
+    if (this.rows?.[0]?.dias?.[0]?.[dayKey]) this.rows[0].dias[0][dayKey].hora = horaEntrada;
+    if (this.rows?.[1]?.dias?.[0]?.[dayKey]) this.rows[1].dias[0][dayKey].hora = horaSalida;
+
+    // Y también en rowsBeginning, para que no te quede "dirty" por un cambio de ON/OFF
+    if (this.rowsBeginning?.[0]?.dias?.[0]?.[dayKey]) this.rowsBeginning[0].dias[0][dayKey].hora = horaEntrada;
+    if (this.rowsBeginning?.[1]?.dias?.[0]?.[dayKey]) this.rowsBeginning[1].dias[0][dayKey].hora = horaSalida;
+
+    // Si quieres forzar recalculo de estados/botón guardar:
+    this.saveButton = this.rowsEqualsFichajes(this.rows, this.rowsBeginning);
+
+    // Si quieres forzar repaint de la tabla (normalmente no hace falta):
+    // this.$refs.tablaImputaciones?.componenteKey++;
+  },
+
 
   onValidationErrors(payload) {
     this.hasValidationErrors = !!payload?.hasErrors;
@@ -1329,43 +1405,48 @@ export default {
   },
 
   created() {
-  this.message = this.$t('lOnlyLoading');
+    EventBus.$on("fichaje:changed", this.onFichajeChangedFromMenu);
 
-  this.cargarFechas();
+    this.message = this.$t('lOnlyLoading');
 
-  this.user = JSON.parse(this.$store.getters.user);
-  this.idCiaEmpleado = this.user.idCiaEmpleado;
+    this.cargarFechas();
 
-  this.fechaInicio = this.fechasActual[0];
-  this.fechaFin = this.fechasActual[6];
+    this.user = JSON.parse(this.$store.getters.user);
+    this.idCiaEmpleado = this.user.idCiaEmpleado;
 
-  const now = new Date();
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const candidate = `${now.getFullYear()}-${mm}`;
-  this.selectedMonth =
-    candidate < this.earliestYYYYMM ? this.earliestYYYYMM : candidate;
+    this.fechaInicio = this.fechasActual[0];
+    this.fechaFin = this.fechasActual[6];
 
-  console.log('[MisFichajes] Usuario:', this.user);
-  console.log('[MisFichajes] idCiaEmpleado:', this.idCiaEmpleado);
-  console.log('[MisFichajes] Semana actual:', this.fechaInicio, '→', this.fechaFin);
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const candidate = `${now.getFullYear()}-${mm}`;
+    this.selectedMonth =
+      candidate < this.earliestYYYYMM ? this.earliestYYYYMM : candidate;
 
-  console.log(
-    '[MisFichajes] Llamando a cargarCalendario con:',
-    this.idCiaEmpleado,
-    this.fechaInicio,
-    this.fechaFin
-  );
+    console.log('[MisFichajes] Usuario:', this.user);
+    console.log('[MisFichajes] idCiaEmpleado:', this.idCiaEmpleado);
+    console.log('[MisFichajes] Semana actual:', this.fechaInicio, '→', this.fechaFin);
 
-  this.cargarCalendario().then(() => {
-    console.log('[MisFichajes] Calendario cargado, ahora cargarFichajesSemana + cargarHorasTotalesSemana');
-    this.cargarFichajesSemana();
-    this.cargarHorasTotalesSemana();
-  }).catch((err) => {
-    console.error('[MisFichajes] Error en cargarCalendario, aun así cargo fichajes:', err);
-    this.cargarFichajesSemana();
-    this.cargarHorasTotalesSemana();
-  });
-}
+    console.log(
+      '[MisFichajes] Llamando a cargarCalendario con:',
+      this.idCiaEmpleado,
+      this.fechaInicio,
+      this.fechaFin
+    );
+
+    this.cargarCalendario().then(() => {
+      console.log('[MisFichajes] Calendario cargado, ahora cargarFichajesSemana + cargarHorasTotalesSemana');
+      this.cargarFichajesSemana();
+      this.cargarHorasTotalesSemana();
+    }).catch((err) => {
+      console.error('[MisFichajes] Error en cargarCalendario, aun así cargo fichajes:', err);
+      this.cargarFichajesSemana();
+      this.cargarHorasTotalesSemana();
+    });
+  },
+  beforeDestroy() {
+    EventBus.$off("fichaje:changed", this.onFichajeChangedFromMenu);
+  },
 
 };
 </script>
