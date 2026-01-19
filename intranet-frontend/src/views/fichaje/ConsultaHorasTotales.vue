@@ -272,7 +272,8 @@ export default {
           this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + (error.response?.headers?.["errorKey"] || '')), false, false);
         })
         .finally(() => {
-          this.flagExport = !!this.empleadosFichajesMap[0]?.tiempoTotal
+          const hayEmpleadosConTiempo = this.empleadosFichajesMap.some(emp => emp.tiempoTotal > 0);
+          this.flagExport = hayEmpleadosConTiempo;
           this.desactivarSpinner()
         })
       }
@@ -310,7 +311,7 @@ export default {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `ConsultaHorasTotales.${this.fechaInicio}_${this.fechaFin}.xlsx`);
+            link.setAttribute('download', `ConsultaHorasTotales.${this.fechaInicio}_${this.fechaFin}.xls`);
             document.body.appendChild(link);
             link.click();
 
