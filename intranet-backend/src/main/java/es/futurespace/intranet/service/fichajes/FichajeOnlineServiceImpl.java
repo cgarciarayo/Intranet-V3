@@ -182,29 +182,33 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public AcFichajes getLastConnexion(Integer idCiaEmpleado, Integer idProcedencia) throws IntranetException {
-        AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
         log.info(LogConstants.LOG_IDCIA_LAST_CHECK, userLoggedIn, idCiaEmpleado);
+
         try {
             Pageable primerElemento = PageRequest.of(0, 1);
 
-            List<AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
-                    idProcedencia, primerElemento);
+            List<AcFichajes> lastFichajesHoy =
+                    acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
+                            idCiaEmpleado, idProcedencia, primerElemento);
 
-            if (lastFichajes.isEmpty()) { // primera conexión
-                String user = empleado.getEmail();
-                user = user.substring(0, empleado.getEmail().indexOf('@'));
-                log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
-                return null;
-            } else {
-                lastFichaje = lastFichajes.get(0);
-                log.info("Último fichaje encontrado: {}", lastFichaje);
-                return lastFichaje;
+            if (lastFichajesHoy != null && !lastFichajesHoy.isEmpty()) {
+                return lastFichajesHoy.get(0);
             }
+
+            AcFichajes entradaAbierta = acFichajesRepository.findEntradaAbiertaOnline(idCiaEmpleado, idProcedencia);
+            if (entradaAbierta != null) {
+                log.info("Conexión abierta detectada de día anterior: {}", entradaAbierta.getHoraFichaje());
+                return entradaAbierta;
+            }
+
+            String user = empleado.getEmail().substring(0, empleado.getEmail().indexOf('@'));
+            log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
+            return null;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
