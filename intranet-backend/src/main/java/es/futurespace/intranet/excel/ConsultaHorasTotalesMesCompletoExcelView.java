@@ -14,7 +14,6 @@ import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
 import java.awt.*;
 import java.awt.Color;
-import java.sql.Array;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -78,16 +77,18 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
         CellStyle centrado = workbook.createCellStyle();
         centrado.setAlignment(HorizontalAlignment.CENTER);
 
-        java.util.List<AcFichajesHorasTotalesDTO> listaHorasTotales = (java.util.List<AcFichajesHorasTotalesDTO>) mapAuxiliar.get("contenido");
+        List<AcFichajesHorasTotalesDTO> listaHorasTotales = (List<AcFichajesHorasTotalesDTO>) mapAuxiliar.get("contenido");
         HashMap<Integer, List<Date>> vacacionesEmpleado = (HashMap<Integer, List<Date>>) mapAuxiliar.get("vacaciones");
         HashMap<Integer, Integer> empleadoYOficina = (HashMap<Integer, Integer>) mapAuxiliar.get("empleadoYOficina");
         Map<Integer, Map<LocalDate, Integer>> oficinaFechasPorId = (Map<Integer, Map<LocalDate, Integer>>) mapAuxiliar.get("oficinas");
+        Map<Integer, Map<Date, String>> observacionesPorEmpleado = (Map<Integer, Map<Date, String>>) mapAuxiliar.get("observaciones");
+        Map<Integer, Map<Date, Integer>> historicoPorEmpleado = (Map<Integer, Map<Date, Integer>>) mapAuxiliar.get("historico");
 
         java.util.Date fecha = listaHorasTotales.get(0).getFechaInicio();
         LocalDate localDate = null;
 
         if(fecha != null){
-            localDate = ((java.sql.Date) fecha).toLocalDate();
+            localDate = ((Date) fecha).toLocalDate();
         }
 
         String month = localDate.getMonth().getDisplayName(TextStyle.FULL, new Locale("es"));
@@ -99,10 +100,9 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
         YearMonth yearMonth = YearMonth.of(localDate.getYear(), mes);
         List<Date> diasDelMes = yearMonth.atDay(1)
                 .datesUntil(yearMonth.atEndOfMonth().plusDays(1))
-                .map(java.sql.Date::valueOf)
+                .map(Date::valueOf)
                 .toList();
 
-        int numeroColumnas = 0;
         int iRow = 0;
         // Fila para cabecera
         Row headerRow = sheet.createRow(iRow);
@@ -142,7 +142,7 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
         cellId.setCellStyle(fondoCelda);
         //Nombre
         Cell nombreEmpleado = datosRow.createCell(1);
-        nombreEmpleado.setCellValue("Nombre del Empleado");
+        nombreEmpleado.setCellValue("Datos del Empleado");
         nombreEmpleado.setCellStyle(fondoCelda);
 
         //Ordenar por idCiaEmpleado
@@ -164,16 +164,18 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
             Row filaTiempoFichaje = sheet.createRow(iRow);
             iRow++;
             Row filaEstados = sheet.createRow(iRow);
+            iRow++;
+            Row filaTiempoHistorico = sheet.createRow(iRow);
+            iRow++;
+            Row filaObservaciones =  sheet.createRow(iRow);
 
             Cell idCiaCell = insercionDatos.createCell(numCell);
             idCiaCell.setCellValue(horasTotalesEmpleado.getIdCiaEmpleado());
             numCell++;
-            numeroColumnas++;
 
             Cell nombreCell = insercionDatos.createCell(numCell);
             nombreCell.setCellValue(horasTotalesEmpleado.getNombreCompleto());
             numCell++;
-            numeroColumnas++;
 
             Cell tituloFecha = insercionDatos.createCell(numCell);
             tituloFecha.setCellValue("Fecha del fichaje");
@@ -182,6 +184,11 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
             tiempoConexion.setCellValue("Tiempo de conexión");
             Cell estados = filaEstados.createCell(numCell);
             estados.setCellValue("Estado");
+            Cell tiempoConexionHistorico = filaTiempoHistorico.createCell(numCell);
+            tiempoConexionHistorico.setCellValue("Tiempo de conexión Histórico");
+            Cell tituloObservaciones = filaObservaciones.createCell(numCell);
+            tituloObservaciones.setCellValue("Observaciones");
+
             numCell++;
             int iCellDias = numCell;
 
@@ -198,13 +205,23 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                 }
             }
 
-            numeroColumnas++;
             boolean esVacaciones = false;
             boolean esFestivo = false;
             boolean esDFuture = false;
             List<Date> listaHorasVacacionesEmpleado = vacacionesEmpleado.get(horasTotalesEmpleado.getIdCiaEmpleado());
 
+            Map<Date, String> listaObservacionesMesEmpleado = new HashMap<>();
+            if(observacionesPorEmpleado.containsKey(horasTotalesEmpleado.getIdCiaEmpleado())){
+                listaObservacionesMesEmpleado = observacionesPorEmpleado.get(horasTotalesEmpleado.getIdCiaEmpleado());
+            }
 
+            Map<Date, Integer> listaFichajeHistoricoEmpleado = new HashMap<>();
+            if(historicoPorEmpleado.containsKey(horasTotalesEmpleado.getIdCiaEmpleado())){
+                listaFichajeHistoricoEmpleado = historicoPorEmpleado.get(horasTotalesEmpleado.getIdCiaEmpleado());
+            }
+
+            int totalSemanaSegundos = 0;
+            int columnaExtra = 0;
             for (int i = 0; i < diasDelMes.size(); i++) {
                 esVacaciones = false;
                 esFestivo = false;
@@ -224,7 +241,7 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                     }
                 }
 
-                int columna = iCellDias + i;
+                int columna = iCellDias + i + columnaExtra;
                 int diaDeLaSemana = diasDelMes.get(i).toLocalDate().getDayOfWeek().getValue();
 
                 // Buscar si hay fichaje para ese día
@@ -234,6 +251,8 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                 Cell fechaFichaje = insercionDatos.createCell(columna);
                 Cell tiempoFichaje = filaTiempoFichaje.createCell(columna);
                 Cell estadoFichaje = filaEstados.createCell(columna);
+                Cell tiempoFichajeHistorico = filaTiempoHistorico.createCell(columna);
+                Cell observacionesFichaje = filaObservaciones.createCell(columna);
 
                 fechaFichaje.setCellValue(formatter.format(diasDelMes.get(i)));
                 if(esVacaciones){
@@ -246,9 +265,38 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                     fechaFichaje.setCellStyle(fondoDFuture);
                 }
 
+
                 if (fichaje != null) {
-                    tiempoFichaje.setCellValue(calculateHyM(fichaje.getTiempoTotal()));
-                    estadoFichaje.setCellValue(fichaje.getEstado().getNombre());
+                    totalSemanaSegundos += fichaje.getTiempoTotal();
+
+                    //Observaciones
+                    String observacion = listaObservacionesMesEmpleado.get(fechaIteracion);
+                    if (observacion != null) {
+                        observacionesFichaje.setCellValue(observacion);
+                    }
+
+                    //Historico diario
+                    Integer historico = listaFichajeHistoricoEmpleado.get(fechaIteracion);
+                    if (historico != null) {
+                        estadoFichaje.setCellValue("Corrección manual usuario");
+                        tiempoFichajeHistorico.setCellValue(calculateHyM(historico));
+                    }else{
+                        if(fichaje.getEstado().getIdEstadoFichaje() == 4){
+                            estadoFichaje.setCellValue("Alta manual usuario");
+                        }else{
+                            estadoFichaje.setCellValue("Sistema");
+                        }
+                    }
+
+                    boolean esDiaEspecial = esVacaciones || esFestivo || esDFuture || diaDeLaSemana == 6 || diaDeLaSemana == 7;
+
+                    if (esDiaEspecial && fichaje.getTiempoTotal() == 0) {
+                        tiempoFichaje.setCellValue("-");
+                        estadoFichaje.setCellValue("-");
+                    }else{
+                        tiempoFichaje.setCellValue(calculateHyM(fichaje.getTiempoTotal()));
+                    }
+
                 } else {
                     tiempoFichaje.setCellValue("-");
                     tiempoFichaje.setCellStyle(centrado);
@@ -256,24 +304,60 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                     estadoFichaje.setCellStyle(centrado);
                 }
 
-                Cell tituloTiempoTotal = insercionDatos.createCell(columna + 1);
-                Cell tiempoTotal = filaTiempoFichaje.createCell(columna+1);
-                tituloTiempoTotal.setCellValue("Tiempo total");
-                tituloTiempoTotal.setCellStyle(fondoCelda);
-                tiempoTotal.setCellValue(calculateHyM(horasTotalesEmpleado.getTiempoTotal()));
+
+                boolean finDeSemana = fechaIteracion.getDayOfWeek().getValue() == 7;
+                boolean ultimoDiaMes = i == diasDelMes.size() - 1;
+
+                if (finDeSemana || ultimoDiaMes) {
+
+                    int columnaSemana = columna + 1;
+
+                    Cell tituloSemana = insercionDatos.createCell(columnaSemana);
+                    tituloSemana.setCellValue("Fichaje semanal");
+                    tituloSemana.setCellStyle(fondoCelda);
+
+                    Cell valorSemana = filaTiempoFichaje.createCell(columnaSemana);
+                    valorSemana.setCellValue(calculateHyM(totalSemanaSegundos));
+                    valorSemana.setCellStyle(centrado);
+
+                    totalSemanaSegundos = 0;
+                    columnaExtra++;
+
+                }
 
                 if( diaDeLaSemana == 6 || diaDeLaSemana == 7){
                     fechaFichaje.setCellStyle(fondoFinSemana);
                 }
             }
+
+            int columnaFinal = iCellDias + diasDelMes.size() + columnaExtra;
+            Cell tituloTiempoTotal = insercionDatos.createCell(columnaFinal);
+            tituloTiempoTotal.setCellValue("Tiempo total");
+            tituloTiempoTotal.setCellStyle(fondoCelda);
+
+            Cell tiempoTotal = filaTiempoFichaje.createCell(columnaFinal);
+            tiempoTotal.setCellValue(calculateHyM(horasTotalesEmpleado.getTiempoTotal()));
+
             iRow++;
         }
 
 
         //Ajustar el ancho de la celda al texto más largo en la columna
-        for(int i=0; i<numeroColumnas; i++){
-            sheet.autoSizeColumn(i);
+        // Ajustar columnas iniciales
+        sheet.autoSizeColumn(0);
+        sheet.setColumnWidth(1, 8000);
+        sheet.autoSizeColumn(2);
+
+        // Ajustar todas las columnas con margen extra
+        Row lastRow = sheet.getRow(sheet.getLastRowNum());
+        int numCols = lastRow.getLastCellNum() + 1;
+
+        for (int i = 3; i <= numCols; i++) {
+            int currentWidth = 4000;
+            sheet.setColumnWidth(i, currentWidth);
         }
+
+
     }
 
     private String calculateHyM(Integer tiempo) {

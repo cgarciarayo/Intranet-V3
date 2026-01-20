@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.utils.constants.FichajesConstants;
+import jakarta.persistence.Tuple;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -77,8 +78,8 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
             "(ac.tipoFichaje = :" + FichajesConstants.DESCONECTADO + " OR ac.tipoFichaje=:" + FichajesConstants.DESC_FORZOSA + ") ORDER BY horaFichaje DESC LIMIT 1) ORDER BY horaFichaje LIMIT 1",
             nativeQuery = true)*/
     @Query(value = "SELECT ac FROM AcFichajes ac WHERE ac.idCiaEmpleado = :idCiaEmpleado AND ac.acTipoProcedencia.idProcedencia = :idProcedencia " +
-            "AND ac.horaFichaje > (SELECT max(ac2.horaFichaje) FROM AcFichajes ac2 WHERE ac2.idCiaEmpleado = :idCiaEmpleado AND " +
-            "(ac2.acTipoFichaje.tipoFichaje = " + FichajesConstants.DESCONECTADO + " OR ac2.acTipoFichaje.tipoFichaje=" + FichajesConstants.DESC_FORZOSA + ")) ORDER BY ac.horaFichaje")
+                   "AND ac.horaFichaje > (SELECT max(ac2.horaFichaje) FROM AcFichajes ac2 WHERE ac2.idCiaEmpleado = :idCiaEmpleado AND " +
+                   "(ac2.acTipoFichaje.tipoFichaje = " + FichajesConstants.DESCONECTADO + " OR ac2.acTipoFichaje.tipoFichaje=" + FichajesConstants.DESC_FORZOSA + ")) ORDER BY ac.horaFichaje")
     Page<AcFichajes> obtenerPrimerFichajeDePeriodo(Pageable primerElemento, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
     /*@Query("SELECT a FROM AcFichajes a WHERE a.idCiaEmpleado = :idCiaEmpleado AND a.acTipoProcedencia = :idProcedencia " +
             "AND a.horaFichaje > (SELECT ac.horaFichaje FROM AcFichajes ac WHERE ac.idCiaEmpleado = :idCiaEmpleado AND " +
@@ -186,4 +187,133 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     @Query("SELECT a FROM AcFichajes a WHERE a.tarjeta = :cardNumber")
     List<AcFichajes> findByCardNumber(@Param("cardNumber") String cardNumber);
+
+    /**
+     * Devuelve, para un empleado y un rango de fechas, la primera ENTRADA (tipoFichaje = 0)
+     * y la última SALIDA (tipoFichaje = 1) de cada día.
+     */
+    @Query(value = """
+    SELECT 
+        fecha,
+        tipoEntradaSalida,
+        DATE_FORMAT(
+            CASE 
+                WHEN tipoEntradaSalida = 0 THEN MIN(horaFichaje)  
+                WHEN tipoEntradaSalida = 1 THEN MAX(horaFichaje)  
+            END,
+            '%H:%i'
+        ) AS hora
+    FROM (
+        SELECT 
+            DATE(horaFichaje) AS fecha,
+            CASE 
+                WHEN tipoFichaje IN (0, 6) THEN 0
+                WHEN tipoFichaje IN (1, 3, 7) THEN 1
+            END AS tipoEntradaSalida,
+            horaFichaje
+        FROM INTRANET_V3.AC_FICHAJES
+        WHERE idCiaEmpleado = :idCiaEmpleado
+          AND DATE(horaFichaje) BETWEEN :fechaInicio AND :fechaFin
+          AND tipoFichaje IN (0, 1, 3, 6, 7)
+    ) t
+    WHERE tipoEntradaSalida IS NOT NULL 
+    GROUP BY fecha, tipoEntradaSalida
+    ORDER BY fecha, tipoEntradaSalida
+    """,
+            nativeQuery = true)
+    List<Object[]> findEntradasSalidasSemana(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("fechaInicio") java.sql.Date fechaInicio,
+            @Param("fechaFin") java.sql.Date fechaFin
+    );
+
+
+    /**
+     * Fichajes manuales de usuario (procedencia 5) para un empleado y una fecha concreta.
+     * Se utilizan en la pantalla Mis Fichajes.
+     */
+    @Query(value = """
+        SELECT * 
+        FROM INTRANET_V3.AC_FICHAJES
+        WHERE idCiaEmpleado = :idCiaEmpleado
+          AND DATE(horaFichaje) = :fecha
+          AND idProcedencia = 5
+          AND tipoFichaje IN (6, 7)
+        ORDER BY tipoFichaje
+        """,
+            nativeQuery = true)
+    List<AcFichajes> findFichajesManualesDia(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("fecha") java.sql.Date fecha
+    );
+
+    @Query(value = """
+    SELECT * 
+    FROM INTRANET_V3.AC_FICHAJES
+    WHERE idCiaEmpleado = :idCiaEmpleado
+      AND DATE(horaFichaje) = :fecha
+      AND tipoFichaje IN (0, 1, 3, 6, 7)
+    ORDER BY horaFichaje
+    """,
+            nativeQuery = true)
+    List<AcFichajes> findFichajesDiaMisFichajes(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("fecha") java.sql.Date fecha
+    );
+
+
+    /**
+     *  Método para obtener las observaciones de un empleado de un rango de tiempo
+     * @param empleado Contiene el Id del empleado
+     * @param inicio Fecha inicial del rango
+     * @param fin Fecha final del rango
+     * @return
+     */
+    @Query(value = """
+    SELECT f.horaFichaje, f.observaciones
+    FROM AC_FICHAJES f
+    INNER JOIN (
+        SELECT DATE(horaFichaje) AS dia,
+               MAX(FechaModiUsuario) AS max_modi
+        FROM AC_FICHAJES
+        WHERE idCiaEmpleado = :empleado
+          AND horaFichaje BETWEEN :inicio AND :fin
+          AND tipoFichaje IN (6, 7)
+          AND observaciones IS NOT NULL
+        GROUP BY DATE(horaFichaje)
+    ) ult
+      ON DATE(f.horaFichaje) = ult.dia
+     AND f.FechaModiUsuario = ult.max_modi
+    WHERE f.idCiaEmpleado = :empleado
+      AND f.tipoFichaje IN (6, 7)
+      AND f.observaciones IS NOT NULL
+    ORDER BY ult.dia ASC
+    """, nativeQuery = true)
+    List<Tuple> obtenerObservacionesPorEmpleadosYRangoTupla(@Param("empleado") Integer empleado,
+                                                            @Param("inicio") Date inicio,
+                                                            @Param("fin") Date fin);
+
+    @Query(value = """
+    SELECT f.*
+    FROM AC_FICHAJES f
+    WHERE f.idCiaEmpleado = :idCiaEmpleado
+      AND f.idProcedencia = :idProcedencia
+      AND f.tipoFichaje IN (0, 6) -- entradas (0) y entrada manual (6)
+      AND f.horaFichaje >= (NOW() - INTERVAL 2 DAY) -- ventana razonable para "ayer" (ajustable)
+      AND NOT EXISTS (
+          SELECT 1
+          FROM AC_FICHAJES s
+          WHERE s.idCiaEmpleado = f.idCiaEmpleado
+            AND s.idProcedencia = f.idProcedencia
+            AND s.horaFichaje > f.horaFichaje
+            AND s.tipoFichaje IN (1, 3, 7) -- salidas (1/3) y salida manual (7)
+      )
+    ORDER BY f.horaFichaje ASC
+    LIMIT 1
+""", nativeQuery = true)
+    AcFichajes findEntradaAbiertaOnline(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("idProcedencia") Integer idProcedencia
+    );
+
 }

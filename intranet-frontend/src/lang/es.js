@@ -107,6 +107,7 @@ const messages = {
     lDaysFS: 'Días Future Space',
     lDaysFSDescription: 'Días libres para disfrutar, sin gastar vacaciones, marcados en el calendario laboral.',
     lDaysOfWeek: 'Días de la semana',
+    lTimeTracking: 'Fichaje',
     lDayFestive: 'Día Festivo',
     lDayRequest: 'Día Solicitado',
     lDayRequestPartner: 'Día Compañero',
@@ -146,7 +147,7 @@ const messages = {
     lDeleteVideo: '¿Desea eliminar este vídeo?',
     lDeleting: 'Dando de baja registro...',
 
-    
+
     lDepartment: 'Departamento',
     lDescription: 'Descripción',
     lDescriptionEventModifiedProject: 'Avisa al manager de un jefe de proyecto cuando modifica un proyecto y lo abre de nuevo',
@@ -213,7 +214,7 @@ const messages = {
     lEmployeesPastDaysVacation: 'Empleados con días de vacaciones año pasado',
     lEmployeeTamSdm: 'Empleado TAM/SDM',
     lEndDate: "Fecha fin",
-    lEndDateShort:'Fecha Fin', 
+    lEndDateShort:'Fecha Fin',
     lEndPause: "Fin Pausa",
     lEnjoyed: 'Disfrutadas',
     lEnjoyedPending: 'Disfrutada/Pendiente',
@@ -235,7 +236,7 @@ const messages = {
     lExcludeNotifications: 'Excluir de Notificaciones',
     lExecutionUnitFilter: 'Filtre por Descripción de Unidad de Ejecución',
     lExecutionUnitRequired:'Seleccione una Unidad de Ejecución para habilitar esta opción',
-    
+
     lConsultsFilter: 'Filtre por código o nombre del proyecto,unidad de ejecución, tipo de desarrollo o cliente',
     lExecutionUnitsPerPage: 'Unidades Ejecución por página',
     lExpiration: 'Caducidad',
@@ -543,7 +544,7 @@ const messages = {
     lIasAvisoMigracion: "El proyecto padre tiene IAs asociadas de Desarrollo de Proyecto. Total de horas imputadas: {totalHoras}. Se van a migrar las horas al nuevo proyecto",
     lIAsAvisoFechasNoValidas: "El proyecto padre tiene imputaciones a migrar incompatibles con la fecha de inicio o fin seleccionada.",
     lIAsAvisoSumaOfertaNoValida:"La suma del importe del valor de oferta de los proyectos hijos es superior al del proyecto padre. ",
-   
+
 
     tSelectRequest: "Seleccionar permiso",
     tNoPermissionSelected: "Tipo de permiso no seleccionado",
@@ -552,6 +553,7 @@ const messages = {
     tPermissionAccept: "Validación permiso",
     tPermissionCancelOk: "Permiso cancelado correctamente",
     tRequestJustificationMessage: 'Por favor, en caso de que el empleado esté adherido a más de un proyecto, incluir en la justificación los proyectos sobre los que se realiza la solicitud',
+    tRequestJustificationTimeTrackingMessage: 'Por favor, en caso de modificar los fichajes, agregue una justificación',
     tDeactivatePermission: "Dar de baja el permiso",
     lAddressType:"Tipo de vía",
     lAddressName:"Nombre de la vía",
@@ -638,9 +640,9 @@ const messages = {
     lStartDate: 'Fecha de inicio',
     lStartDateShort:'Fecha Inicio',
     lState: 'Estado',
-    lStateDescription:'Descripción de estados:       \n' 
-    +'Válida: El número de horas imputado es adecuado.     \n' 
-    +'Incongruente: El número de horas imputado supera el mínimo requerido pero no el adecuado.       \n' 
+    lStateDescription:'Descripción de estados:       \n'
+    +'Válida: El número de horas imputado es adecuado.     \n'
+    +'Incongruente: El número de horas imputado supera el mínimo requerido pero no el adecuado.       \n'
     +'No válida: El número de horas imputado no ha llegado al mínimo requerido por tanto no son aptas',
     lSubject: 'Asunto',
     lSubjectPlaceholder: 'Asunto del Email...',
@@ -1110,7 +1112,7 @@ const messages = {
     bYes: 'Sí',
     bMoreBudget: '+ Presupuesto',
     bSaveBudget: 'Añadir presupuesto',
-    
+
     //menu
     menu: {
         signingMenu: {
@@ -1154,6 +1156,7 @@ const messages = {
                 IAs: "IAs",
             },
             holidays: 'Solicitud Vacaciones',
+            timeEntry: 'Mis Fichajes',
             changeBankAccount: 'Cambio Cuenta Bancaria',
             changeAddress: 'Cambio Domicilio',
             permissions: "Solicitud Permisos",
@@ -1199,7 +1202,7 @@ const messages = {
             advisory: 'Asesoría'
         },
         system: {
-            title: 'Departamento IT',
+            title: 'Sistemas',
             incidents: 'Incidencias',
             resources: 'Recursos',
             securityCertificate: 'Certificado de Seguridad',
@@ -1329,7 +1332,7 @@ const messages = {
                     title: 'Empleados y Equipos',
                     employeeWorkteam: 'Empleado por Equipo',
                     PLEmployeeWorkteam:'Equipo por PL',
-                }, 
+                },
                 consults: {
                     title: 'Consultas',
                     IAs: 'IAs',
@@ -1512,7 +1515,6 @@ const messages = {
     e1252: 'Algo ha ido mal: Las fechas solicitadas no corresponden con los días gastados. ' +
         'Recarge la página y si el problema persiste contacte con administración',
     e1253: 'No quedan días disponibles y los que hay deben ser consumidos antes de la fecha de caducidad',
-    e1254: 'Los días disponibles no son aplicables a la fecha elegida',
     // ====== Permisos ===========
     e2000: "El permiso ya existe",
     e2001: "Tipo de permiso no encontrado",

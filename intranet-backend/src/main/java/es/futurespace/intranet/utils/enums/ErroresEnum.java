@@ -126,16 +126,16 @@ public enum ErroresEnum {
     PROJECT_VALIDATOR_HAS_NO_ROLE("1347", "One validator assigned to this project has no validator role"),
     PROJECT_RT_HAS_NO_ROLE("1348", "Employee assigned as RT to this project has no project leader role"),
     PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
-            " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
-            " Debe ser administrador, director o el responsable comercial del proyecto"),
+                                                    " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
+                                                    " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
-            " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
+                                                        " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
     PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351", "Error durante el guardado, No ha sido posible dar de baja el pedido asociado"),
     PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
-            " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
+                                             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
     PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
-            " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
-            " Debe ser administrador, director o el responsable comercial del proyecto"),
+                                               " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
+                                               " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354", "Se ha encontrado un error durante el guardado del pedido"),
     PROJECT_WORKTEAM_IS_DISCHARGED("1358", "One workteam assigned to this project has been discharged an can not be assigned as workteam"),
     PROJECT_ALREADY_EXISTS("1359", "Project already exists"),
@@ -389,6 +389,7 @@ public enum ErroresEnum {
     CARD_ALREADY_IN_USE("1823", "La tarjeta ya está en uso."),
     EMPLOYEE_PREPARATION_FAILED("1828", "Error al preparar el empleado para su registro."),
     INVALID_CARD_DATA("1832", "Datos de tarjeta inválidos"),
+    MISSING_JUSTIFICATION("1833", "Es obligatorio introducir una justificación cuando se modifican fichajes ya existentes."),
 
     //Modulo rentabilidad (1900- 1999)
     EXECUTION_DATA_SAVE_ERROR("1900", "Error when try to save or update an execution data register"),
