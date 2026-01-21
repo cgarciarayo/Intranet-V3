@@ -251,7 +251,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                 }
 
                 List<PrProyectos> proyectsEmployeeListWithoutFilter = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(idCiaEmpleado, diasSolicitados.get(0));
-                List<PrProyectos> proyectsEmployeeList = comprobarFechaFinEquipoDeTrabajoEmpleado(idCiaEmpleado, proyectsEmployeeListWithoutFilter, diasSolicitados);
+                List<PrProyectos> proyectosNoExentosDeValidarPorPL = comprobarExentosDeValidarPorPL(idCiaEmpleado, proyectsEmployeeListWithoutFilter);
+                List<PrProyectos> proyectsEmployeeList = comprobarFechaFinEquipoDeTrabajoEmpleado(idCiaEmpleado, proyectosNoExentosDeValidarPorPL, diasSolicitados);
                 validateDatesRequested(diasSolicitados, empleadoSolicitante, calendariosVacaciones, userLoggedIn);
                 generatedRequest = generateVacationPeriod(diasSolicitados,
                         empleadoSolicitante, calendariosVacaciones, proyectsEmployeeList, userLoggedIn, userUidCia);
@@ -2128,6 +2129,45 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+    public List<PrProyectos> comprobarExentosDeValidarPorPL(Integer idCiaEmpleado, List<PrProyectos> projects) throws IntranetException{
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            List<Integer> rolesDelSolicitante = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
+            boolean rolDirector = rolesDelSolicitante.contains(4);
+
+            boolean puestoExentoDeValidar = empleadosRepository.puestoExento(idCiaEmpleado);
+
+            List<PrProyectos> listaNoExentos = new ArrayList<PrProyectos>();
+
+            //Si no tiene:
+            //  - Rol Director
+            //  - Alguno de los siguientes puestos (id): 5, 8, 9, 10, 15, 21, 22, 23, 34
+            if(!rolDirector && !puestoExentoDeValidar){
+                for(PrProyectos proyecto : projects){
+                    Optional<EmEmpleados> pl = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT());
+                    Integer managerDelPL = null;
+                    if(pl.isPresent()) managerDelPL = pl.get().getIdCiaManager();
+
+                    boolean solicitanteEsManagerDelPL = Objects.equals(idCiaEmpleado, managerDelPL) && managerDelPL != null;
+                    boolean solicitanteEsRCDelProyecto = Objects.equals(proyecto.getIdCiaRC(), idCiaEmpleado);
+
+                    //Si no es:
+                    // - Manager del PL
+                    // - RC del proyecto
+                    if(!solicitanteEsManagerDelPL && !solicitanteEsRCDelProyecto){
+                        listaNoExentos.add(proyecto);
+                    }
+                }
+            }
+            return listaNoExentos;
+
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @Override
     public List<PrProyectos> comprobarFechaFinEquipoDeTrabajoEmpleado(Integer idCiaEmpleado, List<PrProyectos> projects, List<Date> diasSolicitados) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -2292,7 +2332,8 @@ public class VacacionesServiceImpl implements VacacionesService {
             switch (tipoOperacion) {
                 case MAIL_OPTION_SAVE:
                     proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(solicitudVacaciones.getIdCiaEmpleado(), new Date(System.currentTimeMillis()));
-                    List<PrProyectos> proyectosValidosFechaFinEqTrabajo = comprobarFechaFinEquipoDeTrabajoEmpleado(solicitudVacaciones.getIdCiaEmpleado(), proyectosEmpleadoList, listaComprobacionEquipoTrabajo);
+                    List<PrProyectos> proyectosNoExentosDeValidarPorPL = comprobarExentosDeValidarPorPL(solicitudVacaciones.getIdCiaEmpleado(), proyectosEmpleadoList);
+                    List<PrProyectos> proyectosValidosFechaFinEqTrabajo = comprobarFechaFinEquipoDeTrabajoEmpleado(solicitudVacaciones.getIdCiaEmpleado(), proyectosNoExentosDeValidarPorPL, listaComprobacionEquipoTrabajo);
                     mailService.solicitudVacaciones(userLoggedIn, empleadoSolicitante, proyectosValidosFechaFinEqTrabajo, periodos);
                     break;
                 case MAIL_OPTION_CANCEL:
