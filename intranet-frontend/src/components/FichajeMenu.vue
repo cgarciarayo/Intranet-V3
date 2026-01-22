@@ -169,17 +169,26 @@ export default {
       currentDateTime: new Date(),
       tiempoAcumuladoConexion: 0,
       horaConexion: null,
+      traceId: Math.random().toString(16).slice(2),
+      pollingSeq: 0,
+      pollingCreatedAt: null,
+      lastTiempoConexionString: null,
+      accumulatedSec: 0,
+      segmentStartMs: null,
+      timeReqSeq: 0,
     }
   },
   methods:{
+
     recargarMenu() {
-        this.getEstadoFichaje();
-        this.getHoraPausa();
-        this.getFirstConnection();
-        this.getLastConnection();
-        this.pollData();
-        this.obtenerTiempoConexion();
+      this.getEstadoFichaje();
+      this.getHoraPausa();
+      this.getFirstConnection();
+      this.getLastConnection();
+      this.pollData();
+      this.obtenerTiempoConexion();
     },
+
     getStatusColor(estadoFichaje) {
       switch (estadoFichaje) {
         case 0:
@@ -203,23 +212,40 @@ export default {
          this.$refs.modalDialog.popUp()
     },
     pollData() {
+      if (this.polling) clearInterval(this.polling);
+
       this.polling = setInterval(() => {
-        if (this.estadoFichaje === 0) {
-          const tiempoActual = Math.floor((Date.now() - this.horaConexion.getTime()) / 1000) + this.tiempoAcumuladoConexion;
-          this.tiempoConexionString = this.convertirTiempo(tiempoActual);
+        if (this.estadoFichaje === 0 && this.segmentStartMs != null) {
+          const total =
+            this.accumulatedSec +
+            Math.floor((Date.now() - this.segmentStartMs) / 1000);
+
+          this.tiempoConexionString = this.convertirTiempo(total);
         }
+
+        this.currentDateTime = new Date();
         this.getFormatTimeElapsedPause();
       }, 1000);
     },
+
+
     // Obtener la primera conexión (hora de entrada)
     getFirstConnection() {
       fichajesOnlineService.firstConnection()
         .then((response) => {
+
           if (response && response.data.horaFichaje) {
             const horaConexion = new Date(response.data.horaFichaje);
+
             this.horaConexion = horaConexion;
-            this.horaEntradaConexionString = `${horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))} ${horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))}`;
-            this.obtenerTiempoConexion();
+
+            this.horaEntradaConexionString =
+              `${horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))} ` +
+              `${horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))}`;
+
+
+            // OJO: aquí llamas otra vez a obtenerTiempoConexion(), loguea que viene desde aquí
+            this.obtenerTiempoConexion("from getFirstConnection");
           } else {
             this.horaEntradaConexionString = '';
           }
@@ -228,20 +254,37 @@ export default {
           this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
         });
     },
+
     obtenerTiempoConexion() {
-      fichajesOnlineService.getConnectionTimestamp()
+      const seq = ++this.timeReqSeq;
+
+      return fichajesOnlineService.getConnectionTimestamp()
         .then((response) => {
-          if (response && response.data) {
-            this.tiempoAcumuladoConexion = Math.floor(response.data / 1000); // Tiempo acumulado en segundos
-            this.horaConexion = new Date(); // Actualiza la hora de conexión inicial
-            this.tiempoConexionString = this.convertirTiempo(this.tiempoAcumuladoConexion);
+          if (seq !== this.timeReqSeq) return;
+
+          if (response && response.data != null) {
+            const seconds = Math.floor(response.data / 1000);
+            this.accumulatedSec = seconds;
+
+            if (this.estadoFichaje === 0) {
+              this.segmentStartMs = Date.now();
+            } else {
+              this.segmentStartMs = null;
+            }
+
+            const total =
+              this.accumulatedSec +
+              (this.estadoFichaje === 0 && this.segmentStartMs != null ? 0 : 0);
+
+            this.tiempoConexionString = this.convertirTiempo(total);
           }
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'), 
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false);
         });
-    },               
+    },
+
     // Obtener la última conexión (hora de salida)
     getLastConnection() {
       fichajesOnlineService.lastConnection()
@@ -254,7 +297,7 @@ export default {
           }
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'), 
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false);
         });
     },
@@ -274,10 +317,10 @@ export default {
     },
     getHoraPausa() {
       fichajesOnlineService.lastPausa()
-        .then((response) => { 
+        .then((response) => {
             if (response && response.data.horaFichaje) {
                 const horaPausa = new Date(response.data.horaFichaje);
-                
+
                 if (!isNaN(horaPausa.getTime())) {
                     // Si la fecha es válida, asigna el valor
                     this.horaPausa = horaPausa;
@@ -310,7 +353,7 @@ export default {
 
       let tiempoAux = new Date();
       let diffDateTime = this.currentDateTime - this.horaPausa;
-      
+
       tiempoAux.setTime(0);
       tiempoAux.setMilliseconds(diffDateTime);
 
@@ -331,21 +374,25 @@ export default {
     getEstadoFichaje() {
       fichajesOnlineService.statusEmpleado()
         .then((response) => {
+
           this.isRunning = false;
           if (!response || !response.data.acTipoFichaje) {
             this.estadoFichaje = 4;
           } else {
-            const fichaje = response.data.acTipoFichaje.tipoFichaje;
-            this.estadoFichaje = fichaje;
+            this.estadoFichaje = response.data.acTipoFichaje.tipoFichaje;
           }
+
+
           this.actualizarBotonesSegunEstado();
           this.$emit('getStatusColor', this.estadoFichaje);
         })
         .catch((error) => {
           this.estadoFichaje = 4;
-          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + (error.response?.headers?.errorKey || 'UnknownError')), false, false);
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + (error.response?.headers?.errorKey || 'UnknownError')), false, false);
         });
     },
+
     actualizarBotonesSegunEstado(){
       // Cambiar el estado según el valor de estadoFichaje para cambiar propiedades de botones ON/PAUSE/OFF
       switch (this.estadoFichaje) {
@@ -393,19 +440,30 @@ export default {
       fichajesOnlineService.newFichajeConexion()
         .then(() => {
           this.estadoFichaje = 0;
+          this.segmentStartMs = Date.now();
+          this.tiempoConexionString = this.convertirTiempo(this.accumulatedSec);
+
           EventBus.$emit("fichaje:changed");
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'), 
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false);
         })
         .finally(() => {
           this.overlay = false;
-          this.pollData();
-          this.getEstadoFichaje();
-          this.getLastConnection();
-          this.getFirstConnection();
-          this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false);
+          if (this.polling) clearInterval(this.polling);
+          Promise.all([
+            this.getEstadoFichaje(),
+            this.getFirstConnection(),
+            this.getLastConnection(),
+            this.obtenerTiempoConexion(),
+            this.getHoraPausa()
+          ]).finally(() => {
+            if (this.estadoFichaje === 0 && this.segmentStartMs == null) {
+              this.segmentStartMs = Date.now();
+            }
+            this.pollData();
+          });
         });
     },
     /**
@@ -453,13 +511,16 @@ export default {
         clearInterval(this.polling);
       }
 
-      const tiempoActual = Math.floor((Date.now() - this.horaConexion.getTime()) / 1000);
-      this.tiempoAcumuladoConexion = tiempoActual;
+      if (this.segmentStartMs != null) {
+        this.accumulatedSec += Math.floor((Date.now() - this.segmentStartMs) / 1000);
+        this.segmentStartMs = null;
+        this.tiempoConexionString = this.convertirTiempo(this.accumulatedSec);
+      }
 
       fichajesOnlineService.newFichajePausa()
         .then((response) => {
           this.estadoFichaje = 2;
-          
+
           // Actualiza la hora de pausa
           if (response && response.data) {
             this.horaPausa = new Date(response.data.horaFichaje);
@@ -480,14 +541,17 @@ export default {
         });
     }
   },
+
   created() {
     this.getEstadoFichaje();
     this.getFirstConnection();
-    this.getLastConnection();   
+    this.getLastConnection();
   },
+
   watch: {
-  $route(to, from) {},
-  estadoFichaje(newVal, oldVal) {
+    $route(to, from) {},
+    estadoFichaje(newVal, oldVal) {
+
       if (newVal === 0) {
         this.pollData();
       } else if (newVal === 2) {

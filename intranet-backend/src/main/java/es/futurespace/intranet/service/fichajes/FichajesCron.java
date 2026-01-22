@@ -626,6 +626,8 @@ public class FichajesCron {
         String mensajeError = null;
 
         try {
+            ZonedDateTime cutoffDateTime = lastFichajeDateTime.plusHours(cutOffThresholdHours);
+
             emailService.cronFichajesOvertime(
                     USER_LOGGED,
                     empleado,
@@ -649,6 +651,7 @@ public class FichajesCron {
                 mensajeError
         );
     }
+
 
     // Desconexión forzosa
     private void sendForcedDisconnect(EmEmpleados empleado,

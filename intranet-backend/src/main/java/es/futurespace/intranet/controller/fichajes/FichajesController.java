@@ -117,15 +117,25 @@ public class FichajesController {
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERULTIMOFICHAJETIPO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcFichajes> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUser().getUid();
+
         try {
-            AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnectionByType(SecurityUtils.getCurrentUser().getUid(), connectionType);
-            return new ResponseEntity<>(ultimoFichaje, HttpStatus.OK);
+            AcFichajes ultimoFichaje =
+                    fichajeOnlineService.getLastConnectionByType(idCiaEmpleado, connectionType);
+
+            if (ultimoFichaje == null) {
+                return ResponseEntity.noContent().build(); // 204
+            }
+            return ResponseEntity.ok(ultimoFichaje);
+
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
+
 
     /* FUNCIONES CONSULTA DE FICHAJES */
     /**
