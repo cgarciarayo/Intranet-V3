@@ -989,4 +989,20 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                                @Param("idOficina") int idOficina);
 
 
+    /**
+     * Informa si el empleado tiene alguno de los puestos indicados en la query.
+     * Con ello comprobaremos si el puesto del empleado está exento de validación
+     * por parte de su PL en una Solicitud de Vacaciones
+     *
+     * @param idCiaEmpleado el id del Empleado
+     * @return true si tiene uno de los puestos indicados en la query, false en caso contrario.
+     */
+    @Query(value = "SELECT (COUNT(e) > 0) FROM EmEmpleados e WHERE e.idCiaEmpleado = :idCiaEmpleado " +
+            "AND e.idPuesto IN (" + EmpleadoConstants.ROL_JEFE_PROYECTO + ", " +
+                                    EmpleadoConstants.RRHH + ", " + EmpleadoConstants.DIRECTOR + ", " +
+                                    EmpleadoConstants.JEFE_ADMINISTRACION + ", " + EmpleadoConstants.TAM + ", " +
+                                    EmpleadoConstants.SDM + ", " + EmpleadoConstants.KTM + ", " +
+                                    EmpleadoConstants.DIRECTOR_DESARROLLO_NEGOCIO + ", " + EmpleadoConstants.DIRECTOR_PROYECTOS_PRODUCCION + ")")
+    boolean puestoExento(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
 }
