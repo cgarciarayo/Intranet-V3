@@ -860,54 +860,20 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 //        }
 //    }
 
+
     @Override
     public AcFichajes getLastConnectionByType(Integer idCiaEmpleado, Integer connectionType) throws IntranetException {
+        List<AcFichajes> fichajes;
 
-        Integer procOnline = ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia();
-
-        // CONEXIÓN: queremos la entrada del PERIODO actual (no "del día")
-        if (connectionType == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-
-            // 1) Última conexión online (puede ser ayer)
-            AcFichajes lastConexion = acFichajesRepository
-                    .obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
-                            idCiaEmpleado, procOnline, TipoFichajesEnum.CONEXION.getIdTipoFichaje()
-                    );
-
-            if (lastConexion == null) return null;
-
-            // 2) Si esa última conexión pertenece a un periodo abierto, trae la primera conexión del periodo
-            // (la misma idea que en getLastConnectionDateByType)
-            Page<AcFichajes> firstOfPeriod = acFichajesRepository.obtenerPrimerFichajeDePeriodo(
-                    PageRequest.of(0, 1), idCiaEmpleado, procOnline
-            );
-            if (firstOfPeriod != null && firstOfPeriod.getTotalElements() > 0 && firstOfPeriod.getContent().get(0) != null) {
-                return firstOfPeriod.getContent().get(0);
-            }
-
-            // fallback
-            return lastConexion;
+        if (connectionType == 1 || connectionType == 2) {
+            fichajes = acFichajesRepository.obtenerUltimaHoraDelDia(idCiaEmpleado);
+        } else {
+            // Para 0 (conexión), devuelve la PRIMERA del día
+            fichajes = acFichajesRepository.obtenerPrimerFichajeDelDia(idCiaEmpleado, connectionType);
         }
 
-        // DESCONEXIÓN: último fichaje tipo 1 online (sin “del día”)
-        if (connectionType == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()) {
-            return acFichajesRepository
-                    .obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
-                            idCiaEmpleado, procOnline, TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
-                    );
-        }
-
-        // PAUSA: último fichaje tipo 2 online
-        if (connectionType == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) {
-            return acFichajesRepository
-                    .obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
-                            idCiaEmpleado, procOnline, TipoFichajesEnum.PAUSA.getIdTipoFichaje()
-                    );
-        }
-
-        return null;
+        return (fichajes != null && !fichajes.isEmpty()) ? fichajes.get(0) : null;
     }
-
 
     @Override
     public List<Object[]> getEntradasSalidasSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado)

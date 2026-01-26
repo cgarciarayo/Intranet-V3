@@ -423,6 +423,42 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     )
     AcFichajes findUltimoFichajeGlobal(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    @Query(
+            value = """
+                SELECT *
+                FROM INTRANET_V3.AC_FICHAJES
+                WHERE idCiaEmpleado = :idCiaEmpleado
+                  AND horaFichaje <= NOW()
+                ORDER BY horaFichaje DESC
+                LIMIT 1
+                """,
+            nativeQuery = true
+    )
+    AcFichajes findUltimoFichajeGlobalHastaAhora(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
+
+
+
+    /**
+     * Primera entrada del día actual para un empleado (entradas 0 y 6).
+     */
+    @Query(
+            value = """
+        SELECT *
+        FROM INTRANET_V3.AC_FICHAJES
+        WHERE idCiaEmpleado = :idCiaEmpleado
+          AND tipoFichaje IN (0, 6)
+          AND horaFichaje >= CURDATE()
+          AND horaFichaje < (CURDATE() + INTERVAL 1 DAY)
+        ORDER BY horaFichaje ASC
+        LIMIT 1
+        """,
+            nativeQuery = true
+    )
+    AcFichajes findPrimeraEntradaHoy(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
     /**
      * Primera entrada (0/6) de AYER para un empleado.
      */
@@ -440,32 +476,22 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     )
     AcFichajes findPrimeraEntradaAyer(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    /**
+     * Último fichaje de AYER para un empleado.
+     */
     @Query(
             value = """
-                SELECT *
-                FROM INTRANET_V3.AC_FICHAJES
-                WHERE idCiaEmpleado = :idCiaEmpleado
-                  AND idProcedencia = :idProcedencia
-                ORDER BY horaFichaje DESC
-                LIMIT 1
-                """,
+        SELECT *
+        FROM INTRANET_V3.AC_FICHAJES
+        WHERE idCiaEmpleado = :idCiaEmpleado
+          AND DATE(horaFichaje) = DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+        ORDER BY horaFichaje DESC
+        LIMIT 1
+        """,
             nativeQuery = true
     )
-    AcFichajes findUltimoFichajePorProcedenciaGlobal(
-            @Param("idCiaEmpleado") Integer idCiaEmpleado,
-            @Param("idProcedencia") Integer idProcedencia
-    );
+    AcFichajes findUltimoFichajeAyer(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    @Query(
-            value = """
-                SELECT *
-                FROM INTRANET_V3.AC_FICHAJES
-                WHERE idCiaEmpleado = :idCiaEmpleado
-                  AND horaFichaje <= NOW()
-                ORDER BY horaFichaje DESC
-                LIMIT 1
-                """,
-            nativeQuery = true
-    )
-    AcFichajes findUltimoFichajeGlobalHastaAhora(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
 }
