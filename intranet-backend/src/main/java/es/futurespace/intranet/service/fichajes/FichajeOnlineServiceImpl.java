@@ -182,33 +182,29 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public AcFichajes getLastConnexion(Integer idCiaEmpleado, Integer idProcedencia) throws IntranetException {
+        AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
         log.info(LogConstants.LOG_IDCIA_LAST_CHECK, userLoggedIn, idCiaEmpleado);
-
         try {
             Pageable primerElemento = PageRequest.of(0, 1);
 
-            List<AcFichajes> lastFichajesHoy =
-                    acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
-                            idCiaEmpleado, idProcedencia, primerElemento);
+            List<AcFichajes> lastFichajes = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
+                    idProcedencia, primerElemento);
 
-            if (lastFichajesHoy != null && !lastFichajesHoy.isEmpty()) {
-                return lastFichajesHoy.get(0);
+            if (lastFichajes.isEmpty()) { // primera conexión
+                String user = empleado.getEmail();
+                user = user.substring(0, empleado.getEmail().indexOf('@'));
+                log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
+                return null;
+            } else {
+                lastFichaje = lastFichajes.get(0);
+                log.info("Último fichaje encontrado: {}", lastFichaje);
+                return lastFichaje;
             }
-
-            AcFichajes entradaAbierta = acFichajesRepository.findEntradaAbiertaOnline(idCiaEmpleado, idProcedencia);
-            if (entradaAbierta != null) {
-                log.info("Conexión abierta detectada de día anterior: {}", entradaAbierta.getHoraFichaje());
-                return entradaAbierta;
-            }
-
-            String user = empleado.getEmail().substring(0, empleado.getEmail().indexOf('@'));
-            log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
-            return null;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -258,43 +254,159 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     @Override
     public Long getConnectionTimestamp(Integer idCiaEmpleado) throws IntranetException {
-        List<AcFichajes> fichajesDelDia = acFichajesRepository.findFichajesDelDia(idCiaEmpleado);
 
-        long tiempoTotal = 0;
-        Date horaInicio = null;
+        Date now = new Date();
+        log.info("[getConnectionTimestamp] idCiaEmpleado={} now={}", idCiaEmpleado, now);
 
-        for (AcFichajes fichaje : fichajesDelDia) {
-            int tipoFichaje = fichaje.getAcTipoFichaje().getTipoFichaje();
+        // 1) Último fichaje "válido" (ignora futuros)
+        AcFichajes ultimo = acFichajesRepository.findUltimoFichajeGlobalHastaAhora(idCiaEmpleado);
+        if (ultimo == null || ultimo.getAcTipoFichaje() == null) {
+            log.info("[getConnectionTimestamp] ultimo=null -> 0");
+            return 0L;
+        }
 
-            if (tipoFichaje == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-                // Marca el inicio del periodo de conexión
-                horaInicio = fichaje.getHoraFichaje();
-            } else if ((tipoFichaje == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje() ||
-                        tipoFichaje == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) && horaInicio != null) {
-                // Calcula el tiempo entre conexión y desconexión/pausa
-                tiempoTotal += fichaje.getHoraFichaje().getTime() - horaInicio.getTime();
-                horaInicio = null;
-            } else if (tipoFichaje == TipoFichajesEnum.DESCONEXION_FORZOSA.getIdTipoFichaje()) {
-                // Reinicia el conteo con la desconexión forzosa
-                tiempoTotal = 0;
-                horaInicio = null;
+        int tipoUltimo = ultimo.getAcTipoFichaje().getTipoFichaje();
+        log.info("[getConnectionTimestamp] ultimo idFichaje={} proc={} tipo={} hora={}",
+                ultimo.getIdFichaje(),
+                ultimo.getAcTipoProcedencia() != null ? ultimo.getAcTipoProcedencia().getIdProcedencia() : null,
+                tipoUltimo,
+                ultimo.getHoraFichaje()
+        );
+
+        // 2) Activo si: conectado (0/6) o en pausa (2)
+        boolean activo = (tipoUltimo == 0 || tipoUltimo == 6 || tipoUltimo == 2);
+        log.info("[getConnectionTimestamp] activo={}", activo);
+
+        if (!activo) return 0L;
+
+        // 3) ¿Hay entradas hoy? (solo fichajes hasta ahora, pero tu query ya filtra por CURRENT_DATE)
+        List<AcFichajes> fichajesHoy = acFichajesRepository.findFichajesDelDia(idCiaEmpleado);
+        if (fichajesHoy == null) fichajesHoy = List.of();
+        fichajesHoy.sort(Comparator.comparing(AcFichajes::getHoraFichaje));
+
+        log.info("[getConnectionTimestamp] fichajesHoy size={}", fichajesHoy.size());
+
+        boolean hayEntradaHoy = fichajesHoy.stream().anyMatch(f -> {
+            if (f.getAcTipoFichaje() == null) return false;
+            int t = f.getAcTipoFichaje().getTipoFichaje();
+            return t == 0 || t == 6;
+        });
+        log.info("[getConnectionTimestamp] hayEntradaHoy={}", hayEntradaHoy);
+
+        // 4) Si hay entrada hoy: calculamos solo con los eventos de hoy
+        if (hayEntradaHoy) {
+            Long ms = calcularTiempoConectado(fichajesHoy, now);
+            log.info("[getConnectionTimestamp] ms(hoy)={}", ms);
+            return ms;
+        }
+
+        // 5) Si NO hay entrada hoy pero está activo:
+        //    Eso implica entrada abierta de ayer (no cerrada por cron aún).
+        //    Usamos la entrada abierta online (más robusto que "primera entrada ayer").
+        AcFichajes entradaAbierta = acFichajesRepository.findEntradaAbiertaOnline(
+                idCiaEmpleado,
+                ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()
+        );
+
+        log.info("[getConnectionTimestamp] entradaAbiertaOnline={}",
+                entradaAbierta != null ? entradaAbierta.getHoraFichaje() : null
+        );
+
+        if (entradaAbierta == null) {
+            // fallback: primera entrada ayer (por si la entrada no es "online" o por datos raros)
+            AcFichajes primeraEntradaAyer = acFichajesRepository.findPrimeraEntradaAyer(idCiaEmpleado);
+            log.info("[getConnectionTimestamp] fallback primeraEntradaAyer={}",
+                    primeraEntradaAyer != null ? primeraEntradaAyer.getHoraFichaje() : null
+            );
+            if (primeraEntradaAyer == null) return 0L;
+            entradaAbierta = primeraEntradaAyer;
+        }
+
+        Date inicioCalculo = entradaAbierta.getHoraFichaje();
+
+        List<AcFichajes> eventos = acFichajesRepository.cogerFichajesAPartirHoraFichaje(idCiaEmpleado, inicioCalculo);
+        if (eventos == null) eventos = List.of();
+
+        // IMPORTANTE: ignora eventos a futuro también aquí (por si el repositorio no filtra)
+        List<AcFichajes> eventosFiltrados = eventos.stream()
+                .filter(e -> e.getHoraFichaje() != null && !e.getHoraFichaje().after(now))
+                .sorted(Comparator.comparing(AcFichajes::getHoraFichaje))
+                .toList();
+
+        log.info("[getConnectionTimestamp] eventos desde {} size={} (filtrados={})",
+                inicioCalculo, eventos.size(), eventosFiltrados.size());
+
+        Long ms = calcularTiempoConectado(eventosFiltrados, now);
+        log.info("[getConnectionTimestamp] ms(eventos)={}", ms);
+        return ms;
+    }
+
+    /**
+     * Calcula el tiempo conectado en base a una secuencia de fichajes ordenados por hora.
+     *
+     * Reglas:
+     * - Cuenta tiempo SOLO en estado "conectado" (0 o 6 o 0 reanudación).
+     * - No cuenta tiempo en pausa (2).
+     * - Cuando llega una desconexión (1/3/7) se considera fin del periodo.
+     * - Si termina en conectado, suma hasta 'now'.
+     * - Si termina en pausa, NO suma desde el inicio de la pausa hasta 'now'.
+     */
+    private Long calcularTiempoConectado(List<AcFichajes> eventosOrdenados, Date now) {
+
+        if (eventosOrdenados == null || eventosOrdenados.isEmpty()) return 0L;
+
+        long totalMs = 0L;
+
+        boolean enConexion = false;
+        Date inicioTramo = null;
+
+        for (AcFichajes e : eventosOrdenados) {
+            if (e == null || e.getAcTipoFichaje() == null || e.getHoraFichaje() == null) continue;
+
+            int tipo = e.getAcTipoFichaje().getTipoFichaje();
+            Date hora = e.getHoraFichaje();
+
+            // Seguridad: nunca contar futuros
+            if (hora.after(now)) continue;
+
+            // CONEXIÓN (0/6) -> empieza tramo si no estamos ya conectados
+            if (tipo == 0 || tipo == 6) {
+                if (!enConexion) {
+                    enConexion = true;
+                    inicioTramo = hora;
+                }
+                continue;
+            }
+
+            // PAUSA (2) -> si estábamos conectados, cerramos tramo en la hora de pausa
+            if (tipo == 2) {
+                if (enConexion && inicioTramo != null) {
+                    totalMs += (hora.getTime() - inicioTramo.getTime());
+                    enConexion = false;
+                    inicioTramo = null;
+                }
+                continue;
+            }
+
+            // DESCONEXIÓN (1/3/7) -> si estábamos conectados cerramos tramo
+            if (tipo == 1 || tipo == 3 || tipo == 7) {
+                if (enConexion && inicioTramo != null) {
+                    totalMs += (hora.getTime() - inicioTramo.getTime());
+                }
+                enConexion = false;
+                inicioTramo = null;
             }
         }
 
-        // Si el usuario sigue conectado, suma el tiempo hasta la hora actual
-        if (horaInicio != null) {
-            tiempoTotal += new Date().getTime() - horaInicio.getTime();
+        // Si al final seguimos conectados, sumamos hasta now
+        if (enConexion && inicioTramo != null) {
+            totalMs += (now.getTime() - inicioTramo.getTime());
         }
 
-        // Convertir a horas, minutos y segundos
-        /*long hours = (tiempoTotal / (1000 * 60 * 60)) % 24;
-        long minutes = (tiempoTotal / (1000 * 60)) % 60;
-        long seconds = (tiempoTotal / 1000) % 60;
-
-        log.info("Tiempo total entre conexión y desconexión/pausa: {}h {}m {}s", hours, minutes, seconds);*/
-
-        return tiempoTotal;
+        return Math.max(totalMs, 0L);
     }
+
+
 
     /**
      * Consulta para obtener la hora y fecha actual del servidor de la base de datos como un String (al usar un string
@@ -731,6 +843,24 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }
     }
 
+//    @Override
+//    public AcFichajes getLastConnectionByType(Integer idCiaEmpleado, Integer connectionType) throws IntranetException {
+//        List<AcFichajes> fichajes;
+//
+//        if (connectionType == 1 || connectionType == 2) {
+//            fichajes = acFichajesRepository.obtenerUltimaHoraDelDia(idCiaEmpleado);
+//        } else {
+//            fichajes = acFichajesRepository.obtenerPrimerFichajeDelDia(idCiaEmpleado, connectionType);
+//        }
+//
+//        if (fichajes != null && !fichajes.isEmpty()) {
+//            return fichajes.get(0);
+//        } else {
+//            return null;
+//        }
+//    }
+
+
     @Override
     public AcFichajes getLastConnectionByType(Integer idCiaEmpleado, Integer connectionType) throws IntranetException {
         List<AcFichajes> fichajes;
@@ -738,16 +868,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         if (connectionType == 1 || connectionType == 2) {
             fichajes = acFichajesRepository.obtenerUltimaHoraDelDia(idCiaEmpleado);
         } else {
+            // Para 0 (conexión), devuelve la PRIMERA del día
             fichajes = acFichajesRepository.obtenerPrimerFichajeDelDia(idCiaEmpleado, connectionType);
         }
 
-        if (fichajes != null && !fichajes.isEmpty()) {
-            return fichajes.get(0);
-        } else {
-            return null;
-        }
+        return (fichajes != null && !fichajes.isEmpty()) ? fichajes.get(0) : null;
     }
-
 
     @Override
     public List<Object[]> getEntradasSalidasSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado)

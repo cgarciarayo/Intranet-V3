@@ -347,6 +347,7 @@ export default {
   },
   data() {
     return {
+      rowsBeginningLocal: [],
       baselineRequiredByDate: {},
       baselineWeekKey: '',
       dayHeaderKeys: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -387,14 +388,8 @@ export default {
   },
   computed: {
     idRows() {
-      let newRows = [];
-      if (this.rows) {
-        newRows = this.rows;
-        newRows.forEach((item, i) => {
-          item.subId = i;
-        });
-      }
-      return newRows;
+      const src = Array.isArray(this.rows) ? this.rows : [];
+      return src.map((item, i) => ({ ...item, subId: i }));
     },
     isDark() {
       return this.$vuetify.theme.dark;
@@ -408,6 +403,15 @@ export default {
   },
 
   watch: {
+    rowsBeginning: {
+      deep: true,
+      immediate: true,
+      handler(val) {
+        this.rowsBeginningLocal = JSON.parse(JSON.stringify(val || []));
+        this.baselineWeekKey = this.getWeekKey();
+        this.buildBaselineRequiredDays();
+      }
+    },
     rows: {
       deep: true,
       handler() {
@@ -435,9 +439,9 @@ export default {
 },
 
 
-  created() {
-    this.rowsBeginning = JSON.parse(JSON.stringify(this.rows || []));
-  },
+  // created() {
+  //   this.rowsBeginning = JSON.parse(JSON.stringify(this.rows || []));
+  // },
 
   methods: {
 
@@ -513,8 +517,8 @@ export default {
     buildBaselineRequiredDays() {
       const diasKeys = ['L','M','X','J','V','S','D'];
 
-      const baseEntrada = this.rowsBeginning?.[0]?.dias?.[0] || {};
-      const baseSalida  = this.rowsBeginning?.[1]?.dias?.[0] || {};
+      const baseEntrada = this.rowsBeginningLocal?.[0]?.dias?.[0] || {};
+      const baseSalida  = this.rowsBeginningLocal?.[1]?.dias?.[0] || {};
 
       const required = {};
       diasKeys.forEach((k, idx) => {
