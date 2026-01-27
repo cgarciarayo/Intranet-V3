@@ -1202,7 +1202,7 @@ const messages = {
             advisory: 'Asesoría'
         },
         system: {
-            title: 'Sistemas',
+            title: 'Departamento IT',
             incidents: 'Incidencias',
             resources: 'Recursos',
             securityCertificate: 'Certificado de Seguridad',
