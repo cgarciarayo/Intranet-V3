@@ -85,16 +85,16 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
             SELECT d FROM EmDiasSobreesfuerzo d WHERE d.idCiaEmpleado = :idCiaEmpleado AND d.diasPorConsumir > 0
              AND idEstado = 2 ORDER BY d.fechaCaducidad
             """)
-    List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoValidadasEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+    List<EmDiasSobreesfuerzo> getSolicitudesSEConDias(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query(value = """
             SELECT d FROM EmDiasSobreesfuerzo d WHERE d.idCiaEmpleado = :idCiaEmpleado AND d.diasPorConsumir < d.numeroDias
             ORDER BY d.idSolicitudSE DESC
             """)
-    List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+    List<EmDiasSobreesfuerzo> getSolicitudesSEDiasConsumidos(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query(value = """
-            SELECT SUM(d.diasPorConsumir) FROM EmDiasSobreesfuerzo d WHERE d.idEstado = 2
+            SELECT SUM(d.diasPorConsumir) FROM EmDiasSobreesfuerzo d WHERE d.idEstado = 2 AND idCiaEmpleado = :idCiaEmpleado
             """)
     Integer sumaDiasSobreesfuerzoValidados(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 

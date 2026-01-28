@@ -421,14 +421,14 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param empleado            idCia del empleado que solicitó las vacaciones
      */
     public void devolverDiasSobreesfuerzo(Integer diasSobreEsfuerzoConsumidos, Integer empleado){
-        List<EmDiasSobreesfuerzo> registrosSobreesfuerzo = solicitudesSobreesfuerzoRepository.getAllSolicitudesSobreesfuerzoEmpleado(empleado);
+        List<EmDiasSobreesfuerzo> registrosSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEDiasConsumidos(empleado);
 
         for(EmDiasSobreesfuerzo reg: registrosSobreesfuerzo){
             if(diasSobreEsfuerzoConsumidos>0){
                 int numDiasRegistro = reg.getNumeroDias();
                 int numDiasPorConsumir = reg.getDiasPorConsumir();
 
-                if(numDiasPorConsumir+diasSobreEsfuerzoConsumidos == numDiasRegistro || numDiasPorConsumir+diasSobreEsfuerzoConsumidos < numDiasRegistro){
+                if(numDiasPorConsumir+diasSobreEsfuerzoConsumidos <= numDiasRegistro){
                     reg.setDiasPorConsumir(numDiasPorConsumir+diasSobreEsfuerzoConsumidos);
                     diasSobreEsfuerzoConsumidos = diasSobreEsfuerzoConsumidos - reg.getDiasPorConsumir();
 
@@ -659,12 +659,12 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     public void restarDiasSobreesfuerzo(Integer contadorSobreEsfuerzo, Integer userUidCia){
-        List<EmDiasSobreesfuerzo> registrosSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoValidadasEmpleado(userUidCia);
+        List<EmDiasSobreesfuerzo> registrosSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEConDias(userUidCia);
         int diasSobreesfuerzoADescontar = contadorSobreEsfuerzo;
         for(EmDiasSobreesfuerzo reg: registrosSobreesfuerzo){
 
             if(diasSobreesfuerzoADescontar>0){
-                if(reg.getDiasPorConsumir()-diasSobreesfuerzoADescontar == 0 || reg.getDiasPorConsumir()-diasSobreesfuerzoADescontar > 0){
+                if(reg.getDiasPorConsumir()-diasSobreesfuerzoADescontar >= 0){
                     int diasRegistro = reg.getDiasPorConsumir();
                     reg.setDiasPorConsumir(reg.getDiasPorConsumir()-diasSobreesfuerzoADescontar);
                     diasSobreesfuerzoADescontar = diasSobreesfuerzoADescontar - diasRegistro;
