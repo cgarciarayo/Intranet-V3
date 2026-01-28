@@ -518,20 +518,8 @@ public class FichajesCron {
         log.info("Número de empleados activos encontrados: {}", listEmpleadosActivos.size());
 
         try {
-            Pageable pageable = PageRequest.of(0, 1);
-
             for (EmEmpleados empleado : listEmpleadosActivos) {
-                if (empleado == null) {
-                    log.warn("Empleado nulo encontrado en la lista.");
-                    continue;
-                }
-
-                try {
-                    processFichajeEmpleado(empleado);
-                } catch (Exception e) {
-                    log.error("Error procesando fichajes para empleado con ID: {}. Error: {}",
-                            empleado.getIdCiaEmpleado(), e.getMessage(), e);
-                }
+                processFichajeEmpleado(empleado);
             }
         } catch (Exception e) {
             log.error("Error general en el CRON de fichajes: {}", e.getMessage(), e);
@@ -541,7 +529,6 @@ public class FichajesCron {
     }
 
     private void processFichajeEmpleado(EmEmpleados empleado) {
-
         Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
         Integer online = ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia();
 
@@ -552,8 +539,10 @@ public class FichajesCron {
             return;
         }
 
-        log.info("Entrada abierta encontrada para idCiaEmpleado={} hora={} tipo={}",
-                idCiaEmpleado, entradaAbierta.getHoraFichaje(), entradaAbierta.getAcTipoFichaje().getTipoFichaje());
+        log.info("Entrada abierta ONLINE idCiaEmpleado={} hora={} tipo={}",
+                idCiaEmpleado,
+                entradaAbierta.getHoraFichaje(),
+                entradaAbierta.getAcTipoFichaje().getTipoFichaje());
 
         checkConnectionTime(entradaAbierta, empleado);
     }
@@ -599,7 +588,8 @@ public class FichajesCron {
     }
 
     private boolean shouldSendNotification(int idCiaEmpleado, NotificationType notificationType) {
-        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
+//        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
+        return true;
     }
 
     private void saveNotificationRecord(int idCiaEmpleado, Date fechaFichaje,
@@ -615,25 +605,30 @@ public class FichajesCron {
     }
 
     // Primera o Segunda notificación
-    private void sendNotification(EmEmpleados empleado,
-                                  NotificationType tipo,
-                                  int notificationThresholdHour,
-                                  ZonedDateTime lastFichajeDateTime) {
-
+    private void sendNotification(
+            EmEmpleados empleado,
+            NotificationType tipo,
+            int notificationThresholdHour,
+            ZonedDateTime lastFichajeDateTime
+    ) {
         Date fechaFichaje = Date.from(lastFichajeDateTime.toInstant());
         Date fechaNotificacion = new Date();
         String estado = "ENVIADA";
         String mensajeError = null;
 
         try {
-            ZonedDateTime cutoffDateTime = lastFichajeDateTime.plusHours(cutOffThresholdHours);
+            // Hora real de corte SIEMPRE = entrada + 18h
+            ZonedDateTime cutOffDateTime = lastFichajeDateTime.plusHours(cutOffThresholdHours);
+
+            String horaCorte = cutOffDateTime.format(
+                    DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)
+            );
 
             emailService.cronFichajesOvertime(
                     USER_LOGGED,
                     empleado,
                     notificationThresholdHour,
-                    lastFichajeDateTime.plusSeconds(notificationThresholdHour * 3600L)
-                            .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES))
+                    horaCorte
             );
         } catch (Exception e) {
             estado = "ERROR";
