@@ -10,6 +10,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
@@ -25,6 +26,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
@@ -59,6 +61,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -127,6 +130,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas;
     private final EmailService mailService;
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
+    private final SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository;
 
     public VacacionesServiceImpl(EmpleadosService empleadosService, RolesService rolesService, EmpleadosRepository empleadosRepository,
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
@@ -135,7 +139,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
                                  PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
                                  IaImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
-                                 EmailService mailService, ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes, RolesEmpleadoRepository rolesEmpleadoRepository, EquiposTrabajoRepository equiposTrabajoRepository) {
+                                 EmailService mailService, ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes, RolesEmpleadoRepository rolesEmpleadoRepository, EquiposTrabajoRepository equiposTrabajoRepository,
+                                 SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository) {
 
         this.rolesService = rolesService;
         this.mailService = mailService;
@@ -155,6 +160,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.consultaVacacionesRestantes = consultaVacacionesRestantes;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
+        this.solicitudesSobreesfuerzoRepository = solicitudesSobreesfuerzoRepository;
     }
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -349,6 +355,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                 validateCancelVacationRequest(cancelledVacationRequest, userUidCia);
             }
 
+            //Devolver días de sobreesfuerzo a los registros de EM_DIAS_SOBREESFUERZO
+            int diasSobreEsfuerzoConsumidos  = cancelledVacationRequest.getDiasSobreEsfuerzoConsumidos();
+            if(diasSobreEsfuerzoConsumidos>0){
+                devolverDiasSobreesfuerzo(diasSobreEsfuerzoConsumidos, userUidCia);
+
+            }
+
             /* Updating vacation state to cancel */
             empleadosService.updateVacationDaysEmployee(
                     cancelledVacationRequest.getIdCiaEmpleado(),
@@ -399,6 +412,33 @@ public class VacacionesServiceImpl implements VacacionesService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
+        }
+    }
+
+    /**
+     * Devuelve los días de sobreesfuerzo a la tabla EM_DIAS_SOBREESFUERZO en caso de cancelación o rechazo
+     *
+     * @param diasSobreEsfuerzoConsumidos Los días de sobreesfuerzo que se utilizaron
+     * @param empleado            idCia del empleado que solicitó las vacaciones
+     */
+    public void devolverDiasSobreesfuerzo(Integer diasSobreEsfuerzoConsumidos, Integer empleado){
+        List<EmDiasSobreesfuerzo> registrosSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEDiasConsumidos(empleado);
+
+        for(EmDiasSobreesfuerzo reg: registrosSobreesfuerzo){
+            if(diasSobreEsfuerzoConsumidos>0){
+                int numDiasRegistro = reg.getNumeroDias();
+                int numDiasPorConsumir = reg.getDiasPorConsumir();
+
+                if(numDiasPorConsumir+diasSobreEsfuerzoConsumidos <= numDiasRegistro){
+                    reg.setDiasPorConsumir(numDiasPorConsumir+diasSobreEsfuerzoConsumidos);
+                    diasSobreEsfuerzoConsumidos = diasSobreEsfuerzoConsumidos - reg.getDiasPorConsumir();
+
+                }else{
+                    diasSobreEsfuerzoConsumidos = diasSobreEsfuerzoConsumidos - (numDiasRegistro-numDiasPorConsumir);
+                    reg.setDiasPorConsumir(numDiasRegistro);
+                }
+                reg.setFechaModi(new Timestamp(System.currentTimeMillis()));
+            }
         }
     }
 
@@ -566,6 +606,10 @@ public class VacacionesServiceImpl implements VacacionesService {
         contadorFuturo = diasFuturoEmpleado - contadoresDias.getDiasFuturo();
         contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.getDiasSobreEsfuerzo();
 
+        if(diasSobreEsfuerzoEmpleado!=contadoresDias.getDiasSobreEsfuerzo()){
+            restarDiasSobreesfuerzo(contadorSobreEsfuerzo, empleadoSolicitante.getIdCiaEmpleado());
+        }
+
 
         // Generamos tantas solicitudes como divisiones de fechas se hayan hecho anteriormente
         int i = 0;
@@ -613,6 +657,26 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         }
         return result;
+    }
+
+    public void restarDiasSobreesfuerzo(Integer contadorSobreEsfuerzo, Integer userUidCia){
+        List<EmDiasSobreesfuerzo> registrosSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEConDias(userUidCia);
+        int diasSobreesfuerzoADescontar = contadorSobreEsfuerzo;
+        for(EmDiasSobreesfuerzo reg: registrosSobreesfuerzo){
+
+            if(diasSobreesfuerzoADescontar>0){
+                if(reg.getDiasPorConsumir()-diasSobreesfuerzoADescontar >= 0){
+                    int diasRegistro = reg.getDiasPorConsumir();
+                    reg.setDiasPorConsumir(reg.getDiasPorConsumir()-diasSobreesfuerzoADescontar);
+                    diasSobreesfuerzoADescontar = diasSobreesfuerzoADescontar - diasRegistro;
+
+                }else{
+                    diasSobreesfuerzoADescontar = diasSobreesfuerzoADescontar - reg.getDiasPorConsumir();
+                    reg.setDiasPorConsumir(0);
+                }
+                reg.setFechaModi(new Timestamp(System.currentTimeMillis()));
+            }
+        }
     }
 
     //////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -1051,6 +1115,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                 //evitar conflictos con las antiguas solicitudes
 
                 validarDiasConsumidosNoNulos(solicitudVacaciones);
+
+                //Devolver días de sobreesfuerzo a los registros de EM_DIAS_SOBREESFUERZO
+                Integer diasSobreesfuerzoConsumidos = solicitudVacaciones.getDiasSobreEsfuerzoConsumidos();
+                Integer idCiaEmpleado = solicitudVacaciones.getIdCiaEmpleado();
+                if(diasSobreesfuerzoConsumidos>0){
+                    devolverDiasSobreesfuerzo(diasSobreesfuerzoConsumidos, idCiaEmpleado);
+                }
 
                 //Hay que devolver los dias consumidos, los dias que se indican a la función son los dias que se restan
                 //al contador del empleado, por lo que si queremos sumarle dias hay que poner un - delante del número
@@ -1737,6 +1808,14 @@ public class VacacionesServiceImpl implements VacacionesService {
         //evitar conflictos con las antiguas solicitudes
 
         validarDiasConsumidosNoNulos(solicitudVacaciones);
+
+        //Devolver días de sobreesfuerzo a los registros de EM_DIAS_SOBREESFUERZO
+        Integer diasSobreesfuerzoConsumidos = solicitudVacaciones.getDiasSobreEsfuerzoConsumidos();
+        Integer idCiaEmpleado = solicitudVacaciones.getIdCiaEmpleado();
+        if(diasSobreesfuerzoConsumidos>0){
+            devolverDiasSobreesfuerzo(diasSobreesfuerzoConsumidos, idCiaEmpleado);
+
+        }
 
         //Hay que devolver los dias consumidos, los dias que se indican a la función son los dias que se restan
         //al contador del empleado, por lo que si queremos sumarle dias hay que poner un - delante del número

@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
+
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -65,5 +67,36 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
             ss.idCiaUsuarioModi = :idCiaUsuarioModi, ss.observaciones = :observaciones WHERE ss.idSolicitudSE = :idSol\
             """)
     Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idSol") Integer idSol, @Param("observaciones") String observaciones);
+
+    @Query(value = """ 
+            SELECT d FROM EmDiasSobreesfuerzo d
+            JOIN EmEmpleados e ON d.idCiaEmpleado = e.idCiaEmpleado
+            WHERE d.idEstado = 2 AND e.diasSobreesfuerzo > 0 AND e.fechaBajaCia IS NULL
+            """)
+    List<EmDiasSobreesfuerzo> listaDiasSobreesfuerzoValidados();
+
+    @Modifying
+    @Query(value = """
+            UPDATE EmDiasSobreesfuerzo d SET d.fechaCaducidad = :fechaCaducidad WHERE d.idSolicitudSE = :idSolicitudSE
+            """)
+    void updateFechaCaducidadSobreesfuerzo(@Param("idSolicitudSE") Integer idSolicitudSE, @Param("fechaCaducidad") Date fechaCaducidad);
+
+    @Query(value = """
+            SELECT d FROM EmDiasSobreesfuerzo d WHERE d.idCiaEmpleado = :idCiaEmpleado AND d.diasPorConsumir > 0
+             AND idEstado = 2 ORDER BY d.fechaCaducidad
+            """)
+    List<EmDiasSobreesfuerzo> getSolicitudesSEConDias(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = """
+            SELECT d FROM EmDiasSobreesfuerzo d WHERE d.idCiaEmpleado = :idCiaEmpleado AND d.diasPorConsumir < d.numeroDias
+            ORDER BY d.idSolicitudSE DESC
+            """)
+    List<EmDiasSobreesfuerzo> getSolicitudesSEDiasConsumidos(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = """
+            SELECT SUM(d.diasPorConsumir) FROM EmDiasSobreesfuerzo d WHERE d.idEstado = 2 AND idCiaEmpleado = :idCiaEmpleado
+            """)
+    Integer sumaDiasSobreesfuerzoValidados(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
 
 }

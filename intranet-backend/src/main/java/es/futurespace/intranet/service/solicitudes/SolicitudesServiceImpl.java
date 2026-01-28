@@ -11,11 +11,17 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.mail.MessagingException;
+
+import java.sql.Date;
 import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
@@ -156,6 +162,9 @@ public class SolicitudesServiceImpl implements SolicitudesService {
                 EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado())
                         .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
+                if(emp.getDiasSobreesfuerzo()==null){
+                    emp.setDiasSobreesfuerzo(0);
+                }
                 // Se calcula cuantos días hay de sobreesfuerzo
                 int sumDiasSobreesfuerzo = emp.getDiasSobreesfuerzo() + solicitudSobreesfuerzo.getNumeroDias();
                 // Se calcula el total días de vacaciones sumándole los días que se van a validar
@@ -166,6 +175,11 @@ public class SolicitudesServiceImpl implements SolicitudesService {
                                                                     sumDiasVacacionesTotal,
                                                                     solicitudSobreesfuerzo.getIdCiaUsuarioModi(),
                                                                     emp.getIdCiaEmpleado());
+
+                LocalDate hoy = LocalDate.now();
+                LocalDate fechaCaducidad = hoy.plusDays(90);
+                Date fechaCaducidadDate = Date.valueOf(fechaCaducidad);
+                solicitudesSobreesfuerzoRepository.updateFechaCaducidadSobreesfuerzo(solicitudSobreesfuerzo.getIdSolicitudSE(), fechaCaducidadDate);
 
                 // Se envía email de validación al empleado y al mánager
                 emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
@@ -214,6 +228,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         emDiasSobreesfuerzo1.setIdCiaEmpleado(emDiasSobreesfuerzo.getIdCiaEmpleado());
         emDiasSobreesfuerzo1.setIdCiaSolicitor(emDiasSobreesfuerzo.getIdCiaSolicitor());
         emDiasSobreesfuerzo1.setNumeroDias(emDiasSobreesfuerzo.getNumeroDias());
+        emDiasSobreesfuerzo1.setDiasPorConsumir(emDiasSobreesfuerzo.getNumeroDias());
         emDiasSobreesfuerzo1.setJustificacion(emDiasSobreesfuerzo.getJustificacion());
         emDiasSobreesfuerzo1.setIdEstado(emDiasSobreesfuerzo.getIdEstado());
         emDiasSobreesfuerzo1.setIdProyecto(emDiasSobreesfuerzo.getIdProyecto());
@@ -222,6 +237,43 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
         emailService.avisoSolicitudSobreesfuerzo(userLoggedIn, emDiasSobreesfuerzo, empleado, manager);
 
+    }
+
+    @Transactional
+    @Scheduled(cron = "${comprobarCaducidadSobreesfuerzo}")
+    public void calcularCaducidadDiasSobreesfuerzo() throws IntranetException, MessagingException {
+
+        List<EmDiasSobreesfuerzo> listaDeSolicitudes = solicitudesSobreesfuerzoRepository.listaDiasSobreesfuerzoValidados();
+
+        for(EmDiasSobreesfuerzo solicitud: listaDeSolicitudes){
+            Date fechaCaducidad = solicitud.getFechaCaducidad();
+            if(fechaCaducidad!=null){
+                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+                Date hoy = Date.valueOf(LocalDate.now());
+                LocalDate hoyLocal = hoy.toLocalDate();
+                LocalDate fechaCaducidadLocal = fechaCaducidad.toLocalDate();
+                long diferenciaDeDias = ChronoUnit.DAYS.between(hoyLocal, fechaCaducidadLocal);
+
+                if(hoy.after(fechaCaducidad)){
+                    String hoyFormateado = hoyLocal.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+                    empleado.setDiasSobreesfuerzo(empleado.getDiasSobreesfuerzo() - solicitud.getDiasPorConsumir());
+                    solicitud.setIdEstado(5);
+                    if(solicitud.getObservaciones() == null || solicitud.getObservaciones().isEmpty() || solicitud.getObservaciones().isBlank()){
+                        solicitud.setObservaciones("Caducada el " + hoyFormateado);
+                    }else{
+                        solicitud.setObservaciones(solicitud.getObservaciones() + " - Caducada el " + hoyFormateado);
+                    }
+                    solicitud.setFechaModi(new Timestamp(System.currentTimeMillis()));
+
+                }else if(diferenciaDeDias==15 && solicitud.getDiasPorConsumir()>0){
+                    EmEmpleados manager = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager())
+                                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+                    emailService.avisoCaducidadSobreesfuerzo(empleado.getNombre(), solicitud, empleado, manager, fechaCaducidadLocal);
+                }
+
+            }
+        }
     }
 
 
