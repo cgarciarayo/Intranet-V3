@@ -588,8 +588,7 @@ public class FichajesCron {
     }
 
     private boolean shouldSendNotification(int idCiaEmpleado, NotificationType notificationType) {
-//        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
-        return true;
+        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
     }
 
     private void saveNotificationRecord(int idCiaEmpleado, Date fechaFichaje,
