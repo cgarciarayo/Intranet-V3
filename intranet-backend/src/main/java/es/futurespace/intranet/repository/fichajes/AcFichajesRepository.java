@@ -243,19 +243,41 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     /**
      * Cuenta las notificaciones por tipo y empleado en la tabla NOTIFICACIONES_OVERTIME.
      */
+//    @Query(
+//            value = """
+//                SELECT COUNT(*)
+//                FROM NOTIFICACIONES_OVERTIME
+//                WHERE id_empleado = :idEmpleado
+//                  AND tipo_notificacion = :tipoNotificacion
+//                """,
+//            nativeQuery = true
+//    )
+//    int countNotificationsByTypeAndEmployee(
+//            @Param("idEmpleado") long idEmpleado,
+//            @Param("tipoNotificacion") String tipoNotificacion
+//    );
+
+    /**
+     * Cuenta notificaciones por empleado + tipo + fecha_fichaje (inicio del episodio).
+     * Sirve para no repetir FIRST/SECOND/CUT_OFF para el mismo fichaje abierto,
+     * aunque el envío caiga en otro día.
+     */
     @Query(
             value = """
-                SELECT COUNT(*)
-                FROM NOTIFICACIONES_OVERTIME
-                WHERE id_empleado = :idEmpleado
-                  AND tipo_notificacion = :tipoNotificacion
-                """,
+        SELECT COUNT(*)
+        FROM NOTIFICACIONES_OVERTIME
+        WHERE id_empleado = :idEmpleado
+          AND tipo_notificacion = :tipoNotificacion
+          AND fecha_fichaje = :fechaFichaje
+        """,
             nativeQuery = true
     )
-    int countNotificationsByTypeAndEmployee(
+    int countNotificationsByTypeEmployeeAndFechaFichaje(
             @Param("idEmpleado") long idEmpleado,
-            @Param("tipoNotificacion") String tipoNotificacion
+            @Param("tipoNotificacion") String tipoNotificacion,
+            @Param("fechaFichaje") Date fechaFichaje
     );
+
 
     /**
      * Elimina las notificaciones en la tabla NOTIFICACIONES_OVERTIME mayores a 7 días.
