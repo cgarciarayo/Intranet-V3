@@ -562,7 +562,9 @@ public class FichajesCron {
                 return;
             }
 
-            if (!shouldSendNotification(empleado.getIdCiaEmpleado(), notificationType)) {
+            Date fechaFichajeEpisodio = Date.from(lastFichajeDateTime.toInstant());
+
+            if (!shouldSendNotification(empleado.getIdCiaEmpleado(), notificationType, fechaFichajeEpisodio)) {
                 log.info("Notificación ya enviada para el empleado con ID: {} y tipo: {}",
                         empleado.getIdCiaEmpleado(), notificationType);
                 return;
@@ -587,9 +589,14 @@ public class FichajesCron {
         }
     }
 
-    private boolean shouldSendNotification(int idCiaEmpleado, NotificationType notificationType) {
-        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
+//    private boolean shouldSendNotification(int idCiaEmpleado, NotificationType notificationType) {
+//        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
+//    }
+
+    private boolean shouldSendNotification(long idCiaEmpleado, NotificationType notificationType, Date fechaFichajeEpisodio) {
+        return acFichajesRepository.countNotificationsByTypeEmployeeAndFechaFichaje( idCiaEmpleado, notificationType.name(), fechaFichajeEpisodio) == 0;
     }
+
 
     private void saveNotificationRecord(int idCiaEmpleado, Date fechaFichaje,
                                         String estado, String mensajeError) {
