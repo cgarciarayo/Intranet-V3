@@ -71,7 +71,7 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
     @Query(value = """ 
             SELECT d FROM EmDiasSobreesfuerzo d
             JOIN EmEmpleados e ON d.idCiaEmpleado = e.idCiaEmpleado
-            WHERE d.idEstado = 2 AND e.diasSobreesfuerzo > 0 AND e.fechaBajaCia IS NULL
+            WHERE d.idEstado = 2 AND e.fechaBajaCia IS NULL
             """)
     List<EmDiasSobreesfuerzo> listaDiasSobreesfuerzoValidados();
 
@@ -86,6 +86,21 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
              AND idEstado = 2 ORDER BY d.fechaCaducidad
             """)
     List<EmDiasSobreesfuerzo> getSolicitudesSEConDias(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = """
+            SELECT d FROM EmDiasSobreesfuerzo d WHERE d.idCiaEmpleado = :idCiaEmpleado AND d.diasPorConsumir > 0
+             AND idEstado = 2 AND d.fechaCaducidad >= :fecha ORDER BY d.fechaCaducidad
+            """)
+    List<EmDiasSobreesfuerzo> getSolicitudesSEConDiasFechaValida(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                @Param("fecha") Date fecha);
+
+    @Query(value = """
+            SELECT d FROM EmDiasSobreesfuerzo d WHERE d.idCiaEmpleado = :idCiaEmpleado
+             AND d.fechaCaducidad >= :fecha ORDER BY d.fechaCaducidad
+            """)
+    List<EmDiasSobreesfuerzo> getSolicitudesSEFechaValidaParaCancelar(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                 @Param("fecha") Date fecha);
+
 
     @Query(value = """
             SELECT d FROM EmDiasSobreesfuerzo d WHERE d.idCiaEmpleado = :idCiaEmpleado AND d.diasPorConsumir < d.numeroDias

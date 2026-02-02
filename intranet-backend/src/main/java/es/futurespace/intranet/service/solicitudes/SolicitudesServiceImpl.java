@@ -177,7 +177,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
                                                                     emp.getIdCiaEmpleado());
 
                 LocalDate hoy = LocalDate.now();
-                LocalDate fechaCaducidad = hoy.plusDays(90);
+                LocalDate fechaCaducidad = hoy.plusMonths(4);
                 Date fechaCaducidadDate = Date.valueOf(fechaCaducidad);
                 solicitudesSobreesfuerzoRepository.updateFechaCaducidadSobreesfuerzo(solicitudSobreesfuerzo.getIdSolicitudSE(), fechaCaducidadDate);
 
