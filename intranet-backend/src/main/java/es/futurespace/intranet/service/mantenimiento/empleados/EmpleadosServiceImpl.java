@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
@@ -1015,9 +1016,18 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             Integer sumaDiasSobreesfuerzoValidados = solicitudesSobreesfuerzoRepository.sumaDiasSobreesfuerzoValidados(idCiaEmpleado);
             if(sumaDiasSobreesfuerzoValidados==null) sumaDiasSobreesfuerzoValidados = 0;
 
+
+            //Para comprobar los casos en los que el empleado tiene días de sobreesfuerzo,
+            // pero no registros en la tabla EM_DIAS_SOBREESFUERZO (de becarios a empleado, principalmente)
+            List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEByIdCiaEmpleado(idCiaEmpleado);
+
             //Se comprueba si hay días de sobreesfuerzo caducados.
-            if(!Objects.equals(updatedOverexertionDays, sumaDiasSobreesfuerzoValidados)){
-                empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, sumaDiasSobreesfuerzoValidados, idCiaUsuarioModi);
+            if(!solicitudesSobreesfuerzo.isEmpty()){
+                if(!Objects.equals(updatedOverexertionDays, sumaDiasSobreesfuerzoValidados)){
+                    empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, sumaDiasSobreesfuerzoValidados, idCiaUsuarioModi);
+                }else{
+                    empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, updatedOverexertionDays, idCiaUsuarioModi);
+                }
             }else{
                 empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, updatedOverexertionDays, idCiaUsuarioModi);
             }

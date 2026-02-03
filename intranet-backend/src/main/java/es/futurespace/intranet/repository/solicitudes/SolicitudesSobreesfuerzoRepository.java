@@ -96,7 +96,7 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
 
     @Query(value = """
             SELECT d FROM EmDiasSobreesfuerzo d WHERE d.idCiaEmpleado = :idCiaEmpleado
-             AND d.fechaCaducidad >= :fecha ORDER BY d.fechaCaducidad
+             AND idEstado = 2 AND d.fechaCaducidad >= :fecha ORDER BY d.fechaCaducidad
             """)
     List<EmDiasSobreesfuerzo> getSolicitudesSEFechaValidaParaCancelar(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                  @Param("fecha") Date fecha);
@@ -112,6 +112,11 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
             SELECT SUM(d.diasPorConsumir) FROM EmDiasSobreesfuerzo d WHERE d.idEstado = 2 AND idCiaEmpleado = :idCiaEmpleado
             """)
     Integer sumaDiasSobreesfuerzoValidados(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = """
+            SELECT d FROM EmDiasSobreesfuerzo d WHERE idCiaEmpleado = :idCiaEmpleado
+            """)
+    List<EmDiasSobreesfuerzo> getSolicitudesSEByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
 }
