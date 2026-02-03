@@ -2143,32 +2143,33 @@ public class VacacionesServiceImpl implements VacacionesService {
         // 1 -> Fecha utilizada para sobreesfuerzo
         // Con esto se comprobará si la fecha de vacaciones está dentro o fuera de la caducidad.
 
-        if(diasSobreEsfuerzo>0 && !solicitudesSobreesfuerzo.isEmpty()){
-            for(EmDiasSobreesfuerzo solicitudSE: solicitudesSobreesfuerzo){
-                Integer diasPorConsumir = solicitudSE.getDiasPorConsumir();
-                for(Map.Entry<Date, Integer> fecha: fechasMap.entrySet()){
-                    boolean caducidadSEPosteriorIgual = solicitudSE.getFechaCaducidad().after(fecha.getKey()) || solicitudSE.getFechaCaducidad().equals(fecha.getKey());
-                    if(diasSobreEsfuerzo>0 && caducidadSEPosteriorIgual &&
-                            diasPorConsumir>0 && fecha.getValue()!=1){
+        if(diasSobreEsfuerzo>0){
+            if(!solicitudesSobreesfuerzo.isEmpty()){
+                for(EmDiasSobreesfuerzo solicitudSE: solicitudesSobreesfuerzo){
+                    Integer diasPorConsumir = solicitudSE.getDiasPorConsumir();
+                    for(Map.Entry<Date, Integer> fecha: fechasMap.entrySet()){
+                        boolean caducidadSEPosteriorIgual = solicitudSE.getFechaCaducidad().after(fecha.getKey()) || solicitudSE.getFechaCaducidad().equals(fecha.getKey());
+                        if(diasSobreEsfuerzo>0 && caducidadSEPosteriorIgual &&
+                                diasPorConsumir>0 && fecha.getValue()!=1){
+                            diasSobreEsfuerzo--;
+                            fechasMap.replace(fecha.getKey(), 1);
+                            diasPorConsumir--;
+                        }
+                    }
+                }
+            }else{
+                for (Map.Entry<Date, Integer> fecha : fechasMap.entrySet()) {
+                    if (diasSobreEsfuerzo > 0 && fecha.getValue() != 1) {
+                        fechasMap.put(fecha.getKey(), 1);
                         diasSobreEsfuerzo--;
-                        fechasMap.replace(fecha.getKey(), 1);
-                        diasPorConsumir--;
+                    }
+
+                    if (diasSobreEsfuerzo == 0) {
+                        break;
                     }
                 }
             }
-        }else if(diasSobreEsfuerzo>0){
-            for (Map.Entry<Date, Integer> fecha : fechasMap.entrySet()) {
-                if (diasSobreEsfuerzo > 0 && fecha.getValue() != 1) {
-                    fechasMap.put(fecha.getKey(), 1);
-                    diasSobreEsfuerzo--;
-                }
-
-                if (diasSobreEsfuerzo == 0) {
-                    break;
-                }
-            }
         }
-
 
         //Añadimos a una lista las fechas que no se han usado para Sobreesfuerzo
         //La lista resultante pasará al resto de tipos de día.
@@ -2177,7 +2178,6 @@ public class VacacionesServiceImpl implements VacacionesService {
                 copiaFechasSolicitadas.add(fecha.getKey());
             }
         }
-
 
         for (Date fecha : copiaFechasSolicitadas) {
             LocalDate fechaSolicitada = fecha.toLocalDate();
