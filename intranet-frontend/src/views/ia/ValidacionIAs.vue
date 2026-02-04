@@ -272,6 +272,74 @@
         </v-card>
       </v-col>
     </v-row>
+
+    <!-- IAs de otros proyectos (NO PL) -->
+    <v-row class="ma-5 pb-2" v-if="isPLView && empleadosNoPLItems && Object.keys(empleadosNoPLItems).length">
+      <div><h2>IAs de otros proyectos (NO PL)</h2></div>
+    </v-row>
+    <v-card elevation="0" color="background3"  v-show="isPLView && empleadosNoPLItems && Object.keys(empleadosNoPLItems).length"
+            class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+            tile v-for="(item,key) in empleadosNoPLItems" :key="`${key}-noPL`">
+      <v-row class="d-flex flex-row justify-space-between">
+        <h3 class="ma-5"> {{ createStringProject(item, key) }} </h3>
+        <div>
+          <v-tooltip v-if="!isProyect0(key)" content-class="custom-tooltip" top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="getEmployeesWithoutIA(key, fechas[0], fechas[6])"
+              >
+                info
+              </v-icon>
+            </template>
+            <span>{{ $t('tEmployeesWithoutIA') }}</span>
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" top>
+            <template v-if="logicaVShow(key, 2)" v-slot:activator="{ on, attrs }">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="funcionamientoBtn(key,2)"
+              >
+                mdi-menu-up
+              </v-icon>
+            </template>
+            <template v-else v-slot:activator="{ on, attrs }">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="funcionamientoBtn(key,2)"
+              >
+                mdi-menu-down
+              </v-icon>
+            </template>
+            <span>{{ $t('tSeeImputations') }}</span>
+          </v-tooltip>
+        </div>
+      </v-row>
+      <v-card
+        elevation="0"
+        color="background3"
+        class="mb-5"
+        v-for="(obj,e) in item"
+        :key="e"
+        v-show="logicaVShow(obj[0].imputacionProyecto.idProyecto, 2)"
+      >
+        <componente-tabla
+            :info-actividad="true"
+            :headers="loadHeaders(obj).filter(h => h.value !== 'actions')"
+            :elements="loadData(obj)"
+            :loading-data="showLoading"
+            :no-paginacion="true"
+            :obj="obj"
+        ></componente-tabla>
+      </v-card>
+    </v-card>
+
   </div>
 </template>
 <script>
@@ -464,7 +532,9 @@ export default {
       message: '',
 
       imputationsOtherProjects: null,
-      isOpen: false
+      isOpen: false,
+
+      empleadosNoPLItems: {},
     }
   },
   methods: {
@@ -643,11 +713,26 @@ export default {
               this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
           });
 
+      let p3 = Promise.resolve(); // por defecto no hace nada
+
+      if (this.isPLView) {
+        p3 = imputacionesActividadService.getIAsEmpleadosNoPL(this.fechas[0], this.fechas[6], userLogged)
+          .then((response) => {
+            this.empleadosNoPLItems = response.data;
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false);
+          });
+      } else {
+        // Limpia por si vienes de PL y luego cambias a otra vista
+        this.empleadosNoPLItems = {};
+      }
+
       //Limpia las imputaciones a otros proyectos al cambiar de periodo en el calendario
       this.imputationsOtherProjects = null;
 
       // Esperar a ambas promesas
-      Promise.all([p1, p2]).then((values) => {
+      Promise.all([p1, p2, p3]).then((values) => {
           if (!this.mostrarIAs && !this.mostrarIAsRechazadas) {
             // if(this.mostrarPopUpIAsPendientes) {
             //   this.IAsPendienteValidacion(this.$route.params.originView);
@@ -1655,6 +1740,9 @@ confirmRejectIA(obj) {
       return this.$route.params.originView === 'Manager'
     }
     ,
+    isPLView() {
+      return this.$route.path.includes('/intranet/ia/validacion/responsableTécnico')
+    }
   }
   ,
   created() {
