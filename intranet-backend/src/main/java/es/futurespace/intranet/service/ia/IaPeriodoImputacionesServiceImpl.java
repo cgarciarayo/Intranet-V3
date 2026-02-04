@@ -775,4 +775,154 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             }
         }
     }
+
+    @Override
+    public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesEmpleadosNoPL(
+            Date fechaInicio,
+            Date fechaFin,
+            Integer idCiaUsuario
+    ) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            // Estados que quieres visualizar (ajusta si quieres incluir más)
+            List<Integer> estados = Arrays.asList(2, 5); // Pendiente + Modificada
+
+            // 1) Mis proyectos donde soy PL (PL = RT = idCiaRT)
+            List<Integer> misProyectosPL = proyectosRepository.findIdsProyectoByPL(idCiaUsuario);
+
+            if (misProyectosPL == null || misProyectosPL.isEmpty()) {
+                return new TreeMap<>();
+            }
+
+            // 2) Buscar periodos en rango/estados SOLO de mis proyectos PL
+            //    (reutilizando lo que ya tienes: por estado + proyectos)
+            Set<Integer> periodosPL = new HashSet<>();
+            for (Integer estado : estados) {
+                periodosPL.addAll(
+                        periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(
+                                fechaInicio, fechaFin, estado, misProyectosPL
+                        )
+                );
+            }
+
+            if (periodosPL.isEmpty()) {
+                return new TreeMap<>();
+            }
+
+            // 3) Imputaciones (idImputacionProyecto) en mis proyectos PL (para detectar empleados)
+            Set<Integer> imputacionesPL = new HashSet<>();
+            for (Integer estado : estados) {
+                imputacionesPL.addAll(
+                        imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(
+                                new ArrayList<>(periodosPL),
+                                misProyectosPL,
+                                estado
+                        )
+                );
+            }
+
+            if (imputacionesPL.isEmpty()) {
+                return new TreeMap<>();
+            }
+
+            // 4) Empleados que han imputado en mis proyectos PL (esto define "mis empleados a visualizar")
+            Set<Integer> empleadosDeMiScope = new HashSet<>();
+            for (Integer idProyectoPL : misProyectosPL) {
+                List<Integer> empleados = imputacionesHorasRepository.obtenerEmpleadosPorIdProyectoImputacionProyecto(
+                        idProyectoPL,
+                        new ArrayList<>(imputacionesPL)
+                );
+                empleadosDeMiScope.addAll(empleados);
+            }
+
+            if (empleadosDeMiScope.isEmpty()) {
+                return new TreeMap<>();
+            }
+
+            // 5) Periodos (en rango/estados) de esos empleados (aquí ya NO limitamos por proyecto)
+            List<Integer> periodosEmpleados = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStatesAndEmpleados(
+                    fechaInicio,
+                    fechaFin,
+                    estados,
+                    new ArrayList<>(empleadosDeMiScope)
+            );
+
+            if (periodosEmpleados.isEmpty()) {
+                return new TreeMap<>();
+            }
+
+            // 6) Imputaciones a proyectos (en esos periodos/estados) EXCLUYENDO mis proyectos PL
+            List<Integer> imputacionesOtrosProyectos = imputacionesProyectosRepository.getIdImputacionProyectoByPeriodosAndEstadosAndProyectoNotIn(
+                    periodosEmpleados,
+                    estados,
+                    misProyectosPL
+            );
+
+            if (imputacionesOtrosProyectos.isEmpty()) {
+                return new TreeMap<>();
+            }
+
+            // 7) Proyectos reales que salen en esas imputaciones (para iterar)
+            //    Si no tienes un método así, añade uno similar a tu getIdProyectosImputadosByIdProyecto pero sin filtro previo.
+            List<Integer> proyectosOtros = imputacionesProyectosRepository.getIdProyectoByIdImputacionProyecto(imputacionesOtrosProyectos);
+
+            // Limpieza de duplicados
+            List<Integer> idProyectosOtros = proyectosOtros.stream().distinct().collect(Collectors.toList());
+
+            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> result = new TreeMap<>();
+
+            // 8) Construcción del map final por proyecto y por empleado
+            for (Integer idProyecto : idProyectosOtros) {
+
+                Map<Integer, List<ValidacionIAsHorasDTO>> mapEmpleados = new TreeMap<>();
+
+                // empleados del scope que tienen horas en este proyecto con esas imputaciones
+                List<Integer> empleadosProyecto = imputacionesHorasRepository.obtenerEmpleadosPorIdProyectoImputacionProyecto(
+                        idProyecto,
+                        imputacionesOtrosProyectos
+                );
+
+                for (Integer idEmpleado : empleadosProyecto) {
+
+                    // Importante: aquí usamos tu helper para construir semana completa con huecos
+                    List<ValidacionIAsHorasDTO> iaHorasEmpleado = getIaHorasImputadasList(
+                            idEmpleado,
+                            imputacionesOtrosProyectos,
+                            idProyecto,
+                            fechaInicio.toLocalDate(),
+                            fechaFin.toLocalDate()
+                    );
+
+                    // Enriquecer datos proyecto/periodo como ya haces
+                    for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
+                        if (validacionHoras.getIdImputacionProyecto() == null) continue;
+
+                        ValidacionIAsProyectosDTO validacionProyecto =
+                                imputacionesProyectosRepository.getIaProjectByIdImputacionProyecto(validacionHoras.getIdImputacionProyecto());
+
+                        ValidacionIAsPeriodosDTO validacionPeriodo =
+                                periodoImputacionesRepository.getIaPeriodByIdPeriodoImputacion(validacionProyecto.getIdPeriodoImputacion());
+
+                        validacionProyecto.setPeriodoImputacion(validacionPeriodo);
+                        validacionHoras.setImputacionProyecto(validacionProyecto);
+                    }
+
+                    mapEmpleados.put(idEmpleado, iaHorasEmpleado);
+                }
+
+                if (!mapEmpleados.isEmpty()) {
+                    result.put(idProyecto, mapEmpleados);
+                }
+            }
+
+            return result;
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
 }

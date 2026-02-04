@@ -445,6 +445,10 @@ public class ApiConstants {
      */
     public static final String IMPUTACIONESPROYECTOSCONTROLLER_PATH = API_PATH + PATH + "imputacionesProyectos";
 
+    /**
+     * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENEREMPLEADOSNOPL_PATH.
+     */
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENEREMPLEADOSNOPL_PATH = PATH + "empleadosNoPL";
 
     /////////////////////////////IA IMPUTACIONES HORAS CONTROLLER///////////////////////////////
 
@@ -1855,4 +1859,5 @@ public class ApiConstants {
      * The constant VISTAPLEQUIPOSDETRABAJOCONTROLLER_EXPORTARPLEQUIPOSDETRABAJOEMPLEADO_PATH.
      */
     public static final String VISTAPLEQUIPOSDETRABAJOCONTROLLER_EXPORTARPLEQUIPOSDETRABAJOEMPLEADO_PATH = VISTAPLEQUIPOSDETRABAJOCONTROLLER_PATH + "/exportarEquipo";
+
 }
