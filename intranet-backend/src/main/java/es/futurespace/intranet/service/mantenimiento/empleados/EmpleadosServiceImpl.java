@@ -519,17 +519,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     private void updateEmployeeMainData(EmEmpleados empleado, Integer userUidCia) throws IntranetException {
 
-        //Obtener el empleado sin actualizar para después conseguir el valor que tienen los días de vacaciones presentes
-        EmEmpleados empleadoAntesDeActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
-                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
-
-        Integer oldDiasVacionesPresentes = empleadoAntesDeActualizar.getDiasVacacionesPresente() != null ?
-                                                                empleadoAntesDeActualizar.getDiasVacacionesPresente() : 0;
-
-//        Integer oldDiasVacacionesTotales = empleadoAntesDeActualizar.getDiasVacacionesTotal() != null ?
-//                                                                empleadoAntesDeActualizar.getDiasVacacionesTotal() : 0;
-
-        //Prueba del nuevo funcionamiento
+        //Fechas para recuento de vacaciones totales
         LocalDate now = LocalDate.now();
         ZoneId zone = ZoneId.systemDefault();
 
@@ -539,10 +529,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         java.util.Date endOfYear = Date.from(now.withMonth(12).withDayOfMonth(31)
                 .atTime(23, 59, 59).atZone(zone).toInstant());
 
-// Ejemplo de uso:
-        List<Integer> diasPresenteConsumidos = solicitudesVacacionesRepository.findDiasPresenteConsumidosPorRango(startOfYear, endOfYear);
-        List<Integer> diasPasadoConsumidos = solicitudesVacacionesRepository.findDiasPasadoConsumidosPorRango(startOfYear, endOfYear);
-        List<Integer> diasSobreesfuerzoConsumidos = solicitudesVacacionesRepository.findDiasSobreesfuerzoConsumidosPorRango(startOfYear, endOfYear);
+        // Recuento de vacaciones totales:
+        List<Integer> diasPresenteConsumidos = solicitudesVacacionesRepository.findDiasPresenteConsumidosPorRango(startOfYear, endOfYear, empleado.getIdCiaEmpleado());
+        List<Integer> diasPasadoConsumidos = solicitudesVacacionesRepository.findDiasPasadoConsumidosPorRango(startOfYear, endOfYear, empleado.getIdCiaEmpleado());
+        List<Integer> diasSobreesfuerzoConsumidos = solicitudesVacacionesRepository.findDiasSobreesfuerzoConsumidosPorRango(startOfYear, endOfYear, empleado.getIdCiaEmpleado());
 
 
         int totalDiasPresenteConsumidos = diasPresenteConsumidos.stream()
@@ -571,14 +561,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 totalDiasPresenteConsumidos;
 
 
-/*        if(oldDiasVacionesPresentes.equals(diasVacacionesPresente)){
-            diasVacacionesTotales  = 22;
-//            diasVacacionesTotales  = oldDiasVacacionesTotales;
-        }
-        else {
-            diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
-        }
-*/
         empleadosRepository.updateEmployeeEsManager(
                 empleado.getIdCiaEmpleado(),
                 empleado.getTarjeta(),
