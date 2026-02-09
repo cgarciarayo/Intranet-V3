@@ -1499,6 +1499,9 @@ confirmRejectIA(obj) {
             this.employeesWithoutIAs = response.data
             if (this.employeesWithoutIAs.length !== 0) {
               this.dialogEmployeesIAs = true
+            }else{
+              this.gestionAvisos('warning', this.$t('tInfoAlert'),
+                this.$t('lWarningAvisoIA'), false, false)
             }
           })
           .catch((error) => {
