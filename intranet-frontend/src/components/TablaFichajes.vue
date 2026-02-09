@@ -42,11 +42,29 @@
             hide-default-header
           >
             <!-- LUNES -->
-            <template v-slot:[`item.L`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.L)">
+            <template v-slot:[`item.L`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.L)">
+                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
+                  v-if="isDescansoRow(item)"
+                  v-model="inner.L.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="0"
+                  inputmode="numeric"
+                  type="number"
+                  min="0"
+                  step="1"
+                  autocomplete="off"
+                  @input="onDescansoInput(inner.L)"
+                />
+
+                <!-- ✅ SI NO: comportamiento actual hh:mm -->
+                <v-text-field
+                  v-else
                   :class="{ 'disabled-today': isTodayKey('L') }"
-                  v-model="item.L.hora"
+                  v-model="inner.L.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -56,19 +74,37 @@
                   autocomplete="off"
                   :readonly="isTodayKey('L')"
                   :disabled="isTodayKey('L')"
-                  @keydown="onTimeKeydown($event, item.L, 'L')"
-                  @paste="onTimePaste($event, item.L, 'L')"
+                  @keydown="onTimeKeydown($event, inner.L, 'L')"
+                  @paste="onTimePaste($event, inner.L, 'L')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- MARTES -->
-            <template v-slot:[`item.M`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.M)">
+            <template v-slot:[`item.M`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.M)">
+                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
+                  v-if="isDescansoRow(item)"
+                  v-model="inner.M.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="0"
+                  inputmode="numeric"
+                  type="number"
+                  min="0"
+                  step="1"
+                  autocomplete="off"
+                  @input="onDescansoInput(inner.M)"
+                />
+
+                <!-- ✅ SI NO: comportamiento actual hh:mm -->
+                <v-text-field
+                  v-else
                   :class="{ 'disabled-today': isTodayKey('M') }"
-                  v-model="item.M.hora"
+                  v-model="inner.M.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -78,19 +114,37 @@
                   autocomplete="off"
                   :readonly="isTodayKey('M')"
                   :disabled="isTodayKey('M')"
-                  @keydown="onTimeKeydown($event, item.M, 'M')"
-                  @paste="onTimePaste($event, item.M, 'M')"
+                  @keydown="onTimeKeydown($event, inner.M, 'M')"
+                  @paste="onTimePaste($event, inner.M, 'M')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- MIÉRCOLES -->
-            <template v-slot:[`item.X`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.X)">
+            <template v-slot:[`item.X`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.X)">
+                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
+                  v-if="isDescansoRow(item)"
+                  v-model="inner.X.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="0"
+                  inputmode="numeric"
+                  type="number"
+                  min="0"
+                  step="1"
+                  autocomplete="off"
+                  @input="onDescansoInput(inner.X)"
+                />
+
+                <!-- ✅ SI NO: comportamiento actual hh:mm -->
+                <v-text-field
+                  v-else
                   :class="{ 'disabled-today': isTodayKey('X') }"
-                  v-model="item.X.hora"
+                  v-model="inner.X.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -100,19 +154,37 @@
                   autocomplete="off"
                   :readonly="isTodayKey('X')"
                   :disabled="isTodayKey('X')"
-                  @keydown="onTimeKeydown($event, item.X, 'X')"
-                  @paste="onTimePaste($event, item.X, 'X')"
+                  @keydown="onTimeKeydown($event, inner.X, 'X')"
+                  @paste="onTimePaste($event, inner.X, 'X')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- JUEVES -->
-            <template v-slot:[`item.J`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.J)">
+            <template v-slot:[`item.J`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.J)">
+                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
+                  v-if="isDescansoRow(item)"
+                  v-model="inner.J.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="0"
+                  inputmode="numeric"
+                  type="number"
+                  min="0"
+                  step="1"
+                  autocomplete="off"
+                  @input="onDescansoInput(inner.J)"
+                />
+
+                <!-- ✅ SI NO: comportamiento actual hh:mm -->
+                <v-text-field
+                  v-else
                   :class="{ 'disabled-today': isTodayKey('J') }"
-                  v-model="item.J.hora"
+                  v-model="inner.J.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -122,19 +194,37 @@
                   autocomplete="off"
                   :readonly="isTodayKey('J')"
                   :disabled="isTodayKey('J')"
-                  @keydown="onTimeKeydown($event, item.J, 'J')"
-                  @paste="onTimePaste($event, item.J, 'J')"
+                  @keydown="onTimeKeydown($event, inner.J, 'J')"
+                  @paste="onTimePaste($event, inner.J, 'J')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- VIERNES -->
-            <template v-slot:[`item.V`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.V)">
+            <template v-slot:[`item.V`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.V)">
+                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
+                  v-if="isDescansoRow(item)"
+                  v-model="inner.V.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="0"
+                  inputmode="numeric"
+                  type="number"
+                  min="0"
+                  step="1"
+                  autocomplete="off"
+                  @input="onDescansoInput(inner.V)"
+                />
+
+                <!-- ✅ SI NO: comportamiento actual hh:mm -->
+                <v-text-field
+                  v-else
                   :class="{ 'disabled-today': isTodayKey('V') }"
-                  v-model="item.V.hora"
+                  v-model="inner.V.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -144,58 +234,90 @@
                   autocomplete="off"
                   :readonly="isTodayKey('V')"
                   :disabled="isTodayKey('V')"
-                  @keydown="onTimeKeydown($event, item.V, 'V')"
-                  @paste="onTimePaste($event, item.V, 'V')"
+                  @keydown="onTimeKeydown($event, inner.V, 'V')"
+                  @paste="onTimePaste($event, inner.V, 'V')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- SÁBADO -->
-            <template v-slot:[`item.S`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.S)">
-                <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
-                  <v-text-field
-                    :class="{ 'disabled-today': isTodayKey('S') }"
-                    v-model="item.S.hora"
-                    dense solo flat
-                    background-color="transparent"
-                    style="text-align:center"
-                    placeholder="00:00"
-                    maxlength="5"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    :readonly="isTodayKey('S')"
-                    :disabled="isTodayKey('S')"
-                    @keydown="onTimeKeydown($event, item.S, 'S')"
-                    @paste="onTimePaste($event, item.S, 'S')"
-                    @input="onDirectInput()"
-                  />
-                </div>
+            <template v-slot:[`item.S`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.S)">
+                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
+                <v-text-field
+                  v-if="isDescansoRow(item)"
+                  v-model="inner.S.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="0"
+                  inputmode="numeric"
+                  type="number"
+                  min="0"
+                  step="1"
+                  autocomplete="off"
+                  @input="onDescansoInput(inner.S)"
+                />
+
+                <!-- ✅ SI NO: comportamiento actual hh:mm -->
+                <v-text-field
+                  v-else
+                  :class="{ 'disabled-today': isTodayKey('S') }"
+                  v-model="inner.S.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="00:00"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  :readonly="isTodayKey('S')"
+                  :disabled="isTodayKey('S')"
+                  @keydown="onTimeKeydown($event, inner.S, 'S')"
+                  @paste="onTimePaste($event, inner.S, 'S')"
+                  @input="onDirectInput()"
+                />
               </td>
             </template>
 
             <!-- DOMINGO -->
-            <template v-slot:[`item.D`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.D)">
-                <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
-                  <v-text-field
-                    :class="{ 'disabled-today': isTodayKey('D') }"
-                    v-model="item.D.hora"
-                    dense solo flat
-                    background-color="transparent"
-                    style="text-align:center"
-                    placeholder="00:00"
-                    maxlength="5"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    :readonly="isTodayKey('D')"
-                    :disabled="isTodayKey('D')"
-                    @keydown="onTimeKeydown($event, item.D, 'D')"
-                    @paste="onTimePaste($event, item.D, 'D')"
-                    @input="onDirectInput()"
-                  />
-                </div>
+            <template v-slot:[`item.D`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.D)">
+                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
+                <v-text-field
+                  v-if="isDescansoRow(item)"
+                  v-model="inner.D.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="0"
+                  inputmode="numeric"
+                  type="number"
+                  min="0"
+                  step="1"
+                  autocomplete="off"
+                  @input="onDescansoInput(inner.D)"
+                />
+
+                <!-- ✅ SI NO: comportamiento actual hh:mm -->
+                <v-text-field
+                  v-else
+                  :class="{ 'disabled-today': isTodayKey('D') }"
+                  v-model="inner.D.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="00:00"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  :readonly="isTodayKey('D')"
+                  :disabled="isTodayKey('D')"
+                  @keydown="onTimeKeydown($event, inner.D, 'D')"
+                  @paste="onTimePaste($event, inner.D, 'D')"
+                  @input="onDirectInput()"
+                />
               </td>
             </template>
           </v-data-table>
@@ -444,6 +566,24 @@ export default {
   // },
 
   methods: {
+    onDescansoInput(cell) {
+      // admite "", o números >= 0
+      let v = (cell.hora ?? "").toString();
+
+      // quita todo lo que no sea dígito
+      v = v.replace(/[^\d]/g, "");
+
+      // evita valores absurdos (opcional): máximo 600 minutos
+      // if (v !== "" && Number(v) > 600) v = "600";
+
+      cell.hora = v;
+
+      this.recalcTotalsFromFront();
+      this.validateAllAndEmit();
+    },
+    isDescansoRow(row) {
+      return (row?.fichaje || "").toLowerCase() === "descanso";
+    },
 
     getTodayIsoLocal() {
       const pad = (n) => String(n).padStart(2, "0");
@@ -555,6 +695,7 @@ export default {
       const diasKeys = ['L','M','X','J','V','S','D'];
       const entrada = this.rows?.[0]?.dias?.[0] || {};
       const salida  = this.rows?.[1]?.dias?.[0] || {};
+      const descanso = this.rows?.[2]?.dias?.[0] || {}; // 👈 NUEVO
 
       const totals = { L:'0', M:'0', X:'0', J:'0', V:'0', S:'0', D:'0' };
 
@@ -562,20 +703,27 @@ export default {
         const inMin  = this.parseTimeToMinutes(entrada[k]?.hora);
         const outMin = this.parseTimeToMinutes(salida[k]?.hora);
 
-        if (inMin == null || outMin == null) {
-          totals[k] = '0';
-          return;
-        }
-        if (outMin <= inMin) {
+        // Descanso en minutos (numérico)
+        const breakStr = (descanso[k]?.hora || "").toString().trim();
+        const breakMin = breakStr === "" ? 0 : Math.max(0, Number(breakStr) || 0);
+
+        if (inMin == null || outMin == null || outMin <= inMin) {
           totals[k] = '0';
           return;
         }
 
-        totals[k] = this.minutesToHoursDecimal(outMin - inMin);
+        const worked = (outMin - inMin) - breakMin;
+        if (worked <= 0) {
+          totals[k] = '0';
+          return;
+        }
+
+        totals[k] = this.minutesToHoursDecimal(worked);
       });
 
       this.$emit('update-totales-semana', totals);
     },
+
     dayCellClass(dayObj) {
       return {
         diaFuture: dayObj.tipoJornada === "Dia Future",

@@ -349,7 +349,22 @@ export default {
             D: { hora: "", tipoJornada: "" }
           }],
           observacion: "",
-        }
+        }, 
+        {
+          fichaje: "Descanso",
+          dias: [{
+            // ⚠️ aquí seguimos usando la propiedad "hora" para no reescribir medio componente,
+            // pero su contenido serán MINUTOS (solo números).
+            L: { hora: "", tipoJornada: "" },
+            M: { hora: "", tipoJornada: "" },
+            X: { hora: "", tipoJornada: "" },
+            J: { hora: "", tipoJornada: "" },
+            V: { hora: "", tipoJornada: "" },
+            S: { hora: "", tipoJornada: "" },
+            D: { hora: "", tipoJornada: "" }
+          }],
+          observacion: "",
+        },
       ],
       rowsAux: [],
       rowsBeginning: [],
@@ -907,6 +922,21 @@ export default {
               },
             ],
             observacion: "",
+          },,
+          {
+            fichaje: "Descanso",
+            dias: [
+              {
+                L: { hora: "", tipoJornada: "" },
+                M: { hora: "", tipoJornada: "" },
+                X: { hora: "", tipoJornada: "" },
+                J: { hora: "", tipoJornada: "" },
+                V: { hora: "", tipoJornada: "" },
+                S: { hora: "", tipoJornada: "" },
+                D: { hora: "", tipoJornada: "" },
+              },
+            ],
+            observacion: "",
           },
         ];
 
@@ -998,32 +1028,33 @@ export default {
      * Compara horas de cada día + observación.
      */
     rowsEqualsFichajes(rowsActual, rowsInicial) {
-      if (!rowsActual || !rowsInicial) return true;
-      if (rowsActual.length !== rowsInicial.length) return false;
+  if (!Array.isArray(rowsActual) || !Array.isArray(rowsInicial)) return true;
 
-      const dias = ["L", "M", "X", "J", "V", "S", "D"];
+  // si difieren en filas, lo consideramos cambio (y no intentamos acceder a índices inexistentes)
+  if (rowsActual.length !== rowsInicial.length) return false;
 
-      for (let i = 0; i < rowsActual.length; i++) {
-        const r1 = rowsActual[i];
-        const r2 = rowsInicial[i];
+  const dias = ["L", "M", "X", "J", "V", "S", "D"];
 
-        const obs1 = r1.observacion || "";
-        const obs2 = r2.observacion || "";
-        if (obs1 !== obs2) {
-          return false;
-        }
+  for (let i = 0; i < rowsActual.length; i++) {
+    const r1 = rowsActual[i] || {};
+    const r2 = rowsInicial[i] || {};
 
-        for (const d of dias) {
-          const h1 = r1.dias[0][d]?.hora ?? "";
-          const h2 = r2.dias[0][d]?.hora ?? "";
-          if (h1 !== h2) {
-            return false;
-          }
-        }
-      }
+    const obs1 = r1.observacion || "";
+    const obs2 = r2.observacion || "";
+    if (obs1 !== obs2) return false;
 
-      return true;
-    },
+    const d1 = r1?.dias?.[0] || {};
+    const d2 = r2?.dias?.[0] || {};
+
+    for (const d of dias) {
+      const h1 = d1[d]?.hora ?? "";
+      const h2 = d2[d]?.hora ?? "";
+      if (h1 !== h2) return false;
+    }
+  }
+  return true;
+},
+
 
 
     formateaTiempo(tiempoTotal) {
