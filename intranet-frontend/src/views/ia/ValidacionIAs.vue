@@ -275,7 +275,7 @@
 
     <!-- IAs de otros proyectos (NO PL) -->
     <v-row class="ma-5 pb-2" v-if="isPLView && empleadosNoPLItems && Object.keys(empleadosNoPLItems).length">
-      <div><h2>IAs de proyectos de los que no se es Project Leader</h2></div>
+      <div><h2>IAs proyectos de otros responsables</h2></div>
     </v-row>
     <v-card elevation="0" color="background3"  v-show="isPLView && empleadosNoPLItems && Object.keys(empleadosNoPLItems).length"
             class="rounded-xl ma-5 pb-2 card-formValidacionIA"
