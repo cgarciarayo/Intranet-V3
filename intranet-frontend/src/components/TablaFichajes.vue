@@ -25,15 +25,36 @@
       id="tabla-principal"
       :key="componenteKey"
     >
+    
       <!-- Columna Fichaje -->
       <template v-slot:[`item.fichaje`]="{ item }">
-        <div class="px-4">
-          {{ item.fichaje }}
+        <div class="px-4 d-flex align-center">
+          <span>{{ item.fichaje }}</span>
+        
+          <v-tooltip
+            v-if="(item.fichaje || '').toLowerCase() === 'descanso'"
+            bottom
+            content-class="custom-tooltip"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon
+                class="ml-2"
+                v-bind="attrs"
+                v-on="on"
+                :color="isDark ? 'white' : '#1B1B1B'"
+                small
+              >
+                mdi-help-circle
+              </v-icon>
+            </template>
+
+            <span>Descansos que no se pueden gestionar con el registro de conexión de la Intranet</span>
+          </v-tooltip>
         </div>
       </template>
 
       <template v-slot:[`item.dias`]="{ item }">
-        <div>
+        <div >
           <v-data-table
             id="inner-week-table"
             :headers="subheaders"
@@ -44,25 +65,7 @@
             <!-- LUNES -->
             <template v-slot:[`item.L`]="{ item: inner }">
               <td class="td-width" :class="dayCellClass(inner.L)">
-                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
-                  v-if="isDescansoRow(item)"
-                  v-model="inner.L.hora"
-                  dense solo flat
-                  background-color="transparent"
-                  style="text-align:center"
-                  placeholder="0"
-                  inputmode="numeric"
-                  type="number"
-                  min="0"
-                  step="1"
-                  autocomplete="off"
-                  @input="onDescansoInput(inner.L)"
-                />
-
-                <!-- ✅ SI NO: comportamiento actual hh:mm -->
-                <v-text-field
-                  v-else
                   :class="{ 'disabled-today': isTodayKey('L') }"
                   v-model="inner.L.hora"
                   dense solo flat
@@ -84,25 +87,7 @@
             <!-- MARTES -->
             <template v-slot:[`item.M`]="{ item: inner }">
               <td class="td-width" :class="dayCellClass(inner.M)">
-                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
-                  v-if="isDescansoRow(item)"
-                  v-model="inner.M.hora"
-                  dense solo flat
-                  background-color="transparent"
-                  style="text-align:center"
-                  placeholder="0"
-                  inputmode="numeric"
-                  type="number"
-                  min="0"
-                  step="1"
-                  autocomplete="off"
-                  @input="onDescansoInput(inner.M)"
-                />
-
-                <!-- ✅ SI NO: comportamiento actual hh:mm -->
-                <v-text-field
-                  v-else
                   :class="{ 'disabled-today': isTodayKey('M') }"
                   v-model="inner.M.hora"
                   dense solo flat
@@ -124,25 +109,7 @@
             <!-- MIÉRCOLES -->
             <template v-slot:[`item.X`]="{ item: inner }">
               <td class="td-width" :class="dayCellClass(inner.X)">
-                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
-                  v-if="isDescansoRow(item)"
-                  v-model="inner.X.hora"
-                  dense solo flat
-                  background-color="transparent"
-                  style="text-align:center"
-                  placeholder="0"
-                  inputmode="numeric"
-                  type="number"
-                  min="0"
-                  step="1"
-                  autocomplete="off"
-                  @input="onDescansoInput(inner.X)"
-                />
-
-                <!-- ✅ SI NO: comportamiento actual hh:mm -->
-                <v-text-field
-                  v-else
                   :class="{ 'disabled-today': isTodayKey('X') }"
                   v-model="inner.X.hora"
                   dense solo flat
@@ -164,25 +131,7 @@
             <!-- JUEVES -->
             <template v-slot:[`item.J`]="{ item: inner }">
               <td class="td-width" :class="dayCellClass(inner.J)">
-                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
-                  v-if="isDescansoRow(item)"
-                  v-model="inner.J.hora"
-                  dense solo flat
-                  background-color="transparent"
-                  style="text-align:center"
-                  placeholder="0"
-                  inputmode="numeric"
-                  type="number"
-                  min="0"
-                  step="1"
-                  autocomplete="off"
-                  @input="onDescansoInput(inner.J)"
-                />
-
-                <!-- ✅ SI NO: comportamiento actual hh:mm -->
-                <v-text-field
-                  v-else
                   :class="{ 'disabled-today': isTodayKey('J') }"
                   v-model="inner.J.hora"
                   dense solo flat
@@ -204,25 +153,7 @@
             <!-- VIERNES -->
             <template v-slot:[`item.V`]="{ item: inner }">
               <td class="td-width" :class="dayCellClass(inner.V)">
-                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
-                  v-if="isDescansoRow(item)"
-                  v-model="inner.V.hora"
-                  dense solo flat
-                  background-color="transparent"
-                  style="text-align:center"
-                  placeholder="0"
-                  inputmode="numeric"
-                  type="number"
-                  min="0"
-                  step="1"
-                  autocomplete="off"
-                  @input="onDescansoInput(inner.V)"
-                />
-
-                <!-- ✅ SI NO: comportamiento actual hh:mm -->
-                <v-text-field
-                  v-else
                   :class="{ 'disabled-today': isTodayKey('V') }"
                   v-model="inner.V.hora"
                   dense solo flat
@@ -244,25 +175,7 @@
             <!-- SÁBADO -->
             <template v-slot:[`item.S`]="{ item: inner }">
               <td class="td-width" :class="dayCellClass(inner.S)">
-                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
-                  v-if="isDescansoRow(item)"
-                  v-model="inner.S.hora"
-                  dense solo flat
-                  background-color="transparent"
-                  style="text-align:center"
-                  placeholder="0"
-                  inputmode="numeric"
-                  type="number"
-                  min="0"
-                  step="1"
-                  autocomplete="off"
-                  @input="onDescansoInput(inner.S)"
-                />
-
-                <!-- ✅ SI NO: comportamiento actual hh:mm -->
-                <v-text-field
-                  v-else
                   :class="{ 'disabled-today': isTodayKey('S') }"
                   v-model="inner.S.hora"
                   dense solo flat
@@ -284,25 +197,7 @@
             <!-- DOMINGO -->
             <template v-slot:[`item.D`]="{ item: inner }">
               <td class="td-width" :class="dayCellClass(inner.D)">
-                <!-- ✅ SI ES DESCANSO: numérico (minutos) -->
                 <v-text-field
-                  v-if="isDescansoRow(item)"
-                  v-model="inner.D.hora"
-                  dense solo flat
-                  background-color="transparent"
-                  style="text-align:center"
-                  placeholder="0"
-                  inputmode="numeric"
-                  type="number"
-                  min="0"
-                  step="1"
-                  autocomplete="off"
-                  @input="onDescansoInput(inner.D)"
-                />
-
-                <!-- ✅ SI NO: comportamiento actual hh:mm -->
-                <v-text-field
-                  v-else
                   :class="{ 'disabled-today': isTodayKey('D') }"
                   v-model="inner.D.hora"
                   dense solo flat
@@ -346,9 +241,9 @@
 
       <!-- Totales + observaciones -->
       <template v-slot:[`body.append`]>
-        <tr>
+        <!-- <tr>
           <td style="border: none; height: 20px;"></td>
-        </tr>
+        </tr> -->
 
         <tr :style="{ backgroundColor: totalBackground + '!important' }">
           <td :class="isDark ? 'td-dark-total' : 'td-light-total'">
@@ -566,24 +461,6 @@ export default {
   // },
 
   methods: {
-    onDescansoInput(cell) {
-      // admite "", o números >= 0
-      let v = (cell.hora ?? "").toString();
-
-      // quita todo lo que no sea dígito
-      v = v.replace(/[^\d]/g, "");
-
-      // evita valores absurdos (opcional): máximo 600 minutos
-      // if (v !== "" && Number(v) > 600) v = "600";
-
-      cell.hora = v;
-
-      this.recalcTotalsFromFront();
-      this.validateAllAndEmit();
-    },
-    isDescansoRow(row) {
-      return (row?.fichaje || "").toLowerCase() === "descanso";
-    },
 
     getTodayIsoLocal() {
       const pad = (n) => String(n).padStart(2, "0");
@@ -702,10 +579,7 @@ export default {
       diasKeys.forEach(k => {
         const inMin  = this.parseTimeToMinutes(entrada[k]?.hora);
         const outMin = this.parseTimeToMinutes(salida[k]?.hora);
-
-        // Descanso en minutos (numérico)
-        const breakStr = (descanso[k]?.hora || "").toString().trim();
-        const breakMin = breakStr === "" ? 0 : Math.max(0, Number(breakStr) || 0);
+        const breakMin = this.parseTimeToMinutes(descanso[k]?.hora) || 0;
 
         if (inMin == null || outMin == null || outMin <= inMin) {
           totals[k] = '0';
@@ -741,13 +615,13 @@ export default {
     },
 
     onTimeKeydown(e, cell, dayKey) {
+      // Bloquear edición en "hoy" (según tu regla actual)
       if (this.isTodayKey(dayKey)) {
         e.preventDefault();
         return;
       }
 
       const k = e.key;
-
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const allowed = [
@@ -763,17 +637,32 @@ export default {
         "End",
       ];
 
+      const v = (cell.hora || "").toString();
+
+      // Navegación / borrado
       if (allowed.includes(k)) {
         if (k === "Backspace" || k === "Delete") {
           e.preventDefault();
-          const digits = this.getDigits(cell.hora);
-          const newDigits = digits.slice(0, -1);
-          cell.hora = this.formatDigitsToTime(newDigits);
+          cell.hora = v.length ? v.slice(0, -1) : "";
           this.validateAllAndEmit();
         }
         return;
       }
 
+      // ":" manual -> pasar a minutos si hay 1 o 2 dígitos de hora
+      if (k === ":") {
+        e.preventDefault();
+        if (v.includes(":")) return;
+
+        const hDigits = this.getDigits(v).slice(0, 2);
+        if (hDigits.length === 1 || hDigits.length === 2) {
+          cell.hora = `${hDigits}:`;
+          this.validateAllAndEmit();
+        }
+        return;
+      }
+
+      // Solo dígitos
       if (!/^\d$/.test(k)) {
         e.preventDefault();
         return;
@@ -781,16 +670,45 @@ export default {
 
       e.preventDefault();
 
-      const digits = this.getDigits(cell.hora);
+      // Si ya hay ":" -> estamos editando MINUTOS (máx 2 dígitos)
+      if (v.includes(":")) {
+        const [hRaw, mRaw = ""] = v.split(":");
+        const h = this.getDigits(hRaw).slice(0, 2);
+        let m = this.getDigits(mRaw).slice(0, 2);
 
-      const max = this.maxDigitsAllowed(digits, k);
-      if (digits.length >= max) return;
+        if (m.length >= 2) return;
 
-      const newDigits = digits + k;
-      cell.hora = this.formatDigitsToTime(newDigits);
+        m = (m + k).slice(0, 2);
+        cell.hora = `${h}:${m}`;
+        this.validateAllAndEmit();
+        return;
+      }
+
+      // Si NO hay ":" -> estamos editando HORAS
+      const hDigits = this.getDigits(v).slice(0, 2);
+
+      // Regla: primer dígito >= 3 -> "H:" directo (y pasamos a minutos)
+      if (hDigits.length === 0 && Number(k) >= 3) {
+        cell.hora = `${k}:`;
+        this.validateAllAndEmit();
+        return;
+      }
+
+      // Horas máx 2 dígitos
+      if (hDigits.length >= 2) return;
+
+      const newH = (hDigits + k).slice(0, 2);
+
+      // Regla: cuando ya hay 2 dígitos de hora -> añadir ":" automáticamente
+      if (newH.length === 2) {
+        cell.hora = `${newH}:`;
+      } else {
+        cell.hora = newH; // 1 dígito, sin ":"
+      }
 
       this.validateAllAndEmit();
     },
+
 
     onTimePaste(e, cell, dayKey) {
       if (this.isTodayKey(dayKey)) {
@@ -876,14 +794,13 @@ export default {
       const errors = [];
       const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
 
-      const entrada = this.rows?.[0]?.dias?.[0] || {};
-      const salida  = this.rows?.[1]?.dias?.[0] || {};
+      const entrada  = this.rows?.[0]?.dias?.[0] || {};
+      const salida   = this.rows?.[1]?.dias?.[0] || {};
+      const descanso = this.rows?.[2]?.dias?.[0] || {}; // 👈 NUEVO
 
-      // const todayIso = new Date().toISOString().slice(0,10); // YYYY-MM-DD
-
-      const pad = (n) => String(n).padStart(2,'0');
+      const pad = (n) => String(n).padStart(2, "0");
       const d = new Date();
-      const todayIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      const todayIso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
       diasKeys.forEach((diaKey, idx) => {
         const fechaIso = this.fechasActual?.[idx];
@@ -891,11 +808,15 @@ export default {
 
         const fechaTxt = this.formatFechaDDMMYYYY(fechaIso);
 
-        const hEntrada = (entrada[diaKey]?.hora || "").trim();
-        const hSalida  = (salida[diaKey]?.hora  || "").trim();
+        const hEntrada   = (entrada[diaKey]?.hora || "").trim();
+        const hSalida    = (salida[diaKey]?.hora || "").trim();
+        const hDescanso  = (descanso[diaKey]?.hora || "").trim(); // 👈 NUEVO
 
         const isPast = fechaIso < todayIso;
-        const isToday = fechaIso === todayIso;
+
+        // =========================
+        // Reglas Entrada/Salida
+        // =========================
 
         // día pasado => o ambas o ninguna
         if (isPast) {
@@ -904,21 +825,6 @@ export default {
             errors.push(`En días anteriores (${fechaTxt}) es obligatorio informar Entrada y Salida`);
           }
         }
-
-        // día futuro => no permitir fichar
-        // const isFuture = fechaIso > todayIso;
-        // if (isFuture && (hEntrada || hSalida)) {
-        //   errors.push(`No se permite fichar en días futuros (${fechaTxt})`);
-        // }
-
-        // día futuro => solo ent + sal
-        // const isFuture = fechaIso > todayIso;
-        // if (isFuture) {
-        //   const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
-        //   if (oneFilled) {
-        //     errors.push(`En días futuros (${fechaTxt}) debes informar Entrada y Salida`);
-        //   }
-        // }
 
         const entradaCompleta = /^(\d{1,2}):(\d{2})$/.test(hEntrada);
         const salidaCompleta  = /^(\d{1,2}):(\d{2})$/.test(hSalida);
@@ -929,6 +835,7 @@ export default {
         if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
           errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
         }
+
         if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
           const eMin = this.toMinutes(hEntrada);
           const sMin = this.toMinutes(hSalida);
@@ -936,17 +843,56 @@ export default {
             errors.push(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
           }
         }
-      });
 
+        // =========================
+        // Reglas Descanso
+        // =========================
+
+        // Si hay descanso informado, debe ser hh:mm completo y válido
+        if (hDescanso) {
+          const descansoCompleto = /^(\d{1,2}):(\d{2})$/.test(hDescanso);
+          if (!descansoCompleto || !this.isValidTimeComplete(hDescanso)) {
+            errors.push(`Hora incorrecta en el descanso del día ${fechaTxt}`);
+          }
+        }
+
+        // Si informas descanso, obligas a tener Entrada y Salida completas
+        if (hDescanso && (!this.isValidTimeComplete(hEntrada) || !this.isValidTimeComplete(hSalida))) {
+          errors.push(`Si informas descanso (${fechaTxt}), debes informar Entrada y Salida completas`);
+        }
+
+        // Descanso no puede ser >= (Salida - Entrada)
+        if (
+          this.isValidTimeComplete(hEntrada) &&
+          this.isValidTimeComplete(hSalida) &&
+          this.isValidTimeComplete(hDescanso)
+        ) {
+          const eMin = this.toMinutes(hEntrada);
+          const sMin = this.toMinutes(hSalida);
+          const dMin = this.toMinutes(hDescanso);
+
+          if (eMin != null && sMin != null && dMin != null && sMin > eMin) {
+            const jornadaMin = sMin - eMin;
+            if (dMin >= jornadaMin) {
+              errors.push(`El descanso no puede ser mayor o igual que el tiempo entre Entrada y Salida (${fechaTxt})`);
+            }
+          }
+        }
+      });
 
       const incompleteInfo = this.getFirstIncompleteCell();
       const hasIncomplete = !!incompleteInfo;
       const incompleteTooltip = hasIncomplete ? this.buildIncompleteTooltip() : "";
 
-      this.$emit("validation-errors", { hasErrors: errors.length > 0, errors, hasIncomplete, incompleteTooltip});
+      this.$emit("validation-errors", {
+        hasErrors: errors.length > 0,
+        errors,
+        hasIncomplete,
+        incompleteTooltip,
+      });
+
       return errors;
     },
-
 
     resetObservaciones() {
       this.observaciones = "";

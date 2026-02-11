@@ -7,7 +7,7 @@ export const consultasFichajes = {
   getFichajesSemana,
   saveFichaje,
   getHorasTotalesSemana,
-  exportFichajesEmpleados
+  
 }
 
 function getAllFichajesByIdList(listaIds, fechaInicio, fechaFin) {
