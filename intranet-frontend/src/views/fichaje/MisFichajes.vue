@@ -540,6 +540,22 @@ export default {
 
   methods: {
 
+  isValidHHmm(value) {
+    if (!value) return false;
+    const v = String(value).trim();
+    const m = v.match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return false;
+    const hh = Number(m[1]);
+    const mm = Number(m[2]);
+    return Number.isInteger(hh) && Number.isInteger(mm) && hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59;
+  },
+
+  hhmmToSeconds(value) {
+    if (!this.isValidHHmm(value)) return null;
+    const [h, m] = String(value).trim().split(":").map(Number);
+    return (h * 3600) + (m * 60);
+  },
+
   getTodayIsoLocal() {
     const pad = (n) => String(n).padStart(2, "0");
     const d = new Date();
@@ -819,8 +835,9 @@ export default {
     const result = [];
     const diasSemana = ["L", "M", "X", "J", "V", "S", "D"];
 
-    const entrada = this.rows[0]?.dias?.[0] || {};
-    const salida  = this.rows[1]?.dias?.[0] || {};
+    const entrada  = this.rows[0]?.dias?.[0] || {};
+    const salida   = this.rows[1]?.dias?.[0] || {};
+    const descanso = this.rows[2]?.dias?.[0] || {}; // 👈 NUEVO
 
     diasSemana.forEach((dia, index) => {
       const fecha = this.fechasActual[index];
@@ -828,17 +845,26 @@ export default {
       const horaEntrada = this.formateaHoraBackend(entrada[dia]?.hora);
       const horaSalida  = this.formateaHoraBackend(salida[dia]?.hora);
 
-      if (
-        (!horaEntrada || horaEntrada === "00:00") &&
-        (!horaSalida  || horaSalida  === "00:00")
-      ) {
-        return;
-      }
+      // En el hijo descanso es HH:mm (igual que entrada/salida)
+      const descansoHHmm = this.formateaHoraBackend(descanso[dia]?.hora);
+      const descansoSegundos = descansoHHmm ? this.hhmmToSeconds(descansoHHmm) : null;
+
+      // Si no hay nada en el día (entrada/salida/descanso) => no mandamos nada
+      const hasAny =
+        (horaEntrada && horaEntrada !== "00:00") ||
+        (horaSalida  && horaSalida  !== "00:00") ||
+        (descansoHHmm && descansoHHmm !== "00:00");
+
+      if (!hasAny) return;
 
       result.push({
-        fecha: fecha,
+        fecha,
         horaEntrada: horaEntrada && horaEntrada !== "00:00" ? horaEntrada : null,
         horaSalida:  horaSalida  && horaSalida  !== "00:00" ? horaSalida  : null,
+
+        // 👇 ESTE ES EL CAMPO QUE DEBE ACABAR EN descanso_manual (segundos) en BBDD
+        descansoManual: (descansoSegundos != null && descansoSegundos !== 0) ? descansoSegundos : null,
+
         observaciones: this.observaciones || null
       });
     });
