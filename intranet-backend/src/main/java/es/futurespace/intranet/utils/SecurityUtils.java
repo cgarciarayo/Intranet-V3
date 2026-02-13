@@ -409,4 +409,13 @@ public final class SecurityUtils {
             return "";
         }
     }
+
+    public static String getCurrentUserLoginOrSystem() {
+        try {
+            return getCurrentUserLogin();
+        } catch (Exception e) {
+            return "CRON_SYSTEM";
+        }
+    }
+
 }

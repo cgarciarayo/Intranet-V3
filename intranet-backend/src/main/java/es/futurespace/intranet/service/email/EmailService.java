@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.email;
 import com.microsoft.graph.models.*;
 import com.microsoft.graph.requests.AttachmentCollectionPage;
 import com.microsoft.graph.requests.GraphServiceClient;
-import com.microsoft.graph.requests.UserRequestBuilder;
 import es.futurespace.intranet.dto.mantenimiento.DomicilioEmpleadoEmailDTO;
 import es.futurespace.intranet.email.templates.MailBean;
 import es.futurespace.intranet.email.templates.MailTemplateLoader;
@@ -21,10 +20,8 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.CorreoConstants;
 import es.futurespace.intranet.utils.enums.RouterEnum;
-import es.futurespace.intranet.utils.mail.MailSender;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -1374,6 +1371,50 @@ public class EmailService {
             log.error(LogConstants.LOG_MAIL_SEND_ERROR, EmailService.class.getSimpleName(), e.getClass(), e.getMessage());
             throw new MessagingException(LogConstants.LOG_ERROR_RESPONSE, e);
         }
+    }
+
+    public void cronAvisoImputacionesMesAnteriorPendientes(
+            String trId,
+            EmEmpleados emp,
+            EmEmpleados manager,
+            String fechaInicio,
+            String fechaFin,
+            Map<LocalDate, Float> faltas
+    ) throws MessagingException {
+
+        if (emp == null) return;
+        if (emp.isExcluidoNotificaciones()) return;
+        if (emp.getEmail() == null || emp.getEmail().isEmpty()) return;
+        if (faltas == null || faltas.isEmpty()) return;
+
+        // TO empleado
+        List<String> to = Collections.singletonList(emp.getEmail());
+
+        // CC manager (usa el parámetro manager, no emp.getManager())
+        List<String> cc = null;
+        if (manager != null && manager.getEmail() != null && !manager.getEmail().isEmpty()) {
+            cc = Collections.singletonList(manager.getEmail());
+        }
+
+        String nombreEmpleado =
+                (emp.getNombre() != null ? emp.getNombre() : "") + " " +
+                (emp.getPrimerApellido() != null ? emp.getPrimerApellido() : "") + " " +
+                (emp.getSegundoApellido() != null ? emp.getSegundoApellido() : "");
+
+        log.debug(LogConstants.LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
+
+        enviarCorreo(
+                to,
+                cc,
+                null,
+                trId,
+                new TagCronAvisoImputacionesMesAnteriorPendientes(
+                        nombreEmpleado.trim(),
+                        fechaInicio,
+                        fechaFin,
+                        faltas
+                )
+        );
     }
 
 }

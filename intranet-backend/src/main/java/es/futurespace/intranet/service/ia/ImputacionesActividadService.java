@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -78,4 +79,5 @@ public interface ImputacionesActividadService {
     List<IAPorSemanaDTO> getIAVacacionesPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado);
     List<IAPorSemanaDTO> getIAPermisosPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado);
 
+    void checkAndNotifyMissingIAs(List<EmEmpleados> empleados, Date start, Date end);
 }

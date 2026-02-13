@@ -41,6 +41,6 @@ public class IasConstants {
     public static final int VALIDA = 3;
     public static final int RECHAZA = 4;
     public static final int MODIFICA = 5;
-
+    public static final String CRON_AVISO_IMPUTACION_FIN_MES = "CRON_AVISO_IMPUTACION_FIN_MES";
 
 }

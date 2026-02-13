@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import jakarta.mail.MessagingException;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.List;
 
@@ -26,12 +28,14 @@ public class IasCron {
     private final EmpleadosRepository empleadosRepository;
 
     private final EmailService emailService;
+    private final ImputacionesActividadService imputacionesActividadService;
 
     private static final String DD_MM_YYY_PATTERN = "dd-MM-yyyy";
 
-    public IasCron(EmpleadosRepository empleadosRepository, EmailService emailService) {
+    public IasCron(EmpleadosRepository empleadosRepository, EmailService emailService, ImputacionesActividadService imputacionesActividadService) {
         this.empleadosRepository = empleadosRepository;
         this.emailService = emailService;
+        this.imputacionesActividadService = imputacionesActividadService;
     }
 
     /**
@@ -182,5 +186,27 @@ public class IasCron {
         });
 
     }
+
+    @Scheduled(cron = "${ias.inicio.mes.revisionImputaciones}")
+    public void sendReminderMissingIAsPreviousMonth() {
+        log.info("[{}] CRON - sendReminderMissingIAsPreviousMonth", Constants.USER_LOGGED);
+
+        // Empleados activos
+        List<EmEmpleados> empleados = empleadosRepository.getAllActiveEmployees();
+
+        // Rango: mes anterior completo (Europe/Madrid)
+        ZoneId zone = ZoneId.of("Europe/Madrid");
+        LocalDate today = LocalDate.now(zone);
+
+        LocalDate firstDayPrevMonth = today.minusMonths(1).withDayOfMonth(1);
+        LocalDate lastDayPrevMonth  = today.withDayOfMonth(1).minusDays(1);
+
+        java.sql.Date start = java.sql.Date.valueOf(firstDayPrevMonth);
+        java.sql.Date end   = java.sql.Date.valueOf(lastDayPrevMonth);
+
+        // Delegar al servicio que comprueba + notifica
+        imputacionesActividadService.checkAndNotifyMissingIAs(empleados, start, end);
+    }
+
 
 }

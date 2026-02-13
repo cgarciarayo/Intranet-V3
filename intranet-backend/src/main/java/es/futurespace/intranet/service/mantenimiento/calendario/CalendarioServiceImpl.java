@@ -590,7 +590,8 @@ public class CalendarioServiceImpl implements CalendarioService {
     @Override
     public List<CaCalendarios> getCalendarsByEmployeeAndDates(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        // String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        String userLoggedIn = SecurityUtils.getCurrentUserLoginOrSystem(); // CRON-safe
         log.info(LogConstants.LOG_CALENDAR_EMPLOYEE, userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
         Integer userIdOffice = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND))

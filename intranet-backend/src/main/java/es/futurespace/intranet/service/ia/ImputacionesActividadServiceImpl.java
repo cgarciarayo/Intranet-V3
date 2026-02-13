@@ -3185,4 +3185,254 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     }
 
+    @Override
+    public void checkAndNotifyMissingIAs(List<EmEmpleados> empleados, Date fechaInicio, Date fechaFin) {
+
+        final long t0 = System.currentTimeMillis();
+
+        log.info("[IAS][CRON] START checkAndNotifyMissingIAs empleados.size={} fechaInicio={} fechaFin={}",
+                (empleados == null ? "null" : empleados.size()),
+                (fechaInicio == null ? "null" : fechaInicio),
+                (fechaFin == null ? "null" : fechaFin));
+
+        if (empleados == null || empleados.isEmpty()) {
+            log.warn("[IAS][CRON] END early: lista empleados vacía o null");
+            return;
+        }
+        if (fechaInicio == null || fechaFin == null) {
+            log.error("[IAS][CRON] END early: fechaInicio/fechaFin null -> fechaInicio={} fechaFin={}", fechaInicio, fechaFin);
+            return;
+        }
+
+        int processed = 0;
+        int skippedNoCalendars = 0;
+        int notified = 0;
+        int errors = 0;
+
+        // Procesa empleado a empleado
+        for (EmEmpleados empleado : empleados) {
+            processed++;
+
+            Integer idCiaEmpleado = null;
+            long tEmp = System.currentTimeMillis();
+
+            try {
+                if (empleado == null) {
+                    log.warn("[IAS][CRON] empleado null en la lista (index desconocido). Se omite.");
+                    continue;
+                }
+
+                idCiaEmpleado = empleado.getIdCiaEmpleado();
+                log.debug("[IAS][CRON][EMP:{}] START rango={}..{} horasSemanales={} idManager={} email={}",
+                        idCiaEmpleado,
+                        fechaInicio, fechaFin,
+                        empleado.getHorasSemanales(),
+                        empleado.getIdCiaManager(),
+                        empleado.getEmail());
+
+                // 1) Calendario del empleado en el rango
+                log.debug("[IAS][CRON][EMP:{}] (1) getCalendarsByEmployeeAndDates -> calling...", idCiaEmpleado);
+                List<CaCalendarios> calendarios = calendarioService.getCalendarsByEmployeeAndDates(
+                        idCiaEmpleado, fechaInicio, fechaFin
+                );
+                log.debug("[IAS][CRON][EMP:{}] (1) getCalendarsByEmployeeAndDates -> returned size={}",
+                        idCiaEmpleado, (calendarios == null ? "null" : calendarios.size()));
+
+                if (calendarios == null || calendarios.isEmpty()) {
+                    skippedNoCalendars++;
+                    log.info("[IAS][CRON][EMP:{}] SKIP: no hay calendarios en rango {}..{}",
+                            idCiaEmpleado, fechaInicio, fechaFin);
+                    continue;
+                }
+
+                // 2) Horas diarias del empleado
+                float horasDiariasEmpleado = 0f;
+                if (empleado.getHorasSemanales() != null) {
+                    horasDiariasEmpleado = empleado.getHorasSemanales().floatValue() / 5f;
+                }
+                log.debug("[IAS][CRON][EMP:{}] (2) horasDiariasEmpleado={}", idCiaEmpleado, horasDiariasEmpleado);
+
+                // 3) Horas imputadas por día en el rango
+                log.debug("[IAS][CRON][EMP:{}] (3) sumHorasEmpleadoGroupByFecha -> calling...", idCiaEmpleado);
+                Map<LocalDate, Float> imputadoPorDia = new HashMap<>();
+                List<Object[]> rows = imputacionesHorasRepository.sumHorasEmpleadoGroupByFecha(
+                        idCiaEmpleado, fechaInicio, fechaFin
+                );
+                log.debug("[IAS][CRON][EMP:{}] (3) sumHorasEmpleadoGroupByFecha -> rows.size={}",
+                        idCiaEmpleado, (rows == null ? "null" : rows.size()));
+
+                if (rows != null) {
+                    int i = 0;
+                    for (Object[] r : rows) {
+                        i++;
+                        if (r == null || r.length < 2) {
+                            log.warn("[IAS][CRON][EMP:{}] (3) row inválida (null o length<2) en idx={} -> {}",
+                                    idCiaEmpleado, i, r);
+                            continue;
+                        }
+
+                        Object fObj = r[0];
+                        Object v = r[1];
+
+                        if (fObj == null) {
+                            log.warn("[IAS][CRON][EMP:{}] (3) row con fecha null en idx={} -> v={}",
+                                    idCiaEmpleado, i, v);
+                            continue;
+                        }
+
+                        java.sql.Date d;
+                        try {
+                            d = (java.sql.Date) fObj;
+                        } catch (ClassCastException cce) {
+                            // por si el driver devuelve java.util.Date o LocalDate, etc.
+                            log.error("[IAS][CRON][EMP:{}] (3) NO se pudo castear r[0] a java.sql.Date. class={} value={}",
+                                    idCiaEmpleado, fObj.getClass().getName(), fObj, cce);
+                            throw cce;
+                        }
+
+                        float total;
+                        try {
+                            if (v == null) {
+                                total = 0f;
+                            } else if (v instanceof BigDecimal) {
+                                total = ((BigDecimal) v).floatValue();
+                            } else if (v instanceof Double) {
+                                total = ((Double) v).floatValue();
+                            } else if (v instanceof Float) {
+                                total = (Float) v;
+                            } else if (v instanceof Number) {
+                                total = ((Number) v).floatValue();
+                            } else {
+                                total = Float.parseFloat(v.toString());
+                            }
+                        } catch (Exception parseEx) {
+                            log.error("[IAS][CRON][EMP:{}] (3) Error convirtiendo horas. class={} value={}",
+                                    idCiaEmpleado, (v == null ? "null" : v.getClass().getName()), v, parseEx);
+                            throw parseEx;
+                        }
+
+                        imputadoPorDia.put(d.toLocalDate(), total);
+                        log.trace("[IAS][CRON][EMP:{}] (3) imputadoPorDia put {} -> {}",
+                                idCiaEmpleado, d.toLocalDate(), total);
+                    }
+                }
+
+                log.debug("[IAS][CRON][EMP:{}] (3) imputadoPorDia.size={}", idCiaEmpleado, imputadoPorDia.size());
+
+                // 4) Detectar días laborables con horas faltantes
+                Map<LocalDate, Float> faltas = new LinkedHashMap<>();
+                int laborables = 0;
+                int noLaborables = 0;
+
+                for (CaCalendarios c : calendarios) {
+                    if (c == null) {
+                        log.warn("[IAS][CRON][EMP:{}] (4) CaCalendarios null en lista calendarios", idCiaEmpleado);
+                        continue;
+                    }
+
+                    Integer tipoDia = c.getIdTipoDia();
+                    if (tipoDia == null) tipoDia = 0;
+
+                    // 1 = laborable, 2 = festivo (según tu comentario)
+                    if (tipoDia != 1) {
+                        noLaborables++;
+                        log.trace("[IAS][CRON][EMP:{}] (4) Skip no laborable: fecha={} tipoDia={}",
+                                idCiaEmpleado, c.getFechaCalendario(), tipoDia);
+                        continue;
+                    }
+
+                    if (c.getFechaCalendario() == null) {
+                        log.warn("[IAS][CRON][EMP:{}] (4) FechaCalendario null en un día laborable (tipoDia=1). Se omite.", idCiaEmpleado);
+                        continue;
+                    }
+
+                    laborables++;
+
+                    LocalDate dia = c.getFechaCalendario().toLocalDate();
+
+                    float horasTipoJornada = 0f;
+                    if (c.getTipoJornada() != null && c.getTipoJornada().getHoras() != null) {
+                        try {
+                            horasTipoJornada = Float.parseFloat(c.getTipoJornada().getHoras().toString());
+                        } catch (Exception ex) {
+                            log.error("[IAS][CRON][EMP:{}] (4) Error parseando horasTipoJornada. fecha={} horasObj={}",
+                                    idCiaEmpleado, dia, c.getTipoJornada().getHoras(), ex);
+                            throw ex;
+                        }
+                    } else {
+                        // Esto es MUY útil para detectar por qué esperado sale 0
+                        log.trace("[IAS][CRON][EMP:{}] (4) horasTipoJornada=0 por tipoJornada null u horas null. fecha={} tipoJornada={}",
+                                idCiaEmpleado, dia, c.getTipoJornada());
+                    }
+
+                    float esperado = Math.min(horasDiariasEmpleado, horasTipoJornada);
+                    float imputado = imputadoPorDia.getOrDefault(dia, 0f);
+
+                    log.trace("[IAS][CRON][EMP:{}] (4) fecha={} tipoDia={} horasDiariasEmp={} horasTipoJornada={} esperado={} imputado={}",
+                            idCiaEmpleado, dia, tipoDia, horasDiariasEmpleado, horasTipoJornada, esperado, imputado);
+
+                    if (imputado + 0.01f < esperado) {
+                        float falta = esperado - imputado;
+                        faltas.put(dia, falta);
+                        log.debug("[IAS][CRON][EMP:{}] (4) FALTA detectada fecha={} falta={} (esperado={} imputado={})",
+                                idCiaEmpleado, dia, falta, esperado, imputado);
+                    }
+                }
+
+                log.info("[IAS][CRON][EMP:{}] (4) Resumen: calendarios={} laborables={} noLaborables={} faltas={}",
+                        idCiaEmpleado, calendarios.size(), laborables, noLaborables, faltas.size());
+
+                // 5) Si hay faltas, enviar correo a empleado con CC al manager
+                if (!faltas.isEmpty()) {
+                    EmEmpleados manager = null;
+
+                    if (empleado.getIdCiaManager() != null) {
+                        log.debug("[IAS][CRON][EMP:{}] (5) Buscando manager id={}", idCiaEmpleado, empleado.getIdCiaManager());
+                        manager = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager()).orElse(null);
+                    } else {
+                        log.debug("[IAS][CRON][EMP:{}] (5) empleado sin manager", idCiaEmpleado);
+                    }
+
+                    log.info("[IAS][CRON][EMP:{}] (5) Enviando email. to={} cc(manager)={} faltas.size={} rango={}..{}",
+                            idCiaEmpleado,
+                            empleado.getEmail(),
+                            (manager == null ? "null" : manager.getEmail()),
+                            faltas.size(),
+                            fechaInicio, fechaFin);
+
+                    emailService.cronAvisoImputacionesMesAnteriorPendientes(
+                            IasConstants.CRON_AVISO_IMPUTACION_FIN_MES,
+                            empleado,
+                            manager,
+                            fechaInicio.toString(),
+                            fechaFin.toString(),
+                            faltas
+                    );
+
+                    notified++;
+                    log.info("[IAS][CRON][EMP:{}] (5) Email enviado OK", idCiaEmpleado);
+                } else {
+                    log.debug("[IAS][CRON][EMP:{}] END sin faltas (no email). elapsed={}ms",
+                            idCiaEmpleado, (System.currentTimeMillis() - tEmp));
+                }
+
+            } catch (MessagingException e) {
+                errors++;
+                log.error("[IAS][CRON][EMP:{}] ERROR MessagingException enviando correo: {}",
+                        idCiaEmpleado, e.getMessage(), e);
+            } catch (Exception e) {
+                errors++;
+                // clave para ver si es SecurityContext: NPE en SecurityUtils, etc.
+                log.error("[IAS][CRON][EMP:{}] ERROR Exception en check empleado. fechaInicio={} fechaFin={} msg={}",
+                        idCiaEmpleado, fechaInicio, fechaFin, e.getMessage(), e);
+            } finally {
+                log.debug("[IAS][CRON][EMP:{}] FINALLY elapsed={}ms",
+                        idCiaEmpleado, (System.currentTimeMillis() - tEmp));
+            }
+        }
+
+        log.info("[IAS][CRON] END checkAndNotifyMissingIAs processed={} skippedNoCalendars={} notified={} errors={} elapsed={}ms",
+                processed, skippedNoCalendars, notified, errors, (System.currentTimeMillis() - t0));
+    }
+
 }
