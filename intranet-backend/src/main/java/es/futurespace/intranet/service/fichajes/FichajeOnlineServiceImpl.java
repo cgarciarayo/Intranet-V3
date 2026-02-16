@@ -1367,5 +1367,31 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return !nueva.equals(actual);
     }
 
+    @Override
+    public List<Object[]> getDescansosManualesSemana(java.sql.Date fechaInicio,
+                                                     java.sql.Date fechaFin,
+                                                     Integer idCiaEmpleado) throws IntranetException {
+        try {
+            // (Opcional pero recomendable) validar rango y existencia empleado
+            validateDatesParameters(fechaInicio, fechaFin);
+            empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+
+            // Llamada al repo NUEVO
+            return horasTotalesRepository.findDescansosManualesSemana(
+                    idCiaEmpleado,
+                    fechaInicio,
+                    fechaFin
+            );
+
+            // Si usas el native:
+            // return horasTotalesRepository.findDescansosManualesSemanaNative(idCiaEmpleado, fechaInicio, fechaFin);
+
+        } catch (IntranetException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR, e);
+        }
+    }
+
 
 }

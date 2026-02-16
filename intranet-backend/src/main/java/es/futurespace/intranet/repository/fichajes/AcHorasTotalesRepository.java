@@ -62,4 +62,15 @@ public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasT
     List<Tuple> obtenerRegistroHistrico(@Param("idEmpleado") Integer idEmpleado,
                                         @Param("inicio") Date inicio,
                                         @Param("fin") Date fin);
+
+    @Query(value = """
+      SELECT DATE(fechaJornada) AS dia, descanso_manual AS descansoManual
+      FROM INTRANET_V3.AC_FICHAJES_HORAS_TOTALES
+      WHERE idCiaEmpleado = :idCiaEmpleado
+        AND DATE(fechaJornada) BETWEEN :fechaInicio AND :fechaFin
+      ORDER BY DATE(fechaJornada)
+    """, nativeQuery = true)
+        List<Object[]> findDescansosManualesSemana(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                   @Param("fechaInicio") java.sql.Date fechaInicio,
+                                                   @Param("fechaFin") java.sql.Date fechaFin);
 }
