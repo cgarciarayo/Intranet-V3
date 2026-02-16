@@ -1031,6 +1031,56 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
 
             // Si para este día hemos dado de alta o modificado algo, lo añadimos al set
+//            if (huboOperacionEnDia) {
+//                diasConCambios.add(fecha.toLocalDate());
+//            }
+
+
+            // ==========================
+            // DESCANSO MANUAL (SEGUNDOS)
+            // ==========================
+            log.info("DIA {} entrada={} salida={} descansoManual={} obs='{}'",
+                    dia.getFecha(), dia.getHoraEntrada(), dia.getHoraSalida(), dia.getDescansoManual(), dia.getObservaciones());
+
+            Long descansoSec = dia.getDescansoManual();
+
+            // Si quieres soportar: null => "no tocar descanso", entonces deja este if así.
+            // Si quieres soportar: null => "borrar descanso", dímelo y lo ajusto.
+            if (descansoSec != null) {
+
+                if (descansoSec < 0) {
+                    throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS); // o un error más específico
+                }
+
+                // (opcional) límite razonable para evitar valores absurdos (ej. 24h)
+                long max = 24L * 3600L;
+                if (descansoSec > max) {
+                    throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
+                }
+
+                // Asegurar registro en HORAS_TOTALES del día
+                AcFichajesHorasTotales ht = acHorasTotalesRepository
+                        .findByIdCiaEmpleadoAndFechaJornada(idCiaEmpleado, fecha)
+                        .orElseGet(() -> {
+                            AcFichajesHorasTotales nuevo = new AcFichajesHorasTotales();
+                            nuevo.setIdCiaEmpleado(idCiaEmpleado);
+                            nuevo.setFechaJornada(fecha); // si es java.sql.Date en entity; si no, adapta
+                            return nuevo;
+                        });
+
+                // 👇 IMPORTANTE: guardar SEGUNDOS (no minutos)
+                // Ajusta el tipo según tu entity/columna:
+                // - si ht.setDescansoManual(Integer) => castear a int
+                // - si es Long => asignar directo
+                ht.setDescansoManual(Math.toIntExact(descansoSec)); // si tu campo es Integer
+                // ht.setDescansoManual(descansoSec);               // si tu campo es Long
+
+                acHorasTotalesRepository.save(ht);
+
+                huboOperacionEnDia = true; // fuerza recálculo aunque solo cambie descanso
+            }
+
+            // ✅ Mover esto al final del día para que cuente también el descanso
             if (huboOperacionEnDia) {
                 diasConCambios.add(fecha.toLocalDate());
             }
@@ -1050,7 +1100,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 log.error("MIS_FICHAJES - error recalculando horas totales para empleado {} día {}: {}",
                         idCiaEmpleado, fecha, e.getMessage(), e);
                 // según negocio, puedes:
-                // - lanzar excepción para abortar todo
+                // - lanzar excepción para abortar
                 // - o seguir y solo loguear el error
                 throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR, e);
             }
