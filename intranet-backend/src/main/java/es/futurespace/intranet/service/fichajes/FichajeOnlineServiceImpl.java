@@ -1367,6 +1367,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return !nueva.equals(actual);
     }
 
+    /**
+     * Devuelve los descansos manuales por semana
+     */
     @Override
     public List<Object[]> getDescansosManualesSemana(java.sql.Date fechaInicio,
                                                      java.sql.Date fechaFin,
