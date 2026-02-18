@@ -25,15 +25,36 @@
       id="tabla-principal"
       :key="componenteKey"
     >
+    
       <!-- Columna Fichaje -->
       <template v-slot:[`item.fichaje`]="{ item }">
-        <div class="px-4">
-          {{ item.fichaje }}
+        <div class="px-4 d-flex align-center">
+          <span>{{ item.fichaje }}</span>
+        
+          <v-tooltip
+            v-if="(item.fichaje || '').toLowerCase() === 'descanso'"
+            bottom
+            content-class="custom-tooltip"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon
+                class="ml-2"
+                v-bind="attrs"
+                v-on="on"
+                :color="isDark ? 'white' : '#1B1B1B'"
+                small
+              >
+                mdi-help-circle
+              </v-icon>
+            </template>
+
+            <span>Descansos que no se pueden gestionar con el registro de conexión de la Intranet</span>
+          </v-tooltip>
         </div>
       </template>
 
       <template v-slot:[`item.dias`]="{ item }">
-        <div>
+        <div >
           <v-data-table
             id="inner-week-table"
             :headers="subheaders"
@@ -42,11 +63,11 @@
             hide-default-header
           >
             <!-- LUNES -->
-            <template v-slot:[`item.L`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.L)">
+            <template v-slot:[`item.L`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.L)">
                 <v-text-field
                   :class="{ 'disabled-today': isTodayKey('L') }"
-                  v-model="item.L.hora"
+                  v-model="inner.L.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -56,19 +77,19 @@
                   autocomplete="off"
                   :readonly="isTodayKey('L')"
                   :disabled="isTodayKey('L')"
-                  @keydown="onTimeKeydown($event, item.L, 'L')"
-                  @paste="onTimePaste($event, item.L, 'L')"
+                  @keydown="onTimeKeydown($event, inner.L, 'L')"
+                  @paste="onTimePaste($event, inner.L, 'L')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- MARTES -->
-            <template v-slot:[`item.M`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.M)">
+            <template v-slot:[`item.M`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.M)">
                 <v-text-field
                   :class="{ 'disabled-today': isTodayKey('M') }"
-                  v-model="item.M.hora"
+                  v-model="inner.M.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -78,19 +99,19 @@
                   autocomplete="off"
                   :readonly="isTodayKey('M')"
                   :disabled="isTodayKey('M')"
-                  @keydown="onTimeKeydown($event, item.M, 'M')"
-                  @paste="onTimePaste($event, item.M, 'M')"
+                  @keydown="onTimeKeydown($event, inner.M, 'M')"
+                  @paste="onTimePaste($event, inner.M, 'M')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- MIÉRCOLES -->
-            <template v-slot:[`item.X`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.X)">
+            <template v-slot:[`item.X`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.X)">
                 <v-text-field
                   :class="{ 'disabled-today': isTodayKey('X') }"
-                  v-model="item.X.hora"
+                  v-model="inner.X.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -100,19 +121,19 @@
                   autocomplete="off"
                   :readonly="isTodayKey('X')"
                   :disabled="isTodayKey('X')"
-                  @keydown="onTimeKeydown($event, item.X, 'X')"
-                  @paste="onTimePaste($event, item.X, 'X')"
+                  @keydown="onTimeKeydown($event, inner.X, 'X')"
+                  @paste="onTimePaste($event, inner.X, 'X')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- JUEVES -->
-            <template v-slot:[`item.J`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.J)">
+            <template v-slot:[`item.J`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.J)">
                 <v-text-field
                   :class="{ 'disabled-today': isTodayKey('J') }"
-                  v-model="item.J.hora"
+                  v-model="inner.J.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -122,19 +143,19 @@
                   autocomplete="off"
                   :readonly="isTodayKey('J')"
                   :disabled="isTodayKey('J')"
-                  @keydown="onTimeKeydown($event, item.J, 'J')"
-                  @paste="onTimePaste($event, item.J, 'J')"
+                  @keydown="onTimeKeydown($event, inner.J, 'J')"
+                  @paste="onTimePaste($event, inner.J, 'J')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- VIERNES -->
-            <template v-slot:[`item.V`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.V)">
+            <template v-slot:[`item.V`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.V)">
                 <v-text-field
                   :class="{ 'disabled-today': isTodayKey('V') }"
-                  v-model="item.V.hora"
+                  v-model="inner.V.hora"
                   dense solo flat
                   background-color="transparent"
                   style="text-align:center"
@@ -144,58 +165,54 @@
                   autocomplete="off"
                   :readonly="isTodayKey('V')"
                   :disabled="isTodayKey('V')"
-                  @keydown="onTimeKeydown($event, item.V, 'V')"
-                  @paste="onTimePaste($event, item.V, 'V')"
+                  @keydown="onTimeKeydown($event, inner.V, 'V')"
+                  @paste="onTimePaste($event, inner.V, 'V')"
                   @input="onDirectInput()"
                 />
               </td>
             </template>
 
             <!-- SÁBADO -->
-            <template v-slot:[`item.S`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.S)">
-                <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
-                  <v-text-field
-                    :class="{ 'disabled-today': isTodayKey('S') }"
-                    v-model="item.S.hora"
-                    dense solo flat
-                    background-color="transparent"
-                    style="text-align:center"
-                    placeholder="00:00"
-                    maxlength="5"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    :readonly="isTodayKey('S')"
-                    :disabled="isTodayKey('S')"
-                    @keydown="onTimeKeydown($event, item.S, 'S')"
-                    @paste="onTimePaste($event, item.S, 'S')"
-                    @input="onDirectInput()"
-                  />
-                </div>
+            <template v-slot:[`item.S`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.S)">
+                <v-text-field
+                  :class="{ 'disabled-today': isTodayKey('S') }"
+                  v-model="inner.S.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="00:00"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  :readonly="isTodayKey('S')"
+                  :disabled="isTodayKey('S')"
+                  @keydown="onTimeKeydown($event, inner.S, 'S')"
+                  @paste="onTimePaste($event, inner.S, 'S')"
+                  @input="onDirectInput()"
+                />
               </td>
             </template>
 
             <!-- DOMINGO -->
-            <template v-slot:[`item.D`]="{ item }">
-              <td class="td-width" :class="dayCellClass(item.D)">
-                <div :class="isDark ? 'pa-0 shaded-background-dark' : 'pa-0 shaded-backgroung-light'">
-                  <v-text-field
-                    :class="{ 'disabled-today': isTodayKey('D') }"
-                    v-model="item.D.hora"
-                    dense solo flat
-                    background-color="transparent"
-                    style="text-align:center"
-                    placeholder="00:00"
-                    maxlength="5"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    :readonly="isTodayKey('D')"
-                    :disabled="isTodayKey('D')"
-                    @keydown="onTimeKeydown($event, item.D, 'D')"
-                    @paste="onTimePaste($event, item.D, 'D')"
-                    @input="onDirectInput()"
-                  />
-                </div>
+            <template v-slot:[`item.D`]="{ item: inner }">
+              <td class="td-width" :class="dayCellClass(inner.D)">
+                <v-text-field
+                  :class="{ 'disabled-today': isTodayKey('D') }"
+                  v-model="inner.D.hora"
+                  dense solo flat
+                  background-color="transparent"
+                  style="text-align:center"
+                  placeholder="00:00"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  :readonly="isTodayKey('D')"
+                  :disabled="isTodayKey('D')"
+                  @keydown="onTimeKeydown($event, inner.D, 'D')"
+                  @paste="onTimePaste($event, inner.D, 'D')"
+                  @input="onDirectInput()"
+                />
               </td>
             </template>
           </v-data-table>
@@ -224,9 +241,9 @@
 
       <!-- Totales + observaciones -->
       <template v-slot:[`body.append`]>
-        <tr>
+        <!-- <tr>
           <td style="border: none; height: 20px;"></td>
-        </tr>
+        </tr> -->
 
         <tr :style="{ backgroundColor: totalBackground + '!important' }">
           <td :class="isDark ? 'td-dark-total' : 'td-light-total'">
@@ -555,27 +572,32 @@ export default {
       const diasKeys = ['L','M','X','J','V','S','D'];
       const entrada = this.rows?.[0]?.dias?.[0] || {};
       const salida  = this.rows?.[1]?.dias?.[0] || {};
+      const descanso = this.rows?.[2]?.dias?.[0] || {}; // 👈 NUEVO
 
       const totals = { L:'0', M:'0', X:'0', J:'0', V:'0', S:'0', D:'0' };
 
       diasKeys.forEach(k => {
         const inMin  = this.parseTimeToMinutes(entrada[k]?.hora);
         const outMin = this.parseTimeToMinutes(salida[k]?.hora);
+        const breakMin = this.parseTimeToMinutes(descanso[k]?.hora) || 0;
 
-        if (inMin == null || outMin == null) {
-          totals[k] = '0';
-          return;
-        }
-        if (outMin <= inMin) {
+        if (inMin == null || outMin == null || outMin <= inMin) {
           totals[k] = '0';
           return;
         }
 
-        totals[k] = this.minutesToHoursDecimal(outMin - inMin);
+        const worked = (outMin - inMin) - breakMin;
+        if (worked <= 0) {
+          totals[k] = '0';
+          return;
+        }
+
+        totals[k] = this.minutesToHoursDecimal(worked);
       });
 
       this.$emit('update-totales-semana', totals);
     },
+
     dayCellClass(dayObj) {
       return {
         diaFuture: dayObj.tipoJornada === "Dia Future",
@@ -593,13 +615,13 @@ export default {
     },
 
     onTimeKeydown(e, cell, dayKey) {
+      // Bloquear edición en "hoy" (según tu regla actual)
       if (this.isTodayKey(dayKey)) {
         e.preventDefault();
         return;
       }
 
       const k = e.key;
-
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const allowed = [
@@ -615,17 +637,32 @@ export default {
         "End",
       ];
 
+      const v = (cell.hora || "").toString();
+
+      // Navegación / borrado
       if (allowed.includes(k)) {
         if (k === "Backspace" || k === "Delete") {
           e.preventDefault();
-          const digits = this.getDigits(cell.hora);
-          const newDigits = digits.slice(0, -1);
-          cell.hora = this.formatDigitsToTime(newDigits);
+          cell.hora = v.length ? v.slice(0, -1) : "";
           this.validateAllAndEmit();
         }
         return;
       }
 
+      // ":" manual -> pasar a minutos si hay 1 o 2 dígitos de hora
+      if (k === ":") {
+        e.preventDefault();
+        if (v.includes(":")) return;
+
+        const hDigits = this.getDigits(v).slice(0, 2);
+        if (hDigits.length === 1 || hDigits.length === 2) {
+          cell.hora = `${hDigits}:`;
+          this.validateAllAndEmit();
+        }
+        return;
+      }
+
+      // Solo dígitos
       if (!/^\d$/.test(k)) {
         e.preventDefault();
         return;
@@ -633,16 +670,45 @@ export default {
 
       e.preventDefault();
 
-      const digits = this.getDigits(cell.hora);
+      // Si ya hay ":" -> estamos editando MINUTOS (máx 2 dígitos)
+      if (v.includes(":")) {
+        const [hRaw, mRaw = ""] = v.split(":");
+        const h = this.getDigits(hRaw).slice(0, 2);
+        let m = this.getDigits(mRaw).slice(0, 2);
 
-      const max = this.maxDigitsAllowed(digits, k);
-      if (digits.length >= max) return;
+        if (m.length >= 2) return;
 
-      const newDigits = digits + k;
-      cell.hora = this.formatDigitsToTime(newDigits);
+        m = (m + k).slice(0, 2);
+        cell.hora = `${h}:${m}`;
+        this.validateAllAndEmit();
+        return;
+      }
+
+      // Si NO hay ":" -> estamos editando HORAS
+      const hDigits = this.getDigits(v).slice(0, 2);
+
+      // Regla: primer dígito >= 3 -> "H:" directo (y pasamos a minutos)
+      if (hDigits.length === 0 && Number(k) >= 3) {
+        cell.hora = `${k}:`;
+        this.validateAllAndEmit();
+        return;
+      }
+
+      // Horas máx 2 dígitos
+      if (hDigits.length >= 2) return;
+
+      const newH = (hDigits + k).slice(0, 2);
+
+      // Regla: cuando ya hay 2 dígitos de hora -> añadir ":" automáticamente
+      if (newH.length === 2) {
+        cell.hora = `${newH}:`;
+      } else {
+        cell.hora = newH; // 1 dígito, sin ":"
+      }
 
       this.validateAllAndEmit();
     },
+
 
     onTimePaste(e, cell, dayKey) {
       if (this.isTodayKey(dayKey)) {
@@ -728,14 +794,13 @@ export default {
       const errors = [];
       const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
 
-      const entrada = this.rows?.[0]?.dias?.[0] || {};
-      const salida  = this.rows?.[1]?.dias?.[0] || {};
+      const entrada  = this.rows?.[0]?.dias?.[0] || {};
+      const salida   = this.rows?.[1]?.dias?.[0] || {};
+      const descanso = this.rows?.[2]?.dias?.[0] || {}; // 👈 NUEVO
 
-      // const todayIso = new Date().toISOString().slice(0,10); // YYYY-MM-DD
-
-      const pad = (n) => String(n).padStart(2,'0');
+      const pad = (n) => String(n).padStart(2, "0");
       const d = new Date();
-      const todayIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      const todayIso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
       diasKeys.forEach((diaKey, idx) => {
         const fechaIso = this.fechasActual?.[idx];
@@ -743,11 +808,15 @@ export default {
 
         const fechaTxt = this.formatFechaDDMMYYYY(fechaIso);
 
-        const hEntrada = (entrada[diaKey]?.hora || "").trim();
-        const hSalida  = (salida[diaKey]?.hora  || "").trim();
+        const hEntrada   = (entrada[diaKey]?.hora || "").trim();
+        const hSalida    = (salida[diaKey]?.hora || "").trim();
+        const hDescanso  = (descanso[diaKey]?.hora || "").trim(); // 👈 NUEVO
 
         const isPast = fechaIso < todayIso;
-        const isToday = fechaIso === todayIso;
+
+        // =========================
+        // Reglas Entrada/Salida
+        // =========================
 
         // día pasado => o ambas o ninguna
         if (isPast) {
@@ -756,21 +825,6 @@ export default {
             errors.push(`En días anteriores (${fechaTxt}) es obligatorio informar Entrada y Salida`);
           }
         }
-
-        // día futuro => no permitir fichar
-        // const isFuture = fechaIso > todayIso;
-        // if (isFuture && (hEntrada || hSalida)) {
-        //   errors.push(`No se permite fichar en días futuros (${fechaTxt})`);
-        // }
-
-        // día futuro => solo ent + sal
-        // const isFuture = fechaIso > todayIso;
-        // if (isFuture) {
-        //   const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
-        //   if (oneFilled) {
-        //     errors.push(`En días futuros (${fechaTxt}) debes informar Entrada y Salida`);
-        //   }
-        // }
 
         const entradaCompleta = /^(\d{1,2}):(\d{2})$/.test(hEntrada);
         const salidaCompleta  = /^(\d{1,2}):(\d{2})$/.test(hSalida);
@@ -781,6 +835,7 @@ export default {
         if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
           errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
         }
+
         if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
           const eMin = this.toMinutes(hEntrada);
           const sMin = this.toMinutes(hSalida);
@@ -788,17 +843,56 @@ export default {
             errors.push(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
           }
         }
-      });
 
+        // =========================
+        // Reglas Descanso
+        // =========================
+
+        // Si hay descanso informado, debe ser hh:mm completo y válido
+        if (hDescanso) {
+          const descansoCompleto = /^(\d{1,2}):(\d{2})$/.test(hDescanso);
+          if (!descansoCompleto || !this.isValidTimeComplete(hDescanso)) {
+            errors.push(`Hora incorrecta en el descanso del día ${fechaTxt}`);
+          }
+        }
+
+        // Si informas descanso, obligas a tener Entrada y Salida completas
+        if (hDescanso && (!this.isValidTimeComplete(hEntrada) || !this.isValidTimeComplete(hSalida))) {
+          errors.push(`Si informas descanso (${fechaTxt}), debes informar Entrada y Salida completas`);
+        }
+
+        // Descanso no puede ser >= (Salida - Entrada)
+        if (
+          this.isValidTimeComplete(hEntrada) &&
+          this.isValidTimeComplete(hSalida) &&
+          this.isValidTimeComplete(hDescanso)
+        ) {
+          const eMin = this.toMinutes(hEntrada);
+          const sMin = this.toMinutes(hSalida);
+          const dMin = this.toMinutes(hDescanso);
+
+          if (eMin != null && sMin != null && dMin != null && sMin > eMin) {
+            const jornadaMin = sMin - eMin;
+            if (dMin >= jornadaMin) {
+              errors.push(`El descanso no puede ser mayor o igual que el tiempo entre Entrada y Salida (${fechaTxt})`);
+            }
+          }
+        }
+      });
 
       const incompleteInfo = this.getFirstIncompleteCell();
       const hasIncomplete = !!incompleteInfo;
       const incompleteTooltip = hasIncomplete ? this.buildIncompleteTooltip() : "";
 
-      this.$emit("validation-errors", { hasErrors: errors.length > 0, errors, hasIncomplete, incompleteTooltip});
+      this.$emit("validation-errors", {
+        hasErrors: errors.length > 0,
+        errors,
+        hasIncomplete,
+        incompleteTooltip,
+      });
+
       return errors;
     },
-
 
     resetObservaciones() {
       this.observaciones = "";
