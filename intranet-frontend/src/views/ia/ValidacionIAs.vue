@@ -640,7 +640,7 @@ export default {
         if (fechas[6] < hoy) {
           imputacionesActividadService.findWorkingDaysBetweenDates(fechas[6], hoy, idOficina).then((response) => {
             laborablesEntreFechas = response.data
-      
+
           }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -1020,7 +1020,7 @@ export default {
         })
       })
 
-      
+
       this.validateAllIAs(imputaciones)
       this.iasPendientes = []
     },
@@ -1167,14 +1167,14 @@ export default {
       for (let imputacionesEmpleado in imputacionesProyectos) {
          for(let imputacion in imputacionesProyectos[imputacionesEmpleado]){
           imputaciones.push(imputacionesProyectos[imputacionesEmpleado][imputacion])
-        } 
+        }
       }
       for (let i=0;i<imputaciones.length; i++) {
         for(let imputacion in imputaciones[i])
           if(imputaciones[i][imputacion].imputacionProyecto.idProyecto == key){
             imputacionesProyectosList.push(imputaciones[i][imputacion])
-          }   
-      }  
+          }
+      }
       this.validateAllIAs(imputacionesProyectosList)
       this.getIAs()
     },
@@ -1343,9 +1343,9 @@ export default {
       this.imputacionHeaders[8].text = "S - " + this.fechas[5].split('-')[2]
       this.imputacionHeaders[9].text = "D - " + this.fechas[6].split('-')[2]
     },
-    
+
     /**
-     * El método busca y filtra las imputaciones (IAs) asociadas a un proyecto y empleado, para luego validarlas 
+     * El método busca y filtra las imputaciones (IAs) asociadas a un proyecto y empleado, para luego validarlas
      * mediante validateIA().
      * @param {*} obj El periodo de imputación a proyecto del empleado seleccionado
      */
@@ -1356,7 +1356,7 @@ export default {
       // Si las IAs están en estado pendiente de validar
       if (
         Object.entries(this.iasItems).length !== 0 && // Nos aseguramos que iasItems no está vacío
-        this.iasItems[obj.idProyecto] && // Se verifica que el id del proyecto existe en iasItems 
+        this.iasItems[obj.idProyecto] && // Se verifica que el id del proyecto existe en iasItems
         this.iasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined // Se verifica que el id del empleado existe
       ) {
         imputacionIndividual = this.iasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
@@ -1398,7 +1398,7 @@ export default {
       })
       return imputacionSemanal
     },
-   
+
     validateAllIAs(imputaciones){
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
       imputacionesActividadService.validateAllIAs(imputaciones,userLogged)
@@ -1476,7 +1476,7 @@ export default {
     ,
 
 /**
- * El método busca y filtra las imputaciones (IAs) asociadas a un proyecto y empleado, para luego rechazarlas 
+ * El método busca y filtra las imputaciones (IAs) asociadas a un proyecto y empleado, para luego rechazarlas
  * mediante rejectIA().
  * @param {*} obj El periodo de imputación a proyecto del empleado seleccionado
  */
@@ -1487,7 +1487,7 @@ confirmRejectIA(obj) {
   // Si las IAs están en estado pendiente de validar
   if (
     Object.entries(this.iasItems).length !== 0 && // Nos aseguramos que iasItems no está vacío
-    this.iasItems[obj.idProyecto] && // Se verifica que el id del proyecto existe en iasItems 
+    this.iasItems[obj.idProyecto] && // Se verifica que el id del proyecto existe en iasItems
     this.iasItems[obj.idProyecto][obj.idCiaEmpleado] !== undefined // Se verifica que el id del empleado existe
   ) {
     imputacionIndividual = this.iasItems[obj.idProyecto][obj.idCiaEmpleado].filter(
@@ -1633,7 +1633,7 @@ confirmRejectIA(obj) {
       });
     }
     ,
-/*Se elimina la modal que aparece al pasar de un periodo con imputaciones pendientes de validar a otro porque ya se informa en la 
+/*Se elimina la modal que aparece al pasar de un periodo con imputaciones pendientes de validar a otro porque ya se informa en la
   vista del componente de los periodos pendientes de validar. El código se queda comentado por si hubiera que traerlo de nuevo 19/12/2024*/
 //Método ejecutado en el caso de que se sea Mánager
     // IAsPendienteValidacion() {
@@ -1669,7 +1669,7 @@ confirmRejectIA(obj) {
     //         this.desactivarSpinner()
     //       })
     // },
-	  
+
 	  formatPendingPeriods(periods){
 			let language
 		  switch (this.$i18n.locale){
@@ -1686,9 +1686,9 @@ confirmRejectIA(obj) {
 			let text = ''
 			periods.forEach((fechas) => text = text + new Date(fechas[0]).toLocaleDateString(language, {day: '2-digit',month:"long"})
 					+ ' - ' + new Date(fechas[1]).toLocaleDateString(language, {day: '2-digit',month:"long"}) + ', ')
-		  
+
 		  return text
-			
+
 	  },
 
 //Método utilizado para borrar imputaciones pendientes del mánager (proyecto 0) una vez han salido validadas o rechazadas

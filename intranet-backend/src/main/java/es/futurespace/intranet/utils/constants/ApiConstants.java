@@ -69,7 +69,7 @@ public class ApiConstants {
      * The constant EDITAR_PATH.
      */
     public static final String EDITAR_PATH = PATH + "editar";
-
+    
 
     /**
      * The constant EMPLEADO_PATH.
@@ -943,7 +943,7 @@ public class ApiConstants {
     public static final String RENTABILIDADCONTROLLER_OBTENER_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + PROYECTOS + ORIGIN_VIEW_PATH;
 
     /**
-     * The constant getRentProjectRtRc = /rentabilidad/gestionProyectos
+        * The constant getRentProjectRtRc = /rentabilidad/gestionProyectos
      * */
     public static final String RENTABILIDADCONTROLLER_OBTENERPROYECTOSRENTABILIDAD = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "gestionProyectos";
 
@@ -1859,5 +1859,4 @@ public class ApiConstants {
      * The constant VISTAPLEQUIPOSDETRABAJOCONTROLLER_EXPORTARPLEQUIPOSDETRABAJOEMPLEADO_PATH.
      */
     public static final String VISTAPLEQUIPOSDETRABAJOCONTROLLER_EXPORTARPLEQUIPOSDETRABAJOEMPLEADO_PATH = VISTAPLEQUIPOSDETRABAJOCONTROLLER_PATH + "/exportarEquipo";
-
 }
