@@ -233,6 +233,21 @@ public class FichajesCron {
         acHorasTotalesRepository.save(horasTotales);
     }
 
+    private void guardarHorasTotalesEnHistorico(AcFichajesHorasTotales actual) {
+        if (actual == null || actual.getIdFichajeHorasTotales() == null) {
+            return;
+        }
+        AcFichajesHorasTotalesH h = new AcFichajesHorasTotalesH();
+        h.setIdFichajeHorasTotales(actual.getIdFichajeHorasTotales());
+        h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
+        h.setFechaJornada(actual.getFechaJornada());
+        Integer tiempo = actual.getTiempoTotal();
+        h.setTiempoTotal(tiempo != null ? tiempo : 0);
+        Integer estado = actual.getIdEstado();
+        h.setEstado(estado != null ? estado : ESTADO_FICHAJE_MODIFICADO_USUARIO);
+        acHorasTotalesHRepository.save(h);
+    }
+
     /**
      * Método que guarda para cada empleado de la lista el cálculo de horas totales
      * correspondiente a la fechaPuntero.
@@ -778,21 +793,6 @@ public class FichajesCron {
         } catch (SQLException e) {
             log.error("Error creando la tabla NOTIFICACIONES_OVERTIME: {}", e.getMessage(), e);
         }
-    }
-
-    private void guardarHorasTotalesEnHistorico(AcFichajesHorasTotales actual) {
-        if (actual == null || actual.getIdFichajeHorasTotales() == null) {
-            return;
-        }
-        AcFichajesHorasTotalesH h = new AcFichajesHorasTotalesH();
-        h.setIdFichajeHorasTotales(actual.getIdFichajeHorasTotales());
-        h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
-        h.setFechaJornada(actual.getFechaJornada());
-        Integer tiempo = actual.getTiempoTotal();
-        h.setTiempoTotal(tiempo != null ? tiempo : 0);
-        Integer estado = actual.getIdEstado();
-        h.setEstado(estado != null ? estado : ESTADO_FICHAJE_MODIFICADO_USUARIO);
-        acHorasTotalesHRepository.save(h);
     }
 
     private int aplicarDescansoManualEnSegundos(AcFichajesHorasTotales horasTotales, int tiempoTotalSegundos) {
