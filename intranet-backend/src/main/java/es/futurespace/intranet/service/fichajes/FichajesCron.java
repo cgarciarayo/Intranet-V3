@@ -126,6 +126,41 @@ public class FichajesCron {
         }
     }
 
+//    /**
+//     * CRON diario a las 23:00 (propiedad: fichajes.horasTotales)
+//     * Calcula las horas totales del DÍA ACTUAL en función de AC_FICHAJES
+//     * y las guarda/actualiza en AC_FICHAJES_HORAS_TOTALES, sin machacar
+//     * los registros marcados con estado = 4 (modificados desde Mis Fichajes).
+//     */
+//    @Scheduled(cron = "${fichajes.horasTotales}")
+//    public void fichajesCalculoHorasTotalDiaActual() {
+//        LocalDate hoy = LocalDate.now();
+//
+//        log.info("Iniciando cron diario de horas totales para los últimos {} días. Día actual: {}",
+//                NUM_DIAS_RECALCULO_HORAS_TOTALES, hoy);
+//
+//        for (int i = 0; i < NUM_DIAS_RECALCULO_HORAS_TOTALES; i++) {
+//            LocalDate fecha = hoy.minusDays(i);              // hoy, ayer, anteayer…
+//            LocalDateTime inicioDia = fecha.atStartOfDay();
+//
+//            List<EmEmpleados> listaEmpleados =
+//                    empleadosRepository.getAllActiveEmployeesOnDateRangeLimited(
+//                            java.sql.Date.valueOf(fecha),
+//                            java.sql.Date.valueOf(fecha.plusDays(1))
+//                    );
+//
+//            log.info("Calculando horas totales para la fecha {}. Empleados activos: {}",
+//                    fecha,
+//                    (listaEmpleados != null ? listaEmpleados.size() : 0));
+//
+//            saveEmpleadosXDia(inicioDia, listaEmpleados);
+//        }
+//
+//        log.info("Finalizado cron diario de horas totales para los últimos {} días. Día actual: {}",
+//                NUM_DIAS_RECALCULO_HORAS_TOTALES, hoy);
+//    }
+
+
     /**
      * Recalcula las horas totales de un empleado para un día concreto
      * cuando el usuario modifica sus fichajes manualmente desde "Mis Fichajes".
@@ -188,22 +223,6 @@ public class FichajesCron {
         }
 
         acHorasTotalesRepository.save(horasTotales);
-    }
-
-    private void guardarHorasTotalesEnHistorico(AcFichajesHorasTotales actual) {
-        if (actual == null || actual.getIdFichajeHorasTotales() == null) {
-            return;
-        }
-
-        AcFichajesHorasTotalesH h = new AcFichajesHorasTotalesH();
-
-        h.setIdFichajeHorasTotales(actual.getIdFichajeHorasTotales());
-        h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
-        h.setFechaJornada(actual.getFechaJornada());
-        h.setTiempoTotal(actual.getTiempoTotal());
-        h.setEstado(actual.getIdEstado());
-
-        acHorasTotalesHRepository.save(h);
     }
 
     /**
@@ -478,99 +497,163 @@ public class FichajesCron {
         FIRST, SECOND, CUT_OFF
     }
 
-    // 19:00 - primer aviso
-    @Scheduled(cron = "${fichajes.cronTiempoProlongadoPrimerAviso}") // "0 0 19 * * *"
-    public void cronTiempoProlongadoPrimerAviso() {
-        runDailyCheck(NotificationType.FIRST);
-    }
+    private final int firstNotificationThresholdHours = 10;   // Primera notificación
+    private final int secondNotificationThresholdHours = 16;  // Segunda notificación
+    private final int cutOffThresholdHours = 18;              // Desconexión forzosa
 
-    // 21:00 - segundo aviso
-    @Scheduled(cron = "${fichajes.cronTiempoProlongadoSegundoAviso}") // "0 0 21 * * *"
-    public void cronTiempoProlongadoSegundoAviso() {
-        runDailyCheck(NotificationType.SECOND);
-    }
-
-    // 23:55 - cierre forzoso (sin correo)
-    @Scheduled(cron = "${fichajes.cronTiempoProlongadoCierreForzoso}") // "0 55 23 * * *"
-    public void cronTiempoProlongadoCierreForzoso() {
-        runDailyCheck(NotificationType.CUT_OFF);
-    }
-
-    private void runDailyCheck(NotificationType type) {
+    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
+    public void checkConnectionTimeOfEmployees() {
         log.info(LogConstants.LOG_CRON_CHECK_LOG, USER_LOGGED);
-        List<EmEmpleados> activos = empleadosRepository.getAllActiveEmployees();
-        if (activos == null || activos.isEmpty()) {
+
+        if (!isTableExists()) {
+            createNotificationsTable();
+        }
+
+        List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
+        if (listEmpleadosActivos == null || listEmpleadosActivos.isEmpty()) {
             log.warn("No se encontraron empleados activos.");
             return;
         }
-        log.info("Número de empleados activos encontrados: {}", activos.size());
-        for (EmEmpleados empleado : activos) {
-            if (empleado == null) {
-                log.warn("Empleado nulo encontrado en la lista.");
-                continue;
+
+        log.info("Número de empleados activos encontrados: {}", listEmpleadosActivos.size());
+
+        try {
+            for (EmEmpleados empleado : listEmpleadosActivos) {
+                processFichajeEmpleado(empleado);
             }
-            try {
-                processEmpleadoForDailyCut(empleado, type);
-            } catch (Exception e) {
-                log.error("Error procesando empleado idCiaEmpleado={} tipo={}. Error: {}",
-                        empleado.getIdCiaEmpleado(), type, e.getMessage(), e);
-            }
+        } catch (Exception e) {
+            log.error("Error general en el CRON de fichajes: {}", e.getMessage(), e);
         }
+
         log.info(LogConstants.LOG_CRON_FINISH, USER_LOGGED);
     }
 
-    private void processEmpleadoForDailyCut(EmEmpleados empleado, NotificationType type) {
+    private void processFichajeEmpleado(EmEmpleados empleado) {
         Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
         Integer online = ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia();
+
         AcFichajes entradaAbierta = acFichajesRepository.findEntradaAbiertaOnline(idCiaEmpleado, online);
+
         if (entradaAbierta == null) {
             log.debug("No hay entrada abierta ONLINE para idCiaEmpleado={}", idCiaEmpleado);
             return;
         }
-        ZonedDateTime lastFichajeDateTime =
-                ZonedDateTime.ofInstant(entradaAbierta.getHoraFichaje().toInstant(), ZoneId.systemDefault());
-        switch (type) {
-            case FIRST:
-            case SECOND:
-                sendDailyWarningEmail(empleado, lastFichajeDateTime);
-                break;
-            case CUT_OFF:
-                forceDisconnectWithoutEmailIfStillOpen(empleado);
-                break;
-        }
+
+        log.info("Entrada abierta ONLINE idCiaEmpleado={} hora={} tipo={}",
+                idCiaEmpleado,
+                entradaAbierta.getHoraFichaje(),
+                entradaAbierta.getAcTipoFichaje().getTipoFichaje());
+
+        checkConnectionTime(entradaAbierta, empleado);
     }
 
-    private void sendDailyWarningEmail(EmEmpleados empleado, ZonedDateTime lastFichajeDateTime) {
+    public void checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) {
         try {
-            String today = ZonedDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-            String mensaje = "Tiempo prolongado de conexión, a las 23:55 del día " + today +
-                             " se le cerrará forzosamente el fichaje";
+            ZonedDateTime currentDateTime = ZonedDateTime.now();
+            ZonedDateTime lastFichajeDateTime =
+                    ZonedDateTime.ofInstant(fichaje.getHoraFichaje().toInstant(), ZoneId.systemDefault());
 
-            emailService.cronFichajesOvertime(USER_LOGGED, empleado, 0, today);
-            log.info("Aviso enviado a empleado={} (entrada abierta desde {})",
-                    empleado.getIdCiaEmpleado(), lastFichajeDateTime);
+            long timeDifferenceInSeconds =
+                    ChronoUnit.SECONDS.between(lastFichajeDateTime, currentDateTime);
+            NotificationType notificationType = getNotificationType(timeDifferenceInSeconds);
+
+            if (notificationType == null) {
+                log.info("No se requiere notificación para el empleado con ID: {}", empleado.getIdCiaEmpleado());
+                return;
+            }
+
+            if (!shouldSendNotification(empleado.getIdCiaEmpleado(), notificationType)) {
+                log.info("Notificación ya enviada para el empleado con ID: {} y tipo: {}",
+                        empleado.getIdCiaEmpleado(), notificationType);
+                return;
+            }
+
+            switch (notificationType) {
+                case FIRST:
+                    sendNotification(empleado, NotificationType.FIRST,
+                            firstNotificationThresholdHours, lastFichajeDateTime);
+                    break;
+                case SECOND:
+                    sendNotification(empleado, NotificationType.SECOND,
+                            secondNotificationThresholdHours, lastFichajeDateTime);
+                    break;
+                case CUT_OFF:
+                    sendForcedDisconnect(empleado, lastFichajeDateTime, currentDateTime);
+                    break;
+            }
         } catch (Exception e) {
-            log.error("Error enviando aviso diario empleado={}. Error: {}",
+            log.error("Error en checkConnectionTime para el empleado con ID: {}. Error: {}",
                     empleado.getIdCiaEmpleado(), e.getMessage(), e);
         }
     }
 
-    /**
-     * Cierra solo si a la hora del cron sigue existiendo entrada abierta.
-     * Re-consulta para evitar duplicados si el cron se dispara dos veces.
-     */
-    private void forceDisconnectWithoutEmailIfStillOpen(EmEmpleados empleado) {
-        Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
-        Integer online = ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia();
-        AcFichajes entradaAbierta = acFichajesRepository.findEntradaAbiertaOnline(idCiaEmpleado, online);
-        if (entradaAbierta == null) {
-            log.info("A las 23:55 ya no hay entrada abierta para empleado={}. No se cierra.", idCiaEmpleado);
-            return;
-        }
-        ZonedDateTime currentDateTime = ZonedDateTime.now();
+    private boolean shouldSendNotification(int idCiaEmpleado, NotificationType notificationType) {
+//        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
+        return true;
+    }
 
+    private void saveNotificationRecord(int idCiaEmpleado, Date fechaFichaje,
+                                        String estado, String mensajeError) {
+        acFichajesRepository.saveNotification(
+                idCiaEmpleado,
+                NotificationType.CUT_OFF.name(),
+                fechaFichaje,
+                new Date(),
+                estado,
+                mensajeError
+        );
+    }
+
+    // Primera o Segunda notificación
+    private void sendNotification(
+            EmEmpleados empleado,
+            NotificationType tipo,
+            int notificationThresholdHour,
+            ZonedDateTime lastFichajeDateTime
+    ) {
+        Date fechaFichaje = Date.from(lastFichajeDateTime.toInstant());
+        Date fechaNotificacion = new Date();
+        String estado = "ENVIADA";
+        String mensajeError = null;
+
+        try {
+            // Hora real de corte SIEMPRE = entrada + 18h
+            ZonedDateTime cutOffDateTime = lastFichajeDateTime.plusHours(cutOffThresholdHours);
+
+            String horaCorte = cutOffDateTime.format(
+                    DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)
+            );
+
+            emailService.cronFichajesOvertime(
+                    USER_LOGGED,
+                    empleado,
+                    notificationThresholdHour,
+                    horaCorte
+            );
+        } catch (Exception e) {
+            estado = "ERROR";
+            mensajeError = e.getMessage();
+            log.error("Error al enviar la notificación para el empleado con ID: {}",
+                    empleado.getIdCiaEmpleado(), e);
+        }
+
+        acFichajesRepository.saveNotification(
+                empleado.getIdCiaEmpleado(),
+                tipo.name(),
+                fechaFichaje,
+                fechaNotificacion,
+                estado,
+                mensajeError
+        );
+    }
+
+
+    // Desconexión forzosa
+    private void sendForcedDisconnect(EmEmpleados empleado,
+                                      ZonedDateTime lastFichajeDateTime,
+                                      ZonedDateTime currentDateTime) {
         AcFichajes nuevaDesconexion = new AcFichajes();
-        nuevaDesconexion.setIdCiaEmpleado(idCiaEmpleado);
+        nuevaDesconexion.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
         nuevaDesconexion.setHoraFichaje(Date.from(currentDateTime.toInstant()));
 
         AcTipoFichaje tipoFichajeForzosa = new AcTipoFichaje();
@@ -583,10 +666,114 @@ public class FichajesCron {
 
         acFichajesRepository.save(nuevaDesconexion);
 
-        log.info("Desconexión forzosa creada para empleado={} a las {}",
-                idCiaEmpleado, currentDateTime);
+        String estado = "ENVIADA";
+        String mensajeError = null;
+
+        try {
+            emailService.cronFichajesCutOff(
+                    USER_LOGGED,
+                    empleado,
+                    cutOffThresholdHours,
+                    lastFichajeDateTime.plusSeconds(cutOffThresholdHours * 3600)
+                            .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES))
+            );
+        } catch (Exception e) {
+            estado = "ERROR";
+            mensajeError = e.getMessage();
+            log.error("Error al enviar la notificación para el empleado con ID: {}",
+                    empleado.getIdCiaEmpleado(), e);
+        }
+
+        // Registrar notificación
+        saveNotificationRecord(
+                empleado.getIdCiaEmpleado(),
+                Date.from(lastFichajeDateTime.toInstant()),
+                estado,
+                mensajeError
+        );
     }
 
+    private NotificationType getNotificationType(long timeDifferenceInSeconds) {
+        long firstThresholdMin = firstNotificationThresholdHours * 3600L;
+        long firstThresholdMax = firstThresholdMin + 3600L - 1;   // 10:59:59
 
+        long secondThresholdMin = secondNotificationThresholdHours * 3600L;
+        long secondThresholdMax = secondThresholdMin + 3600L - 1; // 16:59:59
+
+        long cutOffThresholdMin = cutOffThresholdHours * 3600L;
+        long cutOffThresholdMax = cutOffThresholdMin + 3600L - 1; // 18:59:59
+
+        if (timeDifferenceInSeconds >= firstThresholdMin && timeDifferenceInSeconds <= firstThresholdMax) {
+            return NotificationType.FIRST;
+        } else if (timeDifferenceInSeconds >= secondThresholdMin && timeDifferenceInSeconds <= secondThresholdMax) {
+            return NotificationType.SECOND;
+        } else if (timeDifferenceInSeconds >= cutOffThresholdMin && timeDifferenceInSeconds <= cutOffThresholdMax) {
+            return NotificationType.CUT_OFF;
+        }
+
+        return null;
+    }
+
+    @Scheduled(cron = "0 0 0 * * SUN") // Cada domingo a las 00:00:00
+    public void cleanOldNotifications() {
+        try {
+            int rowsDeleted = acFichajesRepository.deleteOldNotifications();
+            log.info("Limpieza completada: {} registros eliminados de NOTIFICACIONES_OVERTIME.", rowsDeleted);
+        } catch (Exception e) {
+            log.error("Error durante la limpieza de la tabla NOTIFICACIONES_OVERTIME: {}", e.getMessage(), e);
+        }
+    }
+
+    private boolean isTableExists() {
+        String query = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?";
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, "NOTIFICACIONES_OVERTIME");
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1) > 0;
+                }
+            }
+        } catch (SQLException e) {
+            log.error("Error verificando la existencia de la tabla {}: {}", "NOTIFICACIONES_OVERTIME", e.getMessage(), e);
+        }
+        return false;
+    }
+
+    private void createNotificationsTable() {
+        String createTableSQL = "CREATE TABLE `NOTIFICACIONES_OVERTIME` (" +
+                                "`id_empleado` BIGINT(20) NOT NULL COMMENT 'Identificador del empleado relacionado con la notificación.', " +
+                                "`tipo_notificacion` ENUM('FIRST','SECOND','CUT_OFF') NOT NULL COMMENT 'Tipo de notificación enviada (Primera, Segunda o Desconexión).', " +
+                                "`fecha_fichaje` DATETIME NOT NULL COMMENT 'Fecha y hora del fichaje relacionado con la notificación.', " +
+                                "`fecha_notificacion` DATETIME NOT NULL COMMENT 'Fecha y hora en que se envió la notificación.', " +
+                                "`estado` ENUM('ENVIADA','ERROR') DEFAULT 'ENVIADA' COMMENT 'Estado de la notificación (Enviada o Error).', " +
+                                "`mensaje_error` VARCHAR(255) DEFAULT NULL COMMENT 'Mensaje de error si hubo problemas al enviar la notificación.', " +
+                                "`creado_en` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Marca de tiempo automática cuando se inserta el registro.', " +
+                                "`actualizado_en` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Marca de tiempo automática cuando se actualiza el registro.' " +
+                                ") ENGINE=InnoDB DEFAULT CHARSET=latin1;";
+        try (Connection connection = dataSource.getConnection();
+             Statement statement = connection.createStatement()) {
+            statement.execute(createTableSQL);
+            log.info("Tabla NOTIFICACIONES_OVERTIME creada exitosamente.");
+        } catch (SQLException e) {
+            log.error("Error creando la tabla NOTIFICACIONES_OVERTIME: {}", e.getMessage(), e);
+        }
+    }
+
+    private void guardarHorasTotalesEnHistorico(AcFichajesHorasTotales actual) {
+        if (actual == null || actual.getIdFichajeHorasTotales() == null) {
+            return;
+        }
+
+        AcFichajesHorasTotalesH h = new AcFichajesHorasTotalesH();
+
+        h.setIdFichajeHorasTotales(actual.getIdFichajeHorasTotales());
+        h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
+        h.setFechaJornada(actual.getFechaJornada());
+        h.setTiempoTotal(actual.getTiempoTotal());
+        h.setEstado(actual.getIdEstado());
+
+        acHorasTotalesHRepository.save(h);
+    }
 
 }
