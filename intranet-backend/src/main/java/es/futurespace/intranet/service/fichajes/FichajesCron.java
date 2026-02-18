@@ -790,9 +790,12 @@ public class FichajesCron {
         h.setIdFichajeHorasTotales(actual.getIdFichajeHorasTotales());
         h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
         h.setFechaJornada(actual.getFechaJornada());
-        h.setTiempoTotal(actual.getTiempoTotal());
+
+        Integer tiempo = actual.getTiempoTotal();
+        h.setTiempoTotal(tiempo != null ? tiempo : 0);
+
         Integer estado = actual.getIdEstado();
-        h.setEstado(estado != null ? estado : 4);
+        h.setEstado(estado != null ? estado : ESTADO_FICHAJE_MODIFICADO_USUARIO);
 
         acHorasTotalesHRepository.save(h);
     }
