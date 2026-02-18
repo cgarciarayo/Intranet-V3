@@ -952,13 +952,11 @@ public class ImputacionesActividadController {
             @RequestParam Integer userLoggedSecure
     ) throws IntranetException {
 
-        // Seguridad: misma validación que el resto del controller
         Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
         if (!userIdCiaSecure.equals(userLoggedSecure)) {
             throw new IntranetException("Acceso no autorizado");
         }
 
-        // Usuario logado
         Integer userLoggedId = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
