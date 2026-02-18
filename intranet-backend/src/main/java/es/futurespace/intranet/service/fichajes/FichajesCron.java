@@ -492,19 +492,19 @@ public class FichajesCron {
     }
 
     // 19:00 - primer aviso
-    @Scheduled(cron = "${fichajes.cronTiempoProlongadoPrimerAviso}") // "0 0 19 * * *"
+    @Scheduled(cron = "${fichajes.cronTiempoProlongadoPrimerAviso}")
     public void cronTiempoProlongadoPrimerAviso() {
         runDailyCheck(NotificationType.FIRST);
     }
 
     // 21:00 - segundo aviso
-    @Scheduled(cron = "${fichajes.cronTiempoProlongadoSegundoAviso}") // "0 0 21 * * *"
+    @Scheduled(cron = "${fichajes.cronTiempoProlongadoSegundoAviso}")
     public void cronTiempoProlongadoSegundoAviso() {
         runDailyCheck(NotificationType.SECOND);
     }
 
     // 23:55 - cierre forzoso (sin correo)
-    @Scheduled(cron = "${fichajes.cronTiempoProlongadoCierreForzoso}") // "0 55 23 * * *"
+    @Scheduled(cron = "${fichajes.cronTiempoProlongadoCierreForzoso}")
     public void cronTiempoProlongadoCierreForzoso() {
         runDailyCheck(NotificationType.CUT_OFF);
     }
