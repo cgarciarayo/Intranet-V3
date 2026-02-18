@@ -35,7 +35,7 @@ export const imputacionesActividadService = {
   getIasPendientesValidacion,
   getImputationOtherProjects,
   getIAVacacionesPorSemana,
-  getIAPermisosPorSemana
+  getIAPermisosPorSemana,
 }
 
 function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen,userLogged) {
