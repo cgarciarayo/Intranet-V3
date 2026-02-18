@@ -65,7 +65,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             (CONCAT(p.idProyecto, '') LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) ORDER BY p.idProyecto DESC\
             """)
     Page<PrProyectos> findActiveProjectsByEmployeeOrRCByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                             @Param("userTextFilter") String userTextFilter);
+                                                         @Param("userTextFilter") String userTextFilter);
     /*@Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idProyecto IN " +
             "(SELECT et.idProyecto FROM PR_EQUIPOS_TRABAJO et WHERE et.idCiaEmpleado = :idCiaEmpleado) AND " +
             "((p.fechaGarantia >= current_date ) OR " +
@@ -286,14 +286,14 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
              AND p.idProyecto != 0\
             """)
     void updateProjectConUsuarioModi(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
-                                     @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto, @Param("lugar") String lugar,
-                                     @Param("idTipoProyecto") Integer idTipoProyecto, @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
-                                     @Param("idUnidadEjecucion") Integer idUnidadEjecucion, @Param("idLineasNegocio") Integer idLineasNegocio,
-                                     @Param("idProyectoPadre") Integer idProyectoPadre, @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
-                                     @Param("fechaGarantia") Date fechaGarantia, @Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
-                                     @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT, @Param("idCiaSegundoRT") Integer idCiaSegundoRT,
-                                     @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaArranqueProyecto") Date fechaArranqueProyecto,
-                                     @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+                       @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto, @Param("lugar") String lugar,
+                       @Param("idTipoProyecto") Integer idTipoProyecto, @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
+                       @Param("idUnidadEjecucion") Integer idUnidadEjecucion, @Param("idLineasNegocio") Integer idLineasNegocio,
+                       @Param("idProyectoPadre") Integer idProyectoPadre, @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
+                       @Param("fechaGarantia") Date fechaGarantia, @Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
+                       @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT, @Param("idCiaSegundoRT") Integer idCiaSegundoRT,
+                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaArranqueProyecto") Date fechaArranqueProyecto,
+                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.idCiaUsuarioModi = :idCiaUsuarioModi" + " WHERE p.idProyecto = :idProyecto AND p.idProyecto != 0")
@@ -371,7 +371,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
 
     //Devuelve una lista con todos los proyectos padre de los proyectos que hay activos
     @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre) " +
-           "FROM PrProyectos as pr_aux WHERE pr_aux.idEstadoProyecto IN (" + ProyectosConstants.ID_PROYECTO_3 + "," + ProyectosConstants.ID_PROYECTO_4 + "," + ProyectosConstants.ID_PROYECTO_6 + "))")
+            "FROM PrProyectos as pr_aux WHERE pr_aux.idEstadoProyecto IN (" + ProyectosConstants.ID_PROYECTO_3 + "," + ProyectosConstants.ID_PROYECTO_4 + "," + ProyectosConstants.ID_PROYECTO_6 + "))")
     List<PrProyectos> getAllParentProjectsLimitedFromActiveProjects();
 
     /**
@@ -382,12 +382,12 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * @return una lista de proyectos
      */
     @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre)" +
-           "FROM PrProyectos as pr_aux  " +
-           "INNER JOIN ClClientes as cl on pr_aux.idCliente=cl.idCliente " +
-           "INNER JOIN CtUnidadesEjecucion as ue on pr_aux.idUnidadEjecucion=ue.idUnidadEjecucion " +
-           "WHERE pr_aux.idEstadoProyecto IN (" + ProyectosConstants.ID_PROYECTO_3 + "," + ProyectosConstants.ID_PROYECTO_4 + "," + ProyectosConstants.ID_PROYECTO_6 + ") AND (pr_aux.idCiaRT = :idCiaEmpleado" +
-           " OR pr_aux.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado OR " +
-           "cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+            "FROM PrProyectos as pr_aux  " +
+            "INNER JOIN ClClientes as cl on pr_aux.idCliente=cl.idCliente " +
+            "INNER JOIN CtUnidadesEjecucion as ue on pr_aux.idUnidadEjecucion=ue.idUnidadEjecucion " +
+            "WHERE pr_aux.idEstadoProyecto IN (" + ProyectosConstants.ID_PROYECTO_3 + "," + ProyectosConstants.ID_PROYECTO_4 + "," + ProyectosConstants.ID_PROYECTO_6 + ") AND (pr_aux.idCiaRT = :idCiaEmpleado" +
+            " OR pr_aux.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado OR " +
+            "cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
     List<PrProyectos> getAllParentProjectsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
@@ -493,7 +493,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "AND importe IS NOT NULL AND importe > 0) THEN 'true' ELSE 'false' END AS tieneOferta", nativeQuery = true)
     Boolean oferta(@Param("idProyecto") Integer idProyecto);*/
     @Query("SELECT CASE WHEN EXISTS (SELECT o FROM PrOfertas o WHERE o.idProyecto = :idProyecto " +
-           "AND o.importe IS NOT NULL AND o.importe > " + ProyectosConstants.IMPORTE_MINIMO + ") THEN TRUE ELSE FALSE END FROM PrProyectos p")
+            "AND o.importe IS NOT NULL AND o.importe > " + ProyectosConstants.IMPORTE_MINIMO + ") THEN TRUE ELSE FALSE END FROM PrProyectos p")
     Boolean oferta(@Param("idProyecto") Integer idProyecto);
 
     /*@Query(value = "SELECT CASE WHEN EXISTS (SELECT * FROM PR_PEDIDOS WHERE idProyecto = :idProyecto) " +
@@ -708,10 +708,6 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     Timestamp getFechaModiProyectoEstadoPedido(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT p.fechaModi FROM PR_PROYECTOS_H p WHERE idProyecto = :idProyecto AND p.idEstadoProyecto = 6 " +
-                   "ORDER by p.fechaModi ASC LIMIT 1", nativeQuery = true)
+            "ORDER by p.fechaModi ASC LIMIT 1", nativeQuery = true)
     Timestamp getFechaModiEstadoPedidoHistorico(@Param("idProyecto") Integer idProyecto);
-
-    @Query("select p.idProyecto from PrProyectos p where p.idCiaRT = :idCiaEmpleado")
-    List<Integer> findIdsProyectoByPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
 }

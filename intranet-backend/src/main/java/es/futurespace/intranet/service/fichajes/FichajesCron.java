@@ -202,15 +202,14 @@ public class FichajesCron {
         if (actual == null || actual.getIdFichajeHorasTotales() == null) {
             return;
         }
-
         AcFichajesHorasTotalesH h = new AcFichajesHorasTotalesH();
-
         h.setIdFichajeHorasTotales(actual.getIdFichajeHorasTotales());
         h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
         h.setFechaJornada(actual.getFechaJornada());
-        h.setTiempoTotal(actual.getTiempoTotal());
-        h.setEstado(actual.getIdEstado());
-
+        Integer tiempo = actual.getTiempoTotal();
+        h.setTiempoTotal(tiempo != null ? tiempo : 0);
+        Integer estado = actual.getIdEstado();
+        h.setEstado(estado != null ? estado : ESTADO_FICHAJE_MODIFICADO_USUARIO);
         acHorasTotalesHRepository.save(h);
     }
 

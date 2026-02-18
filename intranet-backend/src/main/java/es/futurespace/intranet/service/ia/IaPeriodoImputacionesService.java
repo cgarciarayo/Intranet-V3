@@ -37,5 +37,4 @@ public interface IaPeriodoImputacionesService {
 
     void createIaVacia() throws IntranetException;
 
-    Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesEmpleadosNoPL(Date fechaInicio, Date fechaFin, Integer userLoggedId) throws IntranetException;
 }
