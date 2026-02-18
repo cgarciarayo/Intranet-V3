@@ -21,6 +21,7 @@ import es.futurespace.intranet.utils.constants.*;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -931,4 +932,51 @@ public class ImputacionesActividadController {
         iaPeriodoImputacionesService.createIaVacia();
         return ResponseEntity.ok().build();
     }
+
+
+    /**
+     * GET /api/ia/empleadosNoPL
+     * Devuelve las imputaciones del periodo agrupadas por proyecto y empleado
+     * para aquellos proyectos donde el usuario logado NO es PL.
+     *
+     * Estructura devuelta:
+     *   { idProyecto -> { idCiaEmpleado -> [ValidacionIAsHorasDTO, ...] } }
+     */
+    @GetMapping(
+            value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENEREMPLEADOSNOPL_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getIAsEmpleadosNoPL(
+            @RequestParam java.sql.Date fechaInicio,
+            @RequestParam java.sql.Date fechaFin,
+            @RequestParam Integer userLoggedSecure
+    ) throws IntranetException {
+
+        Integer userIdCiaSecure = SecurityUtils.getCurrentUserUidCia();
+        if (!userIdCiaSecure.equals(userLoggedSecure)) {
+            throw new IntranetException("Acceso no autorizado");
+        }
+
+        Integer userLoggedId = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info("[IA] getIAsEmpleadosNoPL - user={} rango={}..{}",
+                    userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
+
+            // IMPORTANTE: esto lo implementas en service/capa que toque
+            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> result =
+                    iaPeriodoImputacionesService.getImputacionesEmpleadosNoPL(fechaInicio, fechaFin, userLoggedId);
+
+            return ResponseEntity.ok(result);
+
+        } catch (IntranetException e) {
+            log.error("[IA] Error getIAsEmpleadosNoPL - user={} msg={}", userLoggedIn, e.getMessage(), e);
+            throw e;
+        } catch (Exception e) {
+            log.error("[IA] Error inesperado getIAsEmpleadosNoPL - user={}", userLoggedIn, e);
+            throw new IntranetException(ImputacionesActividadController.class);
+        }
+    }
+
 }

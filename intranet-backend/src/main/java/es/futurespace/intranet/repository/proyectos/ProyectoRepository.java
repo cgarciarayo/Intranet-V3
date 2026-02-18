@@ -710,4 +710,9 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     @Query(value = "SELECT p.fechaModi FROM PR_PROYECTOS_H p WHERE idProyecto = :idProyecto AND p.idEstadoProyecto = 6 " +
             "ORDER by p.fechaModi ASC LIMIT 1", nativeQuery = true)
     Timestamp getFechaModiEstadoPedidoHistorico(@Param("idProyecto") Integer idProyecto);
+
+    @Query("select p.idProyecto from PrProyectos p where p.idCiaRT = :idCiaEmpleado")
+    List<Integer> findIdsProyectoByPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
 }

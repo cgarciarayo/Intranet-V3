@@ -693,4 +693,17 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
             """)
     List<IaImputacionesProyectos> imputacionesPorFechaYEmpleado(@Param("fechaImputacion") java.util.Date fechaImputacion,
                                                                 @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query("""
+   select distinct ip.idImputacionProyecto
+   from IaImputacionesProyectos ip
+   where ip.idPeriodoImputacion in :idPeriodos
+     and ip.idEstadoImputacion in :estados
+     and ip.idProyecto not in :proyectosExcluidos
+""")
+    List<Integer> getIdImputacionProyectoByPeriodosAndEstadosAndProyectoNotIn(
+            @Param("idPeriodos") List<Integer> idPeriodos,
+            @Param("estados") List<Integer> estados,
+            @Param("proyectosExcluidos") List<Integer> proyectosExcluidos
+    );
 }
