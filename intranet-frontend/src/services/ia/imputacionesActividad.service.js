@@ -36,6 +36,7 @@ export const imputacionesActividadService = {
   getImputationOtherProjects,
   getIAVacacionesPorSemana,
   getIAPermisosPorSemana,
+  getIAsEmpleadosNoPL,
 }
 
 function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen,userLogged) {
@@ -651,6 +652,22 @@ function findWorkingDaysBetweenDates(fechaInicio, fechaFin, idOficina) {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       idOficina: idOficina
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getIAsEmpleadosNoPL(fechaInicio, fechaFin, userLogged) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/empleadosNoPL', 
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      userLoggedSecure: userLogged
     },
     headers: {
       'Content-Type': 'application/json',
