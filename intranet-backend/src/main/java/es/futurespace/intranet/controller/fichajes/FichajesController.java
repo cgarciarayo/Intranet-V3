@@ -11,6 +11,7 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.util.Pair;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -319,9 +320,26 @@ public class FichajesController {
         log.info("MIS_FICHAJES - guardarSemana - user {}, idCiaEmpleado {}, dias {}",
                 userLogged, idCiaEmpleado, diasSemana.size());
 
+        for (AcFichajesDTO d : diasSemana) {
+            log.info("MIS_FICHAJES - entrada={} salida={} descansoManual={} obs={}",
+                    d.getHoraEntrada(), d.getHoraSalida(), d.getDescansoManual(), d.getObservaciones());
+        }
+
         fichajeOnlineService.guardarFichajesSemanaMisFichajes(idCiaEmpleado, diasSemana);
 
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/fichajes/descansosManualesSemana/")
+    public ResponseEntity<List<Object[]>> getDescansosManualesSemana(
+            @RequestParam Integer idCiaEmpleado,
+            @RequestParam java.sql.Date fechaInicio,
+            @RequestParam java.sql.Date fechaFin
+    ) throws IntranetException {
+
+        return ResponseEntity.ok(
+                fichajeOnlineService.getDescansosManualesSemana(fechaInicio, fechaFin, idCiaEmpleado)
+        );
     }
 
 }

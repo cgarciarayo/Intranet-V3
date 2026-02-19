@@ -39,4 +39,8 @@ public interface FichajeOnlineService {
      */
     void guardarFichajesSemanaMisFichajes(Integer idCiaEmpleado,
                                           List<AcFichajesDTO> diasSemana) throws IntranetException;
+
+    List<Object[]> getDescansosManualesSemana(java.sql.Date fechaInicio,
+                                              java.sql.Date fechaFin,
+                                              Integer idCiaEmpleado) throws IntranetException;
 }

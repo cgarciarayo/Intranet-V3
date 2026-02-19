@@ -10,6 +10,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
@@ -25,6 +26,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
@@ -59,7 +61,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -127,6 +131,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas;
     private final EmailService mailService;
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
+    private final SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository;
 
     public VacacionesServiceImpl(EmpleadosService empleadosService, RolesService rolesService, EmpleadosRepository empleadosRepository,
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
@@ -135,7 +140,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
                                  PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
                                  IaImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
-                                 EmailService mailService, ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes, RolesEmpleadoRepository rolesEmpleadoRepository, EquiposTrabajoRepository equiposTrabajoRepository) {
+                                 EmailService mailService, ConsultaVacacionesRestantesExcelView consultaVacacionesRestantes, RolesEmpleadoRepository rolesEmpleadoRepository, EquiposTrabajoRepository equiposTrabajoRepository,
+                                 SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository) {
 
         this.rolesService = rolesService;
         this.mailService = mailService;
@@ -155,6 +161,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.consultaVacacionesRestantes = consultaVacacionesRestantes;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
+        this.solicitudesSobreesfuerzoRepository = solicitudesSobreesfuerzoRepository;
     }
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -349,6 +356,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                 validateCancelVacationRequest(cancelledVacationRequest, userUidCia);
             }
 
+            //Devolver días de sobreesfuerzo a los registros de EM_DIAS_SOBREESFUERZO
+            int diasSobreEsfuerzoConsumidos  = cancelledVacationRequest.getDiasSobreEsfuerzoConsumidos();
+            if(diasSobreEsfuerzoConsumidos>0){
+                devolverDiasSobreesfuerzo(diasSobreEsfuerzoConsumidos, userUidCia, idSolicitudVacaciones);
+
+            }
+
             /* Updating vacation state to cancel */
             empleadosService.updateVacationDaysEmployee(
                     cancelledVacationRequest.getIdCiaEmpleado(),
@@ -399,6 +413,55 @@ public class VacacionesServiceImpl implements VacacionesService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
+        }
+    }
+
+    /**
+     * Devuelve los días de sobreesfuerzo a la tabla EM_DIAS_SOBREESFUERZO en caso de cancelación o rechazo
+     *
+     * @param diasSobreEsfuerzoConsumidos Los días de sobreesfuerzo que se utilizaron
+     * @param empleado            idCia del empleado que solicitó las vacaciones
+     */
+    public void devolverDiasSobreesfuerzo(Integer diasSobreEsfuerzoConsumidos, Integer empleado, Integer idSolicitudVacaciones){
+        List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(idSolicitudVacaciones);
+        List<Date> diasSolicitados = new ArrayList<>();
+        for(VcPeriodosVacaciones periodo: periodosVacaciones){
+
+            LocalDate start = Instant.ofEpochMilli(periodo.getFechaInicio().getTime())
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate();
+
+            LocalDate end = Instant.ofEpochMilli(periodo.getFechaFin().getTime())
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate();
+
+            for (LocalDate fecha = start; !fecha.isAfter(end); fecha = fecha.plusDays(1)) {
+                diasSolicitados.add(java.sql.Date.valueOf(fecha));
+            }
+        }
+
+        HashMap<Date, Integer> diasMap = new LinkedHashMap<>();
+        for(Date dia: diasSolicitados){
+            diasMap.put(dia, 0);
+        }
+
+        // La fecha será la key de su posición. El valor será 0 ó 1.
+        // 0 -> Fecha no utilizada para sobreesfuerzo
+        // 1 -> Fecha utilizada para sobreesfuerzo
+        // Con esto se comprobará si la fecha de vacaciones está dentro o fuera de la caducidad.
+        for(Map.Entry<Date, Integer> dia: diasMap.entrySet()){
+            List<EmDiasSobreesfuerzo> registrosSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEFechaValidaParaCancelar(empleado, dia.getKey());
+            if(dia.getValue()==0){
+                for(EmDiasSobreesfuerzo reg: registrosSobreesfuerzo){
+                    Integer diferenciaDias = reg.getNumeroDias()-reg.getDiasPorConsumir();
+                    if(diasSobreEsfuerzoConsumidos>0 && dia.getValue()==0 && diferenciaDias>0){
+                        reg.setDiasPorConsumir(reg.getDiasPorConsumir()+1);
+                        reg.setFechaModi(new Timestamp(System.currentTimeMillis()));
+                        dia.setValue(1);
+                        diasSobreEsfuerzoConsumidos--;
+                    }
+                }
+            }
         }
     }
 
@@ -550,10 +613,12 @@ public class VacacionesServiceImpl implements VacacionesService {
             LocalDate ultimoDia = LocalDate.of(actualYear, 12, 31);
             caducidadSiguiente = Date.valueOf(ultimoDia);
         }
+        List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEConDias(empleadoSolicitante.getIdCiaEmpleado());
         //Calculamos los días consumidos en la solicitud
         ContadorVacacionesDTO contadoresDias = calculateVacationCounters(
                 diasSolicitados, caducidadActual, caducidadSiguiente, diasPresenteEmpleado,
-                diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, diasFuturoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
+                diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, diasFuturoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan(),
+                solicitudesSobreesfuerzo);
 
         if (!contadoresDias.isPresent()) {
             log.error(LogConstants.LOG_DIAS_SOLICITADOS_CONSUMIDOS_MISMATCH,
@@ -565,6 +630,10 @@ public class VacacionesServiceImpl implements VacacionesService {
         contadorPasado = diasPasadoEmpleado - contadoresDias.getDiasPasado();
         contadorFuturo = diasFuturoEmpleado - contadoresDias.getDiasFuturo();
         contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.getDiasSobreEsfuerzo();
+
+        if(diasSobreEsfuerzoEmpleado!=contadoresDias.getDiasSobreEsfuerzo()){
+            restarDiasSobreesfuerzo(contadorSobreEsfuerzo, empleadoSolicitante.getIdCiaEmpleado(), diasSolicitados);
+        }
 
 
         // Generamos tantas solicitudes como divisiones de fechas se hayan hecho anteriormente
@@ -613,6 +682,30 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         }
         return result;
+    }
+
+    public void restarDiasSobreesfuerzo(Integer contadorSobreEsfuerzo, Integer userUidCia, List<Date> diasSolicitados){
+
+        HashMap<Date, Integer> diasMap = new LinkedHashMap<>();
+        for(Date dia: diasSolicitados){
+            diasMap.put(dia, 0);
+        }
+        int diasSobreesfuerzoADescontar = contadorSobreEsfuerzo;
+
+        // La fecha será la key de su posición. El valor será 0 ó 1.
+        // 0 -> Fecha no utilizada para sobreesfuerzo
+        // 1 -> Fecha utilizada para sobreesfuerzo
+        // Con esto se comprobará si la fecha de vacaciones está dentro o fuera de la caducidad.
+        for(Map.Entry<Date, Integer> dia: diasMap.entrySet()){
+            List<EmDiasSobreesfuerzo> registrosSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEConDiasFechaValida(userUidCia, dia.getKey());
+            for(EmDiasSobreesfuerzo reg: registrosSobreesfuerzo){
+                if(diasSobreesfuerzoADescontar>0 && dia.getValue()==0){
+                    reg.setDiasPorConsumir(reg.getDiasPorConsumir()-1);
+                    reg.setFechaModi(new Timestamp(System.currentTimeMillis()));
+                    dia.setValue(1);
+                }
+            }
+        }
     }
 
     //////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -1051,6 +1144,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                 //evitar conflictos con las antiguas solicitudes
 
                 validarDiasConsumidosNoNulos(solicitudVacaciones);
+
+                //Devolver días de sobreesfuerzo a los registros de EM_DIAS_SOBREESFUERZO
+                Integer diasSobreesfuerzoConsumidos = solicitudVacaciones.getDiasSobreEsfuerzoConsumidos();
+                Integer idCiaEmpleado = solicitudVacaciones.getIdCiaEmpleado();
+                if(diasSobreesfuerzoConsumidos>0){
+                    devolverDiasSobreesfuerzo(diasSobreesfuerzoConsumidos, idCiaEmpleado, idSolicitud);
+                }
 
                 //Hay que devolver los dias consumidos, los dias que se indican a la función son los dias que se restan
                 //al contador del empleado, por lo que si queremos sumarle dias hay que poner un - delante del número
@@ -1738,6 +1838,14 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         validarDiasConsumidosNoNulos(solicitudVacaciones);
 
+        //Devolver días de sobreesfuerzo a los registros de EM_DIAS_SOBREESFUERZO
+        Integer diasSobreesfuerzoConsumidos = solicitudVacaciones.getDiasSobreEsfuerzoConsumidos();
+        Integer idCiaEmpleado = solicitudVacaciones.getIdCiaEmpleado();
+        if(diasSobreesfuerzoConsumidos>0){
+            devolverDiasSobreesfuerzo(diasSobreesfuerzoConsumidos, idCiaEmpleado, idSolicitud);
+
+        }
+
         //Hay que devolver los dias consumidos, los dias que se indican a la función son los dias que se restan
         //al contador del empleado, por lo que si queremos sumarle dias hay que poner un - delante del número
         empleadosService.updateVacationDaysEmployee(solicitudVacaciones.getIdCiaEmpleado(),
@@ -2015,21 +2123,67 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @return Optional<Triple < Integer, Integer, Integer>> (En caso de haber error retorna Optional<Void>)
      */
     private ContadorVacacionesDTO calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad, Date caducidadSiguiente,
-                                                                                  Integer diasPresenteEmpleado, Integer diasPasadoEmpleado,
-                                                                                  Integer diasSobreEsfuerzoEmpleado,Integer diasFuturoEmpleado, boolean caducanDiasPasado) {
+                                                                                    Integer diasPresenteEmpleado, Integer diasPasadoEmpleado,
+                                                                                    Integer diasSobreEsfuerzoEmpleado,Integer diasFuturoEmpleado,
+                                                                                    boolean caducanDiasPasado, List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzo) {
 
         int diasPresente = Optional.ofNullable(diasPresenteEmpleado).orElse(0);
         int diasPasado = Optional.ofNullable(diasPasadoEmpleado).orElse(0);
         int diasSobreEsfuerzo = Optional.ofNullable(diasSobreEsfuerzoEmpleado).orElse(0);
         int diasFuturo = Optional.ofNullable(diasFuturoEmpleado).orElse(0);
         LocalDate fechaCaducidad = caducidad.toLocalDate();
+        List<Date> copiaFechasSolicitadas = new ArrayList<>();
+        HashMap<java.sql.Date, Integer> fechasMap = new LinkedHashMap<>();
 
-        for (Date fecha : fechasSolicitadas) {
+        for(Date fecha: fechasSolicitadas){
+            fechasMap.put(fecha, 0);
+        }
+
+        // La fecha será la key de su posición. El valor será 0 ó 1.
+        // 0 -> Fecha no utilizada para sobreesfuerzo
+        // 1 -> Fecha utilizada para sobreesfuerzo
+        // Con esto se comprobará si la fecha de vacaciones está dentro o fuera de la caducidad.
+
+        if(diasSobreEsfuerzo>0){
+            if(!solicitudesSobreesfuerzo.isEmpty()){
+                for(EmDiasSobreesfuerzo solicitudSE: solicitudesSobreesfuerzo){
+                    Integer diasPorConsumir = solicitudSE.getDiasPorConsumir();
+                    for(Map.Entry<Date, Integer> fecha: fechasMap.entrySet()){
+                        boolean caducidadSEPosteriorIgual = solicitudSE.getFechaCaducidad().after(fecha.getKey()) || solicitudSE.getFechaCaducidad().equals(fecha.getKey());
+                        if(diasSobreEsfuerzo>0 && caducidadSEPosteriorIgual &&
+                                diasPorConsumir>0 && fecha.getValue()!=1){
+                            diasSobreEsfuerzo--;
+                            fechasMap.replace(fecha.getKey(), 1);
+                            diasPorConsumir--;
+                        }
+                    }
+                }
+            }else{
+                for (Map.Entry<Date, Integer> fecha : fechasMap.entrySet()) {
+                    if (diasSobreEsfuerzo > 0 && fecha.getValue() != 1) {
+                        fechasMap.put(fecha.getKey(), 1);
+                        diasSobreEsfuerzo--;
+                    }
+
+                    if (diasSobreEsfuerzo == 0) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        //Añadimos a una lista las fechas que no se han usado para Sobreesfuerzo
+        //La lista resultante pasará al resto de tipos de día.
+        for(Map.Entry<Date, Integer> fecha: fechasMap.entrySet()){
+            if(fecha.getValue()==0){
+                copiaFechasSolicitadas.add(fecha.getKey());
+            }
+        }
+
+        for (Date fecha : copiaFechasSolicitadas) {
             LocalDate fechaSolicitada = fecha.toLocalDate();
             /* Caso especial en el que se solicita fecha anterior a la caducidad o días a pasado no caducan */
-            if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
-                diasSobreEsfuerzo--;
-            } else if ((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)) {
+            if ((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)) {
                 diasPasado--;
             } else if (diasPresente > 0 && (fecha.before(caducidadSiguiente) || fecha.equals(caducidadSiguiente))) {     // No quedan días a presente pero sí de sobreesfuerzo
                 diasPresente--;
@@ -2251,10 +2405,12 @@ public class VacacionesServiceImpl implements VacacionesService {
             caducidadSiguiente = Date.valueOf(ultimoDia);
         }
 
+        List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEConDias(empleadoSolicitante.getIdCiaEmpleado());
+
         if (!calculateVacationCounters(diasSolicitados, caducidadActual, caducidadSiguiente,
                 empleadoSolicitante.getDiasVacacionesPresente(), empleadoSolicitante.getDiasVacacionesPasado(),
                 empleadoSolicitante.getDiasSobreesfuerzo(),empleadoSolicitante.getDiasVacacionesFuturo(),
-                !empleadoSolicitante.isVacacionesPasadoNoCaducan()).isPresent()) {
+                !empleadoSolicitante.isVacacionesPasadoNoCaducan(), solicitudesSobreesfuerzo).isPresent()) {
             log.error(LogConstants.LOG_DIAS_SOLICITADOS_CONSUMIDOS_MISMATCH,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(VACATION_DAYS_DATES_MISMATCH);
