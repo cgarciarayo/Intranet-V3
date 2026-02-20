@@ -492,6 +492,20 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     )
     AcFichajes findUltimoFichajeAyer(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-
+    @Modifying
+    @Transactional
+    @Query(value = """
+        UPDATE AC_FICHAJES
+           SET observaciones     = :obs,
+               fechaModiUsuario  = NOW(),
+               idCiaUsuarioModi  = :idUsuarioModi
+         WHERE idCiaEmpleado     = :idCiaEmpleado
+           AND DATE(horaFichaje) = :fecha
+           AND tipoFichaje IN (0, 1, 3, 6, 7)
+        """, nativeQuery = true)
+    int updateObservacionesDiaNative(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                     @Param("fecha") Date fecha,
+                                     @Param("obs") String obs,
+                                     @Param("idUsuarioModi") Integer idUsuarioModi);
 
 }
