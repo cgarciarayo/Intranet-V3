@@ -44,11 +44,11 @@
                 :color="isDark ? 'white' : '#1B1B1B'"
                 small
               >
-                mdi-help-circle
+                mdi-information
               </v-icon>
             </template>
 
-            <span>Descansos que no se pueden gestionar con el registro de conexión de la Intranet</span>
+            <span>Descansos que no se pueden gestionar con el registro de conexión de la Intranet, por ejemplo si te encuentras en cliente sin acceso a internet y te tomas 1 hora para comer</span>
           </v-tooltip>
         </div>
       </template>

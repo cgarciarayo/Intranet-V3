@@ -843,15 +843,6 @@ public class EmailService {
         enviarCorreo(to, null, null, trId, new TagSolicitudSobreesfuerzoRechazada(manager, empleado, ss.getNumeroDias().toString(), motivoRechazo));
     }
 
-    public void avisoCaducidadSobreesfuerzo(String trId, EmDiasSobreesfuerzo solicitud, EmEmpleados emp, EmEmpleados man, LocalDate fechaCaducidad) throws MessagingException {
-        List<String> to = Arrays.asList(man.getEmail(), emp.getEmail());
-        String manager = man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido();
-        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
-        String fechaCaducidadString = fechaCaducidad.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
-
-        enviarCorreo(to, null, null, trId, new TagAvisoCaducidadSobreesfuerzo(manager, empleado, solicitud.getDiasPorConsumir().toString(), fechaCaducidadString));
-    }
-
     /**
      * Envia correos correspondientes al recordatorio de rellenar una IA
      *

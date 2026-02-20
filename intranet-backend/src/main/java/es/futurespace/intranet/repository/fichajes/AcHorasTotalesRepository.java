@@ -70,7 +70,7 @@ public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasT
         AND DATE(fechaJornada) BETWEEN :fechaInicio AND :fechaFin
       ORDER BY DATE(fechaJornada)
     """, nativeQuery = true)
-        List<Object[]> findDescansosManualesSemana(@Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                   @Param("fechaInicio") java.sql.Date fechaInicio,
-                                                   @Param("fechaFin") java.sql.Date fechaFin);
+    List<Object[]> findDescansosManualesSemana(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                               @Param("fechaInicio") java.sql.Date fechaInicio,
+                                               @Param("fechaFin") java.sql.Date fechaFin);
 }

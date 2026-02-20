@@ -7,7 +7,6 @@ import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
-import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
@@ -21,7 +20,6 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVac
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
-import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
@@ -89,7 +87,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
     private final AcTipoProcedenciaRepository acTipoProcedenciaRepository;
     private final GestionTarjetasRepository gestionTarjetasRepository;
-    private final SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository;
 
     public EmpleadosServiceImpl(
             AuthenticationFacade principal,
@@ -107,8 +104,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             EquiposTrabajoRepository equiposTrabajoRepository,
             @Lazy VacacionesService vacacionesService,
             PeriodosVacacionesRepository periodosVacacionesRepository,
-            AcTipoProcedenciaRepository acTipoProcedenciaRepository, GestionTarjetasRepository gestionTarjetasRepository,
-            SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository) {
+            AcTipoProcedenciaRepository acTipoProcedenciaRepository, GestionTarjetasRepository gestionTarjetasRepository) {
         this.principal = principal;
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
@@ -126,7 +122,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         this.periodosVacacionesRepository = periodosVacacionesRepository;
         this.acTipoProcedenciaRepository = acTipoProcedenciaRepository;
         this.gestionTarjetasRepository = gestionTarjetasRepository;
-        this.solicitudesSobreesfuerzoRepository = solicitudesSobreesfuerzoRepository;
     }
 
     /**
@@ -1030,26 +1025,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             /* Saving new values in the employee*/
             empleadosRepository.updatePastVacationDaysEmployee(idCiaEmpleado, updatedPastDays, idCiaUsuarioModi);
             empleadosRepository.updatePresentVacationDaysEmployee(idCiaEmpleado, updatedPresentDays, idCiaUsuarioModi);
+            empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, updatedOverexertionDays, idCiaUsuarioModi);
             empleadosRepository.updateFutureVacationDaysEmployee(idCiaEmpleado, updatedFutureDays, idCiaUsuarioModi);
-
-            Integer sumaDiasSobreesfuerzoValidados = solicitudesSobreesfuerzoRepository.sumaDiasSobreesfuerzoValidados(idCiaEmpleado);
-            if(sumaDiasSobreesfuerzoValidados==null) sumaDiasSobreesfuerzoValidados = 0;
-
-
-            //Para comprobar los casos en los que el empleado tiene días de sobreesfuerzo,
-            // pero no registros en la tabla EM_DIAS_SOBREESFUERZO (de becarios a empleado, principalmente)
-            List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudesSEByIdCiaEmpleado(idCiaEmpleado);
-
-            //Se comprueba si hay días de sobreesfuerzo caducados.
-            if(!solicitudesSobreesfuerzo.isEmpty()){
-                if(!Objects.equals(updatedOverexertionDays, sumaDiasSobreesfuerzoValidados)){
-                    empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, sumaDiasSobreesfuerzoValidados, idCiaUsuarioModi);
-                }else{
-                    empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, updatedOverexertionDays, idCiaUsuarioModi);
-                }
-            }else{
-                empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, updatedOverexertionDays, idCiaUsuarioModi);
-            }
 
             return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
