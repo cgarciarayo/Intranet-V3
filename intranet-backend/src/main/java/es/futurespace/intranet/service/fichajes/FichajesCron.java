@@ -205,22 +205,30 @@ public class FichajesCron {
         horasTotales.setIdCiaEmpleado(idCiaEmpleado);
         horasTotales.setFechaJornada(fechaJornada);
 
+        int tiempoTotalSeg;
+
         if (listaFichajes.isEmpty()) {
             // Misma lógica que saveEmpleadosXDia
             if (ultimoFichajeDiaAnterior(fechaPuntero, idCiaEmpleado)
                     .getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
                 horasTotales.setIdEstado(ESTADO_FICHAJE_INCONGRUENTE);
-                horasTotales.setTiempoTotal(86399); // 23:59:59
+                tiempoTotalSeg = 86399; // 23:59:59
             } else {
                 horasTotales.setIdEstado(ESTADO_FICHAJE_VALIDO);
-                horasTotales.setTiempoTotal(0);
+                tiempoTotalSeg = 0;
             }
         } else {
             Pair<Integer, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
+
             // Marcamos como "modificado usuario"
             horasTotales.setIdEstado(ESTADO_FICHAJE_MODIFICADO_USUARIO);
-            horasTotales.setTiempoTotal(estadoHoras.getSecond());
+
+            tiempoTotalSeg = estadoHoras.getSecond();
         }
+
+        // ✅ RESTAR descanso_manual (si existe) ANTES de guardar
+        tiempoTotalSeg = aplicarDescansoManualEnSegundos(horasTotales, tiempoTotalSeg);
+        horasTotales.setTiempoTotal(tiempoTotalSeg);
 
         acHorasTotalesRepository.save(horasTotales);
     }
@@ -273,20 +281,26 @@ public class FichajesCron {
             horasTotales.setFechaJornada(fechaJornada);
             horasTotales.setIdCiaEmpleado(idCiaEmpleado);
 
+            int tiempoTotalSeg;
+
             if (listaFichajes.isEmpty()) {
                 if (ultimoFichajeDiaAnterior(fechaPuntero, idCiaEmpleado)
                         .getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
                     horasTotales.setIdEstado(ESTADO_FICHAJE_INCONGRUENTE);
-                    horasTotales.setTiempoTotal(86399); // 23:59:59
+                    tiempoTotalSeg = 86399; // 23:59:59
                 } else {
                     horasTotales.setIdEstado(ESTADO_FICHAJE_VALIDO);
-                    horasTotales.setTiempoTotal(0);
+                    tiempoTotalSeg = 0;
                 }
             } else {
                 Pair<Integer, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
                 horasTotales.setIdEstado(estadoHoras.getFirst());
-                horasTotales.setTiempoTotal(estadoHoras.getSecond());
+                tiempoTotalSeg = estadoHoras.getSecond();
             }
+
+            // ✅ RESTAR descanso_manual si está informado en el registro
+            tiempoTotalSeg = aplicarDescansoManualEnSegundos(horasTotales, tiempoTotalSeg);
+            horasTotales.setTiempoTotal(tiempoTotalSeg);
 
             acHorasTotalesRepository.save(horasTotales);
         }
@@ -588,8 +602,7 @@ public class FichajesCron {
     }
 
     private boolean shouldSendNotification(int idCiaEmpleado, NotificationType notificationType) {
-//        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
-        return true;
+        return acFichajesRepository.countNotificationsByTypeAndEmployee(idCiaEmpleado, notificationType.name()) == 0;
     }
 
     private void saveNotificationRecord(int idCiaEmpleado, Date fechaFichaje,
@@ -775,5 +788,24 @@ public class FichajesCron {
 
         acHorasTotalesHRepository.save(h);
     }
+
+    private int aplicarDescansoManualEnSegundos(AcFichajesHorasTotales horasTotales, int tiempoTotalSegundos) {
+
+        if (horasTotales == null) return Math.max(tiempoTotalSegundos, 0);
+
+        Integer descansoSeg = null;
+        try {
+            // Ajusta el getter al nombre real de tu entity
+            descansoSeg = horasTotales.getDescansoManual(); // INT segundos
+        } catch (Exception ignored) {
+            descansoSeg = null;
+        }
+
+        int d = (descansoSeg == null ? 0 : Math.max(0, descansoSeg));
+
+        int finalSeg = tiempoTotalSegundos - d;
+        return Math.max(finalSeg, 0);
+    }
+
 
 }
