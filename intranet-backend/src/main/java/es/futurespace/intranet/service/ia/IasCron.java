@@ -17,8 +17,10 @@ import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Calendar;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 
 @Service
 @EnableScheduling
@@ -31,6 +33,9 @@ public class IasCron {
     private final ImputacionesActividadService imputacionesActividadService;
 
     private static final String DD_MM_YYY_PATTERN = "dd-MM-yyyy";
+
+    @Value("${ias.final.mes.revisionImputaciones.overrideDate:}")
+    private String overrideDate;
 
     public IasCron(EmpleadosRepository empleadosRepository, EmailService emailService, ImputacionesActividadService imputacionesActividadService) {
         this.empleadosRepository = empleadosRepository;
@@ -187,26 +192,54 @@ public class IasCron {
 
     }
 
-    @Scheduled(cron = "${ias.inicio.mes.revisionImputaciones}")
+    @Scheduled(cron = "${ias.final.mes.revisionImputaciones}")
     public void sendReminderMissingIAsPreviousMonth() {
-        log.info("[{}] CRON - sendReminderMissingIAsPreviousMonth", Constants.USER_LOGGED);
+
+        log.info("[CRON FINAL MES] INICIO sendReminderMissingIAsPreviousMonth");
+
+        ZoneId zone = ZoneId.of("Europe/Madrid");
+
+        LocalDate today;
+        if (overrideDate != null && !overrideDate.isBlank()) {
+            today = LocalDate.parse(overrideDate);
+            log.warn("[CRON FINAL MES] MODO TEST -> overrideDate aplicado: {}", today);
+        } else {
+            today = LocalDate.now(zone);
+        }
+
+        log.info("[CRON FINAL MES] Fecha actual ({}): {}", zone, today);
+
+        // Comprobación último día de mes
+        LocalDate lastDayOfMonth = today.with(TemporalAdjusters.lastDayOfMonth());
+        log.info("[CRON FINAL MES] Último día del mes calculado: {}", lastDayOfMonth);
+
+        if (!today.equals(lastDayOfMonth)) {
+            log.info("[CRON FINAL MES] No es último día del mes. El proceso no se ejecuta.");
+            return;
+        }
+
+        log.info("[CRON FINAL MES] Es último día del mes. Se inicia revisión de imputaciones.");
 
         // Empleados activos
         List<EmEmpleados> empleados = empleadosRepository.getAllActiveEmployees();
+        log.info("[CRON FINAL MES] Número de empleados activos encontrados: {}", empleados.size());
 
-        // Rango: mes anterior completo (Europe/Madrid)
-        ZoneId zone = ZoneId.of("Europe/Madrid");
-        LocalDate today = LocalDate.now(zone);
+        // Rango: mes actual completo
+        LocalDate firstDayOfMonth = today.withDayOfMonth(1);
 
-        LocalDate firstDayPrevMonth = today.minusMonths(1).withDayOfMonth(1);
-        LocalDate lastDayPrevMonth  = today.withDayOfMonth(1).minusDays(1);
+        java.sql.Date start = java.sql.Date.valueOf(firstDayOfMonth);
+        java.sql.Date end   = java.sql.Date.valueOf(today);
 
-        java.sql.Date start = java.sql.Date.valueOf(firstDayPrevMonth);
-        java.sql.Date end   = java.sql.Date.valueOf(lastDayPrevMonth);
+        log.info("[CRON FINAL MES] Rango revisión -> Inicio: {} | Fin: {}", start, end);
 
-        // Delegar al servicio que comprueba + notifica
-        imputacionesActividadService.checkAndNotifyMissingIAs(empleados, start, end);
+        try {
+            imputacionesActividadService.checkAndNotifyMissingIAs(empleados, start, end);
+            log.info("[CRON FINAL MES] Llamada a checkAndNotifyMissingIAs realizada correctamente.");
+        } catch (Exception e) {
+            log.error("[CRON FINAL MES] ERROR ejecutando checkAndNotifyMissingIAs", e);
+        }
+
+        log.info("[CRON FINAL MES] FIN sendReminderMissingIAsPreviousMonth");
     }
-
 
 }

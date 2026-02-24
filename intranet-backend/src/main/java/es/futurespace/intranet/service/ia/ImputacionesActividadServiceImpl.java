@@ -3204,12 +3204,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             return;
         }
 
+        // Rango como LocalDate (sólido aunque vengan java.util.Date / java.sql.Date)
+        final LocalDate rangoIni = new java.sql.Date(fechaInicio.getTime()).toLocalDate();
+        final LocalDate rangoFin = new java.sql.Date(fechaFin.getTime()).toLocalDate();
+
         int processed = 0;
-        int skippedNoCalendars = 0;
+        int skippedNoCalendars = 0; // aquí pasa a significar: "sin eventos especiales en BBDD"
         int notified = 0;
         int errors = 0;
 
-        // Procesa empleado a empleado
         for (EmEmpleados empleado : empleados) {
             processed++;
 
@@ -3230,7 +3233,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         empleado.getIdCiaManager(),
                         empleado.getEmail());
 
-                // 1) Calendario del empleado en el rango
+                // 1) "Eventos" de calendario (tabla sparse): festivos/future/jornadas especiales, etc.
                 log.debug("[IAS][CRON][EMP:{}] (1) getCalendarsByEmployeeAndDates -> calling...", idCiaEmpleado);
                 List<CaCalendarios> calendarios = calendarioService.getCalendarsByEmployeeAndDates(
                         idCiaEmpleado, fechaInicio, fechaFin
@@ -3238,11 +3241,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 log.debug("[IAS][CRON][EMP:{}] (1) getCalendarsByEmployeeAndDates -> returned size={}",
                         idCiaEmpleado, (calendarios == null ? "null" : calendarios.size()));
 
-                if (calendarios == null || calendarios.isEmpty()) {
+                // Map por fecha: para consultar "qué pasa en este día"
+                Map<LocalDate, CaCalendarios> eventoPorDia = new HashMap<>();
+                if (calendarios != null && !calendarios.isEmpty()) {
+                    for (CaCalendarios c : calendarios) {
+                        if (c == null || c.getFechaCalendario() == null) continue;
+                        eventoPorDia.put(c.getFechaCalendario().toLocalDate(), c);
+                    }
+                } else {
                     skippedNoCalendars++;
-                    log.info("[IAS][CRON][EMP:{}] SKIP: no hay calendarios en rango {}..{}",
-                            idCiaEmpleado, fechaInicio, fechaFin);
-                    continue;
                 }
 
                 // 2) Horas diarias del empleado
@@ -3284,7 +3291,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         try {
                             d = (java.sql.Date) fObj;
                         } catch (ClassCastException cce) {
-                            // por si el driver devuelve java.util.Date o LocalDate, etc.
                             log.error("[IAS][CRON][EMP:{}] (3) NO se pudo castear r[0] a java.sql.Date. class={} value={}",
                                     idCiaEmpleado, fObj.getClass().getName(), fObj, cce);
                             throw cce;
@@ -3320,67 +3326,80 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 log.debug("[IAS][CRON][EMP:{}] (3) imputadoPorDia.size={}", idCiaEmpleado, imputadoPorDia.size());
 
                 // 4) Detectar días laborables con horas faltantes
+                //    IMPORTANTE: iteramos por TODO el rango (no por calendarios), porque BBDD es sparse.
                 Map<LocalDate, Float> faltas = new LinkedHashMap<>();
-                int laborables = 0;
-                int noLaborables = 0;
+                int laborablesCount = 0;
+                int noLaborablesCount = 0;
 
-                for (CaCalendarios c : calendarios) {
-                    if (c == null) {
-                        log.warn("[IAS][CRON][EMP:{}] (4) CaCalendarios null en lista calendarios", idCiaEmpleado);
+                LocalDate dia = rangoIni;
+                while (!dia.isAfter(rangoFin)) {
+
+                    boolean weekend = (dia.getDayOfWeek().getValue() == 6 || dia.getDayOfWeek().getValue() == 7);
+                    if (weekend) {
+                        noLaborablesCount++;
+                        log.trace("[IAS][CRON][EMP:{}] (4) Skip weekend: fecha={}", idCiaEmpleado, dia);
+                        dia = dia.plusDays(1);
                         continue;
                     }
 
-                    Integer tipoDia = c.getIdTipoDia();
-                    if (tipoDia == null) tipoDia = 0;
+                    CaCalendarios evento = eventoPorDia.get(dia);
 
-                    // 1 = laborable, 2 = festivo (según tu comentario)
-                    if (tipoDia != 1) {
-                        noLaborables++;
-                        log.trace("[IAS][CRON][EMP:{}] (4) Skip no laborable: fecha={} tipoDia={}",
-                                idCiaEmpleado, c.getFechaCalendario(), tipoDia);
+                    // Si es día especial por tipoDia (festivo, future, etc) => NO laborable
+                    Integer tipoDia = (evento != null ? evento.getIdTipoDia() : null);
+                    if (tipoDia != null) {
+                        noLaborablesCount++;
+                        log.trace("[IAS][CRON][EMP:{}] (4) Skip dia especial: fecha={} tipoDia={}", idCiaEmpleado, dia, tipoDia);
+                        dia = dia.plusDays(1);
                         continue;
                     }
 
-                    if (c.getFechaCalendario() == null) {
-                        log.warn("[IAS][CRON][EMP:{}] (4) FechaCalendario null en un día laborable (tipoDia=1). Se omite.", idCiaEmpleado);
-                        continue;
-                    }
-
-                    laborables++;
-
-                    LocalDate dia = c.getFechaCalendario().toLocalDate();
+                    laborablesCount++;
 
                     float horasTipoJornada = 0f;
-                    if (c.getTipoJornada() != null && c.getTipoJornada().getHoras() != null) {
+                    if (evento != null && evento.getTipoJornada() != null && evento.getTipoJornada().getHoras() != null) {
                         try {
-                            horasTipoJornada = Float.parseFloat(c.getTipoJornada().getHoras().toString());
+                            horasTipoJornada = Float.parseFloat(evento.getTipoJornada().getHoras().toString());
                         } catch (Exception ex) {
                             log.error("[IAS][CRON][EMP:{}] (4) Error parseando horasTipoJornada. fecha={} horasObj={}",
-                                    idCiaEmpleado, dia, c.getTipoJornada().getHoras(), ex);
+                                    idCiaEmpleado, dia, evento.getTipoJornada().getHoras(), ex);
                             throw ex;
                         }
                     } else {
-                        // Esto es MUY útil para detectar por qué esperado sale 0
-                        log.trace("[IAS][CRON][EMP:{}] (4) horasTipoJornada=0 por tipoJornada null u horas null. fecha={} tipoJornada={}",
-                                idCiaEmpleado, dia, c.getTipoJornada());
+                        log.trace("[IAS][CRON][EMP:{}] (4) sin tipoJornada/horas para fecha={} (evento={})",
+                                idCiaEmpleado, dia, (evento == null ? "null" : "present"));
                     }
 
-                    float esperado = Math.min(horasDiariasEmpleado, horasTipoJornada);
+                    // esperado:
+                    // - si hay jornada especial con horas -> usa min(horasDiariasEmpleado, horasTipoJornada)
+                    //   pero si horasDiariasEmpleado=0 (horasSemanales null), cae a horasTipoJornada
+                    // - si no hay jornada especial -> horasDiariasEmpleado
+                    float esperado;
+                    if (horasTipoJornada > 0f) {
+                        esperado = (horasDiariasEmpleado > 0f)
+                                ? Math.min(horasDiariasEmpleado, horasTipoJornada)
+                                : horasTipoJornada;
+                    } else {
+                        esperado = horasDiariasEmpleado;
+                    }
+
                     float imputado = imputadoPorDia.getOrDefault(dia, 0f);
 
                     log.trace("[IAS][CRON][EMP:{}] (4) fecha={} tipoDia={} horasDiariasEmp={} horasTipoJornada={} esperado={} imputado={}",
                             idCiaEmpleado, dia, tipoDia, horasDiariasEmpleado, horasTipoJornada, esperado, imputado);
 
-                    if (imputado + 0.01f < esperado) {
+                    // Si esperado=0 no tiene sentido marcar falta (empleado sin horasSemanales y sin jornada especial)
+                    if (esperado > 0f && imputado + 0.01f < esperado) {
                         float falta = esperado - imputado;
                         faltas.put(dia, falta);
                         log.debug("[IAS][CRON][EMP:{}] (4) FALTA detectada fecha={} falta={} (esperado={} imputado={})",
                                 idCiaEmpleado, dia, falta, esperado, imputado);
                     }
+
+                    dia = dia.plusDays(1);
                 }
 
-                log.info("[IAS][CRON][EMP:{}] (4) Resumen: calendarios={} laborables={} noLaborables={} faltas={}",
-                        idCiaEmpleado, calendarios.size(), laborables, noLaborables, faltas.size());
+                log.info("[IAS][CRON][EMP:{}] (4) Resumen: eventosEspecialesEnBBDD={} laborables={} noLaborables={} faltas={}",
+                        idCiaEmpleado, eventoPorDia.size(), laborablesCount, noLaborablesCount, faltas.size());
 
                 // 5) Si hay faltas, enviar correo a empleado con CC al manager
                 if (!faltas.isEmpty()) {
@@ -3422,7 +3441,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         idCiaEmpleado, e.getMessage(), e);
             } catch (Exception e) {
                 errors++;
-                // clave para ver si es SecurityContext: NPE en SecurityUtils, etc.
                 log.error("[IAS][CRON][EMP:{}] ERROR Exception en check empleado. fechaInicio={} fechaFin={} msg={}",
                         idCiaEmpleado, fechaInicio, fechaFin, e.getMessage(), e);
             } finally {
@@ -3434,5 +3452,4 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         log.info("[IAS][CRON] END checkAndNotifyMissingIAs processed={} skippedNoCalendars={} notified={} errors={} elapsed={}ms",
                 processed, skippedNoCalendars, notified, errors, (System.currentTimeMillis() - t0));
     }
-
 }

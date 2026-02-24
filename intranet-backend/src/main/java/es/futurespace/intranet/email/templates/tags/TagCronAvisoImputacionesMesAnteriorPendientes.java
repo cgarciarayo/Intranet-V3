@@ -15,7 +15,7 @@ public class TagCronAvisoImputacionesMesAnteriorPendientes extends MailTagBuilde
             HtmlFileEnum.CRON_AVISO_IMPUTACIONES_MES_ANTERIOR_PENDIENTES;
 
     public TagCronAvisoImputacionesMesAnteriorPendientes(
-            String nombreEmpleado,
+            String empleado,
             String fechaInicio,
             String fechaFin,
             Map<LocalDate, Float> faltas
@@ -32,7 +32,7 @@ public class TagCronAvisoImputacionesMesAnteriorPendientes extends MailTagBuilde
                           " h</li>")
                 .collect(Collectors.joining("\n"));
 
-        tags.put(MailTags.NOMBRE_EMPLEADO.getValue(), nombreEmpleado);
+        tags.put(MailTags.EMPLEADO.getValue(), empleado);
         tags.put(MailTags.FECHA_INICIO.getValue(), fechaInicio);
         tags.put(MailTags.FECHA_FIN.getValue(), fechaFin);
         tags.put(MailTags.LISTA_FALTAS.getValue(), listaFaltasHtml);

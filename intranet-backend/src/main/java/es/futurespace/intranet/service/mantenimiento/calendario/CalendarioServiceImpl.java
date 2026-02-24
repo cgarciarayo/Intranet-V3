@@ -928,4 +928,14 @@ public class CalendarioServiceImpl implements CalendarioService {
     public void deleteCalendariosVacacionesPorAnio(Integer periodoAplicacion) throws IntranetException {
         calendarioVacacionesRepository.deleteCalendariosVacacionesPorAnio(periodoAplicacion);
     }
+
+    public List<java.sql.Date> getWorkdaysBetweenDatesCron(Date fechaInicio, Date fechaFin, Integer idOficina) {
+        if (fechaInicio == null || fechaFin == null || idOficina == null) return List.of();
+
+        return calendarioRepository.findWorkdaysBetweenDatesByOffice(
+                new java.sql.Date(fechaInicio.getTime()),
+                new java.sql.Date(fechaFin.getTime()),
+                idOficina
+        );
+    }
 }
