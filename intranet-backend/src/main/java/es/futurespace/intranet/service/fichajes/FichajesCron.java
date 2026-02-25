@@ -784,7 +784,13 @@ public class FichajesCron {
         h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
         h.setFechaJornada(actual.getFechaJornada());
         h.setTiempoTotal(actual.getTiempoTotal());
-        h.setEstado(actual.getIdEstado());
+        Integer estado = actual.getIdEstado();
+        if (estado == null) {
+            estado = ESTADO_FICHAJE_VALIDO;
+            log.warn("AC_FICHAJES_HORAS_TOTALES tiene idEstado NULL (idFichajeHorasTotales={}, idCiaEmpleado={}, fechaJornada={}). Se fuerza estado={}",
+                    actual.getIdFichajeHorasTotales(), actual.getIdCiaEmpleado(), actual.getFechaJornada(), estado);
+        }
+        h.setEstado(estado);
 
         acHorasTotalesHRepository.save(h);
     }

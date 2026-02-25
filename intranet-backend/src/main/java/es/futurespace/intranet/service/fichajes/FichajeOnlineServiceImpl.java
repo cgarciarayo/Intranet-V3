@@ -1053,13 +1053,31 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                     AcFichajesHorasTotales ht = (htExistente != null) ? htExistente : new AcFichajesHorasTotales();
                     if (htExistente == null) {
                         ht.setIdCiaEmpleado(idCiaEmpleado);
-                        ht.setFechaJornada(fecha);
+                        Date fechaJornada = Date.from(
+                                fecha.toLocalDate().atStartOfDay()
+                                        .plusHours(3)
+                                        .atZone(ZoneId.systemDefault())
+                                        .toInstant()
+                        );
+                        ht.setFechaJornada(fechaJornada);
+                        ht.setIdEstado(4);
+
+                        if (ht.getTiempoTotal() == null) {
+                            ht.setTiempoTotal(0);
+                        }
+                    } else {
+                        if (ht.getIdEstado() == null) {
+                            ht.setIdEstado(4);
+                        }
+                        if (ht.getTiempoTotal() == null) {
+                            ht.setTiempoTotal(0);
+                        }
                     }
 
                     ht.setDescansoManual(descansoNuevo);
                     acHorasTotalesRepository.save(ht);
 
-                    huboOperacionEnDia = true; // solo si realmente cambió
+                    huboOperacionEnDia = true;
                 }
             }
 
