@@ -1,0 +1,112 @@
+
+<template>
+  <div>
+    <load-spinner
+      :dialogLoadSpinner="dialogLoadSpinner"
+      :message="message"
+    />
+    <dialog-avisos
+      ref="modalDialog"
+      :string="stringAviso"
+      :title="titleAviso"
+      :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon"
+      :flag-button-cancel-or-reject="buttonAccpetOrReject"
+      :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation"
+      :text-area-label="labelTextArea"
+      :persistent="isPersistent"
+    />
+    <componente-cabecera
+      ref="componenteCabecera"
+      :pageTitle="pageTitle"
+      :flagExport="true"
+      :exportFunction="generarInforme"
+    />
+  </div>
+</template>
+
+
+<script>
+import ComponenteCabecera from "@/components/ComponenteCabecera";
+import LoadSpinner from "@/components/LoadSpinner.vue";
+import dialogAvisos from "@/components/Avisos/Dialog";
+
+export default {
+  name: "DescargaExcelCRM",
+  components: {
+    ComponenteCabecera,
+    LoadSpinner,
+    dialogAvisos,
+  },
+  data() {
+    return {
+      // Avisos
+      stringAviso: "",
+      titleAviso: "",
+      icon: "",
+      buttonYesOrNo: false,
+      labelTextArea: "",
+      flagTextArea: false,
+      textAreaValidation: "",
+      isPersistent: false,
+      buttonAccpetOrReject: false,
+      // Spinner
+      dialogLoadSpinner: false,
+      message: "",
+    };
+  },
+  computed: {
+    pageTitle() {
+      return this.$t("menu.others.administrationRrhh.consults.downloadExcelCRM");
+    },
+  },
+  methods: {
+    async generarInforme() {
+      this.dialogLoadSpinner = true;
+      this.message = this.$t("lProcessingExcel");
+      try {
+        // const filtros = this.$refs.componenteCabecera.getFiltros();
+        const response = await this.$proyectoService.exportEconomicReport();
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'InformeEconomico.xlsx');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        this.dialogLoadSpinner = false;
+        this.gestionAvisos(
+          "success",
+          this.$t("tDownloadCRM"),
+          this.$t("lExportSuccess"),
+          false,
+          false
+        );
+      } catch (error) {
+        this.dialogLoadSpinner = false;
+        this.gestionAvisos(
+          "error",
+          this.$t("tErrorAlert"),
+          this.$t("e" + (error.response?.headers["errorkey"] || '500')),
+          false,
+          false
+        );
+      }
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
+      this.icon = icon;
+      this.titleAviso = title;
+      this.stringAviso = message;
+      this.isPersistent = persistent;
+      this.buttonYesOrNo = buttons;
+      this.flagTextArea = false;
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp();
+      }
+    },
+  },
+};
+</script>
+
