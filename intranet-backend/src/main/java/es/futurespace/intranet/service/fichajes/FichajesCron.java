@@ -799,14 +799,7 @@ public class FichajesCron {
 
         if (horasTotales == null) return Math.max(tiempoTotalSegundos, 0);
 
-        Integer descansoSeg = null;
-        try {
-            // Ajusta el getter al nombre real de tu entity
-            descansoSeg = horasTotales.getDescansoManual(); // INT segundos
-        } catch (Exception ignored) {
-            descansoSeg = null;
-        }
-
+        Integer descansoSeg = horasTotales.getDescansoManual(); // INT segundos (entity)
         int d = (descansoSeg == null ? 0 : Math.max(0, descansoSeg));
 
         int finalSeg = tiempoTotalSegundos - d;

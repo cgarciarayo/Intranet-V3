@@ -1035,79 +1035,17 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 }
             }
 
-            // ==========================
-            // DESCANSO MANUAL: SOLO guardar si hay cambio real
-            // ==========================
-            if (descansoSec != null) {
-
-                if (descansoSec < 0) {
-                    throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
-                }
-
-                long max = 24L * 3600L;
-                if (descansoSec > max) {
-                    throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
-                }
-
-                if (descansoCambiado) {
-                    AcFichajesHorasTotales ht = (htExistente != null) ? htExistente : new AcFichajesHorasTotales();
-                    if (htExistente == null) {
-                        ht.setIdCiaEmpleado(idCiaEmpleado);
-                        Date fechaJornada = Date.from(
-                                fecha.toLocalDate().atStartOfDay()
-                                        .plusHours(3)
-                                        .atZone(ZoneId.systemDefault())
-                                        .toInstant()
-                        );
-                        ht.setFechaJornada(fechaJornada);
-                        ht.setIdEstado(4);
-
-                        if (ht.getTiempoTotal() == null) {
-                            ht.setTiempoTotal(0);
-                        }
-                    } else {
-                        if (ht.getIdEstado() == null) {
-                            ht.setIdEstado(4);
-                        }
-                        if (ht.getTiempoTotal() == null) {
-                            ht.setTiempoTotal(0);
-                        }
-                    }
-
-                    ht.setDescansoManual(descansoNuevo);
-                    acHorasTotalesRepository.save(ht);
-
-                    huboOperacionEnDia = true;
-                }
-            }
-
-            // ==========================
-            // Propagar OBS a AC_FICHAJES SOLO si hubo cambio real en ese día
-            // (entrada/salida cambiadas o descanso cambiado)
-            // ==========================
-            boolean hayCambioQueJustificaObs = entradaCambiada || salidaCambiada || descansoCambiado;
-
+            // Si para este día hemos dado de alta o modificado algo, lo añadimos al set
             if (huboOperacionEnDia) {
-
-                if (hayCambioQueJustificaObs) {
-                    String obs = dia.getObservaciones();
-                    if (obs != null && !obs.isBlank()) {
-                        int updated = acFichajesRepository.updateObservacionesDiaNative(
-                                idCiaEmpleado,
-                                fecha,
-                                obs.trim(),
-                                idUsuarioActual
-                        );
-
-                        log.info("MIS_FICHAJES - updateObservacionesDiaNative fecha={} empleado={} filasActualizadas={}",
-                                fecha, idCiaEmpleado, updated);
-                    }
-                }
-
                 diasConCambios.add(fecha.toLocalDate());
             }
         }
 
+        // ==========================
+        // RECÁLCULO DE HORAS TOTALES
+        // ==========================
+        // Para cada día que ha tenido cambios, recalculamos las horas totales usando la misma
+        // lógica que el cron (saveEmpleadosXDia + calculoTiempoTrabajado, etc.).
         for (LocalDate fecha : diasConCambios) {
             try {
                 log.info("MIS_FICHAJES - recalculando horas totales para empleado {} día {}",
