@@ -1,4 +1,3 @@
-
 <template>
   <div>
     <load-spinner
@@ -28,9 +27,11 @@
 
 
 <script>
+
 import ComponenteCabecera from "@/components/ComponenteCabecera";
 import LoadSpinner from "@/components/LoadSpinner.vue";
 import dialogAvisos from "@/components/Avisos/Dialog";
+import { proyectoService } from "@/services/proyectos/proyecto.service";
 
 export default {
   name: "DescargaExcelCRM",
@@ -62,38 +63,39 @@ export default {
     },
   },
   methods: {
-    async generarInforme() {
+    generarInforme() {
       this.dialogLoadSpinner = true;
       this.message = this.$t("lProcessingExcel");
-      try {
-        // const filtros = this.$refs.componenteCabecera.getFiltros();
-        const response = await this.$proyectoService.exportEconomicReport();
-        const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', 'InformeEconomico.xlsx');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+      // const filtros = this.$refs.componenteCabecera.getFiltros();
+      proyectoService.exportEconomicReport()
+        .then((response) => {
+          const url = window.URL.createObjectURL(new Blob([response.data]));
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', 'InformeEconomico.xlsx');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
 
-        this.dialogLoadSpinner = false;
-        this.gestionAvisos(
-          "success",
-          this.$t("tDownloadCRM"),
-          this.$t("lExportSuccess"),
-          false,
-          false
-        );
-      } catch (error) {
-        this.dialogLoadSpinner = false;
-        this.gestionAvisos(
-          "error",
-          this.$t("tErrorAlert"),
-          this.$t("e" + (error.response?.headers["errorkey"] || '500')),
-          false,
-          false
-        );
-      }
+          this.dialogLoadSpinner = false;
+          this.gestionAvisos(
+            "success",
+            this.$t("tDownloadCRM"),
+            this.$t("lExportSuccess"),
+            false,
+            false
+          );
+        })
+        .catch((error) => {
+          this.dialogLoadSpinner = false;
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + (error.response?.headers["errorkey"] || '500')),
+            false,
+            false
+          );
+        });
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon;
