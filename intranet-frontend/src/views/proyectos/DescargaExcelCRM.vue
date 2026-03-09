@@ -71,8 +71,15 @@ export default {
         .then((response) => {
           const url = window.URL.createObjectURL(new Blob([response.data]));
           const link = document.createElement('a');
+          
+          const fecha = new Date();
+          const yyyy = fecha.getFullYear();
+          const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+          const dd = String(fecha.getDate()).padStart(2, '0');
+          const fechaStr = `${yyyy}-${mm}-${dd}`;
+          
           link.href = url;
-          link.setAttribute('download', 'InformeEconomico.xlsx');
+          link.setAttribute('download', `InformeEconomico_${fechaStr}.xlsx`);
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
