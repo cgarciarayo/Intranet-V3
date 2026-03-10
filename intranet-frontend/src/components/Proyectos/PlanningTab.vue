@@ -60,22 +60,44 @@
                     <v-tooltip content-class="custom-tooltip" bottom v-if="((idx>=2 && idx<=18)) && key===0">
                       <template v-slot:activator="{ on }">
                         <v-btn tile fab small elevation="0" v-on="on" style="display: flex; background-color: transparent; align-items: center;">
-                          <v-icon small style="vertical-align: margin-right:4px;">mdi-help-circle</v-icon>
+                          <v-icon small style="vertical-align: middle; margin-right: 4px;">mdi-help-circle</v-icon>
                         </v-btn>
                       </template>
                       <span v-if="idx >= 2">{{ costeHora(idx) }}</span>
                     </v-tooltip>
                   </div>
                   <v-text-field
-                      :rules="[ruleCell(item[header.value].cellValue)]"
+                      :rules="[
+                        ruleCell(item[header.value].cellValue),
+                        (v) => {
+                          if (item.name && item.name.cellValue === 'Grado de avance' && stringToNumber(itemsEjecucion[0].total.cellValue) > 100 && v !== '') {
+                            return $t('El total de Grado de avance no puede superar el 100%');
+                          }
+                          return true;
+                        }
+                      ]"
                       :readonly="itemFijo(item[header.value].cellValue)"
                       v-model="item[header.value].cellValue"
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled= "(isMonthPast(header.value) && ((!roles.includes('ROLE_ADMIN') && !roles.includes('ROLE_JEFE_PROYECTO')) || ((roles.includes('ROLE_ADMIN') || roles.includes('ROLE_JEFE_PROYECTO')) && (item.idRow != 1 && item.idRow != 21)))) 
-                                  || (isTam && !roles.includes('ROLE_ADMIN'))"
-                      @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
+                      :disabled="
+                        (
+                          isMonthPast(header.value) &&
+                          (
+                            (
+                              !roles.includes('ROLE_ADMIN') &&
+                              !roles.includes('ROLE_JEFE_PROYECTO')
+                            ) || (
+                              (roles.includes('ROLE_ADMIN') || roles.includes('ROLE_JEFE_PROYECTO')) &&
+                              (
+                                (item.idRow != 1 && item.idRow != 21) ||
+                                (item.name && item.name.cellValue === 'Grado de avance')
+                              )
+                            )
+                          )
+                        ) || (isTam && !roles.includes('ROLE_ADMIN'))
+                      "
                       flat
                       dense
                       :suffix="getSuffix(item, header)"
@@ -273,11 +295,11 @@ export default {
       }
     },
     itemFijo(cellValue){
-      if(this.itemsRentabilidad.includes(cellValue) ){
-          return true
+      if(this.itemsRentabilidad.includes(cellValue) && cellValue !== 'Distribución de ingresos'){
+        return true
       }
       else{
-          return false
+        return false
       }
     },
     proveDataStringToNumber(data) {
@@ -534,33 +556,40 @@ export default {
     updateTable(item, header) {
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
-          if (cell.idEjecucion === item[header.value].id /*&& cell.editable*/)
-          {
-            //cell.valor = this.stringToNumber(item[header.value].cellValue);//this.numberToString(item[header.value].cellValue);
-
+          if (cell.idEjecucion === item[header.value].id) {
             let cadena = item[header.value].cellValue;
-
-            if(cadena.includes(','))
-            {
-              cell.valor  = this.stringToNumber(cadena);
-            }
-            else 
-            {
-              cell.valor  =  this.stringToNumber(cadena);
-            }
+            cell.valor = this.stringToNumber(cadena);
           }
         }
       }
-
-      // actualización de los valores computados tras cambio
-      this.updateGradoAvance();
-      this.updateDistribucion();
+      if (item.name && item.name.cellValue === 'Grado de avance') {
+        this.updateDistribucion();
+      }
+      else if (item.name && item.name.cellValue === 'Distribución de ingresos') {
+        this.updateGradoAvanceDesdeDistribucion(header);
+      }
       this.updateHoras(header);
-      //this.updateCostes(header);
-      //this.updateMargenes(header);
-      //this.updatePorcentajeRentabilidad(header);
-      // ...para actualizar el último
       this.updateTotals();
+    },
+
+    updateGradoAvanceDesdeDistribucion(header) {
+      for (let month in this.ejecuciones) {
+        if (month !== "Total Proyecto") {
+          const date = new Date(month);
+          const key = date.getFullYear() + "-" + date.getMonth();
+          if (
+            this.estadosRentabilidadInit.valorOferta &&
+            this.itemsEjecucion[1][key] &&
+            this.itemsEjecucion[1][key].cellValue !== ""
+          ) {
+            // Grado de avance = (Distribución de ingresos * 100) / valorOferta
+            let distribucion = this.stringToNumber(this.itemsEjecucion[1][key].cellValue);
+            let valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta);
+            let avance = valorOferta !== 0 ? (distribucion * 100) / valorOferta : 0;
+            this.itemsEjecucion[0][key].cellValue = this.numberToString(this.roundDecimals(avance));
+          }
+        }
+      }
     },
     /*updatePorcentajeRentabilidad(header) {
       if (this.itemsEjecucion.length > 0) {
