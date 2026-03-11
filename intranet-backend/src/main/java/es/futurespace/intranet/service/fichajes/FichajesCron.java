@@ -53,7 +53,6 @@ public class FichajesCron {
     private final AcHorasTotalesRepository acHorasTotalesRepository;
     private final AcMantenimientoFichajesRepository acMantenimientoFichajesRepository;
     private final EmpleadosRepository empleadosRepository;
-    private final GestionTarjetasService gestionTarjetasService;
     private final Environment env;
     private final ValoresRepository valoresRepository;
     private final EmailService emailService;
@@ -71,7 +70,6 @@ public class FichajesCron {
     public FichajesCron(AcHorasTotalesRepository acHorasTotalesRepository,
                         AcFichajesRepository acFichajesRepository,
                         EmpleadosRepository empleadosRepository,
-                        GestionTarjetasService gestionTarjetasService,
                         Environment env,
                         ValoresRepository valoresRepository,
                         AcMantenimientoFichajesRepository acMantenimientoFichajesRepository,
@@ -80,7 +78,6 @@ public class FichajesCron {
         this.acFichajesRepository = acFichajesRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
         this.empleadosRepository = empleadosRepository;
-        this.gestionTarjetasService = gestionTarjetasService;
         this.env = env;
         this.valoresRepository = valoresRepository;
         this.acMantenimientoFichajesRepository = acMantenimientoFichajesRepository;
@@ -420,59 +417,8 @@ public class FichajesCron {
         return result;
     }
 
-    //////////////////////////////////////Crons gestion de tarjetas////////////////////////////////////////////////////
-
-    /**
-     * Cron para eliminar las tarjetas temporales que han caducado.
-     */
-    @Scheduled(cron = "${fichajes.gestionTarjetas.eliminarTarjetasTemporales}")
-    public void deleteExpiredTemporalCards() {
-        log.info(LogConstants.LOG_CRON_DELETE, USER_LOGGED);
-        try {
-            gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED, USER_UIDCIA);
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-        }
-    }
-
-    /**
-     * Cron para eliminar de las rasp las tarjetas de los empleados que han sido dados de baja.
-     */
-    @Scheduled(cron = "${fichajes.gestionTarjetas.eliminarTarjetasEmpleadosBaja}")
-    public void deleteDischargedEmployeeCards() {
-        log.info(LogConstants.LOG_CRON_DELETE2, USER_LOGGED);
-        try {
-            gestionTarjetasService.deleteDischargedEmployeeCards(USER_LOGGED, USER_UIDCIA);
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-        }
-    }
-
-    /**
-     * Cron para comprobar que las tarjetas registradas en la tabla AC_TARJETAS
-     * tienen el mismo código que las tarjetas almacenadas en las raspberrys.
-     */
-    @Scheduled(cron = "${fichajes.gestionTarjetas.comprobacionTarjetasCoincidenV3yRasp}")
-    public void checkRegisteredCards() {
-        log.info(LogConstants.LOG_CRON_CHECK, USER_LOGGED);
-        try {
-            gestionTarjetasService.checkRegisteredCards(USER_LOGGED, USER_UIDCIA);
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-        }
-    }
-
     ////////////////////////////////////////Crons gestion de fichajes///////////////////////////////////////////////////
 
-    @Scheduled(cron = "${fichajes.volcadoDeFichajes}")
-    public void getAccessLogsFromRaspberries() {
-        log.info(LogConstants.LOG_CRON_ACCESS, USER_LOGGED);
-        try {
-            gestionTarjetasService.getSignsFromRaspberriesAndSaveInDataBase(USER_UIDCIA, USER_LOGGED);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-        }
-    }
 
     enum NotificationType {
         FIRST, SECOND, CUT_OFF
