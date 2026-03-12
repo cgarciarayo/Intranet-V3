@@ -461,7 +461,7 @@ function eliminarPlanningFueraFecha (idProyecto, fechaInicio, fechaFin, userLogg
 function exportEconomicReport(){
     return AXIOS({
         method: 'post',
-        url: '/api/proyectos/informe-ingresos-anuales',
+        url: '/proyectos/informe-ingresos-anuales',
         responseType: 'blob',
         headers: {
           "Content-Type": "application/json",
