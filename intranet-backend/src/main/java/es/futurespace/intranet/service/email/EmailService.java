@@ -1326,6 +1326,16 @@ public class EmailService {
         return recipient;
     }
 
+    public void avisoProyectosPropuestaTiempoExcesivo(EmEmpleados rc, EmEmpleados managerDelRc, Integer idProyecto){
+        List<String> to = Arrays.asList(rc.getEmail());
+        List<String> cc = Arrays.asList(managerDelRc.getEmail());
+        String empleado = rc.getNombre() + " " + rc.getPrimerApellido() + " " + rc.getSegundoApellido();
+        String manager = managerDelRc.getNombre() + " " + managerDelRc.getPrimerApellido() + " " + managerDelRc.getSegundoApellido();
+
+        //Por Completar
+        //enviarCorreo(to, cc, null, rc.getNombre(), new TagAvisoCaducidadSobreesfuerzo(manager, empleado, solicitud.getDiasPorConsumir().toString(), fechaCaducidadString));
+    }
+
     /**
      *
      * @param to Email o lista de destinatarios principales
