@@ -1,3 +1,5 @@
 import "./commands";
 
-// Keep shared Cypress hooks and global behavior here.
+beforeEach(() => {
+  cy.viewport(1440, 900);
+});

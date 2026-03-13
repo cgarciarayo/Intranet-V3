@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div data-test="descarga-excel-crm-page">
     <load-spinner
       :dialogLoadSpinner="dialogLoadSpinner"
       :message="message"
