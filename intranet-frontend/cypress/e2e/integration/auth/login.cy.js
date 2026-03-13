@@ -27,7 +27,7 @@ describe("Login", () => {
 
     cy.wait("@authenticate").its("response.statusCode").should("be.oneOf", [200, 201]);
     cy.wait("@loggedIn").its("response.statusCode").should("eq", 200);
-    cy.location("pathname", { timeout: 20000 }).should("eq", "/intranet/inicio");
+    cy.location("hash", { timeout: 20000 }).should("eq", "#/intranet/inicio");
 
     cy.window().then((win) => {
       expect(win.localStorage.getItem("token")).to.be.a("string").and.not.be.empty;

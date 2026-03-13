@@ -90,30 +90,39 @@ function visitAsAuthenticatedUser(path, authState) {
   });
 }
 
+function visitAsAuthenticatedHashRoute(hashPath, authState) {
+  cy.visit("/", {
+    onBeforeLoad(win) {
+      setAuthenticatedStorage(win, authState.token, authState.user);
+      setRoleSessionFlags(win, authState.user.roles);
+      win.location.hash = `#${hashPath}`;
+    },
+  });
+}
+
 Cypress.Commands.add("login", (overrides = {}) => {
   const { username, password } = getLoginCredentials(overrides);
 
   cy.session(
     username,
     () => {
-      cy.request("POST", "/api/authentication", { username, password }).then(({ body }) => {
-        cy.request({
-          method: "GET",
-          url: "/api/empleados/loggedIn",
-          headers: {
-            Authorization: body.token,
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-        }).then(({ body: user }) => {
-          cy.visit("/", {
-            onBeforeLoad(win) {
-              setAuthenticatedStorage(win, body.token, user);
-            },
-          });
+      cy.intercept("POST", "**/api/authentication").as("authenticate");
+      cy.intercept("GET", "**/api/empleados/loggedIn").as("loggedIn");
 
-          cy.location("pathname", { timeout: 20000 }).should("eq", "/intranet/inicio");
-        });
+      cy.visit("/", {
+        onBeforeLoad(win) {
+          win.localStorage.clear();
+          win.sessionStorage.clear();
+        },
       });
+
+      cy.get('input[autocomplete="username"]').type(username);
+      cy.get('input[autocomplete="current-password"]').type(password, { log: false });
+      cy.get('button[type="submit"]').click();
+
+      cy.wait("@authenticate").its("response.statusCode").should("be.oneOf", [200, 201]);
+      cy.wait("@loggedIn").its("response.statusCode").should("eq", 200);
+      cy.location("hash", { timeout: 20000 }).should("eq", "#/intranet/inicio");
     },
     {
       cacheAcrossSpecs: true,
@@ -124,6 +133,17 @@ Cypress.Commands.add("login", (overrides = {}) => {
 Cypress.Commands.add("loginAndVisit", (path = "/intranet/inicio", overrides = {}) => {
   cy.login(overrides);
   cy.visit(path);
+});
+
+Cypress.Commands.add("loginAndVisitByHash", (hashPath = "/intranet/inicio", overrides = {}) => {
+  cy.login(overrides);
+  cy.visit("/");
+
+  cy.window().then((win) => {
+    win.location.hash = `#${hashPath}`;
+  });
+
+  cy.location("hash", { timeout: 20000 }).should("eq", `#${hashPath}`);
 });
 
 Cypress.Commands.add("mockAuthenticatedShell", (overrides = {}) => {
