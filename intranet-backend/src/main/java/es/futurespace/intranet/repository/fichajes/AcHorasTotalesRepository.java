@@ -73,4 +73,17 @@ public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasT
     List<Object[]> findDescansosManualesSemana(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                @Param("fechaInicio") java.sql.Date fechaInicio,
                                                @Param("fechaFin") java.sql.Date fechaFin);
+
+
+    @Query("""
+    SELECT a.fechaJornada, a.descansoObservaciones
+    FROM AcFichajesHorasTotales a
+    WHERE a.idCiaEmpleado = :idCiaEmpleado
+      AND a.fechaJornada BETWEEN :fechaInicio AND :fechaFin
+      AND a.descansoObservaciones IS NOT NULL
+      AND a.descansoObservaciones <> ''
+""")
+    List<Tuple> obtenerDescansoObservacionesPorEmpleadoYRango(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                              @Param("fechaInicio") Date fechaInicio,
+                                                              @Param("fechaFin") Date fechaFin);
 }
