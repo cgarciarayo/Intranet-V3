@@ -25,11 +25,31 @@
       id="tabla-principal"
       :key="componenteKey"
     >
-
+    
       <!-- Columna Fichaje -->
       <template v-slot:[`item.fichaje`]="{ item }">
-        <div class="px-4">
-          {{ item.fichaje }}
+        <div class="px-4 d-flex align-center">
+          <span>{{ item.fichaje }}</span>
+        
+          <v-tooltip
+            v-if="(item.fichaje || '').toLowerCase() === 'descanso'"
+            bottom
+            content-class="custom-tooltip"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon
+                class="ml-2"
+                v-bind="attrs"
+                v-on="on"
+                :color="isDark ? 'white' : '#1B1B1B'"
+                small
+              >
+                mdi-information
+              </v-icon>
+            </template>
+
+            <span>Descansos que no se pueden gestionar con el registro de conexión de la Intranet, por ejemplo si te encuentras en cliente sin acceso a internet y te tomas 1 hora para comer</span>
+          </v-tooltip>
         </div>
       </template>
 
