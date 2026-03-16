@@ -716,17 +716,24 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
     List<PrProyectos> getProyectosActivosHaceMasDeSeisMeses(@Param("fechaLimite") Date fechaLimite);
 
     @Query(value = """
-        SELECT p FROM PrProyectos p\s
-        WHERE p.idEstadoProyecto = 3\s
-        AND p.fechaInicio < :fechaLimite\s
-        AND p.fechaAlta >= :fechaReferencia\s
-        AND NOT EXISTS (
-            SELECT o FROM PrOfertas o\s
-            WHERE o.idProyecto = p.idProyecto
-        )
-        """)
-    List<PrProyectos> getProyectosEstadoTresSinOferta(@Param("fechaLimite") Date fechaLimite,
-                                                      @Param("fechaReferencia") Date fechaReferencia);
+        SELECT p.*
+        FROM PR_PROYECTOS p
+        WHERE p.idEstadoProyecto = 3
+          AND NOT EXISTS (
+              SELECT 1
+              FROM PR_OFERTAS o
+              WHERE o.idProyecto = p.idProyecto
+          )
+          AND COALESCE(
+              (
+                  SELECT MAX(ph.fechaModi)
+                  FROM PR_PROYECTOS_H ph
+                  WHERE ph.idProyecto = p.idProyecto
+              ),
+              p.fechaAlta
+          ) < :fechaLimite
+        """, nativeQuery = true)
+    List<PrProyectos> getProyectosEstadoTresSinOferta(@Param("fechaLimite") Date fechaLimite);
 
     @Query("select p.idProyecto from PrProyectos p where p.idCiaRT = :idCiaEmpleado")
     List<Integer> findIdsProyectoByPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);

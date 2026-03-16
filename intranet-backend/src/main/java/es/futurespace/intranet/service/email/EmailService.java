@@ -1329,11 +1329,32 @@ public class EmailService {
     public void avisoProyectosPropuestaTiempoExcesivo(EmEmpleados rc, EmEmpleados managerDelRc, Integer idProyecto){
         List<String> to = Arrays.asList(rc.getEmail());
         List<String> cc = Arrays.asList(managerDelRc.getEmail());
-        String empleado = rc.getNombre() + " " + rc.getPrimerApellido() + " " + rc.getSegundoApellido();
-        String manager = managerDelRc.getNombre() + " " + managerDelRc.getPrimerApellido() + " " + managerDelRc.getSegundoApellido();
+        String empleado = getNombreCompleto(rc);
+        String manager = getNombreCompleto(managerDelRc);
+        String asunto = "Proyecto en propuesta sin oferta ni cambios de estado durante más de 6 meses";
+        String cuerpo = String.format(
+                "Se ha detectado que el proyecto %d sigue en propuesta desde hace más de 6 meses, sin cambios de estado y sin oferta asociada.<br/><br/>" +
+                        "<strong>Responsable comercial:</strong> %s.<br/>" +
+                        "<strong>Manager en copia:</strong> %s.",
+                idProyecto, empleado, manager);
 
-        //Por Completar
-        //enviarCorreo(to, cc, null, rc.getNombre(), new TagAvisoCaducidadSobreesfuerzo(manager, empleado, solicitud.getDiasPorConsumir().toString(), fechaCaducidadString));
+        try {
+            enviarCorreo(to, cc, null, rc.getNombre(), new TagAlarmaProyecto(asunto, cuerpo));
+            log.info("Aviso enviado para proyecto en propuesta tiempo excesivo. proyectoId={}, to={}, cc={}",
+                    idProyecto, to, cc);
+        } catch (MessagingException e) {
+            log.error("Error enviando aviso de proyecto en propuesta tiempo excesivo. proyectoId={}, error={}",
+                    idProyecto, e.getMessage(), e);
+        }
+    }
+
+    private String getNombreCompleto(EmEmpleados empleado) {
+        return String.format("%s %s %s",
+                        Objects.toString(empleado.getNombre(), ""),
+                        Objects.toString(empleado.getPrimerApellido(), ""),
+                        Objects.toString(empleado.getSegundoApellido(), ""))
+                .trim()
+                .replaceAll("\\s+", " ");
     }
 
     /**

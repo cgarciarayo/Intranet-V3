@@ -72,6 +72,8 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 @EnableScheduling
 public class ProyectoServiceImpl implements ProyectoService {
 
+    private static final Integer ID_CIA_TEST_RC_MANAGER = 1785;
+
     private final Integer PlActivo = 1;
     private final Integer PlAntiguo = 2;
     private final Integer empleado = 0;
@@ -2113,13 +2115,23 @@ public class ProyectoServiceImpl implements ProyectoService {
     public void recuperarProyectosPropuestaMasDeSeisMsees() throws IntranetException {
         LocalDate fechaLocal = LocalDate.now().minusMonths(6);
         java.sql.Date fechaSql = java.sql.Date.valueOf(fechaLocal);
-        java.sql.Date fechaReferencia = Date.valueOf("2024-01-01");
-        //List<PrProyectos> proyectos = proyectoRepository.getProyectosActivosHaceMasDeSeisMeses(fechaSql);
-        List<PrProyectos> proyectos3SinOferta = proyectoRepository.getProyectosEstadoTresSinOferta(fechaSql, fechaReferencia);
-        for(PrProyectos proyecto : proyectos3SinOferta){
-            EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
+        List<PrProyectos> proyectos3SinOferta = proyectoRepository.getProyectosEstadoTresSinOferta(fechaSql);
+        if (CollectionUtils.isEmpty(proyectos3SinOferta)) {
+            log.info("No hay proyectos en propuesta durante más de seis meses, sin cambios de estado y sin oferta.");
+            return;
+        }
+
+        List<Integer> idsProyectosPendientesAviso = proyectos3SinOferta.stream()
+                .map(PrProyectos::getIdProyecto)
+                .collect(Collectors.toList());
+
+        log.info("Proyectos en propuesta durante más de seis meses, sin cambios de estado y sin oferta detectados: {}",
+                idsProyectosPendientesAviso);
+
+        for (PrProyectos proyecto : proyectos3SinOferta) {
+            EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(ID_CIA_TEST_RC_MANAGER)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
-            EmEmpleados managerDelRc = empleadosRepository.findByIdCiaEmpleado(rc.getIdCiaManager())
+            EmEmpleados managerDelRc = empleadosRepository.findByIdCiaEmpleado(ID_CIA_TEST_RC_MANAGER)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
             emailService.avisoProyectosPropuestaTiempoExcesivo(rc, managerDelRc, proyecto.getIdProyecto());
