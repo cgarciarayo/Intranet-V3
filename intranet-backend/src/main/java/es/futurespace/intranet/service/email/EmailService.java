@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.email;
 import com.microsoft.graph.models.*;
 import com.microsoft.graph.requests.AttachmentCollectionPage;
 import com.microsoft.graph.requests.GraphServiceClient;
-import com.microsoft.graph.requests.UserRequestBuilder;
 import es.futurespace.intranet.dto.mantenimiento.DomicilioEmpleadoEmailDTO;
 import es.futurespace.intranet.email.templates.MailBean;
 import es.futurespace.intranet.email.templates.MailTemplateLoader;
@@ -18,17 +17,16 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.CorreoConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.RouterEnum;
-import es.futurespace.intranet.utils.mail.MailSender;
+import jakarta.mail.MessagingException;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
-import jakarta.mail.MessagingException;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -1326,25 +1324,24 @@ public class EmailService {
         return recipient;
     }
 
-    public void avisoProyectosPropuestaTiempoExcesivo(EmEmpleados rc, EmEmpleados managerDelRc, Integer idProyecto){
+    public void avisoProyectosPropuestaTiempoExcesivo(EmEmpleados rc, EmEmpleados managerDelRc, PrProyectos proyecto){
         List<String> to = Arrays.asList(rc.getEmail());
         List<String> cc = Arrays.asList(managerDelRc.getEmail());
         String empleado = getNombreCompleto(rc);
         String manager = getNombreCompleto(managerDelRc);
-        String asunto = "Proyecto en propuesta sin oferta ni cambios de estado durante más de 6 meses";
+        String asunto = String.format("Aviso Proyecto %d en Propuesta sin cambios mas de 6 meses", proyecto.getIdProyecto());
         String cuerpo = String.format(
-                "Se ha detectado que el proyecto %d sigue en propuesta desde hace más de 6 meses, sin cambios de estado y sin oferta asociada.<br/><br/>" +
-                        "<strong>Responsable comercial:</strong> %s.<br/>" +
-                        "<strong>Manager en copia:</strong> %s.",
-                idProyecto, empleado, manager);
+                "Este es un correo meramente informativo. Se ha detectado que el proyecto %d - %s sigue en propuesta desde hace más de 6 meses " +
+                        "sin cambios de estado y ni oferta asociada. Por favor, revise el proyecto en caso de ser necesario.",
+                proyecto.getIdProyecto(), proyecto.getNombre());
 
         try {
             enviarCorreo(to, cc, null, rc.getNombre(), new TagAlarmaProyecto(asunto, cuerpo));
             log.info("Aviso enviado para proyecto en propuesta tiempo excesivo. proyectoId={}, to={}, cc={}",
-                    idProyecto, to, cc);
+                    proyecto.getIdProyecto(), to, cc);
         } catch (MessagingException e) {
             log.error("Error enviando aviso de proyecto en propuesta tiempo excesivo. proyectoId={}, error={}",
-                    idProyecto, e.getMessage(), e);
+                    proyecto.getIdProyecto(), e.getMessage(), e);
         }
     }
 

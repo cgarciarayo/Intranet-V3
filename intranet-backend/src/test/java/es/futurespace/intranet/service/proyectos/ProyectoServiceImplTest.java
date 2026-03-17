@@ -73,28 +73,38 @@ class ProyectoServiceImplTest {
     void recuperarProyectosPropuestaMasDeSeisMsees_enviaUnAvisoPorProyectoUsandoElEmpleadoDePrueba() throws Exception {
         PrProyectos proyecto1 = new PrProyectos();
         proyecto1.setIdProyecto(4775);
+        proyecto1.setIdCiaRC(1785);
         PrProyectos proyecto2 = new PrProyectos();
         proyecto2.setIdProyecto(4776);
+        proyecto2.setIdCiaRC(1785);
 
         EmEmpleados empleadoPrueba = new EmEmpleados();
         empleadoPrueba.setIdCiaEmpleado(1785);
+        empleadoPrueba.setIdCiaManager(2001);
         empleadoPrueba.setEmail("prueba@futurespace.es");
 
-        Mockito.when(proyectoRepository.getProyectosEstadoTresSinOferta(Mockito.any(Date.class)))
+        EmEmpleados managerPrueba = new EmEmpleados();
+        managerPrueba.setIdCiaEmpleado(2001);
+        managerPrueba.setEmail("manager@futurespace.es");
+
+        Mockito.when(proyectoRepository.getProyectosActivosHaceMasDeSeisMeses(Mockito.any(Date.class)))
                 .thenReturn(List.of(proyecto1, proyecto2));
         Mockito.when(empleadosRepository.findByIdCiaEmpleado(1785)).thenReturn(Optional.of(empleadoPrueba));
+        Mockito.when(empleadosRepository.findByIdCiaEmpleado(2001)).thenReturn(Optional.of(managerPrueba));
 
         proyectoService.recuperarProyectosPropuestaMasDeSeisMsees();
 
-        Mockito.verify(proyectoRepository).getProyectosEstadoTresSinOferta(Date.valueOf(LocalDate.now().minusMonths(6)));
-        Mockito.verify(empleadosRepository, Mockito.times(4)).findByIdCiaEmpleado(1785);
-        Mockito.verify(emailService).avisoProyectosPropuestaTiempoExcesivo(empleadoPrueba, empleadoPrueba, 4775);
-        Mockito.verify(emailService).avisoProyectosPropuestaTiempoExcesivo(empleadoPrueba, empleadoPrueba, 4776);
+        Mockito.verify(proyectoRepository).getProyectosActivosHaceMasDeSeisMeses(
+                Date.valueOf(LocalDate.now().minusMonths(6)));
+        Mockito.verify(empleadosRepository, Mockito.times(2)).findByIdCiaEmpleado(1785);
+        Mockito.verify(empleadosRepository, Mockito.times(2)).findByIdCiaEmpleado(2001);
+        Mockito.verify(emailService).avisoProyectosPropuestaTiempoExcesivo(empleadoPrueba, managerPrueba, proyecto1);
+        Mockito.verify(emailService).avisoProyectosPropuestaTiempoExcesivo(empleadoPrueba, managerPrueba, proyecto2);
     }
 
     @Test
     void recuperarProyectosPropuestaMasDeSeisMsees_noEnviaNadaCuandoNoHayProyectos() throws Exception {
-        Mockito.when(proyectoRepository.getProyectosEstadoTresSinOferta(Mockito.any(Date.class)))
+        Mockito.when(proyectoRepository.getProyectosActivosHaceMasDeSeisMeses(Mockito.any(Date.class)))
                 .thenReturn(List.of());
 
         proyectoService.recuperarProyectosPropuestaMasDeSeisMsees();
@@ -107,8 +117,9 @@ class ProyectoServiceImplTest {
     void recuperarProyectosPropuestaMasDeSeisMsees_lanzaExcepcionSiNoExisteElEmpleadoDePrueba() {
         PrProyectos proyecto = new PrProyectos();
         proyecto.setIdProyecto(4775);
+        proyecto.setIdCiaRC(1785);
 
-        Mockito.when(proyectoRepository.getProyectosEstadoTresSinOferta(Mockito.any(Date.class)))
+        Mockito.when(proyectoRepository.getProyectosActivosHaceMasDeSeisMeses(Mockito.any(Date.class)))
                 .thenReturn(List.of(proyecto));
         Mockito.when(empleadosRepository.findByIdCiaEmpleado(1785)).thenReturn(Optional.empty());
 

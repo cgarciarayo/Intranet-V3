@@ -4,6 +4,7 @@ import com.microsoft.graph.models.Message;
 import com.microsoft.graph.requests.GraphServiceClient;
 import com.microsoft.graph.models.UserSendMailParameterSet;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -45,9 +46,13 @@ class EmailServiceTest {
         manager.setSegundoApellido("Uno");
         manager.setEmail("manager@futurespace.es");
 
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setIdProyecto(4775);
+        proyecto.setNombre("Proyecto Demo");
+
         Mockito.when(env.getProperty("azure.mail.from-address")).thenReturn("intranet.test@futurespace.es");
 
-        emailService.avisoProyectosPropuestaTiempoExcesivo(rc, manager, 4775);
+        emailService.avisoProyectosPropuestaTiempoExcesivo(rc, manager, proyecto);
 
         ArgumentCaptor<UserSendMailParameterSet> parameterCaptor = ArgumentCaptor.forClass(UserSendMailParameterSet.class);
         Mockito.verify(graphClient.users("intranet.test@futurespace.es")).sendMail(parameterCaptor.capture());
@@ -59,10 +64,9 @@ class EmailServiceTest {
         Assertions.assertEquals("rc@futurespace.es", message.toRecipients.get(0).emailAddress.address);
         Assertions.assertEquals(1, message.ccRecipients.size());
         Assertions.assertEquals("manager@futurespace.es", message.ccRecipients.get(0).emailAddress.address);
-        Assertions.assertTrue(message.body.content.contains("<strong>Responsable comercial:</strong> Cesar Augusto Berroteran Yanes."));
-        Assertions.assertTrue(message.body.content.contains("<strong>Manager en copia:</strong> Manager Prueba Uno."));
-        Assertions.assertTrue(message.body.content.contains("<br/><br/>"));
-        Assertions.assertTrue(message.body.content.contains("<br/>"));
+        Assertions.assertTrue(message.body.content.contains("proyecto 4775 - Proyecto Demo"));
+        Assertions.assertTrue(message.body.content.contains("sigue en propuesta desde hace"));
+        Assertions.assertTrue(message.body.content.contains("sin cambios de estado y ni oferta asociada"));
     }
 
     @Test
@@ -82,9 +86,13 @@ class EmailServiceTest {
         manager.setSegundoApellido("Uno");
         manager.setEmail("manager@futurespace.es");
 
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setIdProyecto(4775);
+        proyecto.setNombre("Proyecto Demo");
+
         Mockito.when(env.getProperty("azure.mail.from-address")).thenReturn(null);
 
-        Assertions.assertDoesNotThrow(() -> emailService.avisoProyectosPropuestaTiempoExcesivo(rc, manager, 4775));
+        Assertions.assertDoesNotThrow(() -> emailService.avisoProyectosPropuestaTiempoExcesivo(rc, manager, proyecto));
     }
 
     @Test
@@ -104,15 +112,19 @@ class EmailServiceTest {
         manager.setSegundoApellido(null);
         manager.setEmail("manager@futurespace.es");
 
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setIdProyecto(4775);
+        proyecto.setNombre("Proyecto Demo");
+
         Mockito.when(env.getProperty("azure.mail.from-address")).thenReturn("intranet.test@futurespace.es");
 
-        emailService.avisoProyectosPropuestaTiempoExcesivo(rc, manager, 4775);
+        emailService.avisoProyectosPropuestaTiempoExcesivo(rc, manager, proyecto);
 
         ArgumentCaptor<UserSendMailParameterSet> parameterCaptor = ArgumentCaptor.forClass(UserSendMailParameterSet.class);
         Mockito.verify(graphClient.users("intranet.test@futurespace.es")).sendMail(parameterCaptor.capture());
 
         Message message = parameterCaptor.getValue().message;
-        Assertions.assertTrue(message.body.content.contains("<strong>Responsable comercial:</strong> Cesar Berroteran."));
-        Assertions.assertTrue(message.body.content.contains("<strong>Manager en copia:</strong> Manager."));
+        Assertions.assertTrue(message.body.content.contains("proyecto 4775 - Proyecto Demo"));
+        Assertions.assertTrue(message.body.content.contains("sin cambios de estado y ni oferta asociada"));
     }
 }

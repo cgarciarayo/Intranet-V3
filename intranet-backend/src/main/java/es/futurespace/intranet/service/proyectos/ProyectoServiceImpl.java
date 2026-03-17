@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
-import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
@@ -15,11 +14,10 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.entity.rentabilidad.RtPlanning;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
@@ -32,8 +30,9 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
+import jakarta.mail.MessagingException;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,9 +42,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-
-import jakarta.mail.MessagingException;
-import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.sql.Date;
@@ -71,8 +67,6 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 @Log4j2
 @EnableScheduling
 public class ProyectoServiceImpl implements ProyectoService {
-
-    private static final Integer ID_CIA_TEST_RC_MANAGER = 1785;
 
     private final Integer PlActivo = 1;
     private final Integer PlAntiguo = 2;
@@ -2115,7 +2109,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     public void recuperarProyectosPropuestaMasDeSeisMsees() throws IntranetException {
         LocalDate fechaLocal = LocalDate.now().minusMonths(6);
         java.sql.Date fechaSql = java.sql.Date.valueOf(fechaLocal);
-        List<PrProyectos> proyectos3SinOferta = proyectoRepository.getProyectosEstadoTresSinOferta(fechaSql);
+        List<PrProyectos> proyectos3SinOferta = proyectoRepository.getProyectosActivosHaceMasDeSeisMeses(fechaSql);
         if (CollectionUtils.isEmpty(proyectos3SinOferta)) {
             log.info("No hay proyectos en propuesta durante más de seis meses, sin cambios de estado y sin oferta.");
             return;
@@ -2129,12 +2123,12 @@ public class ProyectoServiceImpl implements ProyectoService {
                 idsProyectosPendientesAviso);
 
         for (PrProyectos proyecto : proyectos3SinOferta) {
-            EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(ID_CIA_TEST_RC_MANAGER)
+            EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
-            EmEmpleados managerDelRc = empleadosRepository.findByIdCiaEmpleado(ID_CIA_TEST_RC_MANAGER)
+            EmEmpleados managerDelRc = empleadosRepository.findByIdCiaEmpleado(rc.getIdCiaManager())
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
-            emailService.avisoProyectosPropuestaTiempoExcesivo(rc, managerDelRc, proyecto.getIdProyecto());
+            emailService.avisoProyectosPropuestaTiempoExcesivo(rc, managerDelRc, proyecto);
         }
     }
 }
