@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.email;
 import com.microsoft.graph.models.*;
 import com.microsoft.graph.requests.AttachmentCollectionPage;
 import com.microsoft.graph.requests.GraphServiceClient;
-import com.microsoft.graph.requests.UserRequestBuilder;
 import es.futurespace.intranet.dto.mantenimiento.DomicilioEmpleadoEmailDTO;
 import es.futurespace.intranet.email.templates.MailBean;
 import es.futurespace.intranet.email.templates.MailTemplateLoader;
@@ -18,17 +17,16 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.CorreoConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.RouterEnum;
-import es.futurespace.intranet.utils.mail.MailSender;
+import jakarta.mail.MessagingException;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
-import jakarta.mail.MessagingException;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -1345,6 +1343,31 @@ public class EmailService {
         } catch (MessagingException e) {
             log.error("Error enviando aviso de proyecto en propuesta tiempo excesivo. proyectoId={}, error={}",
                     idProyecto, e.getMessage(), e);
+        }
+    }
+    public void avisoProyectoSinPlanning(EmEmpleados pl, EmEmpleados managerDelPl, PrProyectos proyecto) {
+        List<String> to = List.of(pl.getEmail());
+        List<String> cc = managerDelPl != null && managerDelPl.getEmail() != null
+                ? List.of(managerDelPl.getEmail())
+                : null;
+        String nombreEstado = proyecto.getEstadoProyecto() != null
+                ? proyecto.getEstadoProyecto().getNombre()
+                : Objects.toString(proyecto.getIdEstadoProyecto(), "");
+        String asunto = String.format("Aviso Proyecto %d con estado %s sin PLANIFICACIÓN",
+                proyecto.getIdProyecto(), nombreEstado);
+        String cuerpo = String.format(
+                "Este es un correo meramente informativo. Se ha detectado que el proyecto %d - %s con estado %s no ha sido PLANIFICADO. Por favor, revise la planificación.",
+                proyecto.getIdProyecto(),
+                Objects.toString(proyecto.getNombre(), ""),
+                nombreEstado);
+
+        try {
+            enviarCorreo(to, cc, null, pl.getNombre(), new TagAlarmaProyecto(asunto, cuerpo));
+            log.info("Aviso enviado para proyecto sin planning. proyectoId={}, to={}, cc={}",
+                    proyecto.getIdProyecto(), to, cc);
+        } catch (MessagingException e) {
+            log.error("Error enviando aviso de proyecto sin planning. proyectoId={}, error={}",
+                    proyecto.getIdProyecto(), e.getMessage(), e);
         }
     }
 
