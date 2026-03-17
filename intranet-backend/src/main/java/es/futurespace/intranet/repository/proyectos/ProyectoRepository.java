@@ -695,8 +695,8 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      * Método para obtener todos los proyectos activos en estado PEDIDO (6) y GARANTÍA (352).
      * @return Devuelve una lista con los proyectos
      */
-    @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idEstadoProyecto IN (6, 352)")
-    List<PrProyectos> getProjectsByIdEstadoProyecto();
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idEstadoProyecto IN (:estados)")
+    List<PrProyectos> getProjectsByIdEstadoProyecto(List<Integer> estados);
 
     @Query(value = "SELECT p.idEstadoProyecto FROM PrProyectos p WHERE idProyecto = :idProyecto")
     Integer getEstadoProyecto(@Param("idProyecto") Integer idProyecto);

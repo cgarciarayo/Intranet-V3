@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
-import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
@@ -15,11 +14,10 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.entity.rentabilidad.RtPlanning;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
@@ -32,8 +30,9 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
+import jakarta.mail.MessagingException;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,9 +42,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-
-import jakarta.mail.MessagingException;
-import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.sql.Date;
@@ -1834,13 +1830,10 @@ public class ProyectoServiceImpl implements ProyectoService {
             LocalDate today = LocalDate.now();
             Date sqlToday = Date.valueOf(today);
 
-            List<PrProyectos> listaProyectos = proyectoRepository.getProjectsByIdEstadoProyecto();
+            List<PrProyectos> listaProyectos = proyectoRepository.
+                    getProjectsByIdEstadoProyecto(List.of(PEDIDO.getIdEstadoProyecto(), GARANTIA.getIdEstadoProyecto()));
 
             for (PrProyectos proyecto : listaProyectos) {
-                if (proyecto == null || proyecto.getIdProyecto() == 0) {
-                    continue;
-                }
-
                 Date fechaFin = proyecto.getFechaFin();
                 Date fechaGarantia = proyecto.getFechaGarantia();
                 int estadoProyecto = proyecto.getIdEstadoProyecto();
@@ -1856,20 +1849,15 @@ public class ProyectoServiceImpl implements ProyectoService {
                 boolean fechaFinVencidaOHoy = fechaFinExiste && !fechaFin.after(sqlToday);
                 boolean fechaGarantiaVencidaOHoy = fechaGarantiaExiste && !fechaGarantia.after(sqlToday);
 
+                int idProyecto = proyecto.getIdProyecto();
+                Integer nuevoEstado = null;
+
                 // Pedido -> Finalizado
                 if (estadoPedido
                     && fechaFinVencidaOHoy
                     && (!fechaGarantiaExiste || fechaFinGarantiaEquals)) {
 
-                    proyectoRepository.projectStateChange(
-                            proyecto.getIdProyecto(),
-                            FINALIZADO.getIdEstadoProyecto()
-                    );
-
-                    log.info("Proyecto {} cambiado de PEDIDO a FINALIZADO. fechaFin={}, fechaGarantia={}",
-                            proyecto.getIdProyecto(),
-                            fechaFin,
-                            fechaGarantia);
+                    nuevoEstado = FINALIZADO.getIdEstadoProyecto();
                 }
 
                 // Pedido -> Garantía
@@ -1878,28 +1866,21 @@ public class ProyectoServiceImpl implements ProyectoService {
                          && fechaGarantiaExiste
                          && !fechaFinGarantiaEquals) {
 
-                    proyectoRepository.projectStateChange(
-                            proyecto.getIdProyecto(),
-                            GARANTIA.getIdEstadoProyecto()
-                    );
-
-                    log.info("Proyecto {} cambiado de PEDIDO a GARANTIA. fechaFin={}, fechaGarantia={}",
-                            proyecto.getIdProyecto(),
-                            fechaFin,
-                            fechaGarantia);
+                    nuevoEstado = GARANTIA.getIdEstadoProyecto();
                 }
 
                 // Garantía -> Finalizado
-                else if (estadoGarantia
-                         && fechaGarantiaVencidaOHoy) {
+                else if (estadoGarantia && fechaGarantiaVencidaOHoy) {
 
-                    proyectoRepository.projectStateChange(
-                            proyecto.getIdProyecto(),
-                            FINALIZADO.getIdEstadoProyecto()
-                    );
+                    nuevoEstado = FINALIZADO.getIdEstadoProyecto();
+                }
 
-                    log.info("Proyecto {} cambiado de GARANTIA a FINALIZADO. fechaFin={}, fechaGarantia={}",
-                            proyecto.getIdProyecto(),
+                if (nuevoEstado != null) {
+                    proyectoRepository.projectStateChange(idProyecto, nuevoEstado);
+
+                    log.info("Proyecto {} cambiado a estado {}. fechaFin={}, fechaGarantia={}",
+                            idProyecto,
+                            nuevoEstado,
                             fechaFin,
                             fechaGarantia);
                 }
