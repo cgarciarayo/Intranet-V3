@@ -462,7 +462,18 @@ export default {
       this.dialogLoadSpinner = false
     },
     async verificarImputacion(item) {
-       await this.verificaQueNoExistenImputacionesIguales(item)
+      const proyectosSelected = this.proyectosSeleccionadosConActividad();
+      const imputacionSeleccionada = this.imputacionSeleccionada(item);
+
+      proyectosSelected.splice(this.rows.indexOf(item), 1);
+
+      if (proyectosSelected.includes(imputacionSeleccionada)) {
+        this.gestionAvisos('error', this.$t('lErrorIA'), this.$t('lErrorIAsameImputation'), false);
+        item.actividad = null;
+        item.actividadNull = true;
+      } else {
+        item.actividadNull = false;
+      }
     },
   
     /**
