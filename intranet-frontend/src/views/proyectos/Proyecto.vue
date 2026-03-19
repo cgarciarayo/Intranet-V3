@@ -7,7 +7,6 @@
       :text-area-validation="textAreaValidation" :text-area-label="labelTextArea" :persistent="isPersistent" :outside="outside">
     </dialog-avisos>
 
-    <template>
       <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mt-5 mb-10 mx-3">
         <div class="pa-3 pb-8">
           <h2>
@@ -18,40 +17,37 @@
         </div>
         <template>
           <v-tabs class="px-16 rounded-lg" v-model="tabs" centered hide-slider background-color="background1" active-class="active-tab">
-            <template v-for="(n, i) in tabItems">
-              <!-- todo: refactorizar, las pestañas se habilitan de forma dinámica y no es necesario un span -->
-              <div :key="n" style="height: 100%">
-                <v-tooltip :disabled="(i === 0) || (i === 2) || ((i === 3 || i === 5) && disablePlanningAndRenting) || ((i === 1 || i === 4 ||i === 3 || i === 5) && !disablePlanningAndRenting && !isNewProject)"  content-class="custom-tooltip" top>
-                  <template v-slot:activator="{ on }">
-                    <div v-if="!disabledTabs[i]" v-on="on" style="height: 100%">
-                      <v-tab class="mr-8" style="height: 100%">
-                        {{ n }}
-                      </v-tab>
-                    </div>
-                    <div v-else-if="!nombreValido || rulesComputed || 
-                      proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
-                      !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
-                      proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
-                      proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
-                      proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null" v-on="on" style="height: 100%">
-                      <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 3) || (i == 4) || (i == 5))">
-                        {{ n }}
-                      </v-tab>
-                    </div>
-                    <div v-else v-on="on" style="height: 100%">
-                      <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 3) || (i == 5))">
-                        {{ n }}
-                      </v-tab>
-                    </div>
-                  </template>
-                  <span v-if="((i == 1) || (i == 3) || (i == 5))">{{ $t('lDisabledProposedProjectState') }}</span>
-                  <span v-if="((i == 4))">{{ $t('lDisabledProposedProjectState2') }}</span>
-                </v-tooltip>
-              </div>
-            </template>
+            <!-- todo: refactorizar, las pestañas se habilitan de forma dinámica y no es necesario un span -->
+            <div v-for="(n, i) in tabItems" :key="n" style="height: 100%">
+              <v-tooltip :disabled="(i === 0) || (i === 2) || ((i === 3 || i === 5) && disablePlanningAndRenting) || ((i === 1 || i === 4 ||i === 3 || i === 5) && !disablePlanningAndRenting && !isNewProject)"  content-class="custom-tooltip" top>
+                <template v-slot:activator="{ on }">
+                  <div v-if="!disabledTabs[i]" v-on="on" style="height: 100%">
+                    <v-tab class="mr-8" style="height: 100%">
+                      {{ n }}
+                    </v-tab>
+                  </div>
+                  <div v-else-if="!nombreValido || rulesComputed || 
+                    proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
+                    !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
+                    proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
+                    proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
+                    proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null" v-on="on" style="height: 100%">
+                    <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 3) || (i == 4) || (i == 5))">
+                      {{ n }}
+                    </v-tab>
+                  </div>
+                  <div v-else v-on="on" style="height: 100%">
+                    <v-tab class="mr-8" style="height: 100%" :disabled="((i == 1) || (i == 3) || (i == 5))">
+                      {{ n }}
+                    </v-tab>
+                  </div>
+                </template>
+                <span v-if="((i == 1) || (i == 3) || (i == 5))">{{ $t('lDisabledProposedProjectState') }}</span>
+                <span v-if="((i == 4))">{{ $t('lDisabledProposedProjectState2') }}</span>
+              </v-tooltip>
+            </div>
           </v-tabs>
         </template>
-
         <v-tabs-items v-model="tabs" class="mt-5">
           <v-form ref="form">
             <!--Pestaña de Datos del Proyecto-->
@@ -377,7 +373,9 @@
             <v-tab-item v-if="showRent">
               <planning :key="rentabilidadKey" :masPresupuesto="masPresupuesto"
                 @actualizarMasPresupuesto="actualizarMasPresupuesto" @showMoreBudget="showMoreBudget" ref="planning"
-                class="rounded-xl" :tab-item-planning="true" :proyecto="proyectoDTO" @addPresupuesto="addPresupuesto" />
+                class="rounded-xl" :tab-item-planning="true" :proyecto="proyectoDTO" @addPresupuesto="addPresupuesto"
+                @avance-over-100="avanceOver100Local = $event"
+              />
               <p>
                 <v-row>
                   <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{ $t('tNote') }}: </span>{{
@@ -896,12 +894,24 @@
                 class="mr-3" 
                 color="primary" 
                 @click="saveCreateProyect"
-                :disabled="proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
-                  !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
-                  proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
-                  proyectoDTO.proyecto.fechaFin == null || proyectoDTO.proyecto.idCiaRC === null || proyectoDTO.proyecto.idTipoGestorDocumental == null ||
-                  proyectoDTO.proyecto.idCiaRT === null || proyectoDTO.proyecto.idCiaSegundoRT === null ||
-                  (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder)) || !nombreValido || rulesComputed"
+                :disabled="
+                  proyectoDTO.proyecto.nombre === null ||
+                  !clienteSelected ||
+                  proyectoDTO.proyecto.lugar === null ||
+                  !changeCompany ||
+                  proyectoDTO.proyecto.idTipoProyecto == null ||
+                  proyectoDTO.proyecto.idTipoDesarrollo == null ||
+                  proyectoDTO.proyecto.idUnidadEjecucion == null ||
+                  proyectoDTO.proyecto.fechaInicio == null ||
+                  proyectoDTO.proyecto.fechaFin == null ||
+                  proyectoDTO.proyecto.idCiaRC === null ||
+                  proyectoDTO.proyecto.idTipoGestorDocumental == null ||
+                  proyectoDTO.proyecto.idCiaRT === null ||
+                  proyectoDTO.proyecto.idCiaSegundoRT === null ||
+                  (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder)) ||
+                  !nombreValido ||
+                  rulesComputed ||
+                  (avanceOver100Local === true)"
               >
                 {{ $t("bSave") }}
               </v-btn>
@@ -921,7 +931,6 @@
           </v-col>
         </v-row>
       </v-card>
-    </template>
   </div>
 </template>
 
@@ -978,6 +987,7 @@ export default {
   },
   data() {
     return {
+      avanceOver100Local: false,
       editedItemData: {},
       empleadoEditData: [],
       planningVacia:false,
@@ -3621,6 +3631,10 @@ export default {
             /** Guardando datos de planning.. **/
 
             if ((typeof this.$refs.planning) != 'undefined') {
+              // Forzar actualización de totales y sincronización de datos recalculados
+              if (typeof this.$refs.planning.updateTotals === 'function') {
+                this.$refs.planning.updateTotals();
+              }
               // Se debe comprobar que exista un valor del valor de oferta, si no, fallará el back
               if (typeof this.$refs.planning._data.estadoRentabilidad.valorOferta != 'undefined') {
                 this.message = this.$t("lSavingProfitability");
@@ -3633,17 +3647,10 @@ export default {
                     this.roles.includes("ROLE_ADMIN"))) {
 
                   //Guardado de los grados de ejecución
-                  //En el caso de que no se cumpla que la suma del grado de avance sea 100...
-                  if (this.$refs.planning.ejecuciones !== null && !this.proveProgressDegree(this.$refs.planning.ejecuciones)) {
-                    this.desactivarSpinner()
-                    this.gestionAvisos('warning', this.$t('lAttention'), this.$t('lProgressDegree'), false, false)
-                    return //Corto el método
-
-                  } else {
-                    this.message = this.$t("lSavingProfitability");
-                    this.activarSpinner()
-                    await this.$refs.planning.saveEjecuciones();
-                  }
+                  // Se elimina el warning y la confirmación: se guarda directamente aunque el grado de avance no sea 100%
+                  this.message = this.$t("lSavingProfitability");
+                  this.activarSpinner();
+                  await this.$refs.planning.saveEjecuciones();
                 }
 
               }

@@ -19,27 +19,6 @@
     />
     <v-card id="rentabilidad-tab" color="background3" flat class="pa-4">
       <v-row id="rentabilidad-estados" class="px-12">
-        <v-col xs="12" sm="6" md="2" class="px-6">
-        </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
-        </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6" v-if="userRoles.includes('ROLE_ADMIN')">
-        </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
-          <v-text-field v-if="showRentFechaFin"
-              type="number"
-              :class="{ 'boldCell':true, [finFinalStatus]:true, 'oversize': true}"
-              v-model="estadosRentabilidadInit.rentabilidadFechaFin"
-              :label="$t('lCostEffectivenessDateEnd')"
-              readonly
-              outlined
-              append-icon="mdi-percent"
-              filled
-              flat
-          />
-        </v-col>
-        <v-col xs="16" sm="8" md="2" class="px-6">
-        </v-col>
       </v-row>
       <v-row class="mx-3 my-3"><h3 class="mt-6">{{ $t('tEPlanningData') }}</h3></v-row>
       <v-row id="rentabilidad-tabla-ejecucion" class="d-flex justify-center">
@@ -67,42 +46,51 @@
                     </v-tooltip>
                   </div>
                   <v-text-field
-                      :rules="[
-                        ruleCell(item[header.value].cellValue),
-                        (v) => {
-                          if (item.name && item.name.cellValue === 'Grado de avance' && stringToNumber(itemsEjecucion[0].total.cellValue) > 100 && v !== '') {
-                            return $t('El total de Grado de avance no puede superar el 100%');
+                    :rules="[
+                      (v) => ruleCell(item, v),
+                      (v) => {
+                        // Validación para Grado de avance (única condición)
+                        if (item.name && item.name.cellValue === 'Grado de avance') {
+                          const valor = stringToNumber(v);
+                          const suma = stringToNumber(itemsEjecucion[0].total.cellValue);
+                          if (valor > 100) {
+                            return $t('El grado de avance no puede superar el 100% en una celda');
                           }
-                          return true;
+                          if (suma > 100) {
+                            return $t('La suma total de Grado de avance no puede superar el 100%');
+                          }
                         }
-                      ]"
-                      :readonly="itemFijo(item[header.value].cellValue)"
-                      v-model="item[header.value].cellValue"
-                      :outlined="isOutlined(header)"
-                      :class="{ boldCell: !isOutlined(header)}"
-                      :solo="!isOutlined(header)"
-                      :disabled="
+                        return true;
+                      }
+                    ]"
+                    :readonly="itemFijo(item[header.value].cellValue)"
+                    v-model="item[header.value].cellValue"
+                    :outlined="isOutlined(header)"
+                    :class="{ boldCell: !isOutlined(header)}"
+                    :solo="!isOutlined(header)"
+                    :error="
+                      (item.name && item.name.cellValue === 'Grado de avance' && stringToNumber(itemsEjecucion[0].total && itemsEjecucion[0].total.cellValue) > 100)
+                      ||
+                      (item.name && item.name.cellValue === 'Distribución de ingresos' &&
+                        stringToNumber(itemsEjecucion[1].total && itemsEjecucion[1].total.cellValue) > stringToNumber(estadosRentabilidadInit.valorOferta))
+                    "
+                    :disabled="
+                      (
+                        isMonthPast(header.value) &&
                         (
-                          isMonthPast(header.value) &&
-                          (
-                            (
-                              !roles.includes('ROLE_ADMIN') &&
-                              !roles.includes('ROLE_JEFE_PROYECTO')
-                            ) || (
-                              (roles.includes('ROLE_ADMIN') || roles.includes('ROLE_JEFE_PROYECTO')) &&
-                              (
-                                (item.idRow != 1 && item.idRow != 21) ||
-                                (item.name && item.name.cellValue === 'Grado de avance')
-                              )
-                            )
-                          )
-                        ) || (isTam && !roles.includes('ROLE_ADMIN'))
-                      "
-                      flat
-                      dense
-                      :suffix="getSuffix(item, header)"
-                      :value="item[header.value].cellValue"                      
-                      @input="updateTable(item, header)"
+                          (!roles.includes('ROLE_ADMIN') &&
+                            !roles.includes('ROLE_JEFE_PROYECTO')) ||
+                          ((roles.includes('ROLE_ADMIN') || roles.includes('ROLE_JEFE_PROYECTO')) &&
+                            ((item.idRow != 1 && item.idRow != 21) ||
+                              (item.name && item.name.cellValue === 'Grado de avance')))
+                        )
+                      ) || (isTam && !roles.includes('ROLE_ADMIN'))
+                    "
+                    flat
+                    dense
+                    :suffix="getSuffix(item, header)"
+                    :value="item[header.value].cellValue"
+                    @input="updateTable(item, header)"
                   >
                   </v-text-field>
                 </td>
@@ -223,8 +211,9 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
+
     isAvanceOver100() {
-      return this.itemsEjecucion[0].total.cellValue !== 100;
+      return this.itemsEjecucion[0].total.cellValue > 100;
     },
 
     actualFinalStatus() {
@@ -259,6 +248,14 @@ export default {
     },
   },
   watch: {
+    'itemsEjecucion[0].total.cellValue': {
+      handler(newVal) {
+        this.$emit('avance-over-100', this.isAvanceOver100);
+        // Forzar re-render de la tabla para refrescar el estado visual de error
+        this.tablaEjecuciones += 1;
+      },
+      immediate: true
+    },
     estadosRentabilidadInit: {
       handler(val) {
         Object.assign(this.estadoRentabilidad, val);
@@ -277,21 +274,20 @@ export default {
 		  }
 		  this.$emit('showMoreBudget', this.showMoreBudgetOptions)
 	  },
-    ruleCell(cellValue){
-      if(this.itemsRentabilidad.includes(cellValue) ){
-          return true
+    ruleCell(item, cellValue) {
+      // Si la fila es 'Distribución de ingresos', nunca marcar error
+      if (item && item.name && item.name.cellValue === 'Distribución de ingresos') {
+        return true;
       }
-      else{
-          //let decimalRule= new RegExp("^(-)?[0-9]+([.][0-9]+)?([,][0-9]{1,2})?$")
-          let decimalRule = new RegExp("^(-)?[0-9]+([,][0-9]{1,2})?$"); // ---> No permite el punto para los decimales, solo la coma.
-          let decimal = decimalRule.test(cellValue)
-
-          if(decimal){
-            return true
-          }
-          else{
-            return this.$t('lNumeric')
-          }
+      if(this.itemsRentabilidad.includes(cellValue) ){
+        return true
+      }
+      // Permitir varios números separados por coma, punto y coma o espacio
+      let multiNumberRule = /^\s*\d+(?:[\.,]\d{1,2})?(?:\s*[,;\s]\s*\d+(?:[\.,]\d{1,2})?)*\s*$/;
+      if (multiNumberRule.test(cellValue)) {
+        return true;
+      } else {
+        return this.$t('lNumeric');
       }
     },
     itemFijo(cellValue){
@@ -356,8 +352,12 @@ export default {
       this.stringAviso = message;
       this.isPersistent = persistent;
       this.buttonYesOrNo = buttons;
-
-      !this.buttonYesOrNo ? this.$refs.modalDialog.popUp() : "";
+      // Si es confirmación (sí/no), usar popUpPromise, si no, popUp normal
+      if (this.buttonYesOrNo && this.$refs.modalDialog && this.$refs.modalDialog.popUpPromise) {
+        return this.$refs.modalDialog.popUpPromise();
+      } else if (this.$refs.modalDialog && this.$refs.modalDialog.popUp) {
+        this.$refs.modalDialog.popUp();
+      }
     },
     getSuffix(item, header) {
       if (
@@ -570,9 +570,11 @@ export default {
       }
       this.updateHoras(header);
       this.updateTotals();
+      // (No forzar re-render aquí para no perder el foco al editar)
     },
 
     updateGradoAvanceDesdeDistribucion(header) {
+      // Recorre todos los meses excepto el total
       for (let month in this.ejecuciones) {
         if (month !== "Total Proyecto") {
           const date = new Date(month);
@@ -582,11 +584,20 @@ export default {
             this.itemsEjecucion[1][key] &&
             this.itemsEjecucion[1][key].cellValue !== ""
           ) {
-            // Grado de avance = (Distribución de ingresos * 100) / valorOferta
+            // Convertir valores a número y validar
             let distribucion = this.stringToNumber(this.itemsEjecucion[1][key].cellValue);
             let valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta);
-            let avance = valorOferta !== 0 ? (distribucion * 100) / valorOferta : 0;
-            this.itemsEjecucion[0][key].cellValue = this.numberToString(this.roundDecimals(avance));
+            // Si la distribución es NaN o negativa, se fuerza a 0
+            if (isNaN(distribucion) || distribucion < 0) distribucion = 0;
+            // Si valorOferta es inválido o menor/igual a 0, se pone avance a 0
+            if (isNaN(valorOferta) || valorOferta <= 0) {
+              this.itemsEjecucion[0][key].cellValue = "0";
+            } else {
+              // Grado de avance = (Distribución de ingresos * 100) / valorOferta
+              let avance = (distribucion * 100) / valorOferta;
+              // Limitar a 2 decimales y convertir a string
+              this.itemsEjecucion[0][key].cellValue = this.numberToString(this.roundDecimals(avance));
+            }
           }
         }
       }
@@ -826,49 +837,61 @@ export default {
   * Updates Totals
   *
   */
-  updateTotals() {
-  if (this.itemsEjecucion.length > 0) {
-    for (let item of this.itemsEjecucion) {
-      let totalSum = 0;
-      //let nMonths = 0;
-      // Porcentajes de rentabilidad
-      /*if (item.idRow == 16) {
-        for (let prop in item) {
-          if (prop !== "name" && prop !== "idRow" && prop !== "total") {
-            if (item[prop].cellValue !== "") {
-              nMonths++;
+    updateTotals() {
+      if (this.itemsEjecucion.length > 0) {
+        for (let item of this.itemsEjecucion) {
+          let totalSum = 0;
+          for (let prop in item) {
+            if (prop !== "name" && prop !== "idRow" && prop !== "total") {
               let value = this.stringToNumber(item[prop].cellValue);
               totalSum += +value;
             }
           }
-        }
-        totalSum = totalSum / nMonths;
-        this.estadosRentabilidadInit.rentabilidadActualFinal = this.roundDecimals(totalSum);
-      } else {*/
-        for (let prop in item) {
-          if (prop !== "name" && prop !== "idRow" && prop !== "total") {
-            let value = this.stringToNumber(item[prop].cellValue);
-            totalSum += +value;
+          if (isNaN(totalSum)) {
+            totalSum = 0;
           }
+          this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum));
         }
-      //}
-
-      // Cambio NaN a 0 en la columna de totales
-      if (isNaN(totalSum)) {
-        totalSum = 0;
+        // Emitir el evento cada vez que se actualizan los totales
+        this.$emit('avance-over-100', this.isAvanceOver100);
+        // Emitir evento para el padre con el estado de error
+        this.$emit('planning-error', this.anyCellError);
       }
-
-      this.itemsEjecucion[this.itemsEjecucion.indexOf(item)].total.cellValue = this.numberToString(this.roundDecimals(totalSum));
-    }
-  }
-
-  
     },
     actualizarRentabilidadMinimaObjetivo(val) {
       this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75;
     },
+
     async saveEjecuciones() {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+
+      // Prueba para verificar los valores que se envian al back
+      console.log('Valores de itemsEjecucion (solo filas 1 y 2):');
+      [0, 1].forEach(idx => {
+        const row = this.itemsEjecucion[idx];
+        if (row && row.name && row.name.cellValue) {
+          let valores = {};
+          Object.keys(row).forEach(key => {
+            if (key !== 'name' && key !== 'idRow' && key !== 'total') {
+              valores[key] = row[key]?.cellValue;
+            }
+          });
+          console.log(`Fila ${idx + 1} (${row.name.cellValue}):`, valores);
+        }
+      });
+
+      for (let month in this.ejecuciones) {
+        for (let cell of this.ejecuciones[month]) {
+          let row = this.itemsEjecucion.find(r => r.name && r.name.cellValue === cell.descripcion);
+          if (row) {
+            const date = new Date(month);
+            const key = date.getFullYear() + "-" + date.getMonth();
+            if (row[key] && typeof row[key].cellValue !== 'undefined') {
+              cell.valor = this.stringToNumber(row[key].cellValue);
+            }
+          }
+        }
+      }
 
       let rentabilidadProyectoDTO = {
         estadoRentabilidad: this.estadoRentabilidad ?? this.estadosRentabilidadInit,
@@ -891,6 +914,8 @@ export default {
       );
 
       try {
+        console.log('Ejecuciones que se envían:', rentabilidadProyectoDTO.ejecuciones);
+        console.log('rentabilidadProyectoDTO completo:', rentabilidadProyectoDTO);
         const result = await consultasRentabilidadService.saveEjecucionesPlanning(
           this.proyecto.proyecto.idProyecto,
           rentabilidadProyectoDTO,
