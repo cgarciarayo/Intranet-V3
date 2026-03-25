@@ -911,7 +911,8 @@
                   (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder)) ||
                   !nombreValido ||
                   rulesComputed ||
-                  (avanceOver100Local === true)"
+                  (avanceOver100Local === true) ||
+                  ($refs.planning && $refs.planning.hasCellValidationError)"
               >
                 {{ $t("bSave") }}
               </v-btn>

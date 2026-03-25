@@ -212,6 +212,25 @@ export default {
       return this.$vuetify.theme.dark;
     },
 
+    hasCellValidationError() {
+      for (let i = 0; i < this.itemsEjecucion.length; i++) {
+        const item = this.itemsEjecucion[i];
+        for (const key in item) {
+          if (key !== 'name' && key !== 'idRow' && key !== 'total' && item[key] && typeof item[key].cellValue !== 'undefined') {
+            const cellValue = item[key].cellValue;
+            const rule = this.ruleCell(item, cellValue);
+            if (rule !== true) return true;
+            if (item.name && item.name.cellValue === 'Grado de avance') {
+              const valor = this.stringToNumber(cellValue);
+              if (valor > 100) return true;
+            }
+          }
+        }
+      }
+      if (this.itemsEjecucion[0] && this.stringToNumber(this.itemsEjecucion[0].total.cellValue) > 100) return true;
+      return false;
+    },
+
     isAvanceOver100() {
       return this.itemsEjecucion[0].total.cellValue > 100;
     },
@@ -566,11 +585,10 @@ export default {
         this.updateDistribucion();
       }
       else if (item.name && item.name.cellValue === 'Distribución de ingresos') {
-        this.updateGradoAvanceDesdeDistribucion(header);
+        this.updateGradoAvanceDesdeDistribucion(header.value);
       }
       this.updateHoras(header);
       this.updateTotals();
-      // (No forzar re-render aquí para no perder el foco al editar)
     },
 
     updateGradoAvanceDesdeDistribucion(header) {
@@ -579,22 +597,41 @@ export default {
         if (month !== "Total Proyecto") {
           const date = new Date(month);
           const key = date.getFullYear() + "-" + date.getMonth();
-          if (
-            this.estadosRentabilidadInit.valorOferta &&
-            this.itemsEjecucion[1][key] &&
-            this.itemsEjecucion[1][key].cellValue !== ""
-          ) {
-            // Convertir valores a número y validar
-            let distribucion = this.stringToNumber(this.itemsEjecucion[1][key].cellValue);
-            let valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta);
-            // Si la distribución es NaN o negativa, se fuerza a 0
-            if (isNaN(distribucion) || distribucion < 0) distribucion = 0;
-            // Si valorOferta es inválido o menor/igual a 0, se pone avance a 0
-            if (isNaN(valorOferta) || valorOferta <= 0) {
-              this.itemsEjecucion[0][key].cellValue = "0";
-            } else {
-              // Grado de avance = (Distribución de ingresos * 100) / valorOferta
-              let avance = (distribucion * 100) / valorOferta;
+      if (
+        this.estadosRentabilidadInit.valorOferta &&
+        this.itemsEjecucion[1][key] &&
+        this.itemsEjecucion[1][key].cellValue !== ""
+      ) {
+        let distribucion = this.stringToNumber(this.itemsEjecucion[1][key].cellValue);
+        let valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta);
+        if (isNaN(distribucion) || distribucion < 0) distribucion = 0;
+        if (isNaN(valorOferta) || valorOferta <= 0) {
+          this.itemsEjecucion[0][key].cellValue = "0";
+          this.itemsEjecucion[1][key].cellValue = "0";
+        } else {
+          // Sumar todas las distribuciones excepto la actual
+          let sumaOtrosMeses = 0;
+          for (let k in this.itemsEjecucion[1]) {
+            if (k !== "name" && k !== "idRow" && k !== "total" && k !== key) {
+              let v = this.stringToNumber(this.itemsEjecucion[1][k]?.cellValue);
+              if (!isNaN(v)) sumaOtrosMeses += v;
+            }
+          }
+          // Si la suma total supera el valor de la oferta, ajustar el valor editado
+          let maxDistribucion = valorOferta - sumaOtrosMeses;
+          if (distribucion > maxDistribucion) {
+            distribucion = maxDistribucion;
+            // Mostrar error visual (puedes personalizar el aviso)
+            this.gestionAvisos(
+              "warning",
+              this.$t("tWarning"),
+              this.$t("La suma de la distribución de ingresos no puede superar el valor de la oferta. El valor del mes editado ha sido ajustado automáticamente."),
+              false,
+              false
+            );
+          }
+          // Grado de avance = (Distribución de ingresos * 100) / valorOferta
+          let avance = (distribucion * 100) / valorOferta;
               // Limitar a 2 decimales y convertir a string
               this.itemsEjecucion[0][key].cellValue = this.numberToString(this.roundDecimals(avance));
             }
@@ -730,9 +767,9 @@ export default {
           }
         }
         if (this.itemsEjecucion[13][header.value].cellValue !== "Coste total") {
-          this.itemsEjecucion[13][header.value].cellValue = this.numberToString(
-            this.roundDecimals(+totalSum)
-          );
+            this.itemsEjecucion[13][header.value].cellValue = this.numberToString(
+              this.roundDecimals(+totalSum)
+            );
         }
       }
     },
