@@ -573,18 +573,32 @@ export default {
      * una vez comprobado esto, se vuelve a pasar a número si es necesario.
      */
     updateTable(item, header) {
+      let cadena = item[header.value].cellValue;
+      if (
+        item.name &&
+        (item.name.cellValue === 'Grado de avance' || item.name.cellValue === 'Distribución de ingresos')
+      ) {
+        let num = this.stringToNumber(cadena);
+        if (!isNaN(num)) {
+          num = parseFloat(Number(num).toFixed(2));
+          item[header.value].cellValue = this.numberToString(num);
+          cadena = item[header.value].cellValue;
+        }
+      }
       for (let month in this.ejecuciones) {
-        for (let cell of this.ejecuciones[month]) {
-          if (cell.idEjecucion === item[header.value].id) {
-            let cadena = item[header.value].cellValue;
-            cell.valor = this.stringToNumber(cadena);
+        const date = new Date(month);
+        const key = date.getFullYear() + "-" + date.getMonth();
+        if (item[header.value] && key === header.value) {
+          for (let cell of this.ejecuciones[month]) {
+            if (cell.idEjecucion === item[header.value].id) {
+              cell.valor = this.stringToNumber(cadena);
+            }
           }
         }
       }
       if (item.name && item.name.cellValue === 'Grado de avance') {
         this.updateDistribucion();
-      }
-      else if (item.name && item.name.cellValue === 'Distribución de ingresos') {
+      } else if (item.name && item.name.cellValue === 'Distribución de ingresos') {
         this.updateGradoAvanceDesdeDistribucion(header.value);
       }
       this.updateHoras(header);
@@ -592,7 +606,6 @@ export default {
     },
 
     updateGradoAvanceDesdeDistribucion(header) {
-      // Recorre todos los meses excepto el total
       for (let month in this.ejecuciones) {
         if (month !== "Total Proyecto") {
           const date = new Date(month);
@@ -609,7 +622,6 @@ export default {
           this.itemsEjecucion[0][key].cellValue = "0";
           this.itemsEjecucion[1][key].cellValue = "0";
         } else {
-          // Sumar todas las distribuciones excepto la actual
           let sumaOtrosMeses = 0;
           for (let k in this.itemsEjecucion[1]) {
             if (k !== "name" && k !== "idRow" && k !== "total" && k !== key) {
@@ -617,11 +629,9 @@ export default {
               if (!isNaN(v)) sumaOtrosMeses += v;
             }
           }
-          // Si la suma total supera el valor de la oferta, ajustar el valor editado
           let maxDistribucion = valorOferta - sumaOtrosMeses;
           if (distribucion > maxDistribucion) {
             distribucion = maxDistribucion;
-            // Mostrar error visual (puedes personalizar el aviso)
             this.gestionAvisos(
               "warning",
               this.$t("tWarning"),
@@ -632,7 +642,6 @@ export default {
           }
           // Grado de avance = (Distribución de ingresos * 100) / valorOferta
           let avance = (distribucion * 100) / valorOferta;
-              // Limitar a 2 decimales y convertir a string
               this.itemsEjecucion[0][key].cellValue = this.numberToString(this.roundDecimals(avance));
             }
           }
