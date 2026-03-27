@@ -1,57 +1,48 @@
 <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
- xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
- xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
-                     http://maven.apache.org/xsd/settings-1.0.0.xsd">
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
+http://maven.apache.org/xsd/settings-1.0.0.xsd">
     <servers>
-		<server>
-            <id>nexus</id>
-            <username>${env.NEXUS_USERNAME}</username>
-            <password>${env.NEXUS_PWD}</password>
-        </server>
         <server>
-            <id>releases</id>
-            <username>${env.NEXUS_USERNAME}</username>
-            <password>${env.NEXUS_PWD}</password>
+            <id>futurespace-es</id>
+            <username>AzureDevOps</username>
+            <password>${env.AZURE_ARTIFACTS_PAT}</password>
         </server>
-        <server>
-            <id>snapshots</id>
-            <username>${env.NEXUS_USERNAME}</username>
-            <password>${env.NEXUS_PWD}</password>
-        </server>
-		<server>
-			<id>thirdparty</id>
-            <username>${env.NEXUS_USERNAME}</username>
-            <password>${env.NEXUS_PWD}</password>
-		</server>
     </servers>
+
     <profiles>
         <profile>
-            <id>nexus</id>
+            <id>azure</id>
             <repositories>
                 <repository>
-                    <id>releases</id>
-                    <name>Releases</name>
-					<url>https://nexus.futurespace.es/content/repositories/releases/</url>
-                </repository>
-                <repository>
-                    <id>snapshots</id>
-                    <name>Snapshots</name>
-                    <url>https://nexus.futurespace.es/content/repositories/snapshots/</url>
-                </repository>
-                <repository>
-                    <id>thirdparty</id>
-                    <name>Thirdparty</name>
-                    <url>https://nexus.futurespace.es/content/repositories/thirdparty/</url>
-                </repository>
-				<repository>
-                    <id>nexus</id>
-                    <name>nexus</name>
-                    <url>https://nexus.futurespace.es/content/repositories/</url>
+                    <id>futurespace-es</id>
+                    <name>Azure Artifacts</name>
+                    <url>https://pkgs.dev.azure.com/futurespace-es/_packaging/futurespace-es/maven/v1</url>
+                    <releases>
+                        <enabled>true</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
                 </repository>
             </repositories>
+            <pluginRepositories>
+                <pluginRepository>
+                    <id>futurespace-es</id>
+                    <name>Azure Artifacts</name>
+                    <url>https://pkgs.dev.azure.com/futurespace-es/_packaging/futurespace-es/maven/v1</url>
+                    <releases>
+                        <enabled>true</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </pluginRepository>
+            </pluginRepositories>
         </profile>
     </profiles>
+
     <activeProfiles>
-        <activeProfile>nexus</activeProfile>
+        <activeProfile>azure</activeProfile>
     </activeProfiles>
 </settings>
