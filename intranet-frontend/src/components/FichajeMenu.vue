@@ -172,6 +172,31 @@ export default {
     }
   },
   methods:{
+    getActiveSecondsFromBase(nowMs = Date.now()) {
+      if (!this.sessionStartTs || isNaN(this.sessionStartTs.getTime())) return 0;
+
+      const elapsed = Math.floor((nowMs - this.sessionStartTs.getTime()) / 1000);
+      const currentPause = this.pauseStartTs
+        ? Math.floor((nowMs - this.pauseStartTs.getTime()) / 1000)
+        : 0;
+
+      return Math.max(0, elapsed - (this.pausedSecondsTotal || 0) - currentPause);
+    },
+    syncTimerBaseFromServer(activeSeconds) {
+      const normalized = Math.max(0, Number(activeSeconds) || 0);
+      this.tiempoAcumuladoConexion = normalized;
+      this.tiempoConexionString = this.convertirTiempo(normalized);
+
+      if (!this.sessionStartTs || isNaN(this.sessionStartTs.getTime())) return;
+
+      const nowMs = Date.now();
+      const elapsed = Math.floor((nowMs - this.sessionStartTs.getTime()) / 1000);
+      const currentPause = this.pauseStartTs
+        ? Math.floor((nowMs - this.pauseStartTs.getTime()) / 1000)
+        : 0;
+
+      this.pausedSecondsTotal = Math.max(0, elapsed - normalized - currentPause);
+    },
     recargarMenu() {
         this.getEstadoFichaje();
         this.getHoraPausa();
@@ -225,7 +250,8 @@ export default {
         .then((response) => {
           if (response && response.data.horaFichaje) {
             const horaConexion = new Date(response.data.horaFichaje);
-            // this.horaConexion = horaConexion;
+            this.sessionStartTs = horaConexion;
+            this.horaConexion = horaConexion;
             this.horaEntradaConexionString = `${horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))} ${horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))}`;
             this.obtenerTiempoConexion();
           } else {
@@ -240,9 +266,7 @@ export default {
       fichajesOnlineService.getConnectionTimestamp()
         .then((response) => {
           if (response && response.data) {
-            this.tiempoAcumuladoConexion = Math.floor(response.data / 1000); 
-            this.horaConexion = new Date(); 
-            this.tiempoConexionString = this.convertirTiempo(this.tiempoAcumuladoConexion);
+            this.syncTimerBaseFromServer(Math.floor(response.data / 1000));
           }
         })
         .catch((error) => {
@@ -403,7 +427,6 @@ export default {
           EventBus.$emit("fichaje:changed");
           await this.getFirstConnection(); 
           await this.obtenerTiempoConexion(); 
-          this.horaConexion = new Date();
           this.tiempoConexionString = this.convertirTiempo(this.tiempoAcumuladoConexion || 0);
           this.pollData();
         })
@@ -468,11 +491,9 @@ export default {
         clearInterval(this.polling);
       }
 
-      // const tiempoActual = Math.floor((Date.now() - this.horaConexion.getTime()) / 1000);
-      // this.tiempoAcumuladoConexion = tiempoActual;
-      const tiempoActual = Math.floor((Date.now() - this.horaConexion.getTime()) / 1000);
-      this.tiempoAcumuladoConexion = (this.tiempoAcumuladoConexion || 0) + tiempoActual;
-      this.tiempoConexionString = this.convertirTiempo(this.tiempoAcumuladoConexion);
+      const tiempoActual = this.getActiveSecondsFromBase();
+      this.tiempoAcumuladoConexion = tiempoActual;
+      this.tiempoConexionString = this.convertirTiempo(tiempoActual);
 
       fichajesOnlineService.newFichajePausa()
         .then((response) => {
@@ -480,10 +501,12 @@ export default {
           
           if (response && response.data) {
             this.horaPausa = new Date(response.data.horaFichaje);
+            this.pauseStartTs = this.horaPausa;
             this.horaPausaString = this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'));
 
           } else {
             this.horaPausa = new Date();
+            this.pauseStartTs = this.horaPausa;
             this.horaPausaString = this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'));
           }
         })
