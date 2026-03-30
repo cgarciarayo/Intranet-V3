@@ -54,27 +54,26 @@
                           const valor = stringToNumber(v);
                           const suma = stringToNumber(itemsEjecucion[0].total.cellValue);
                           if (valor > 100) {
-                            return $t('El grado de avance no puede superar el 100% en una celda');
+                            return $t('La suma del Grado de Avance debe ser del 100%');
                           }
                           if (suma > 100) {
-                            return $t('La suma total de Grado de avance no puede superar el 100%');
+                            return $t('La suma del Grado de Avance debe ser del 100%');
                           }
                         }
                         return true;
                       }
                     ]"
-                    :readonly="itemFijo(item[header.value].cellValue)"
+                    :readonly="header.value === 'name' || itemFijo(item[header.value].cellValue)"
                     v-model="item[header.value].cellValue"
                     :outlined="isOutlined(header)"
-                    :class="{ boldCell: !isOutlined(header)}"
+                    :class="{
+                      boldCell: !isOutlined(header),
+                      planningBalanceErrorCell: hasPlanningBalanceError(item)
+                    }"
                     :solo="!isOutlined(header)"
-                    :error="
-                      (item.name && item.name.cellValue === 'Grado de avance' && stringToNumber(itemsEjecucion[0].total && itemsEjecucion[0].total.cellValue) > 100)
-                      ||
-                      (item.name && item.name.cellValue === 'Distribución de ingresos' &&
-                        stringToNumber(itemsEjecucion[1].total && itemsEjecucion[1].total.cellValue) > stringToNumber(estadosRentabilidadInit.valorOferta))
-                    "
+                    :error="hasPlanningBalanceError(item)"
                     :disabled="
+                      header.value === 'name' ||
                       (
                         isMonthPast(header.value) &&
                         (
@@ -89,8 +88,9 @@
                     flat
                     dense
                     :suffix="getSuffix(item, header)"
-                    :value="item[header.value].cellValue"
+                    @keydown="handlePlanningPairKeydown($event, item, header)"
                     @input="updateTable(item, header)"
+                    @blur="finalizePlanningPair(item, header)"
                   >
                   </v-text-field>
                 </td>
@@ -212,6 +212,30 @@ export default {
       return this.$vuetify.theme.dark;
     },
 
+    totalGradoAvance() {
+      return this.normalizePlanningNumber(this.itemsEjecucion[0]?.total?.cellValue);
+    },
+
+    totalDistribucionIngresos() {
+      return this.normalizePlanningNumber(this.itemsEjecucion[1]?.total?.cellValue);
+    },
+
+    valorOfertaPlanning() {
+      return this.normalizePlanningNumber(
+        this.estadoRentabilidad?.valorOferta ??
+        this.estadosRentabilidadInit?.valorOferta ??
+        0
+      );
+    },
+
+    gradoAvanceBalanceError() {
+      return this.totalGradoAvance !== 100;
+    },
+
+    distribucionIngresosBalanceError() {
+      return this.totalDistribucionIngresos !== this.valorOfertaPlanning;
+    },
+
     hasCellValidationError() {
       for (let i = 0; i < this.itemsEjecucion.length; i++) {
         const item = this.itemsEjecucion[i];
@@ -227,12 +251,11 @@ export default {
           }
         }
       }
-      if (this.itemsEjecucion[0] && this.stringToNumber(this.itemsEjecucion[0].total.cellValue) > 100) return true;
-      return false;
+      return this.gradoAvanceBalanceError || this.distribucionIngresosBalanceError;
     },
 
     isAvanceOver100() {
-      return this.itemsEjecucion[0].total.cellValue > 100;
+      return this.totalGradoAvance > 100;
     },
 
     actualFinalStatus() {
@@ -283,6 +306,20 @@ export default {
     },
   },
   methods: {
+    normalizePlanningNumber(value) {
+      const parsed = Number(this.stringToNumber(value || 0));
+      return Number.isNaN(parsed) ? 0 : Number(parsed.toFixed(2));
+    },
+    hasPlanningBalanceError(item) {
+      const rowName = item?.name?.cellValue;
+      if (rowName === "Grado de avance") {
+        return this.gradoAvanceBalanceError;
+      }
+      if (rowName === "Distribución de ingresos") {
+        return this.distribucionIngresosBalanceError;
+      }
+      return false;
+    },
     forceRerender() {
       this.tablaEjecuciones += 1;  
     },
@@ -402,6 +439,129 @@ export default {
         number = number.toFixed(2);
       }
       return number;
+    },
+    roundPlanningValue(value) {
+      const parsed = Number(value);
+      if (Number.isNaN(parsed)) return 0;
+      return Number(parsed.toFixed(2));
+    },
+    formatSpanishNumberWhileTyping(value) {
+      if (value === null || typeof value === "undefined") return "";
+
+      let raw = String(value)
+        .replace(/\s/g, "")
+        .replace(/[€%]/g, "")
+        .replace(/[^\d,\.]/g, "");
+
+      if (raw === "") return "";
+
+      let integerDigits = "";
+      let decimalDigits = "";
+      let hasTrailingDecimalSeparator = false;
+
+      if (raw.includes(",")) {
+        const lastCommaIndex = raw.lastIndexOf(",");
+        integerDigits = raw.slice(0, lastCommaIndex).replace(/\D/g, "");
+        decimalDigits = raw.slice(lastCommaIndex + 1).replace(/\D/g, "").slice(0, 2);
+        hasTrailingDecimalSeparator = raw.endsWith(",");
+      } else {
+        const dotCount = (raw.match(/\./g) || []).length;
+
+        // Soportar pegado en formato inglés: 1823.12 -> 1.823,12
+        if (dotCount === 1) {
+          const dotIndex = raw.indexOf(".");
+          const integerCandidate = raw.slice(0, dotIndex).replace(/\D/g, "");
+          const decimalCandidate = raw.slice(dotIndex + 1).replace(/\D/g, "");
+
+          if (decimalCandidate.length > 0 && decimalCandidate.length <= 2) {
+            integerDigits = integerCandidate;
+            decimalDigits = decimalCandidate.slice(0, 2);
+            hasTrailingDecimalSeparator = raw.endsWith(".");
+          } else {
+            // En formato español el punto se usa solo como separador de miles.
+            integerDigits = raw.replace(/\D/g, "");
+          }
+        } else {
+          // En formato español el punto se usa solo como separador de miles.
+          integerDigits = raw.replace(/\D/g, "");
+        }
+      }
+
+      if (integerDigits === "" && (decimalDigits !== "" || hasTrailingDecimalSeparator)) {
+        integerDigits = "0";
+      }
+
+      integerDigits = integerDigits.replace(/^0+(?=\d)/, "");
+      if (integerDigits === "") integerDigits = "0";
+
+      let integerFormatted = integerDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+      if (hasTrailingDecimalSeparator) {
+        return `${integerFormatted},`;
+      }
+      if (decimalDigits !== "") {
+        return `${integerFormatted},${decimalDigits}`;
+      }
+      return integerFormatted;
+    },
+    isPendingDecimalInput(value) {
+      return typeof value === "string" && (value.endsWith(",") || value.endsWith("."));
+    },
+    handlePlanningPairKeydown(event, item, header) {
+      const isPlanningPairField =
+        item?.name &&
+        (item.name.cellValue === 'Grado de avance' || item.name.cellValue === 'Distribución de ingresos');
+
+      if (!isPlanningPairField || event.key !== ".") {
+        return;
+      }
+
+      event.preventDefault();
+
+      const input = event.target;
+      const currentValue = String(item[header.value].cellValue ?? "");
+      const start = input.selectionStart ?? currentValue.length;
+      const end = input.selectionEnd ?? currentValue.length;
+      const nextValue = `${currentValue.slice(0, start)},${currentValue.slice(end)}`;
+
+      item[header.value].cellValue = nextValue;
+      this.$nextTick(() => {
+        this.updateTable(item, header);
+        const nextCursor = start + 1;
+        if (input && typeof input.setSelectionRange === "function") {
+          input.setSelectionRange(nextCursor, nextCursor);
+        }
+      });
+    },
+    shouldSyncPlanningPairValue(value) {
+      return value !== "" && !this.isPendingDecimalInput(value);
+    },
+    updatePairExecutionValues(editedKey, gradoValue, distribucionValue) {
+      for (let month in this.ejecuciones) {
+        if (month === "Total Proyecto") continue;
+        const date = new Date(month);
+        const key = date.getFullYear() + "-" + date.getMonth();
+        if (key !== editedKey) continue;
+
+        for (let cell of this.ejecuciones[month]) {
+          if (cell.descripcion === "Grado de avance") {
+            cell.valor = gradoValue;
+          }
+          if (cell.descripcion === "Distribución de ingresos") {
+            cell.valor = distribucionValue;
+          }
+        }
+      }
+    },
+    clearPlanningPairValue(rowIndex, editedKey) {
+      const counterpartRowIndex = rowIndex === 0 ? 1 : 0;
+      if (this.itemsEjecucion[rowIndex]?.[editedKey]) {
+        this.itemsEjecucion[rowIndex][editedKey].cellValue = "";
+      }
+      if (this.itemsEjecucion[counterpartRowIndex]?.[editedKey]) {
+        this.itemsEjecucion[counterpartRowIndex][editedKey].cellValue = "";
+      }
+      this.updatePairExecutionValues(editedKey, 0, 0);
     },
     /**
      * Maps
@@ -574,17 +734,15 @@ export default {
      */
     updateTable(item, header) {
       let cadena = item[header.value].cellValue;
-      if (
+      const isPlanningPairField =
         item.name &&
-        (item.name.cellValue === 'Grado de avance' || item.name.cellValue === 'Distribución de ingresos')
-      ) {
-        let num = this.stringToNumber(cadena);
-        if (!isNaN(num)) {
-          num = parseFloat(Number(num).toFixed(2));
-          item[header.value].cellValue = this.numberToString(num);
-          cadena = item[header.value].cellValue;
-        }
+        (item.name.cellValue === 'Grado de avance' || item.name.cellValue === 'Distribución de ingresos');
+
+      if (isPlanningPairField) {
+        cadena = this.formatSpanishNumberWhileTyping(cadena);
+        item[header.value].cellValue = cadena;
       }
+
       for (let month in this.ejecuciones) {
         const date = new Date(month);
         const key = date.getFullYear() + "-" + date.getMonth();
@@ -596,57 +754,86 @@ export default {
           }
         }
       }
-      if (item.name && item.name.cellValue === 'Grado de avance') {
-        this.updateDistribucion();
-      } else if (item.name && item.name.cellValue === 'Distribución de ingresos') {
-        this.updateGradoAvanceDesdeDistribucion(header.value);
+
+      if (isPlanningPairField && cadena === "") {
+        this.clearPlanningPairValue(
+          item.name.cellValue === 'Grado de avance' ? 0 : 1,
+          header.value
+        );
+        this.updateTotals();
+        return;
       }
+
+      if (isPlanningPairField && !this.shouldSyncPlanningPairValue(cadena)) {
+        this.updateTotals();
+        return;
+      }
+
+      if (isPlanningPairField) {
+        this.updateTotals();
+        return;
+      }
+
       this.updateHoras(header);
       this.updateTotals();
     },
 
-    updateGradoAvanceDesdeDistribucion(header) {
-      for (let month in this.ejecuciones) {
-        if (month !== "Total Proyecto") {
-          const date = new Date(month);
-          const key = date.getFullYear() + "-" + date.getMonth();
+    finalizePlanningPair(item, header) {
       if (
-        this.estadosRentabilidadInit.valorOferta &&
-        this.itemsEjecucion[1][key] &&
-        this.itemsEjecucion[1][key].cellValue !== ""
+        !item.name ||
+        (item.name.cellValue !== 'Grado de avance' && item.name.cellValue !== 'Distribución de ingresos')
       ) {
-        let distribucion = this.stringToNumber(this.itemsEjecucion[1][key].cellValue);
-        let valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta);
-        if (isNaN(distribucion) || distribucion < 0) distribucion = 0;
-        if (isNaN(valorOferta) || valorOferta <= 0) {
-          this.itemsEjecucion[0][key].cellValue = "0";
-          this.itemsEjecucion[1][key].cellValue = "0";
-        } else {
-          let sumaOtrosMeses = 0;
-          for (let k in this.itemsEjecucion[1]) {
-            if (k !== "name" && k !== "idRow" && k !== "total" && k !== key) {
-              let v = this.stringToNumber(this.itemsEjecucion[1][k]?.cellValue);
-              if (!isNaN(v)) sumaOtrosMeses += v;
-            }
-          }
-          let maxDistribucion = valorOferta - sumaOtrosMeses;
-          if (distribucion > maxDistribucion) {
-            distribucion = maxDistribucion;
-            this.gestionAvisos(
-              "warning",
-              this.$t("tWarning"),
-              this.$t("La suma de la distribución de ingresos no puede superar el valor de la oferta. El valor del mes editado ha sido ajustado automáticamente."),
-              false,
-              false
-            );
-          }
-          // Grado de avance = (Distribución de ingresos * 100) / valorOferta
-          let avance = (distribucion * 100) / valorOferta;
-              this.itemsEjecucion[0][key].cellValue = this.numberToString(this.roundDecimals(avance));
-            }
-          }
-        }
+        return;
       }
+
+      let value = this.formatSpanishNumberWhileTyping(item[header.value].cellValue);
+      if (this.isPendingDecimalInput(value)) {
+        value = value.slice(0, -1);
+      }
+      item[header.value].cellValue = value;
+
+      if (value === "") {
+        this.clearPlanningPairValue(
+          item.name.cellValue === 'Grado de avance' ? 0 : 1,
+          header.value
+        );
+        this.updateTotals();
+        return;
+      }
+
+      if (item.name.cellValue === 'Grado de avance') {
+        this.updateDistribucion(header.value, true);
+      } else {
+        this.updateGradoAvanceDesdeDistribucion(header.value, true);
+      }
+      this.updateTotals();
+    },
+
+    updateGradoAvanceDesdeDistribucion(editedKey, normalizeEditedField = false) {
+      const valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta);
+      if (!this.itemsEjecucion[1][editedKey]) return;
+
+      let distribucion = this.stringToNumber(this.itemsEjecucion[1][editedKey].cellValue);
+      if (isNaN(distribucion) || distribucion < 0) distribucion = 0;
+
+      if (isNaN(valorOferta) || valorOferta <= 0) {
+        this.itemsEjecucion[0][editedKey].cellValue = "0";
+        this.itemsEjecucion[1][editedKey].cellValue = "0";
+        return;
+      }
+
+      const avance = this.roundPlanningValue((distribucion * 100) / valorOferta);
+      const distribucionNormalizada = this.roundPlanningValue((valorOferta * avance) / 100);
+
+      this.itemsEjecucion[0][editedKey].cellValue = this.numberToString(avance);
+      if (normalizeEditedField) {
+        this.itemsEjecucion[1][editedKey].cellValue = this.numberToString(distribucionNormalizada);
+      }
+      this.updatePairExecutionValues(
+        editedKey,
+        avance,
+        normalizeEditedField ? distribucionNormalizada : distribucion
+      );
     },
     /*updatePorcentajeRentabilidad(header) {
       if (this.itemsEjecucion.length > 0) {
@@ -660,57 +847,32 @@ export default {
         }
       }
     },*/
-    updateDistribucion() {
-      for (let month in this.ejecuciones) {
-        if (month !== "Total Proyecto") {
-          const date = new Date(month);
-          if (
-            this.itemsEjecucion[1][date.getFullYear() + "-" + date.getMonth()]
-              .cellValue !== ""
-          ) {
+    updateDistribucion(editedKey, normalizeEditedField = false) {
+      const valorOferta = this.stringToNumber(this.estadosRentabilidadInit.valorOferta);
+      if (!this.itemsEjecucion[0][editedKey]) return;
 
-            //1- Grado de Avance con Coma:
-            if(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue.toString().includes(','))
-            {
-                this.itemsEjecucion[1][
-                date.getFullYear() + "-" + date.getMonth()
-                ].cellValue = this.numberToString((
-                (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
-                  this.stringToNumber(this.itemsEjecucion[0][
-                    date.getFullYear() + "-" + date.getMonth()
-                  ].cellValue)) /
-                  100).toFixed(2)
-                );
-            }
-            //2- Grado de Avance con Punto:
-            else if(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue.toString().includes('.'))
-            {
-                //Nota: Primero se convierte a número, y a su vez, a string, solo así se puede conservar la parte decimal como tal.
-                let cadena = this.stringToNumber(this.numberToString(this.itemsEjecucion[0][date.getFullYear() + "-" + date.getMonth()].cellValue));
-                
-                this.itemsEjecucion[1][
-                  date.getFullYear() + "-" + date.getMonth()
-                  ].cellValue = this.numberToString((
-                  (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
-                    cadena) /
-                    100).toFixed(2)
-                  );
-            }
-            //3- Grado de Avance es un número entero:
-            else{
-              this.itemsEjecucion[1][
-                date.getFullYear() + "-" + date.getMonth()
-              ].cellValue = this.numberToString((
-                (this.stringToNumber(this.estadosRentabilidadInit.valorOferta) *
-                  this.stringToNumber(this.itemsEjecucion[0][
-                    date.getFullYear() + "-" + date.getMonth()
-                  ].cellValue)) /
-                  100).toFixed(2)
-              );
-            }
-          }
-        }
+      let avance = this.stringToNumber(this.itemsEjecucion[0][editedKey].cellValue);
+      if (isNaN(avance) || avance < 0) avance = 0;
+
+      if (isNaN(valorOferta) || valorOferta <= 0) {
+        this.itemsEjecucion[0][editedKey].cellValue = "0";
+        this.itemsEjecucion[1][editedKey].cellValue = "0";
+        return;
       }
+
+      avance = this.roundPlanningValue(avance);
+      const distribucion = this.roundPlanningValue((valorOferta * avance) / 100);
+      const avanceNormalizado = this.roundPlanningValue((distribucion * 100) / valorOferta);
+
+      if (normalizeEditedField) {
+        this.itemsEjecucion[0][editedKey].cellValue = this.numberToString(avanceNormalizado);
+      }
+      this.itemsEjecucion[1][editedKey].cellValue = this.numberToString(distribucion);
+      this.updatePairExecutionValues(
+        editedKey,
+        normalizeEditedField ? avanceNormalizado : avance,
+        distribucion
+      );
     },
     updateGradoAvance() {
       for (let month in this.ejecuciones) {
@@ -904,6 +1066,9 @@ export default {
         this.$emit('planning-error', this.anyCellError);
       }
     },
+    isPlanningBalanced() {
+      return !this.gradoAvanceBalanceError && !this.distribucionIngresosBalanceError;
+    },
     actualizarRentabilidadMinimaObjetivo(val) {
       this.estadosRentabilidadInit.rentabilidadMinimaObjetivo = val * 0.75;
     },
@@ -911,20 +1076,16 @@ export default {
     async saveEjecuciones() {
       let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
 
-      // Prueba para verificar los valores que se envian al back
-      console.log('Valores de itemsEjecucion (solo filas 1 y 2):');
-      [0, 1].forEach(idx => {
-        const row = this.itemsEjecucion[idx];
-        if (row && row.name && row.name.cellValue) {
-          let valores = {};
-          Object.keys(row).forEach(key => {
-            if (key !== 'name' && key !== 'idRow' && key !== 'total') {
-              valores[key] = row[key]?.cellValue;
-            }
-          });
-          console.log(`Fila ${idx + 1} (${row.name.cellValue}):`, valores);
-        }
-      });
+      if (!this.isPlanningBalanced()) {
+        this.gestionAvisos(
+          "warning",
+          this.$t("lAttention"),
+          this.$t("La suma del Grado de Avance debe ser del 100%"),
+          false,
+          false
+        );
+        return false;
+      }
 
       for (let month in this.ejecuciones) {
         for (let cell of this.ejecuciones[month]) {
@@ -960,8 +1121,6 @@ export default {
       );
 
       try {
-        console.log('Ejecuciones que se envían:', rentabilidadProyectoDTO.ejecuciones);
-        console.log('rentabilidadProyectoDTO completo:', rentabilidadProyectoDTO);
         const result = await consultasRentabilidadService.saveEjecucionesPlanning(
           this.proyecto.proyecto.idProyecto,
           rentabilidadProyectoDTO,
@@ -1366,5 +1525,22 @@ export default {
   background-color: transparent !important; /* Elimina el fondo en hover */
   box-shadow: none !important; /* Evita que haya sombra en hover */
   padding: 4px 8px !important; /* Mantiene el padding reducido en hover */
+}
+
+.planningBalanceErrorCell {
+  color: #c62828 !important;
+}
+
+.planningBalanceErrorCell input {
+  color: #c62828 !important;
+}
+
+#rentabilidad-tabla-ejecucion .v-text-field__suffix {
+  opacity: 1 !important;
+  color: inherit !important;
+}
+
+.planningBalanceErrorCell .v-text-field__suffix {
+  color: #c62828 !important;
 }
 </style>

@@ -910,9 +910,7 @@
                   proyectoDTO.proyecto.idCiaSegundoRT === null ||
                   (showMoreBudgetOptions && (disabledSaveOffer || disabledSaveOrder)) ||
                   !nombreValido ||
-                  rulesComputed ||
-                  (avanceOver100Local === true) ||
-                  ($refs.planning && $refs.planning.hasCellValidationError)"
+                  rulesComputed"
               >
                 {{ $t("bSave") }}
               </v-btn>
@@ -1006,6 +1004,10 @@ export default {
       margin_left: "ml-3",
       masPresupuesto: false,
       showMoreBudgetOptions: false,
+      flagFinalMonth: false,
+      flagFinalDate: false,
+      filterFinalMonth: false,
+      filterFinalDate: false,
       disabledSaveOffer: true,
       disabledSaveOrder: true,
       rentabilidadKey: 0,
@@ -1586,6 +1588,11 @@ export default {
         $event.preventDefault();
       }
     },
+    toggleFilterCheckbox() {
+      if (!this.enabledFechaGarantia) {
+        this.clearFechaGarantia();
+      }
+    },
 
     nextDay(date) {
       const nextDate = new Date(date);
@@ -1759,6 +1766,49 @@ export default {
       }*/
       sumGradoAvanceRed = Math.round(sumGradoAvance) //Se realiza el redondeo para que aproxime a 100 % y no se muestre el error al sumar. 
       return sumGradoAvanceRed === 100
+    },
+    validatePlanningTotals() {
+      const planningRef = this.$refs.planning;
+      if (!planningRef || !Array.isArray(planningRef.itemsEjecucion)) return true;
+      const normalizeNumber = (value) => {
+        const parsed = Number(this.stringToNumber(value || 0));
+        return Number.isNaN(parsed) ? 0 : Number(parsed.toFixed(2));
+      };
+
+      const gradoAvanceRow = planningRef.itemsEjecucion.find(
+        (item) => item?.name?.cellValue === "Grado de avance"
+      );
+      const distribucionRow = planningRef.itemsEjecucion.find(
+        (item) => item?.name?.cellValue === "Distribución de ingresos"
+      );
+
+      const totalGradoAvance = normalizeNumber(gradoAvanceRow?.total?.cellValue);
+      if (totalGradoAvance !== 100) {
+        this.gestionAvisos(
+          "warning",
+          this.$t("lAttention"),
+          this.$t("La suma del Grado de Avance debe ser del 100%"),
+          false,
+          false
+        );
+        return false;
+      }
+
+      const totalDistribucion = normalizeNumber(distribucionRow?.total?.cellValue);
+      const valorOferta = normalizeNumber(planningRef.estadoRentabilidad?.valorOferta);
+
+      if (totalDistribucion !== valorOferta) {
+        this.gestionAvisos(
+          "warning",
+          this.$t("lAttention"),
+          this.$t("La suma del Grado de Avance debe ser del 100%"),
+          false,
+          false
+        );
+        return false;
+      }
+
+      return true;
     },
     deshabilitarPaginacion(pageCount) {
       return pageCount !== 1
@@ -3453,19 +3503,29 @@ export default {
       }
     },
     async save() {
-      consultasRentabilidadService.planningVacia(this.proyectoDTO.proyecto.idProyecto)
-      .then((response) => {
-        this.planningVacia = response.data;
-
-      })
-      .catch((error) => {
+      try {
+        const planningVaciaResponse = await consultasRentabilidadService.planningVacia(
+          this.proyectoDTO.proyecto.idProyecto
+        );
+        this.planningVacia = planningVaciaResponse.data;
+      } catch (error) {
         console.error("Error en planningVacia: ", error.response?.data || error.message);
-      });
+      }
 
 
       await this.comprobarFechaImputaciones21(); 
 
       if (this.fechasImputacionesValidas == true) {
+        if (typeof this.$refs.planning !== 'undefined') {
+          if (typeof this.$refs.planning.updateTotals === 'function') {
+            this.$refs.planning.updateTotals();
+          }
+          if (!this.validatePlanningTotals()) {
+            this.desactivarSpinner();
+            return;
+          }
+        }
+
         this.message = this.$t("lSavingProject");
         this.activarSpinner();
 
@@ -3649,6 +3709,11 @@ export default {
 
                   //Guardado de los grados de ejecución
                   // Se elimina el warning y la confirmación: se guarda directamente aunque el grado de avance no sea 100%
+                  if (!this.validatePlanningTotals()) {
+                    this.desactivarSpinner();
+                    return;
+                  }
+
                   this.message = this.$t("lSavingProfitability");
                   this.activarSpinner();
                   await this.$refs.planning.saveEjecuciones();
@@ -4425,7 +4490,9 @@ export default {
       this.activarSpinner();
       //let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
       if (this.proyectoDTO.proyecto.idProyectoPadre == 0) {
-        return this.fechasImputacionesValidas = true;
+        this.fechasImputacionesValidas = true;
+        this.desactivarSpinner();
+        return this.fechasImputacionesValidas;
       } else {
 
         const response = await proyectoService.comprobarFechaImputaciones21(this.proyectoDTO.proyecto.fechaInicio,
