@@ -169,6 +169,9 @@ export default {
       currentDateTime: new Date(),
       tiempoAcumuladoConexion: 0,
       horaConexion: null,
+      sessionStartTs: null,     // Date inicio de conexión (para cálculo local)
+      pausedSecondsTotal: 0,    // acumulado pausado
+      pauseStartTs: null,       // Date inicio pausa actual (si está en pausa)
     }
   },
   methods:{
@@ -206,14 +209,34 @@ export default {
       if (this.polling) clearInterval(this.polling);
 
       this.polling = setInterval(() => {
-        if (this.estadoFichaje === 0) {
-          if (!this.horaConexion || isNaN(this.horaConexion.getTime())) return;
+        // Sin sessionStartTs no podemos calcular bien
+        if (!this.sessionStartTs || isNaN(this.sessionStartTs.getTime())) return;
 
-          const tiempoActual = Math.floor((Date.now() - this.horaConexion.getTime()) / 1000)
-            + (this.tiempoAcumuladoConexion || 0);
+        const nowMs = Date.now();
 
-          this.tiempoConexionString = this.convertirTiempo(tiempoActual);
+        // segundos transcurridos desde el inicio de sesión
+        const elapsed = Math.floor((nowMs - this.sessionStartTs.getTime()) / 1000);
+
+        // si estamos en pausa, esa pausa "actual" también descuenta
+        const currentPause = this.pauseStartTs
+          ? Math.floor((nowMs - this.pauseStartTs.getTime()) / 1000)
+          : 0;
+
+        const pausedTotal = (this.pausedSecondsTotal || 0) + currentPause;
+
+        const activeSeconds = Math.max(0, elapsed - pausedTotal);
+
+        // Mostramos el tiempo activo en el menú tanto en ON como en PAUSA
+        if (this.estadoFichaje === 0 || this.estadoFichaje === 2) {
+          this.tiempoConexionString = this.convertirTiempo(activeSeconds);
         }
+
+        // Emitimos al resto de la app el total activo del día (para tabla semanal)
+        const pad = (n) => String(n).padStart(2, "0");
+        const d = new Date();
+        const fechaIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+        EventBus.$emit("fichaje:live-total", { fechaIso, activeSeconds });
 
         this.getFormatTimeElapsedPause();
       }, 1000);
@@ -400,6 +423,15 @@ export default {
       fichajesOnlineService.newFichajeConexion()
         .then(async () => {
           this.estadoFichaje = 0;
+          // si vienes de pausa, cerramos pausa
+          if (this.pauseStartTs) {
+            const now = Date.now();
+            this.pausedSecondsTotal += Math.floor((now - this.pauseStartTs.getTime()) / 1000);
+            this.pauseStartTs = null;
+          }
+
+          // si es una sesión nueva (no venías de pausa), inicializa sessionStartTs
+          if (!this.sessionStartTs) this.sessionStartTs = new Date();
           EventBus.$emit("fichaje:changed");
           await this.getFirstConnection(); 
           await this.obtenerTiempoConexion(); 
@@ -477,6 +509,7 @@ export default {
       fichajesOnlineService.newFichajePausa()
         .then((response) => {
           this.estadoFichaje = 2;
+          this.pauseStartTs = new Date(); 
           
           if (response && response.data) {
             this.horaPausa = new Date(response.data.horaFichaje);
