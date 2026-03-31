@@ -574,9 +574,21 @@ export default {
       const salida  = this.rows?.[1]?.dias?.[0] || {};
       const descanso = this.rows?.[2]?.dias?.[0] || {}; // 👈 NUEVO
 
+      const pad = (n) => String(n).padStart(2,'0');
+      const d = new Date();
+      const todayIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
       const totals = { L:'0', M:'0', X:'0', J:'0', V:'0', S:'0', D:'0' };
 
-      diasKeys.forEach(k => {
+      diasKeys.forEach((k, idx) => {
+        const fechaIso = this.fechasActual?.[idx];
+
+        // ✅ NO recalcular hoy: lo aporta el menú con pausas
+        if (fechaIso === todayIso) {
+          totals[k] = this.totalesSemana?.[k] ?? '0';
+          return;
+        }
+
         const inMin  = this.parseTimeToMinutes(entrada[k]?.hora);
         const outMin = this.parseTimeToMinutes(salida[k]?.hora);
         const breakMin = this.parseTimeToMinutes(descanso[k]?.hora) || 0;
