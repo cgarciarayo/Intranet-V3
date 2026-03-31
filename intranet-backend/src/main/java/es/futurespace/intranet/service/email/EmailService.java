@@ -1351,8 +1351,13 @@ public class EmailService {
         }
     }
     public void avisoProyectoSinPlanning(EmEmpleados pl, EmEmpleados managerDelPl, PrProyectos proyecto) {
+        if (pl == null || pl.getEmail() == null || pl.getEmail().isBlank()) {
+            log.warn("No se puede enviar aviso de proyecto sin planning porque el PL no existe o no tiene email. proyectoId={}",
+                    proyecto.getIdProyecto());
+            return;
+        }
         List<String> to = List.of(pl.getEmail());
-        List<String> cc = managerDelPl != null && managerDelPl.getEmail() != null
+        List<String> cc = managerDelPl != null && managerDelPl.getEmail() != null && !managerDelPl.getEmail().isBlank()
                 ? List.of(managerDelPl.getEmail())
                 : null;
         String nombreEstado = proyecto.getEstadoProyecto() != null

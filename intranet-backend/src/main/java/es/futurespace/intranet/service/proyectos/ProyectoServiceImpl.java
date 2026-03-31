@@ -2132,6 +2132,11 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
 
             EmEmpleados pl = plOptional.get();
+            if (pl.getEmail() == null || pl.getEmail().isBlank()) {
+                log.warn("No se envía aviso de proyecto sin planning porque el PL {} no tiene email. proyectoId={}",
+                        pl.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                continue;
+            }
             EmEmpleados managerDelPl = null;
             if (pl.getIdCiaManager() != null) {
                 managerDelPl = empleadosRepository.findByIdCiaEmpleado(pl.getIdCiaManager()).orElse(null);

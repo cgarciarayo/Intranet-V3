@@ -254,4 +254,60 @@ class EmailServiceTest {
         Assertions.assertTrue(message.body.content.contains("proyecto 4775 - Proyecto Demo"));
         Assertions.assertTrue(message.body.content.contains("estado ACUERDO"));
     }
+
+    @Test
+    void avisoProyectoSinPlanning_enviaCorreoSinCcCuandoElManagerNoTieneEmail() {
+        EmailService emailService = new EmailService(env, validadoresRepository, graphClient);
+        ReflectionTestUtils.setField(emailService, "activeProfile", "dev");
+
+        EmEmpleados pl = new EmEmpleados();
+        pl.setNombre("Paula");
+        pl.setPrimerApellido("Lopez");
+        pl.setSegundoApellido("Martin");
+        pl.setEmail("pl@futurespace.es");
+
+        EmEmpleados manager = new EmEmpleados();
+        manager.setNombre("Mario");
+        manager.setEmail(" ");
+
+        CtEstadosProyecto estado = new CtEstadosProyecto();
+        estado.setNombre("PEDIDO");
+
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setIdProyecto(4775);
+        proyecto.setNombre("Proyecto Demo");
+        proyecto.setEstadoProyecto(estado);
+
+        Mockito.when(env.getProperty("azure.mail.from-address")).thenReturn("intranet.test@futurespace.es");
+
+        emailService.avisoProyectoSinPlanning(pl, manager, proyecto);
+
+        ArgumentCaptor<UserSendMailParameterSet> parameterCaptor = ArgumentCaptor.forClass(UserSendMailParameterSet.class);
+        Mockito.verify(graphClient.users("intranet.test@futurespace.es")).sendMail(parameterCaptor.capture());
+
+        Message message = parameterCaptor.getValue().message;
+        Assertions.assertEquals("pl@futurespace.es", message.toRecipients.get(0).emailAddress.address);
+        Assertions.assertTrue(message.ccRecipients == null || message.ccRecipients.isEmpty());
+    }
+
+    @Test
+    void avisoProyectoSinPlanning_noHaceNadaSiElPlNoTieneEmail() {
+        EmailService emailService = new EmailService(env, validadoresRepository, graphClient);
+        ReflectionTestUtils.setField(emailService, "activeProfile", "dev");
+
+        EmEmpleados pl = new EmEmpleados();
+        pl.setNombre("Paula");
+        pl.setEmail(" ");
+
+        EmEmpleados manager = new EmEmpleados();
+        manager.setEmail("manager@futurespace.es");
+
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setIdProyecto(4775);
+        proyecto.setNombre("Proyecto Demo");
+
+        emailService.avisoProyectoSinPlanning(pl, manager, proyecto);
+
+        Mockito.verifyNoInteractions(graphClient);
+    }
 }

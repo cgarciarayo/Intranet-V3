@@ -150,6 +150,27 @@ class ProyectoServiceImplTest {
     }
 
     @Test
+    void avisarProyectosPedidoAcuerdoSinPlanning_omiteProyectoCuandoElPlNoTieneEmail() {
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setIdProyecto(4775);
+        proyecto.setIdCiaRT(1001);
+
+        EmEmpleados pl = new EmEmpleados();
+        pl.setIdCiaEmpleado(1001);
+        pl.setEmail(" ");
+
+        Mockito.when(proyectoRepository.getProyectosSinPlanningByEstados(
+                        List.of(4, 6),
+                        Date.valueOf(LocalDate.now().minusYears(2))))
+                .thenReturn(List.of(proyecto));
+        Mockito.when(empleadosRepository.findByIdCiaEmpleado(1001)).thenReturn(Optional.of(pl));
+
+        proyectoService.avisarProyectosPedidoAcuerdoSinPlanning();
+
+        Mockito.verifyNoInteractions(emailService);
+    }
+
+    @Test
     void recuperarProyectosPropuestaMasDeSeisMsees_enviaUnAvisoPorProyectoUsandoElEmpleadoDePrueba() throws Exception {
         PrProyectos proyecto1 = new PrProyectos();
         proyecto1.setIdProyecto(4775);
