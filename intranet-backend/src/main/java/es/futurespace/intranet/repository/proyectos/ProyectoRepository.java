@@ -711,12 +711,34 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "ORDER by p.fechaModi ASC LIMIT 1", nativeQuery = true)
     Timestamp getFechaModiEstadoPedidoHistorico(@Param("idProyecto") Integer idProyecto);
 
+    @Query(value = """
+        SELECT p.*
+        FROM PR_PROYECTOS p
+        WHERE p.idEstadoProyecto = 3
+          AND p.fechaInicio IS NOT NULL
+          AND p.fechaInicio >= DATE_SUB(CURDATE(), INTERVAL 2 YEAR)
+          AND NOT EXISTS (
+              SELECT 1
+              FROM PR_OFERTAS o
+              WHERE o.idProyecto = p.idProyecto
+          )
+          AND COALESCE(
+              (
+                  SELECT MAX(ph.fechaModi)
+                  FROM PR_PROYECTOS_H ph
+                  WHERE ph.idProyecto = p.idProyecto
+              ),
+              p.fechaAlta
+          ) < :fechaLimite
+        """, nativeQuery = true)
+    List<PrProyectos> getProyectosActivosHaceMasDeSeisMeses(@Param("fechaLimite") Date fechaLimite);
+
     @Query("select p.idProyecto from PrProyectos p where p.idCiaRT = :idCiaEmpleado")
     List<Integer> findIdsProyectoByPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-    @Query(value = """
-            SELECT
-                p.idProyecto AS numeroOP,
+ 
+     @Query(value = """
+             SELECT
+                 p.idProyecto AS numeroOP,
                 p.nombre AS nombreOP,
                 cli.nombre AS cuenta,
                 tp.nombre AS tipoProyecto,
@@ -802,7 +824,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
                           AND eph.nombre NOT IN ('FINALIZADO','GARANTÍA')
                     )
                 )
-            )
-            """, nativeQuery = true)
-    List<ReporteProyectoProjection> obtenerReporteProyectos();
+             )
+             """, nativeQuery = true)
+     List<ReporteProyectoProjection> obtenerReporteProyectos();
 }
