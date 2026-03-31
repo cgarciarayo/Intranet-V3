@@ -766,7 +766,7 @@
                               <v-file-input @change="getOfferFileName" outlined class="text-field-class adjuntar"
                                 :value="currentOfferFile"
                                 :placeholder="$t('lRequiredPlaceholder')"
-                                :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
+                                :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100, rules.allowedOfferFileType]"
                                 :label="$t('lFile')">
                                 <template v-slot:label>
                                   <div>
@@ -796,7 +796,7 @@
                           <v-btn class="mr-2" color="primary" @click="selectedEmpleado = null; !setChanges ? saveOffer()
                             : createOffer()" :disabled="!this.numeroRevision || !this.numeroVersion || !this.estadoOferta ||
                             !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 ||
-                            this.numeroRevision > 100 || this.numeroVersion > 100">
+                            this.numeroRevision > 100 || this.numeroVersion > 100 || !this.allowedOfferFileType">
                             {{ $t("bSave") }}
                           </v-btn>
                           <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }"
@@ -839,7 +839,7 @@
                         <v-file-input @change="getOrderFileName" outlined class="text-field-class"
                           :value="currentOrderFile"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
+                          :rules="[rules.val.required, rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100, rules.allowedOfferFileType]"
                           :label="$t('lFile')">
                           <template v-slot:label>
                                   <div>
@@ -856,7 +856,7 @@
                             ? saveOrder()
                             : createOrder()
                           "
-                          :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100">
+                          :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100 || !this.allowedOfferFileType">
                           {{ $t("bSave") }}
                         </v-btn>
                         <v-btn :class="{ btn_selector_light: !isDark, btn_selector_dark: isDark }" @click="
@@ -986,6 +986,7 @@ export default {
   },
   data() {
     return {
+      allowedOfferFileType: false,
       avanceOver100Local: false,
       editedItemData: {},
       empleadoEditData: [],
@@ -1182,7 +1183,18 @@ export default {
           }
         // Devolvemos el resultado de la validación o el mensaje de error
         return this.maxLength100 || this.$t("lMaxLength100");
-        }
+        },
+        allowedOfferFileType: (value) => {
+          if (!value) {
+            this.allowedOfferFileType = false;
+            return true;
+          }
+          const allowedExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'txt'];
+          const fileName = value.name || '';
+          const ext = fileName.split('.').pop().toLowerCase();
+          this.allowedOfferFileType = allowedExtensions.includes(ext);
+          return this.allowedOfferFileType || 'Tipo de archivo no permitido';
+        },
       },
 
       companiaDefault: {
