@@ -1,0 +1,82 @@
+trigger:
+  branches:
+    include:
+      - develop
+
+variables:
+  DEV_SERVER_IP: 'TU_IP_DEV'
+  DEV_TARGET_PATH: '/data/intranetv3'
+  DOCKER_REGISTRY: 'futurespace.azurecr.io'
+  IMAGE_NAME: 'bu00/p4011/intranet-v3'
+  DEV_AGENT_POOL: 'Intranet-DEV'
+
+stages:
+  - stage: Build
+    displayName: 'Build and publish Maven'
+    jobs:
+      - job: BuildJob
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: self
+            fetchDepth: 0
+
+          - task: MavenAuthenticate@0
+            displayName: 'Authenticate to Azure Artifacts'
+            inputs:
+              artifactsFeeds: 'intranet-dev'
+
+          - task: Maven@4
+            displayName: 'Build Maven reactor'
+            inputs:
+              mavenPOMFile: 'pom.xml'
+              goals: 'clean package -DskipTests'
+              javaHomeOption: 'JDKVersion'
+              jdkVersionOption: '1.17'
+              publishJUnitResults: true
+              testResultsFiles: '**/surefire-reports/TEST-*.xml'
+              mavenOptions: '-Xmx1024m'
+
+          - script: |
+              docker build --build-arg AZURE_ARTIFACTS_PAT=$AZURE_ARTIFACTS_PAT -t $(DOCKER_REGISTRY)/$(IMAGE_NAME):dev .
+            displayName: 'Build Docker image'
+            env:
+              AZURE_ARTIFACTS_PAT: $(System.AccessToken)
+
+          - task: Docker@2
+            displayName: 'Login to ACR'
+            inputs:
+              command: login
+              containerRegistry: 'ACR_CONNECTION'
+
+          - script: |
+              docker push $(DOCKER_REGISTRY)/$(IMAGE_NAME):dev
+            displayName: 'Push Docker image'
+
+  - stage: Deploy_Dev
+    displayName: 'Deploy to DEV'
+    dependsOn: Build
+    condition: succeeded()
+    jobs:
+      - job: DeployDevJob
+        displayName: 'Deploy in DEV self-hosted agent'
+        pool:
+          name: '$(DEV_AGENT_POOL)'
+        steps:
+          - checkout: self
+
+          - task: Docker@2
+            displayName: 'Login to ACR on DEV agent'
+            inputs:
+              command: login
+              containerRegistry: 'ACR_CONNECTION'
+
+          - script: |
+              mkdir -p $(DEV_TARGET_PATH)
+              cp deploy/docker-compose.yml $(DEV_TARGET_PATH)/docker-compose.yml
+              cp deploy/dev/.env $(DEV_TARGET_PATH)/.env
+              cd $(DEV_TARGET_PATH)
+              docker-compose pull
+              docker-compose up -d --remove-orphans
+            displayName: 'Copy compose files and restart stack'
+

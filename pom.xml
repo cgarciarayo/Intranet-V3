@@ -35,6 +35,39 @@
             <version>3.1.1</version>
         </dependency>
     </dependencies>
+    <repositories>
+        <repository>
+            <id>central</id>
+            <url>https://repo1.maven.org/maven2</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+        <repository>
+            <id>intranet-dev</id>
+            <url>https://pkgs.dev.azure.com/futurespace-es/f004011-Intranetv3/_packaging/intranet-dev/maven/v1</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+
+    <distributionManagement>
+        <repository>
+            <id>intranet-dev</id>
+            <url>https://pkgs.dev.azure.com/futurespace-es/f004011-Intranetv3/_packaging/intranet-dev/maven/v1</url>
+        </repository>
+        <snapshotRepository>
+            <id>intranet-dev</id>
+            <url>https://pkgs.dev.azure.com/futurespace-es/f004011-Intranetv3/_packaging/intranet-dev/maven/v1</url>
+        </snapshotRepository>
+    </distributionManagement>
 <!--    <reporting>-->
 <!--        <plugins>-->
 <!--            <plugin>-->

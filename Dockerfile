@@ -3,7 +3,7 @@
 #
 # Build stage
 FROM maven:3.8.5-openjdk-17-slim AS build
-# Install Future certificate - Nexus and Sonar
+# Install Future certificate used by internal services
 COPY deploy/CA_FUTURE.crt $JAVA_HOME/lib/security
 RUN cd $JAVA_HOME/lib/security \
     && keytool -keystore cacerts -storepass changeit -noprompt -trustcacerts -importcert -alias futurecert -file CA_FUTURE.crt
@@ -13,6 +13,8 @@ COPY deploy/mvn_settings.xml /root/.m2/settings.xml
 COPY . .
 # avoiding error while npm dependencies were installed
 ENV BROWSERSLIST_IGNORE_OLD_DATA=true
+ARG AZURE_ARTIFACTS_PAT
+ENV AZURE_ARTIFACTS_PAT=$AZURE_ARTIFACTS_PAT
 RUN --mount=type=cache,target=/root/.m2/repository --mount=type=cache,target=./intranet-frontend/node --mount=type=cache,target=./intranet-frontend/node_modules mvn clean package -DskipTests
 # adding label to the image to allow identify it and not removing when cleaning
 LABEL origin=intranet-front-build
@@ -66,5 +68,5 @@ ENTRYPOINT ["java","-jar","intranetv3.war", "-Dname=intranetv3", "--spring.profi
 
 # docker build -o out --target export .
 # docker build -t intranet-v3 .
-# docker build --build-arg ARG_GIT_COMMIT=local-no-comit --build-arg ARG_GIT_BRANCH=local-dev --build-arg ARG_NEXUS_USERNAME=usuario --build-arg ARG_NEXUS_PWD=contraselña -t intranet-v3 .
+# docker build --build-arg ARG_GIT_COMMIT=local-no-comit --build-arg ARG_GIT_BRANCH=local-dev --build-arg AZURE_ARTIFACTS_PAT=token -t intranet-v3 .
 #docker-compose --env-file ./dev/.env -p intranetv3 up -d
