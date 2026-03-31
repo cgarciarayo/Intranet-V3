@@ -2123,8 +2123,17 @@ public class ProyectoServiceImpl implements ProyectoService {
                 idsProyectosPendientesAviso);
 
         for (PrProyectos proyecto : proyectos3SinOferta) {
-            EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
-                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+            EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC()).orElse(null);
+            if (rc == null) {
+                log.warn("No se ha encontrado RC para el proyecto {}. Se omite el envío de aviso para ese proyecto.",
+                        proyecto.getIdProyecto());
+                continue;
+            }
+            if (rc.getEmail() == null || rc.getEmail().isBlank()) {
+                log.warn("El RC {} del proyecto {} no tiene email informado. Se omite el envío de aviso para ese proyecto.",
+                        rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                continue;
+            }
             EmEmpleados managerDelRc = null;
 
             if (rc.getIdCiaManager() != null) {

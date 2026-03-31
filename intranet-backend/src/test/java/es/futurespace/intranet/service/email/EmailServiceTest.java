@@ -158,4 +158,26 @@ class EmailServiceTest {
         Assertions.assertEquals(1, message.toRecipients.size());
         Assertions.assertTrue(message.ccRecipients == null || message.ccRecipients.isEmpty());
     }
+
+    @Test
+    void avisoProyectosPropuestaTiempoExcesivo_noHaceNadaSiElRcNoTieneEmail() {
+        EmailService emailService = new EmailService(env, validadoresRepository, graphClient);
+        ReflectionTestUtils.setField(emailService, "activeProfile", "dev");
+
+        EmEmpleados rc = new EmEmpleados();
+        rc.setNombre("Cesar");
+        rc.setEmail(" ");
+
+        EmEmpleados manager = new EmEmpleados();
+        manager.setNombre("Manager");
+        manager.setEmail("manager@futurespace.es");
+
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setIdProyecto(4775);
+        proyecto.setNombre("Proyecto Demo");
+
+        emailService.avisoProyectosPropuestaTiempoExcesivo(rc, manager, proyecto);
+
+        Mockito.verifyNoInteractions(graphClient);
+    }
 }

@@ -1325,6 +1325,11 @@ public class EmailService {
     }
 
     public void avisoProyectosPropuestaTiempoExcesivo(EmEmpleados rc, EmEmpleados managerDelRc, PrProyectos proyecto){
+        if (rc == null || rc.getEmail() == null || rc.getEmail().isBlank()) {
+            log.warn("No se puede enviar el aviso de proyecto en propuesta tiempo excesivo porque el RC no existe o no tiene email. proyectoId={}",
+                    proyecto.getIdProyecto());
+            return;
+        }
         List<String> to = Arrays.asList(rc.getEmail());
         List<String> cc = null;
         if (managerDelRc != null && managerDelRc.getEmail() != null && !managerDelRc.getEmail().isBlank()) {
