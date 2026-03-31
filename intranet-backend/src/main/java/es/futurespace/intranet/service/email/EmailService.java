@@ -1324,25 +1324,30 @@ public class EmailService {
         return recipient;
     }
 
-    public void avisoProyectosPropuestaTiempoExcesivo(EmEmpleados rc, EmEmpleados managerDelRc, Integer idProyecto){
+    public void avisoProyectosPropuestaTiempoExcesivo(EmEmpleados rc, EmEmpleados managerDelRc, PrProyectos proyecto){
+        if (rc == null || rc.getEmail() == null || rc.getEmail().isBlank()) {
+            log.warn("No se puede enviar el aviso de proyecto en propuesta tiempo excesivo porque el RC no existe o no tiene email. proyectoId={}",
+                    proyecto.getIdProyecto());
+            return;
+        }
         List<String> to = Arrays.asList(rc.getEmail());
-        List<String> cc = Arrays.asList(managerDelRc.getEmail());
-        String empleado = getNombreCompleto(rc);
-        String manager = getNombreCompleto(managerDelRc);
-        String asunto = "Proyecto en propuesta sin oferta ni cambios de estado durante más de 6 meses";
+        List<String> cc = null;
+        if (managerDelRc != null && managerDelRc.getEmail() != null && !managerDelRc.getEmail().isBlank()) {
+            cc = Collections.singletonList(managerDelRc.getEmail());
+        }
+        String asunto = String.format("Aviso Proyecto %d en Propuesta sin cambios mas de 6 meses", proyecto.getIdProyecto());
         String cuerpo = String.format(
-                "Se ha detectado que el proyecto %d sigue en propuesta desde hace más de 6 meses, sin cambios de estado y sin oferta asociada.<br/><br/>" +
-                        "<strong>Responsable comercial:</strong> %s.<br/>" +
-                        "<strong>Manager en copia:</strong> %s.",
-                idProyecto, empleado, manager);
+                "Este es un correo meramente informativo. Se ha detectado que el proyecto %d - %s sigue en propuesta desde hace más de 6 meses " +
+                        "sin cambios de estado y ni oferta asociada. Por favor, revise el proyecto en caso de ser necesario.",
+                proyecto.getIdProyecto(), proyecto.getNombre());
 
         try {
             enviarCorreo(to, cc, null, rc.getNombre(), new TagAlarmaProyecto(asunto, cuerpo));
             log.info("Aviso enviado para proyecto en propuesta tiempo excesivo. proyectoId={}, to={}, cc={}",
-                    idProyecto, to, cc);
+                    proyecto.getIdProyecto(), to, cc);
         } catch (MessagingException e) {
             log.error("Error enviando aviso de proyecto en propuesta tiempo excesivo. proyectoId={}, error={}",
-                    idProyecto, e.getMessage(), e);
+                    proyecto.getIdProyecto(), e.getMessage(), e);
         }
     }
     public void avisoProyectoSinPlanning(EmEmpleados pl, EmEmpleados managerDelPl, PrProyectos proyecto) {

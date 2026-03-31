@@ -2145,7 +2145,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     public void recuperarProyectosPropuestaMasDeSeisMsees() throws IntranetException {
         LocalDate fechaLocal = LocalDate.now().minusMonths(6);
         java.sql.Date fechaSql = java.sql.Date.valueOf(fechaLocal);
-        List<PrProyectos> proyectos3SinOferta = proyectoRepository.getProyectosEstadoTresSinOferta(fechaSql);
+        List<PrProyectos> proyectos3SinOferta = proyectoRepository.getProyectosActivosHaceMasDeSeisMeses(fechaSql);
         if (CollectionUtils.isEmpty(proyectos3SinOferta)) {
             log.info("No hay proyectos en propuesta durante más de seis meses, sin cambios de estado y sin oferta.");
             return;
@@ -2159,12 +2159,31 @@ public class ProyectoServiceImpl implements ProyectoService {
                 idsProyectosPendientesAviso);
 
         for (PrProyectos proyecto : proyectos3SinOferta) {
-            EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(1785)
-                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
-            EmEmpleados managerDelRc = empleadosRepository.findByIdCiaEmpleado(1785)
-                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+            EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC()).orElse(null);
+            if (rc == null) {
+                log.warn("No se ha encontrado RC para el proyecto {}. Se omite el envío de aviso para ese proyecto.",
+                        proyecto.getIdProyecto());
+                continue;
+            }
+            if (rc.getEmail() == null || rc.getEmail().isBlank()) {
+                log.warn("El RC {} del proyecto {} no tiene email informado. Se omite el envío de aviso para ese proyecto.",
+                        rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                continue;
+            }
+            EmEmpleados managerDelRc = null;
 
-            emailService.avisoProyectosPropuestaTiempoExcesivo(rc, managerDelRc, proyecto.getIdProyecto());
+            if (rc.getIdCiaManager() != null) {
+                managerDelRc = empleadosRepository.findByIdCiaEmpleado(rc.getIdCiaManager()).orElse(null);
+                if (managerDelRc == null) {
+                    log.warn("No se ha encontrado manager para el RC {} del proyecto {}. Se enviará el aviso sin copia.",
+                            rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                }
+            } else {
+                log.warn("El RC {} del proyecto {} no tiene manager informado. Se enviará el aviso sin copia.",
+                        rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
+            }
+
+            emailService.avisoProyectosPropuestaTiempoExcesivo(rc, managerDelRc, proyecto);
         }
     }
 }
