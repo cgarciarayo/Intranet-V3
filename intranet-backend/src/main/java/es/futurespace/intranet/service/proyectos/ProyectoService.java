@@ -61,7 +61,7 @@ public interface ProyectoService {
 
     void editEmployeeOfWorkteam(Integer idCiaEmpleado, Date fechaInicioOld, Date fechaFinOld,
                                 Date fechaInicioNew, Date fechaFinNew, Integer dedicationPorcentageEdit, Integer idProyecto) throws IntranetException;
-    void cancelEquipoTrabajo (List<EmpleadoEquipoDTO> equipo , Integer idProyecto) throws IntranetException, ParseException;
+    //void cancelEquipoTrabajo (List<EmpleadoEquipoDTO> equipo , Integer idProyecto) throws IntranetException, ParseException;
 
     void deletevalidador (Integer idCiaEmpleado, Integer idProyecto) throws IntranetException, ParseException;
 

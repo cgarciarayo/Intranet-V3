@@ -35,6 +35,7 @@ public class ComunicacionConstants {
     public static final String TIPO_FUTUREBITES = "FutureB";
     public static final String TIPO_CURSOSO = "CursosO";
     public static final String TIPO_SOLICITUDFORMACION = "SolicitudF";
+    public static final String TIPO_PORTAL_CONOCIMIENTO = "PortalConocimiento";
     public static final String TIPO_RRHHBLOG = "RRHHBlog";
     public static final String VIDEO_CREATED = "Video created";
     public static final String VIDEO_UPDATED = "Video updated";
@@ -63,6 +64,7 @@ public class ComunicacionConstants {
     public static final String OTROSR = "%Otros Recursos%";
     public static final String CURSOSO = "%Cursos Online%";
     public static final String SOLICITUDFORMACION = "%Solicitud Formacion%";
+    public static final String PORTALCONOCIMIENTO = "%Portal de Conocimiento%";
     public static final String RRHHBLOG = "%Blog RRHH%";
     public static final String COMUNICACION = "%Comunicación%";
     public static final String PERMISOS = "%Permisos%";

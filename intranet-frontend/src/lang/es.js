@@ -107,6 +107,7 @@ const messages = {
     lDaysFS: 'Días Future Space',
     lDaysFSDescription: 'Días libres para disfrutar, sin gastar vacaciones, marcados en el calendario laboral.',
     lDaysOfWeek: 'Días de la semana',
+    lTimeTracking: 'Fichaje',
     lDayFestive: 'Día Festivo',
     lDayRequest: 'Día Solicitado',
     lDayRequestPartner: 'Día Compañero',
@@ -146,7 +147,7 @@ const messages = {
     lDeleteVideo: '¿Desea eliminar este vídeo?',
     lDeleting: 'Dando de baja registro...',
 
-    
+
     lDepartment: 'Departamento',
     lDescription: 'Descripción',
     lDescriptionEventModifiedProject: 'Avisa al manager de un jefe de proyecto cuando modifica un proyecto y lo abre de nuevo',
@@ -213,7 +214,7 @@ const messages = {
     lEmployeesPastDaysVacation: 'Empleados con días de vacaciones año pasado',
     lEmployeeTamSdm: 'Empleado TAM/SDM',
     lEndDate: "Fecha fin",
-    lEndDateShort:'Fecha Fin', 
+    lEndDateShort:'Fecha Fin',
     lEndPause: "Fin Pausa",
     lEnjoyed: 'Disfrutadas',
     lEnjoyedPending: 'Disfrutada/Pendiente',
@@ -235,7 +236,7 @@ const messages = {
     lExcludeNotifications: 'Excluir de Notificaciones',
     lExecutionUnitFilter: 'Filtre por Descripción de Unidad de Ejecución',
     lExecutionUnitRequired:'Seleccione una Unidad de Ejecución para habilitar esta opción',
-    
+
     lConsultsFilter: 'Filtre por código o nombre del proyecto,unidad de ejecución, tipo de desarrollo o cliente',
     lExecutionUnitsPerPage: 'Unidades Ejecución por página',
     lExpiration: 'Caducidad',
@@ -249,6 +250,7 @@ const messages = {
     lExportProjects: 'Va a exportar todos los proyectos activos. ¿Está seguro?',
     lExportPastVacationsDays: 'Va a exportar los días de vacaciones pasadas de todos los empleados activos. ¿Está seguro?',
     lExportVacationsRT: 'Va a exportar las vacaciones de todos los empleados activos de los cuales usted es el RT en el periodo de tiempo seleccionado. ¿Está seguro?',
+    lExportSuccess: 'El Excel se ha exportado correctamente.',
     lExternalTraining: 'Formación externa',
     lExternalTrainingDescription: 'Horas dedicadas a formación siempre que el formador/ponente que imparte no sea empleado de Future Space. Ej. Clases de inglés, formaciones on-line, presenciales y/o asistencias a conferencias o seminarios.',
     lFaxNumber: 'Fax',
@@ -543,7 +545,7 @@ const messages = {
     lIasAvisoMigracion: "El proyecto padre tiene IAs asociadas de Desarrollo de Proyecto. Total de horas imputadas: {totalHoras}. Se van a migrar las horas al nuevo proyecto",
     lIAsAvisoFechasNoValidas: "El proyecto padre tiene imputaciones a migrar incompatibles con la fecha de inicio o fin seleccionada.",
     lIAsAvisoSumaOfertaNoValida:"La suma del importe del valor de oferta de los proyectos hijos es superior al del proyecto padre. ",
-   
+
 
     tSelectRequest: "Seleccionar permiso",
     tNoPermissionSelected: "Tipo de permiso no seleccionado",
@@ -552,6 +554,7 @@ const messages = {
     tPermissionAccept: "Validación permiso",
     tPermissionCancelOk: "Permiso cancelado correctamente",
     tRequestJustificationMessage: 'Por favor, en caso de que el empleado esté adherido a más de un proyecto, incluir en la justificación los proyectos sobre los que se realiza la solicitud',
+    tRequestJustificationTimeTrackingMessage: 'Por favor, en caso de modificar los fichajes, agregue una justificación',
     tDeactivatePermission: "Dar de baja el permiso",
     lAddressType:"Tipo de vía",
     lAddressName:"Nombre de la vía",
@@ -576,6 +579,7 @@ const messages = {
     lRejectedIAs: 'IAs Rechazadas',
     lRejectAlert: 'Operación de rechazo realizada correctamente',
     lRentability: 'Rentabilidad',
+    lRentabilityHistory: "Histórico Estados de rentabilidad",
     lRentabilityProgress: 'Cargando rentabilidad ...',
     lPlanningProgress: 'Cargando planning ...',
     lRequired: 'Campo obligatorio',
@@ -610,6 +614,7 @@ const messages = {
     lShowMoreFilters: 'Mostrar más filtros',
     lHideFilters: 'Ocultar filtros',
     lUpdateWorkTeam: 'Recuerde guardar el proyecto para aplicar los cambios en el Equipo de Trabajo',
+    lIncompatibleDatesWorkTeam: 'Las fechas entre los registros del mismo empleado son incompatibles',
     lUpdating: 'Actualizando datos...',
     lUserSessionExpired:'El tiempo de espera ha superado el permitido. Vuelve a iniciar sesión para acceder\n' +
         '          nuevamente a ella. Si no puedes acceder ponte en contacto con',
@@ -636,9 +641,9 @@ const messages = {
     lStartDate: 'Fecha de inicio',
     lStartDateShort:'Fecha Inicio',
     lState: 'Estado',
-    lStateDescription:'Descripción de estados:       \n' 
-    +'Válida: El número de horas imputado es adecuado.     \n' 
-    +'Incongruente: El número de horas imputado supera el mínimo requerido pero no el adecuado.       \n' 
+    lStateDescription:'Descripción de estados:       \n'
+    +'Válida: El número de horas imputado es adecuado.     \n'
+    +'Incongruente: El número de horas imputado supera el mínimo requerido pero no el adecuado.       \n'
     +'No válida: El número de horas imputado no ha llegado al mínimo requerido por tanto no son aptas',
     lSubject: 'Asunto',
     lSubjectPlaceholder: 'Asunto del Email...',
@@ -696,6 +701,7 @@ const messages = {
     lWarrantyDate: 'Fecha de garantía',
     lWarrantyDateShort: 'Fecha Garantía',
     lWarningDeletePL:'Esta eliminando al Responsable técnico del proyecto, si desea eliminarlo debe cambiarlo en la pestaña de responsables',
+    lWarningAvisoIA:'Ningún empleado cumple el siguiente criterio: No ha imputado el periodo indicado, pero sí las dos semanas previas.',
     lWeb: 'Web',
     lWeekDays: 'Días de la semana',
     lWithActivity: 'Con Actividad',
@@ -794,7 +800,7 @@ const messages = {
     tEPlanningData: 'Datos de Planificación',
     tEjecutionData: 'Datos de Ejecución',
     tEmployeesMaintenance: 'Mantenimiento Empleados',
-    tEmployeesWithoutIA: 'Empleados que no han imputado al proyecto',
+    tEmployeesWithoutIA: 'Empleados sin imputación en el proyecto, con imputaciones en los dos periodos previos',
     tError: 'Se ha producido un error',
     tError504: 'Error 504: Gateway Time-out',
     tErrorProject: 'El proyecto con el código',
@@ -939,6 +945,7 @@ const messages = {
     tOffers: 'Ofertas',
     tOrders: 'Pedidos',
     tOkAlert: 'Ok',
+    tDownloadCRM: 'Descargar CRM',
     tProcessingValidationResponse: 'Procesando respuesta',
     tOverexertionDaysValidation: 'Validación Sobreesfuerzo',
     tOverexertionDays: 'Solicitud días Sobreesfuerzo',
@@ -1108,7 +1115,7 @@ const messages = {
     bYes: 'Sí',
     bMoreBudget: '+ Presupuesto',
     bSaveBudget: 'Añadir presupuesto',
-    
+
     //menu
     menu: {
         signingMenu: {
@@ -1152,6 +1159,7 @@ const messages = {
                 IAs: "IAs",
             },
             holidays: 'Solicitud Vacaciones',
+            timeEntry: 'Mis Fichajes',
             changeBankAccount: 'Cambio Cuenta Bancaria',
             changeAddress: 'Cambio Domicilio',
             permissions: "Solicitud Permisos",
@@ -1197,7 +1205,7 @@ const messages = {
             advisory: 'Asesoría'
         },
         system: {
-            title: 'Sistemas',
+            title: 'Departamento IT',
             incidents: 'Incidencias',
             resources: 'Recursos',
             securityCertificate: 'Certificado de Seguridad',
@@ -1226,7 +1234,8 @@ const messages = {
                 check: 'Cheque de Formación',
                 request: 'Solicitud de Formación',
                 courses: 'Cursos online/charlas',
-                ourKnolege: ' Nuestro Conocimiento'
+                ourKnolege: ' Nuestro Conocimiento',
+                portalConocimiento: 'Portal de Conocimiento'
             },
             video: "Videos",
             documents: "Documentos"
@@ -1326,7 +1335,7 @@ const messages = {
                     title: 'Empleados y Equipos',
                     employeeWorkteam: 'Empleado por Equipo',
                     PLEmployeeWorkteam:'Equipo por PL',
-                }, 
+                },
                 consults: {
                     title: 'Consultas',
                     IAs: 'IAs',
@@ -1335,6 +1344,7 @@ const messages = {
                     ValidationStatement: 'Estado de Validación',
                     holidays: 'Vacaciones',
                     PastHolidays: 'Vacaciones Pasadas',
+                    downloadExcelCRM: 'Generar Informe Económico',
                     projects: "Rentabilidad",
                     monthlyIncomeDistribution: 'Distribución Mensual Ingresos',
                     qualityProject: 'Calidad Proyecto',

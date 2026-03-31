@@ -1,7 +1,7 @@
 package es.futurespace.intranet.repository.proyectos;
 
-import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.projection.ReporteProyectoProjection;
 import es.futurespace.intranet.utils.constants.ProyectosConstants;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 
@@ -261,6 +262,40 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
                        @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaArranqueProyecto") Date fechaArranqueProyecto);
 
     @Modifying
+    @Query(value = """
+            UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, \
+            p.idEstadoProyecto=:idEstadoProyecto,\
+            p.lugar=:lugar,\
+            p.idTipoProyecto=:idTipoProyecto,\
+            p.idTipoDesarrollo=:idTipoDesarrollo,\
+            p.idUnidadEjecucion=:idUnidadEjecucion,\
+            p.idLineasNegocio=:idLineasNegocio,\
+            p.idProyectoPadre=:idProyectoPadre,\
+            p.fechaInicio=:fechaInicio,\
+            p.fechaFin=:fechaFin,\
+            p.fechaGarantia=:fechaGarantia,\
+            p.idTipoGestorDocumental=:idTipoGestorDocumental,\
+            p.observaciones=:observaciones,\
+            p.idCiaRT=:idCiaRT,\
+            p.idCiaSegundoRT=:idCiaSegundoRT,\
+            p.idCiaRC=:idCiaRC,\
+            p.idCompania=:idCompania,\
+            p.fechaArranqueProyecto=:fechaArranqueProyecto,\
+            p.idCiaUsuarioModi=:idCiaUsuarioModi\
+             WHERE p.idProyecto = :idProyecto\
+             AND p.idProyecto != 0\
+            """)
+    void updateProjectConUsuarioModi(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
+                       @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto, @Param("lugar") String lugar,
+                       @Param("idTipoProyecto") Integer idTipoProyecto, @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
+                       @Param("idUnidadEjecucion") Integer idUnidadEjecucion, @Param("idLineasNegocio") Integer idLineasNegocio,
+                       @Param("idProyectoPadre") Integer idProyectoPadre, @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
+                       @Param("fechaGarantia") Date fechaGarantia, @Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
+                       @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT, @Param("idCiaSegundoRT") Integer idCiaSegundoRT,
+                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaArranqueProyecto") Date fechaArranqueProyecto,
+                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+    @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.idCiaUsuarioModi = :idCiaUsuarioModi" + " WHERE p.idProyecto = :idProyecto AND p.idProyecto != 0")
     void updateIdCiaUsuarioModi(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,@Param("idProyecto") Integer idProyecto);
     @Modifying
@@ -292,6 +327,14 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      */
     @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + "OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_352 + ")")
     List<PrProyectos> getAllActiveProjects();
+
+    /**
+     * Método para obtener todos los proyectos activos que no están en garantía
+     *
+     * @return lista con los proyectos activos
+     */
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_3 + "OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_4 + " OR p.idEstadoProyecto=" + ProyectosConstants.ID_PROYECTO_6 + ")")
+    List<PrProyectos> getAllProjectsBeforeFinalDate();
 
     /**
      * Query que elimina el guardado previo del método "transparentSave" utilizado para la Rentabilidad si
@@ -654,4 +697,150 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
      */
     @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idEstadoProyecto IN (6, 352)")
     List<PrProyectos> getProjectsByIdEstadoProyecto();
+
+    @Query(value = "SELECT p.idEstadoProyecto FROM PrProyectos p WHERE idProyecto = :idProyecto")
+    Integer getEstadoProyecto(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT p.idEstadoProyecto FROM PR_PROYECTOS_H p WHERE idProyecto = :idProyecto", nativeQuery = true)
+    List<Integer> getEstadosHistorico(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT p.fechaModi FROM PrProyectos p WHERE idProyecto = :idProyecto")
+    Timestamp getFechaModiProyectoEstadoPedido(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT p.fechaModi FROM PR_PROYECTOS_H p WHERE idProyecto = :idProyecto AND p.idEstadoProyecto = 6 " +
+            "ORDER by p.fechaModi ASC LIMIT 1", nativeQuery = true)
+    Timestamp getFechaModiEstadoPedidoHistorico(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = """
+        SELECT p.*
+        FROM PR_PROYECTOS p
+        WHERE p.idEstadoProyecto = 3
+          AND p.fechaInicio IS NOT NULL
+          AND p.fechaInicio >= DATE_SUB(CURDATE(), INTERVAL 2 YEAR)
+          AND NOT EXISTS (
+              SELECT 1
+              FROM PR_OFERTAS o
+              WHERE o.idProyecto = p.idProyecto
+          )
+          AND COALESCE(
+              (
+                  SELECT MAX(ph.fechaModi)
+                  FROM PR_PROYECTOS_H ph
+                  WHERE ph.idProyecto = p.idProyecto
+              ),
+              p.fechaAlta
+        ) < :fechaLimite
+        """, nativeQuery = true)
+    List<PrProyectos> getProyectosActivosHaceMasDeSeisMeses(@Param("fechaLimite") Date fechaLimite);
+
+    @Query("""
+        SELECT p
+        FROM PrProyectos p
+        WHERE p.fechaBaja IS NULL
+          AND p.idEstadoProyecto IN :idsEstado
+          AND p.fechaInicio IS NOT NULL
+          AND p.fechaInicio >= :fechaInicioMinima
+          AND NOT EXISTS (
+              SELECT rp.idEjecucion
+              FROM RtPlanning rp
+              WHERE rp.idProyecto = p.idProyecto
+          )
+        """)
+    List<PrProyectos> getProyectosSinPlanningByEstados(@Param("idsEstado") List<Integer> idsEstado,
+                                                       @Param("fechaInicioMinima") Date fechaInicioMinima);
+
+    @Query("select p.idProyecto from PrProyectos p where p.idCiaRT = :idCiaEmpleado")
+    List<Integer> findIdsProyectoByPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+ 
+     @Query(value = """
+             SELECT
+                 p.idProyecto AS numeroOP,
+                p.nombre AS nombreOP,
+                cli.nombre AS cuenta,
+                tp.nombre AS tipoProyecto,
+                ep.nombre AS estado,
+                p.idProyectoPadre AS idProyectoPadre,
+                TRIM(CONCAT_WS(' ', e.nombre, e.primerApellido, e.segundoApellido)) AS responsableComercial,
+            
+                CASE 
+                    WHEN p.idProyectoPadre IS NULL OR p.idProyectoPadre = 0 THEN 0
+                    ELSE COALESCE(rerPadre.valorOferta,0)
+                END AS impTot,
+            
+                COALESCE(rerHijo.valorOferta,0) AS ingrUE,
+            
+                pa.*
+            
+            FROM PR_PROYECTOS p
+            
+            INNER JOIN (
+                SELECT
+                    pl.idProyecto,
+            
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=1  THEN pl.valor ELSE 0 END) AS Enero,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=2  THEN pl.valor ELSE 0 END) AS Febrero,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=3  THEN pl.valor ELSE 0 END) AS Marzo,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=4  THEN pl.valor ELSE 0 END) AS Abril,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=5  THEN pl.valor ELSE 0 END) AS Mayo,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=6  THEN pl.valor ELSE 0 END) AS Junio,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=7  THEN pl.valor ELSE 0 END) AS Julio,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=8  THEN pl.valor ELSE 0 END) AS Agosto,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=9  THEN pl.valor ELSE 0 END) AS Septiembre,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=10 THEN pl.valor ELSE 0 END) AS Octubre,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=11 THEN pl.valor ELSE 0 END) AS Noviembre,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes)=12 THEN pl.valor ELSE 0 END) AS Diciembre,
+            
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes) BETWEEN 1 AND 3  THEN pl.valor ELSE 0 END) AS Q1,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes) BETWEEN 4 AND 6  THEN pl.valor ELSE 0 END) AS Q2,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes) BETWEEN 7 AND 9  THEN pl.valor ELSE 0 END) AS Q3,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE()) AND MONTH(pl.mes) BETWEEN 10 AND 12 THEN pl.valor ELSE 0 END) AS Q4,
+            
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE())-1 THEN pl.valor ELSE 0 END) AS AnioAnt,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE())   THEN pl.valor ELSE 0 END) AS AnioAct,
+                    SUM(CASE WHEN YEAR(pl.mes)=YEAR(CURDATE())+1 THEN pl.valor ELSE 0 END) AS AnioSgte
+            
+                FROM RT_PLANNING pl
+                WHERE pl.idTipoCalculoRentabilidad = 2
+                GROUP BY pl.idProyecto
+            
+            ) pa ON pa.idProyecto = p.idProyecto
+                  AND pa.AnioAct > 0
+            
+            INNER JOIN CT_ESTADOS_PROYECTO ep
+                    ON ep.idEstadoProyecto = p.idEstadoProyecto
+            
+            LEFT JOIN CL_CLIENTES cli
+                    ON cli.idCliente = p.idCliente
+            
+            LEFT JOIN CT_TIPOS_PROYECTO tp
+                    ON tp.idTipoProyecto = p.idTipoProyecto
+            
+            LEFT JOIN EM_EMPLEADOS e
+                    ON e.idCiaEmpleado = p.idCiaRC
+            
+            LEFT JOIN RT_ESTADOS_RENTABILIDAD rerHijo
+                    ON rerHijo.idProyecto = p.idProyecto
+            
+            LEFT JOIN RT_ESTADOS_RENTABILIDAD rerPadre
+                    ON rerPadre.idProyecto = p.idProyectoPadre
+            
+            WHERE
+            (
+                ep.nombre IN ('CUALIFICACIÓN','PROPUESTA','ACUERDO','PEDIDO')
+                OR
+                (
+                    ep.nombre IN ('FINALIZADO','GARANTÍA')
+                    AND EXISTS (
+                        SELECT 1
+                        FROM PR_PROYECTOS_H ph
+                        INNER JOIN CT_ESTADOS_PROYECTO eph
+                                ON eph.idEstadoProyecto = ph.idEstadoProyecto
+                        WHERE ph.idProyecto = p.idProyecto
+                          AND YEAR(ph.fechaModi) = YEAR(CURDATE())
+                          AND eph.nombre NOT IN ('FINALIZADO','GARANTÍA')
+                    )
+                )
+             )
+             """, nativeQuery = true)
+     List<ReporteProyectoProjection> obtenerReporteProyectos();
 }

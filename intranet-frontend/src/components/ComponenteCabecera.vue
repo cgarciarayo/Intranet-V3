@@ -150,7 +150,7 @@
                 @input="calendarInitialMonth=false"
                 v-if="calendarInitialMonth"
                 v-model="filterStartMonth"
-                :max="filterFinalMonth || nowDate"
+                :max="(flagExpandDateRange ? (filterFinalMonth || lastDayOfTheYear) : (filterFinalMonth || nowDate))"
                 width="350px" type="month"
                 locale="es-ES">
             </v-date-picker>
@@ -1002,6 +1002,7 @@
                                                 || flagSelectorEmployeeWorkteam && selectedIdsEmployees.length === 0
                                                 || flagSelectorEmployee && selectedIdsEmployees.length === 0 && !pageTitle == $t('tProductivityReport'))
                                                 || !flagExport"
+               data-test="header-export-button"
                class="mb-4 ml-3" right
                append-icon="el-icon-document"
                color="primary"
@@ -1028,6 +1029,8 @@
           {{ $t('bAddGuestCard') }}
         </v-btn>
         <v-btn v-if="addRequestFunction" color="primary" @click="request" class="mb-4">{{ $t('bRequest') }}</v-btn>
+
+        <slot name="extra-actions"></slot>
       </v-row>
     </v-card>
     <UnidadesEjecucionSelector v-if="flagUE || flagUEGMI" :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
@@ -1287,7 +1290,7 @@ export default {
 
       //fecha de hoy para limitar date-pikcers
       nowDate: new Date().toISOString().slice(0, 10),
-      lastDayOfTheYear: new Date().getFullYear() + "-12-31",
+      //lastDayOfTheYear: (new Date().getFullYear()+1) + "-12-31",
       filterActive: true,
       filterOnlyActive: true,
       filterEquipoTrabajo: false,
@@ -2085,6 +2088,16 @@ export default {
       },
       set(){
         return
+      }
+    },
+    lastDayOfTheYear() {
+      console.log("PAGE TITLE:", this.pageTitle);
+      if (this.pageTitle.includes("Consulta Vacaciones")
+      ) {
+         return (new Date().getFullYear() + 1) + "-12-31";
+      } else {
+        const now = new Date();
+        return `${now.getFullYear()}-12-31`;
       }
     },
 

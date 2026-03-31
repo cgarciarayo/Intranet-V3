@@ -7,6 +7,8 @@ import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.Date;
+
 @Data
 public class EmpleadoEquipoDTO {
 
@@ -29,6 +31,8 @@ public class EmpleadoEquipoDTO {
 
     @NotNull
     private String fechaInicio;
+
+    private Date fechaAlta;
 
     @NotNull
     private String fechaFin;

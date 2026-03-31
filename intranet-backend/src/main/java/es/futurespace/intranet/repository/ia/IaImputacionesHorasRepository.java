@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.ProyectosConstants;
+import jakarta.persistence.Tuple;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -370,4 +371,33 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
             """)
     java.sql.Date fechaMaximaActividad21 (@Param("idProyecto") Integer idProyecto);
 
+    @Query(value = """
+            SELECT ih.fechaImputacion FROM IaImputacionesHoras ih
+            LEFT JOIN IaImputacionesProyectos ip
+            ON ip.idImputacionProyecto = ih.idImputacionProyecto
+            LEFT JOIN IaPeriodoImputaciones ipi
+            ON ipi.idPeriodoImputacion = ip.idPeriodoImputacion
+            WHERE ih.fechaImputacion >= :fechaInicio
+            AND ih.fechaImputacion <= :fechaFin
+            AND ipi.idCiaEmpleado = :idCiaEmpleado
+            AND ip.idTipoActividad = 1
+            AND ih.horasImputadas <> 0.00
+            """)
+    List<Date> getListaVacacionesFichajes(@Param("fechaInicio") Date fechaInicio,
+                                               @Param("fechaFin") Date fechaFin,
+                                               @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = """
+            SELECT pv.fechaInicio AS fechaInicio, pv.fechaFin AS fechaFin FROM VcPeriodosVacaciones pv
+            LEFT JOIN VcSolicitudesVacaciones sv
+            ON pv.idSolicitudVacaciones = sv.idSolicitudVacaciones
+            WHERE pv.idCiaEmpleado = :idCiaEmpleado
+            AND sv.idEstadoVacaciones IN (16,18,19)
+            AND( (pv.fechaInicio BETWEEN :fInicio AND :fFin)
+                    OR (pv.fechaFin BETWEEN :fInicio AND :fFin)
+            )
+            """)
+    List<Tuple> fechasPeriodoVacaciones(@Param("fInicio") Date fInicio,
+                                        @Param("fFin") Date fFin,
+                                        @Param("idCiaEmpleado") Integer idCiaEmpleado);
 }

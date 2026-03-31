@@ -113,9 +113,9 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
             ORDER BY ia.idProyecto\
             """)
     List<IaImputacionesProyectos> getActivityAllocationRequestQueryProjectAdmin(
-                                                                           @Param("fechaInicio") Date fechaInicio,
-                                                                           @Param("fechaFin") Date fechaFin,
-                                                                           @Param("idProyectoList") List<Integer> idProyectoList);
+            @Param("fechaInicio") Date fechaInicio,
+            @Param("fechaFin") Date fechaFin,
+            @Param("idProyectoList") List<Integer> idProyectoList);
 
     /**
      * Query para obtener las imputaciones del proyecto padre con actividad Desarrollo Proyecto/Producto
@@ -292,9 +292,9 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
     WHERE pi.fechaInicio>=:fechaInicio AND pi.fechaFin<=:fechaFin AND pi.idCiaEmpleado = :idCiaEmpleado \
     """)
     List<Integer> getAllImputedProjectsByFechaAndIdCiaEmpleado( @Param("fechaInicio") Date fechaInicio,
-                                                                                @Param("fechaFin") Date fechaFin,
-                                                                                @Param("idCiaEmpleado") Integer idCiaEmpleado
-                                                                               );
+                                                                @Param("fechaFin") Date fechaFin,
+                                                                @Param("idCiaEmpleado") Integer idCiaEmpleado
+    );
 
     /**
      * Recupera los datos de idImputacionProyecto, el id del proyecto, tipo actividad y el estado de imputación de una
@@ -384,7 +384,7 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * @return lista con los registros obtenidos.
      */
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
-            " ia.idPeriodoImputacion = :idPeriodoImputaciones AND ia.idEstadoImputacion = " + IasConstants.RECHAZA + " ORDER BY ia.idImputacionProyecto DESC")
+                   " ia.idPeriodoImputacion = :idPeriodoImputaciones AND ia.idEstadoImputacion = " + IasConstants.RECHAZA + " ORDER BY ia.idImputacionProyecto DESC")
     List<IaImputacionesProyectos> getRejectedIAs(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
 
     /**
@@ -494,9 +494,9 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
      * Consultar los id de la imputacion a un proyecto por el id del periodo de imputación
      **/
     @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) " +
-            "AND ia.idProyecto IN (:idProyectos) AND ia.idEstadoImputacion IN (" + IasConstants.PENDIENTE + "," + IasConstants.COMPLETA + "," + IasConstants.MODIFICA + ")")
+                   "AND ia.idProyecto IN (:idProyectos) AND ia.idEstadoImputacion IN (" + IasConstants.PENDIENTE + "," + IasConstants.COMPLETA + "," + IasConstants.MODIFICA + ")")
     List<Integer> getImputacionProyectosByIdProyectosPendientesCompletasYModificadas(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
-                                                                    @Param("idProyectos") List<Integer> idProyectos);
+                                                                                     @Param("idProyectos") List<Integer> idProyectos);
 
 
     /**
@@ -521,7 +521,7 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
             AND ia.idProyecto IN (:idProyectos) AND ia.idEstadoImputacion in (:idEstados)\
             """)
     List<Integer> getIdImputacionProyectoByProyectosWithEstadoImputacion(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
-                                                     @Param("idProyectos") List<Integer> idProyectos, @Param("idEstados") List<Integer> idEstados);
+                                                                         @Param("idProyectos") List<Integer> idProyectos, @Param("idEstados") List<Integer> idEstados);
 
     @Query(value = "SELECT ia.idProyecto FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto IN (:idImputacionProyecto) ")
     List<Integer> getIdProyectoByIdImputacionProyecto(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto);
@@ -693,4 +693,17 @@ public interface IaImputacionesProyectosRepository extends JpaRepository<IaImput
             """)
     List<IaImputacionesProyectos> imputacionesPorFechaYEmpleado(@Param("fechaImputacion") java.util.Date fechaImputacion,
                                                                 @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query("""
+   select distinct ip.idImputacionProyecto
+   from IaImputacionesProyectos ip
+   where ip.idPeriodoImputacion in :idPeriodos
+     and ip.idEstadoImputacion in :estados
+     and ip.idProyecto not in :proyectosExcluidos
+""")
+    List<Integer> getIdImputacionProyectoByPeriodosAndEstadosAndProyectoNotIn(
+            @Param("idPeriodos") List<Integer> idPeriodos,
+            @Param("estados") List<Integer> estados,
+            @Param("proyectosExcluidos") List<Integer> proyectosExcluidos
+    );
 }

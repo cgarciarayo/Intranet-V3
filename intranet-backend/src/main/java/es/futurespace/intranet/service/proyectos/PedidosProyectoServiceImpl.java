@@ -92,7 +92,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
             nuevoPedido.setProyecto(proyecto);
             nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            nuevoPedido.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            //nuevoPedido.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
             // Guardar el nuevo pedido en la base de datos
             PrPedidos pedidoGuardado = pedidoRepository.save(nuevoPedido);
@@ -124,11 +124,12 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         }
 
         try{
-            log.info("-------------> URL PARA DESCARGAR EL PEDIDO: ", pedido.get().getUri());
+            log.info("-------------> URL PARA DESCARGAR EL PEDIDO: " + pedido.get().getUri());
             Path uploadDirectory = Paths.get(rootDirectory, pedido.get().getUri());
+            log.info("Buscando fichero -------------> URL RESOURCE PEDIDO: " + uploadDirectory);
 
             if (Files.exists(uploadDirectory)) {
-                log.info("-------------> URL RESOURCE PEDIDO: ", uploadDirectory.toString());
+                log.info("Fichero de pedido encontrado");
                 return new UrlResource(uploadDirectory.toUri());
             }else{
                 throw new IntranetException(FILE_NOT_FOUND);
@@ -216,6 +217,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 ProyectosFilesUtils.checkIfFileExists(pathAbsoluto);
             }
             pedido2Update.setUri(path.toString());
+            pedido2Update.setFechaModi(new Date());
+            pedido2Update.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
         }
 
         validateSpecialCharactersFilename(pedido2Update.getUri(), userLoggedIn);
@@ -225,7 +228,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
         try {
 
-            pedidoRepository.editOrder(pedido2Update.getId(), pedido2Update.getUri(), SecurityUtils.getCurrentUserUidCia());
+            //pedidoRepository.editOrder(pedido2Update.getId(), pedido2Update.getUri(), SecurityUtils.getCurrentUserUidCia());
 
             if (file != null){
                 ProyectosFilesUtils.guardadoFichero(pathAbsoluto,file,userLoggedIn);

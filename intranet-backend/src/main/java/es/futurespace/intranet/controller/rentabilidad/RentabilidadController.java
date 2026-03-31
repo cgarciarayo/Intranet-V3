@@ -402,4 +402,16 @@ public class RentabilidadController {
     public boolean planningVacia(@RequestParam Integer idProyecto) throws IntranetException{
         return rentabilidadService.planningVacia(idProyecto);
     }
+
+    @GetMapping(value = "/rentabilidad/historico",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<EstadosRentabilidadHistoricoDTO> getHistoricoRentabilidad(@RequestParam Integer idProyecto,
+                                                                @RequestParam Integer userLogged) throws IntranetException{
+
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (!userUidCia.equals(userLogged)){
+            throw new IntranetException("Acceso no autorizado");
+        }
+        return estadosRentabilidadService.getHistoricoRentabilidad(idProyecto);
+    }
 }

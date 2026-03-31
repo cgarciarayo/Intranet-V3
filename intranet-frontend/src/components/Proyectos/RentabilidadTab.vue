@@ -51,7 +51,8 @@
           />
         </v-col>
 
-        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width" v-if="userRoles.includes('ROLE_ADMIN')">
+        <v-col xs="12" sm="6" md="auto" class="px-6 custom-width" v-if="userRoles.includes('ROLE_ADMIN') || 
+          (userRoles.includes('ROLE_DIRECTOR') && esDirectorAutorizado)">
           <v-text-field
               type="number"
               class="boldCell"
@@ -94,6 +95,13 @@
         </v-col>
       </v-row>
 
+      <componente-tabla ref="componenteTabla" class="mb-8" 
+        :default-items-per-page="itemsPerPage" :flag-historico-rentabilidad="true" :elements="rentabilidadItems" 
+        :headers="rentabilidadHeaders" :flag-title-rent-history="true" 
+        :card-title="this.$t('lRentabilityHistory')" :pageProp="page" :pageCountProp="pageCount" v-show="!historicoVacio">
+      </componente-tabla>
+
+
       <v-row v-if="proyecto.proyecto.idEstadoProyecto == 6" class="px-12">
         <v-col cols="12" md="2" class="px-6" >
         <v-btn
@@ -130,7 +138,7 @@
               <v-text-field
                 outlined
                 class="text-field-class"
-                :value="setSeparatorToDatePickerDays(moreBudget.fechaGarantia)"
+                :value="setSeparatorToDatePickerDays(moreBudget.fechaFin)"
                 :label="$t('lEndDate')"
                 persistent-hint
                 append-icon="mdi-calendar-month-outline"
@@ -202,7 +210,7 @@
                       :outlined="isOutlined(header)"
                       :class="{ boldCell: !isOutlined(header)}"
                       :solo="!isOutlined(header)"
-                      :disabled= "/*isMonthPast(header.value) ||*/ item.idRow /*== 16 || item.idRow == 15*/"
+                      :disabled= "/*isMonthPast(header.value) ||*/ true /*== 16 || item.idRow == 15*/"
                       @keypress="onlyForCurrencyMenos($event, item[header.value].cellValue)"
                       flat
                       dense
@@ -231,12 +239,14 @@ import dialogAvisos from "@/components/Avisos/Dialog"
 import LoadSpinner from "@/components/LoadSpinner";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteTabla from "@/components/ComponenteTabla";
 
 
 export default {
   name: 'RentabilidadTab',
   components: {
     LoadSpinner,
+    ComponenteTabla,
     dialogAvisos
   },
   mixins: [numberHandlers, dateFormatting],
@@ -246,6 +256,9 @@ export default {
   data() {
     return {
       //Avisos
+      historicoVacio: true,
+      unidadesDirector: [],
+      permisoRentDirector: true,
       idDelProyecto: null,
       textFieldKey : 0,
       stringAviso: '',
@@ -264,6 +277,17 @@ export default {
       estadoRentabilidad: {},
       ejecuciones: null,
       showRentFechaFin: false,
+
+      rentabilidadHeaders: [
+        { text: "Valor de Oferta", value: 'valorOferta' },
+        { text: "Rentabilidad Inicial", value: 'rentabilidadInicial' },
+        { text: "Autor Modificación", value: 'idCiaUsuarioModi' },
+        { text: "Fecha de Modificación", value: 'fechaModi' },
+      ],
+      rentabilidadItems: [],
+      page: 1,
+      pageCount: 0,
+      itemsPerPage: 5,
 
       itemsRentabilidad: [
         'Grado de avance',
@@ -333,16 +357,26 @@ export default {
      * solo estado Propuesta también.                                             *
      ******************************************************************************/
 
+    esDirectorAutorizado() {
+      return (
+        this.userRoles.includes('ROLE_DIRECTOR') &&
+        this.permisoRentDirector &&
+        this.unidadesDirector.includes(this.proyecto.proyecto.idUnidadEjecucion)
+      );
+    },
+
      campoDeshabilitadoValorOferta(){
       return !(
-        (this.proyecto.proyecto.idEstadoProyecto === 3) ||
-        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && this.userRoles.includes('ROLE_ADMIN'))
+        ((this.proyecto.proyecto.idEstadoProyecto === 3) && this.permisoRentDirector) ||
+        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && (this.userRoles.includes('ROLE_ADMIN') ||
+        this.esDirectorAutorizado))
       );
      },
      campoDeshabilitadoRentIni(){
       return !(
-        (this.proyecto.proyecto.idEstadoProyecto === 3) ||
-        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && this.userRoles.includes('ROLE_ADMIN'))
+        ((this.proyecto.proyecto.idEstadoProyecto === 3) && this.permisoRentDirector) ||
+        ([4, 6].includes(this.proyecto.proyecto.idEstadoProyecto) && (this.userRoles.includes('ROLE_ADMIN') ||
+        this.esDirectorAutorizado))
       );
      },
     formattedValorOferta: {
@@ -1036,16 +1070,16 @@ export default {
       if (typeof this.estadoRentabilidad.valorOferta != "undefined") {
         if (this.moreBudget.presupuesto != null) {
           //Se guarda el presupuesto
+          const valorAnterior = this.stringToNumber(this.estadosRentabilidadInit.valorOferta);
+          const presupuesto = this.stringToNumber(this.moreBudget.presupuesto);
+
           this.estadoRentabilidad.valorOferta = this.numberToString(
-            parseFloat(
-              this.stringToNumber(this.estadosRentabilidadInit.valorOferta)
-            ) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto))
-          );
+            Number((valorAnterior + presupuesto).toFixed(2))
+          )
+
           this.estadosRentabilidadInit.valorOferta = this.numberToString(
-            parseFloat(
-              this.stringToNumber(this.estadosRentabilidadInit.valorOferta)
-            ) + parseFloat(this.stringToNumber(this.moreBudget.presupuesto))
-          );
+            Number((valorAnterior + presupuesto).toFixed(2))
+          )
 
           //Se guarda la fecha inicio y la fecha de garantía
 
@@ -1054,7 +1088,11 @@ export default {
            ******************************************************************************************/
 
           if (this.moreBudget.fechaFin != null) {
-            const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin);
+            const fechaFinInicial = new Date(this.proyecto.proyecto.fechaFin)
+
+            const fechaFinPresupuesto = this.moreBudget.fechaFin instanceof Date
+              ? this.moreBudget.fechaFin
+              : new Date(this.moreBudget.fechaFin)
 
             /****************************************************************************************
              * Modificación: al intentar modificar la fecha de fin cuando se añade presupuesto en   *
@@ -1076,15 +1114,15 @@ export default {
               for(let i=0; i<this.proyecto.empleadosEquipo.length; i++)
               {
                 let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
-                let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
+                let fechaEquipo = new Date(partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0]);
 
-                if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
+                if(fechaFinPresupuesto < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
                 {
-                  fechaProyectoActualizada = fechaEquipo;
+                  fechaProyectoActualizada = fechaEquipo.toISOString().split('T')[0]
                 }     
-                else if(this.moreBudget.fechaFin > fechaEquipo) //...en caso contrario se cogerá la propia fecha del presupuesto.
+                else  //...en caso contrario se cogerá la del presupuesto.
                 {
-                  fechaProyectoActualizada = this.moreBudget.fechaFin
+                  fechaProyectoActualizada = fechaFinPresupuesto.toISOString().split('T')[0]
                 }     
               }
 
@@ -1094,7 +1132,7 @@ export default {
               }
               else
               {
-                this.proyecto.proyecto.fechaFin = this.moreBudget.fechaFin;
+                this.proyecto.proyecto.fechaFin = fechaFinPresupuesto.toISOString().split('T')[0]
               }
 
               const fechaFinFinal = new Date(this.proyecto.proyecto.fechaFin);
@@ -1114,7 +1152,7 @@ export default {
               for(let i=0; i<this.proyecto.empleadosEquipo.length; i++)
               {
                 let partesFechaEquipo = this.proyecto.empleadosEquipo[i].fechaFin.split('/');
-                let fechaEquipo = partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0];
+                let fechaEquipo = new Date(partesFechaEquipo[2]+'-'+partesFechaEquipo[1]+'-'+partesFechaEquipo[0]);
 
                 if(this.moreBudget.fechaFin < fechaEquipo) //Comparación de la fecha del presupuesto con las del equipo de trabajo...
                 {
@@ -1208,6 +1246,13 @@ export default {
       });
     },
 
+    getUnidadesDirector(){
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      consultasRentabilidadService.getUnidadesDirector(userLogged).then((response) => {
+        this.unidadesDirector = response.data;
+      });
+    },
+
     /************************************************************************************************
      * Modificación: en rentabilidad, solo se pueden editar las columnas del mes actual en adelante.*
      ************************************************************************************************/
@@ -1267,6 +1312,26 @@ export default {
         this.proyecto.proyecto.idProyecto = response.data;
         return this.idDelProyecto;     
     },
+
+    async cargarHistoricoRentabilidad(){
+      let userLogged = JSON.parse(this.$store.getters.user).idCiaEmpleado;
+
+      const responseHistorico = await consultasRentabilidadService.getHistoricoRentabilidad(
+        this.proyecto.proyecto.idProyecto, 
+        userLogged
+      );
+      this.rentabilidadItems = responseHistorico.data; 
+      this.page = responseHistorico.data.number + 1; 
+      this.pageCount = responseHistorico.data.totalPages; 
+      this.itemsPerPage = responseHistorico.data.size;
+
+      if(this.rentabilidadItems.length == 0){
+        this.historicoVacio = true;
+      } else {
+        this.historicoVacio = false;
+      }
+    },
+
   },
   async mounted() {
     //this.loading = true;
@@ -1277,6 +1342,11 @@ export default {
       await this.transparentSave();
     }
     
+    this.getUnidadesDirector();
+    if(this.unidadesDirector.includes(this.proyecto.proyecto.idUnidadEjecucion)){
+      this.permisoRentDirector = true;
+    }
+
     this.getLoggedInRoles();
     this.getTamSdmCliente();
     this.message = this.$t("lRentabilityProgress");
@@ -1361,12 +1431,21 @@ export default {
                 false,
                 false
               );
-            } else {
+            } else if (error.response.data.errorKey === '1929'){
+              this.permisoRentDirector = false;
+              this.gestionAvisos(
+                "warning",
+                this.$t("tWarning"),
+                  this.$t(error.response.data.message),
+                false,
+                false
+              );
+            }else{
+              this.permisoRentDirector = false;
               this.gestionAvisos(
                 "error",
                 this.$t("tErrorAlert"),
-                this.$t("e" + error.response.headers["errorKey"]) +
-                  this.$t("tErrorRentabiliad"),
+                this.$t("eUnknownError"),
                 false,
                 false
               );
@@ -1414,6 +1493,8 @@ export default {
                 ));
               }
       });
+
+      this.cargarHistoricoRentabilidad();
   },
 };
 </script>

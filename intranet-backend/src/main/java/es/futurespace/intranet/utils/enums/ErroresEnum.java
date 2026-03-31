@@ -126,16 +126,16 @@ public enum ErroresEnum {
     PROJECT_VALIDATOR_HAS_NO_ROLE("1347", "One validator assigned to this project has no validator role"),
     PROJECT_RT_HAS_NO_ROLE("1348", "Employee assigned as RT to this project has no project leader role"),
     PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
-            " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
-            " Debe ser administrador, director o el responsable comercial del proyecto"),
+                                                    " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
+                                                    " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
-            " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
+                                                        " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
     PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351", "Error durante el guardado, No ha sido posible dar de baja el pedido asociado"),
     PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
-            " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
+                                             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
     PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", ErrorConstants.PROJECT_DELETE_PEDIDO_HEADER +
-            " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
-            " Debe ser administrador, director o el responsable comercial del proyecto"),
+                                               " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
+                                               " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354", "Se ha encontrado un error durante el guardado del pedido"),
     PROJECT_WORKTEAM_IS_DISCHARGED("1358", "One workteam assigned to this project has been discharged an can not be assigned as workteam"),
     PROJECT_ALREADY_EXISTS("1359", "Project already exists"),
@@ -159,6 +159,8 @@ public enum ErroresEnum {
     ORDER_NOT_FOUND("1375", "Pedido no encontrado en base de datos"),
     OFFER_DISABLE_GENERAL_ERROR("1376", "Error durante el guardado, No ha sido posible dar de baja la oferta asociada"),
     OFFER_STATUS_MUST_BE_ACCEPTED("1377", "El estado de la oferta debe ser '1' (aceptada) para cambiar el estado del proyecto a pedido."),
+    OFFER_STATUS_IS_ACCEPTED("1378", "El documento de oferta está aceptado, por lo que el proyecto no puedo pasar a Pérdida."),
+    OFFER_VALUE_IS_NULL_CASE_PERDIDA("1379", "El estado del proyecto no puede ser Pérdida si el documento de oferta se encuentra vacío."),
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
 //    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
@@ -387,6 +389,7 @@ public enum ErroresEnum {
     CARD_ALREADY_IN_USE("1823", "La tarjeta ya está en uso."),
     EMPLOYEE_PREPARATION_FAILED("1828", "Error al preparar el empleado para su registro."),
     INVALID_CARD_DATA("1832", "Datos de tarjeta inválidos"),
+    MISSING_JUSTIFICATION("1833", "Es obligatorio introducir una justificación cuando se modifican fichajes ya existentes."),
 
     //Modulo rentabilidad (1900- 1999)
     EXECUTION_DATA_SAVE_ERROR("1900", "Error when try to save or update an execution data register"),
@@ -422,6 +425,7 @@ public enum ErroresEnum {
     RENTABILITY_OFFER_VALUE_DOESNOT_EXIST("1927", "Rentability offer value does not exist"),
 
     OFFER_VALUE_PEDIDO_IS_NULL("1928", "    e1928: 'El estado del proyecto no puede ser pedido si el documento de pedido y/o oferta está vacío."),
+    EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE_ES("1929", "No dispone de permisos para ver la rentabilidad de este proyecto"),
 
     //Módulo Permisos(2000-2099)
     PERMISSION_ALREADY_EXIST("2000","Permission already exists"),

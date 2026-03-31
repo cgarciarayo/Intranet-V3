@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.AcFichajesDTO;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
@@ -10,6 +11,7 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.util.Pair;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -116,15 +118,25 @@ public class FichajesController {
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERULTIMOFICHAJETIPO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcFichajes> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUser().getUid();
+
         try {
-            AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnectionByType(SecurityUtils.getCurrentUser().getUid(), connectionType);
-            return new ResponseEntity<>(ultimoFichaje, HttpStatus.OK);
+            AcFichajes ultimoFichaje =
+                    fichajeOnlineService.getLastConnectionByType(idCiaEmpleado, connectionType);
+
+            if (ultimoFichaje == null) {
+                return ResponseEntity.noContent().build(); // 204
+            }
+            return ResponseEntity.ok(ultimoFichaje);
+
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
+
 
     /* FUNCIONES CONSULTA DE FICHAJES */
     /**
@@ -254,4 +266,80 @@ public class FichajesController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         return fichajeOnlineService.getHorasTotalesExcel(listaIds, fechaInicio, fechaFin, desglose, response, userLogged);
     }
+
+    @PostMapping(value = "/fichajes/horasTotales/exportarInformeMesCompleto/")
+    public ModelAndView getInformeHorasMesCompleto(@RequestParam java.sql.Date fechaInicio,
+                                                   @RequestParam(defaultValue = "TODOS") String ambito,
+                                                   HttpServletResponse response) throws IntranetException{
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        return fichajeOnlineService.getHorasMesCompleto(fechaInicio, ambito, response, userLogged);
+    }
+
+
+    @GetMapping(value = "/fichajes/fichajesSemana/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Object[]>> getEntradasSalidasSemana(
+            @RequestParam("idCiaEmpleado") Integer idCiaEmpleado,
+            @RequestParam("fechaInicio") java.sql.Date fechaInicio,
+            @RequestParam("fechaFin") java.sql.Date fechaFin) throws IntranetException {
+
+        List<Object[]> fichajes =
+                fichajeOnlineService.getEntradasSalidasSemana(fechaInicio, fechaFin, idCiaEmpleado);
+
+        return ResponseEntity.ok(fichajes);
+    }
+
+
+    @GetMapping(value = "/fichajes/horasTotalesSemana/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Object[]>> getHorasTotalesSemana(
+            @RequestParam("idCiaEmpleado") Integer idCiaEmpleado,
+            @RequestParam("fechaInicio") java.sql.Date fechaInicio,
+            @RequestParam("fechaFin") java.sql.Date fechaFin) throws IntranetException {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        log.info("CONSULTA HORAS TOTALES SEMANA - user: {}, idCiaEmpleado: {}, fechaInicio: {}, fechaFin: {}",
+                userLogged, idCiaEmpleado, fechaInicio, fechaFin);
+
+        List<Object[]> horasTotales =
+                fichajeOnlineService.getHorasTotalesSemana(fechaInicio, fechaFin, idCiaEmpleado);
+
+        return ResponseEntity.ok(horasTotales);
+    }
+
+    @PostMapping(value = "/fichajes/misFichajes/guardarSemana/",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> guardarSemanaMisFichajes(
+            @RequestBody List<AcFichajesDTO> diasSemana) throws IntranetException {
+
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUser().getUid();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        log.info("MIS_FICHAJES - guardarSemana - user {}, idCiaEmpleado {}, dias {}",
+                userLogged, idCiaEmpleado, diasSemana.size());
+
+        for (AcFichajesDTO d : diasSemana) {
+            log.info("MIS_FICHAJES - entrada={} salida={} descansoManual={} obs={}",
+                    d.getHoraEntrada(), d.getHoraSalida(), d.getDescansoManual(), d.getObservaciones());
+        }
+
+        fichajeOnlineService.guardarFichajesSemanaMisFichajes(idCiaEmpleado, diasSemana);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/fichajes/descansosManualesSemana/")
+    public ResponseEntity<List<Object[]>> getDescansosManualesSemana(
+            @RequestParam Integer idCiaEmpleado,
+            @RequestParam java.sql.Date fechaInicio,
+            @RequestParam java.sql.Date fechaFin
+    ) throws IntranetException {
+
+        return ResponseEntity.ok(
+                fichajeOnlineService.getDescansosManualesSemana(fechaInicio, fechaFin, idCiaEmpleado)
+        );
+    }
+
 }

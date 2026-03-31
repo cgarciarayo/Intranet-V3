@@ -99,6 +99,8 @@ public class VacacionesController {
             List<CaCalendarios> calendario = calendarioService.getCalendarByIdOfficeAndYear(userIdOffice, year);
             CaCalendariosVacaciones datosVacaciones =
                     calendarioService.getVacationDataByIdOfficeAndYear(userIdOffice, year);
+            CaCalendariosVacaciones caducidadSiguiente = calendarioService.getVacationDataByIdOfficeAndYear(userIdOffice, year+1);
+
 
             // Map para priorizar los días
             Map<Date, String> prioritizedDays = new HashMap<>();
@@ -125,6 +127,10 @@ public class VacacionesController {
             // Añadimos la caducidad, si existe, con menor prioridad
             if (datosVacaciones != null && datosVacaciones.getFechaCaducidad() != null) {
                 prioritizedDays.putIfAbsent(datosVacaciones.getFechaCaducidad(), VacacionesConstants.NOMBRE_DIA_CADUCIDAD);
+            }
+
+            if(caducidadSiguiente != null && caducidadSiguiente.getFechaCaducidad() != null){
+                prioritizedDays.putIfAbsent(caducidadSiguiente.getFechaCaducidad(), VacacionesConstants.NOMBRE_DIA_CADUCIDAD);
             }
 
             // Convertimos el mapa a una lista de pares

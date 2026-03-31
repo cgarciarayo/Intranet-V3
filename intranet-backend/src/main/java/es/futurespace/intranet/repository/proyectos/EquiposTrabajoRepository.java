@@ -41,7 +41,7 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
 
     @Query("""
             SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto
-            WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaArranqueProyecto <= current_date
+            WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.idEstadoProyecto IN (4,6)
             AND (pr.fechaFin >= :fechaInicio OR pr.fechaGarantia  >= :fechaInicio)
             """)
     List<PrProyectos> findProjectsByIdCiaEmpleadoAndDateWithGarantiaOrFechaFin(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
@@ -104,6 +104,10 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     void deleteByIdCiaEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
 
     @Modifying
+    @Query("DELETE FROM PrEquiposTrabajo pe WHERE pe.idEquipoTrabajo = :idEquipoTrabajo")
+    void deleteByIdEquipoTrabajo(@Param("idEquipoTrabajo") Integer idEquipoTrabajo);
+
+    @Modifying
     @Query(value = "UPDATE PrEquiposTrabajo pe SET pe.fechaInicio = :fechaInicio, pe.fechaFin = :fechaFin WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")
     void updateFechasEquipoTrabajo(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
     @Modifying
@@ -117,14 +121,5 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado" )
     List<PrEquiposTrabajo> findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-
-
-
-
-
-
-    // ---------> AQUI PROBAR A HACER UN INSERT DESDE EL ELSE DE LA 105 DE EQUIPOTRABAJOSERVICEIMPL
-    //@Query(value = "INSERT into PrEquiposTrabajo pe (pe.fechaInicio, pe.fechaFin, pe.idCiaEmpleado, pe.idProyecto")
-    //void insertNuevoPeriodoEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
 
 }

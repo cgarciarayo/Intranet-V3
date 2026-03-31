@@ -35,6 +35,13 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
      * @param idSolicitudVacaciones el id de la solicitud en cuestión
      * @return VcSolicitudesVacacionesProyecto
      */
+
+    @Query("""
+            SELECT vcp FROM VcSolicitudesVacacionesProyecto vcp \
+            WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones AND vcp.idEstadoVacaciones=13 AND vcp.idCiaUsuarioModi is not null\
+            """)
+    List<VcSolicitudesVacacionesProyecto> findByidSolicitudVacacionesLista(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
     @Query("""
             SELECT vcp FROM VcSolicitudesVacacionesProyecto vcp \
             WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones AND vcp.idEstadoVacaciones=13 AND vcp.idCiaUsuarioModi is not null\

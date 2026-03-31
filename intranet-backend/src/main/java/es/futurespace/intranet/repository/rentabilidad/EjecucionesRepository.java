@@ -25,6 +25,21 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto ")
     List<RtEjecuciones> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto);
 
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM RtEjecuciones e WHERE e.idProyecto = :idProyecto AND (e.mes > :mesGarantia)")
+    void deleteEjecucionesGarantiaRowsOutOfNewDate(@Param("idProyecto") Integer idProyecto,
+                                                   @Param("mesGarantia") Date mesGarantia);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM RtEjecucionesRent e WHERE e.idProyecto = :idProyecto AND (e.mes > :mesGarantia)")
+    void deleteEjecucionesRentGarantiaRowsOutOfNewDate(@Param("idProyecto") Integer idProyecto,
+                                                   @Param("mesGarantia") Date mesGarantia);
+
+
+
     /**
      * Método para obtener la lista de ejecuciones de un proyecto
      *

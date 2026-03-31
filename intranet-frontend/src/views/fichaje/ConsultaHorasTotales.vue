@@ -1,48 +1,100 @@
 <template>
   <div id="consulta-horas-totales">
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner" :message="message" />
-    <dialog-avisos ref="modalDialog" :string="stringAviso" :title="titleAviso" :flag-button-yes-or-no="buttonYesOrNo"
-      :icon="icon" :flag-button-cancel-or-reject="buttonAccpetOrReject" :flag-text-area="flagTextArea"
-      :text-area-validation="textAreaValidation" :text-area-label="labelTextArea" :persistent="isPersistent">
-    </dialog-avisos>
+    <dialog-avisos
+      ref="modalDialog"
+      :string="stringAviso"
+      :title="titleAviso"
+      :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon"
+      :flag-button-cancel-or-reject="buttonAccpetOrReject"
+      :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation"
+      :text-area-label="labelTextArea"
+      :persistent="isPersistent"
+    />
+
     <v-form ref="form" lazy-validation>
-      <componente-cabecera ref="componenteCabecera" :page-title="pageTitle" :flag-initial-date="true"
-        :flag-final-date="true" :flag-selector-employee="true" :flag-desglose="true" :export-function="confirmExport"
-        :search-function="searchHorasTotales" :flagExport="flagExport"/>
+      <componente-cabecera
+        ref="componenteCabecera"
+        :page-title="pageTitle"
+        :flag-initial-date="true"
+        :flag-final-date="true"
+        :flag-selector-employee="true"
+        :flag-desglose="true"
+        :export-function="confirmExport"
+        :search-function="searchHorasTotales"
+        :flagExport="flagExport"
+      >
+        <template #extra-actions>
+          <v-btn class="mb-4 ml-3 rounded-lg" color="primary" @click="dialogMes=true">
+            Exportar desglose mensual
+          </v-btn>
+        </template>
+      </componente-cabecera>
 
       <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
         <v-tabs-items v-model="tabDif">
           <v-card elevation="0" color="background3" class="pa-4 mx-2 rounded-xl" tile>
-            <!--      V_Tab para mostrar cada empleado seleccionado-->
-            <v-tabs v-model="tab" class="pb-2 mb-2 rounded-lg" hide-slider centered background-color="background1"
-              active-class="active-tab">
-
-              <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class=" ml-3" @click="selEmpleado(emp)">
+            <v-tabs
+              v-model="tab"
+              class="pb-2 mb-2 rounded-lg"
+              hide-slider
+              centered
+              background-color="background1"
+              active-class="active-tab"
+            >
+              <v-tab
+                v-for="emp in empleadosFichajesMap"
+                :key="emp.idCiaEmpleado"
+                class="ml-3"
+                @click="selEmpleado(emp)"
+              >
                 {{ emp.idCiaEmpleado }} - {{ emp.nombreCompleto }}
-                <!--botón para eliminar el empleado de la selección-->
-                <v-btn icon small plain @click="removeEmpleado(emp)">
+                <v-btn icon small plain @click.stop="removeEmpleado(emp)">
                   <v-icon>mdi-close</v-icon>
                 </v-btn>
               </v-tab>
             </v-tabs>
           </v-card>
           <v-tabs-items v-model="tab">
-            <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
             <v-tab-item v-for="items in empleadosFichajesMap" :key="items.idCiaEmpleado">
-              <!-- Horas totales -->
               <v-row class="mt-6 ml-6">
                 <h3>{{ $t('lTotalTime') }} - {{ secondsToHms(items.tiempoTotal) }}</h3>
-                <p class="pl-5"></p>
               </v-row>
-              <!-- data table con meses de cada empleado-->
+
               <componente-tabla v-if="!showDes" :elements="listaFinal" :headers="headersFinal" />
-              <componente-tabla v-if="showDes" :elements="items.tiempoDia" :headers="headers" :flag-tooltip-estado="true">
-              </componente-tabla>
+              <componente-tabla
+                v-else
+                :elements="items.tiempoDia"
+                :headers="headers"
+                :flag-tooltip-estado="true"
+              />
             </v-tab-item>
           </v-tabs-items>
         </v-tabs-items>
       </v-card>
     </v-form>
+
+    <!-- Modal: Desgloose mensual -->
+    <v-dialog v-model="dialogMes" max-width="420px">
+      <v-card>
+        <v-date-picker
+          v-model="selectedMonth"
+          type="month"
+          locale="es-es"
+          full-width
+          reactive
+          :allowed-dates="isMonthAllowed"
+          @input="onMonthInput"
+        />
+        <v-card-actions class="justify-end">
+          <v-btn color="primary" class="rounded-lg" @click="confirmarMes">
+            Exportar
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -54,8 +106,6 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "../../components/ComponenteCabecera.vue";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-
-
 
 export default {
   name: "ConsultaHorasTotales",
@@ -69,7 +119,6 @@ export default {
   data() {
     return {
       flagExport: false,
-      //Avisos
       stringAviso: '',
       titleAviso: '',
       icon: '',
@@ -81,61 +130,96 @@ export default {
       isPersistent: false,
       buttonAccpetOrReject: false,
 
-
       page: 1,
       pageCount: 0,
       itemsPerPage: 10,
       itemsPerPageList: [5, 10, 15, 20],
-      //Load Spinner
+
       dialogLoadSpinner: false,
       message: '',
-      // Initial and final Month
+
       fechaInicio: '',
       fechaFin: '',
-      // Checkbox desglose
       desglose: false,
-      // Boolean representar desglose
       showDes: false,
-      // Dialog of empleadoSelector
-      dialogEmpleadoSelector: false,
-      // Empleado seleccionado
-      empleadoSeleccionado: null,
-      // Ids of selected employees
-      selectedIds: [],
-      // Rules of validation
-      rules: {
-        val: validations
-      },
 
-      //Mapa que relaciona empleados on fichajes
+      dialogEmpleadoSelector: false,
+      empleadoSeleccionado: null,
+      selectedIds: [],
+      rules: { val: validations },
+
       empleadosFichajesMap: [],
-      // Boolean to model the v-card
       employeesSelected: false,
-      // Objeto que modela las tabulaciones
       tab: null,
       tabDif: null,
-      //Headers of the data table
       headers: [
         { text: this.$t('lSigningDate'), value: 'fechaJornada', sortable: true, width: 'auto', align: 'left' },
         { text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 'auto', align: 'left' },
         { text: this.$t('lState'), value: 'estado.nombre', width: 'auto', align: 'left' },
       ],
-
-      // DataTable loading
       loading: false,
-
-      // Model of the excel loading
       loadingExcel: false,
 
+      dialogMes: false,
+      selectedMonth: null,
+      earliestYYYYMM: '2018-03', 
     }
   },
+  created() {
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const candidate = `${now.getFullYear()}-${mm}`;
+    this.selectedMonth = (candidate < this.earliestYYYYMM) ? this.earliestYYYYMM : candidate;
+    console.info("[LOG] Componente montado. Mes inicial:", this.selectedMonth);
+  },
+  computed: {
+    pageTitle() { return this.$route.meta.title },
+
+    headersFinal() {
+      const header = []
+      let pos = this.selectedIds.indexOf(this.empleadoSeleccionado?.idCiaEmpleado)
+      if (this.empleadosFichajesMap[pos] === null || pos === -1) pos = 0
+      this.empleadosFichajesMap[pos]?.tiempoMes.forEach((x) => {
+        header.push({ text: x.first, value: x.first })
+      })
+      return header
+    },
+
+    listaFinal() {
+      const ob = {}
+      const lista = []
+      let pos = this.selectedIds.indexOf(this.empleadoSeleccionado?.idCiaEmpleado)
+      if (this.empleadosFichajesMap[pos] === null || pos === -1) pos = 0
+      for (const x of (this.empleadosFichajesMap[pos]?.tiempoMes || [])) {
+        ob[x.first] = this.secondsToHms(x.second)
+      }
+      lista.push(ob)
+      return lista
+    },
+
+    now() { return new Date() },
+    currentYYYYMM() {
+      const y = this.now.getFullYear();
+      const m = String(this.now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    },
+  },
+
+  watch: {
+    selectedMonth(newVal, oldVal) {
+      if (newVal !== oldVal) {
+        console.info("[LOG] Mes seleccionado en modal:", newVal, "(antes:", oldVal, ")");
+      }
+    }
+  },
+
   methods: {
-    activarSpinner() {
-      this.dialogLoadSpinner = true
+    onMonthInput(val) {
+      console.info("[LOG] v-date-picker @input:", val);
     },
-    desactivarSpinner() {
-      this.dialogLoadSpinner = false
-    },
+
+    activarSpinner() { this.dialogLoadSpinner = true },
+    desactivarSpinner() { this.dialogLoadSpinner = false },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
@@ -143,98 +227,67 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-        this.$refs.modalDialog.popUp() : ''
+      !this.buttonYesOrNo && this.$refs.modalDialog.popUp()
     },
+
     getArrayNumPages(value) {
-      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1 }, (_, i) => start + (i * step));
+      const range = (s, e, st) => Array.from({ length: (e - s) / st + 1 }, (_, i) => s + (i * st));
       return range(1, value, 1);
     },
-    deshabilitarPaginacion(pageCount) {
-      return pageCount !== 1;
-    },
-    /**
-     * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
-     */
+    deshabilitarPaginacion(pageCount) { return pageCount !== 1; },
+
     searchHorasTotales() {
-      /**Para acceder a variables del hijo */
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
       this.desglose = this.$refs.componenteCabecera.desglose
 
       if (this.$refs.form.validate()) {
-        //activamos el LoadSpinner
         this.activarSpinner()
         this.message = this.$t('lPerformingSearch')
 
         this.loading = true
-        consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
-          .then((response) => {
-            this.empleadosFichajesMap = []
+        consultasHorasTotales.getAllHorasTotalesByIdList(
+          this.selectedIds.toString(),
+          this.fechaInicio,
+          this.fechaFin,
+          this.desglose
+        )
+        .then((response) => {
+          this.empleadosFichajesMap = response.data || []
 
-            this.empleadosFichajesMap = response.data
+          if (this.selectedIds.length === 0)
+            this.selectedIds = this.empleadosFichajesMap.map(x => x.idCiaEmpleado)
 
-            if (this.selectedIds.length === 0)
-              this.selectedIds = this.empleadosFichajesMap.map(x => {
-                return x.idCiaEmpleado
-              })
+          if (this.empleadoSeleccionado === null)
+            this.empleadoSeleccionado = this.selectedIds[0]
 
-            if (this.empleadoSeleccionado === null)
-              this.empleadoSeleccionado = this.selectedIds[0]
-
-            this.showDes = this.desglose
-            this.employeesSelected = true
-            this.loading = false
-          })
-          .catch((error) => {
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
-          })
-          .finally(() => {
-            if (this.empleadosFichajesMap[0].tiempoTotal > 0)
-              this.flagExport = true;
-            else
-              this.flagExport = false;
-            this.desactivarSpinner()
-          })
+          this.showDes = this.desglose
+          this.employeesSelected = true
+          this.loading = false
+          console.info("[LOG] Búsqueda OK. Registros:", this.empleadosFichajesMap.length);
+        })
+        .catch((error) => {
+          console.error("[LOG] Error búsqueda:", error);
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + (error.response?.headers?.["errorKey"] || '')), false, false);
+        })
+        .finally(() => {
+          const hayEmpleadosConTiempo = this.empleadosFichajesMap.some(emp => emp.tiempoTotal > 0);
+          this.flagExport = hayEmpleadosConTiempo;
+          this.desactivarSpinner()
+        })
       }
-    },
-    openDialogEmpleados() {
-      this.dialogEmpleadoSelector = true
-      this.empleadosFichajesMap = []
-    },
-
-    selEmpleado(emp) {
-      this.empleadoSeleccionado = emp
-    },
-
-    /**
-     * Mét0do que elimina un empleado de la lista de empleados seleccionados
-     * @param empleado empleado que se va a eliminar
-     */
-    removeEmpleado(empleado) {
-      let indexEmpleadoRemove = this.empleadosFichajesMap.indexOf(empleado)
-      this.empleadosFichajesMap.splice(indexEmpleadoRemove, 1)
-      let i = this.selectedIds.indexOf(empleado.idCiaEmpleado)
-      this.selectedIds.splice(i, 1)
     },
 
     confirmExport() {
-      /**Para acceder a variables del hijo */
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       if (this.selectedIds.length === 0) {
-        this.gestionAvisos('question', this.$t('tExportSigning'), this.$t('lExportSigning'),
-          true, true)
+        this.gestionAvisos('question', this.$t('tExportSigning'), this.$t('lExportSigning'), true, true)
         this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              this.exportHorasTotales()
-            }
-          })
+          .then((r) => { if (r.isConfirmed) this.exportHorasTotales() })
       } else {
         this.exportHorasTotales()
       }
-
     },
 
     /**
@@ -258,7 +311,7 @@ export default {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `ConsultaHorasTotales.${this.fechaInicio}_${this.fechaFin}.xlsx`);
+            link.setAttribute('download', `ConsultaHorasTotales.${this.fechaInicio}_${this.fechaFin}.xls`);
             document.body.appendChild(link);
             link.click();
 
@@ -274,64 +327,78 @@ export default {
       }
     },
 
-    /**
-     * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable
-     * con las horas totales
-     * @param d segundos de un día
-     * @returns {string} Cadena con horas y minutos
-     */
+    confirmarMes() {
+      const startDay = `${this.selectedMonth}-01`; 
+      console.info("[LOG] Click en Exportar mensual (POST específico) →", { startDay });
+
+      this.activarSpinner();
+      this.message = this.$t('lProcessingExcel');
+      console.time("[TIMER] exportInformeMesCompleto");
+
+      consultasHorasTotales.exportInformeMesCompleto(startDay)
+        .then((response) => {
+          console.info("[LOG] Export informe mes completo OK (blob recibido).");
+
+          const url = window.URL.createObjectURL(new Blob([response.data]));
+          const link = document.createElement('a');
+          
+          const [year, month] = this.selectedMonth.split('-');
+          const monthNames = [
+            'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+            'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+          ];
+          const mesMayus = monthNames[parseInt(month, 10) - 1];
+          const fileName = `DesgloseMensualFichajes_${mesMayus}_${year}.xlsx`;
+
+          link.href = url;
+          link.setAttribute('download', fileName);
+          document.body.appendChild(link);
+          link.click();
+
+          console.info(`[LOG] Archivo descargado correctamente como: ${fileName}`);
+        })
+        .catch((error) => {
+          console.error("[LOG] Export informe mes completo ERROR:", error);
+          const title = this.$te('tErrorAlert') ? this.$t('tErrorAlert') : 'Error';
+          const msg = 'No se pudo exportar el informe mensual.';
+          this.gestionAvisos('error', title, msg, false, false);
+        })
+        .finally(() => {
+          console.timeEnd("[TIMER] exportInformeMesCompleto");
+          this.desactivarSpinner();
+          this.dialogMes = false;
+        });
+    },
+
     secondsToHms(d) {
       d = Number(d)
       let h = Math.floor(d / 3600)
       let m = Math.floor((d % 3600) / 60)
-      if (h === 0 && m === 0) {
-        return '--'
+      if (h === 0 && m === 0) return '--'
+      if (h < 10) h = '0' + h
+      if (m < 10) m = '0' + m
+      return h + ':' + m
+    },
+
+    isMonthAllowed(value) {
+      let ym;
+      if (typeof value === 'string') {
+        ym = value.length >= 7 ? value.slice(0, 7) : value; 
+      } else if (value instanceof Date) {
+        ym = `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}`;
       } else {
-        if (h < 10) {
-          h = "0" + h
-        }
-        if (m < 10) {
-          m = "0" + m
-        }
-        return h + ':' + m
+        return false;
       }
+      return ym >= this.earliestYYYYMM && ym <= this.currentYYYYMM;
     },
 
+    selEmpleado(emp) { this.empleadoSeleccionado = emp },
 
-
-
-  },
-  computed: {
-    pageTitle() {
-      return this.$route.meta.title
-    },
-    headersFinal() {
-      let header = []
-      let pos = this.selectedIds.indexOf(this.empleadoSeleccionado.idCiaEmpleado)
-      if (this.empleadosFichajesMap[pos] === null || pos === -1) {
-        pos = 0
-      }
-      this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
-        let o = {
-          text: x.first,
-          value: x.first
-        }
-        header.push(o)
-      })
-      return header;
-    },
-    listaFinal() {
-      let ob = {}
-      let lista = []
-      let pos = this.selectedIds.indexOf(this.empleadoSeleccionado.idCiaEmpleado)
-      if (this.empleadosFichajesMap[pos] === null || pos === -1) {
-        pos = 0
-      }
-      for (let x of this.empleadosFichajesMap[pos].tiempoMes) {
-        ob[x.first] = this.secondsToHms(x.second)
-      }
-      lista.push(ob)
-      return lista
+    removeEmpleado(empleado) {
+      const idx = this.empleadosFichajesMap.indexOf(empleado)
+      if (idx > -1) this.empleadosFichajesMap.splice(idx, 1)
+      const i = this.selectedIds.indexOf(empleado.idCiaEmpleado)
+      if (i > -1) this.selectedIds.splice(i, 1)
     },
   }
 }

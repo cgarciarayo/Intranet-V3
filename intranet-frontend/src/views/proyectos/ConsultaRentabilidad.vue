@@ -31,7 +31,7 @@
     <componente-leyenda-rentabilidad v-if="showProyectosRentabilidad"/>
     <!-- TABLA PROYECTOS CON RENTABILIDAD-->
     <componente-tabla
-        v-if="showProyectosRentabilidad && (filteredProjectsRentabilidad ? filteredProjectsRentabilidad.length > 0 : false)"
+        v-if="showProyectosRentabilidad"
         :elements="filteredProjectsRentabilidad"
         :headers="headersProyectoRentabilidad"
         :flagTitleWithRent="true"
@@ -40,7 +40,7 @@
         :call-edit="editItem"/>
     <!--TABLA PROYECTOS SIN RENTABILIDAD-->
     <componente-tabla
-        v-if="showProyectosSinRentabilidad && (filteredProjectsSinRentabilidad ? filteredProjectsSinRentabilidad.length > 0 : false)"
+        v-if="showProyectosSinRentabilidad"
         :elements="filteredProjectsSinRentabilidad"
         :headers="headersProyectoSinRentabilidad"
         :flagTitleWithoutRent="true"
@@ -112,7 +112,7 @@ export default {
       // proyecto con rentabilidad
       proyectoRenta: false,
       // Filtros proyectos activos
-      projectsFilterValueRentabilidad: true,
+      projectsFilterValueRentabilidad: false,
       projectsFilterValueSinRentabilidad: false,
       // Boolean para mostrar tablas
       showProyectosRentabilidad: false,

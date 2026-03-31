@@ -16,6 +16,7 @@ import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -911,6 +912,14 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             """)
     List<Integer> getAllIdCiaEmpleadoActive();
 
+    @Query(value = """
+            SELECT e.idCiaEmpleado FROM EmEmpleados as e \
+            WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= :primerDiaDelMes) \
+            AND e.fechaAltaCia <= :ultimoDiaDelMes\
+            """)
+    List<Integer> getAllIdCiaEmpleadosConFichaje(@Param("primerDiaDelMes") LocalDate primerDiaDelMes,
+                                                 @Param("ultimoDiaDelMes") LocalDate ultimoDiaDelMes);
+
     //Obtiene el nombre y apellidos de un empleado por su idCia
     @Query(value = """
             Select new EmEmpleados(e.nombre, e.primerApellido, e.segundoApellido) \
@@ -950,4 +959,50 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     @Query("SELECT e FROM EmEmpleados e WHERE e.tarjeta = :cardNumber")
     List<EmEmpleados> findByCardNumber(@Param("cardNumber") String cardNumber);
+
+    @Query("SELECT e.idOficina FROM EmEmpleados e WHERE e.idCiaEmpleado = :idCiaEmpleado")
+    int getIdOficina(@Param("idCiaEmpleado") Integer idOficina);
+
+    /*@Query("""
+            SELECT d.idTipoDia FROM CtTiposDia d\
+            JOIN CaCalendarios c\
+            ON d.idTipoDia = c.idTipoDia\
+            JOIN CaTiposJornadas j\
+            ON c.idTipoJornada = j.idTipoJornada\
+            WHERE c.fechaCalendario = :fecha\
+            AND j.idOficina = :idOficina\
+          """)
+    List<Integer> getIdTipoDia(@Param("fecha") LocalDate fecha,
+                     @Param("idOficina") int idOficina);*/
+
+
+    @Query(value = """
+     SELECT d.idTipoDia FROM INTRANET_V3.CT_TIPOS_DIA d
+     LEFT JOIN INTRANET_V3.CA_CALENDARIOS c
+     ON d.idTipoDia = c.idTipoDia
+     LEFT JOIN INTRANET_V3.CA_TIPOS_JORNADAS j
+     ON c.idTipoJornada = j.idTipoJornada
+     WHERE c.fechaCalendario = :fecha
+     AND j.idOficina = :idOficina
+    """, nativeQuery = true)
+    Integer getIdTipoDiaNativa(@Param("fecha") Date fecha,
+                               @Param("idOficina") int idOficina);
+
+
+    /**
+     * Informa si el empleado tiene alguno de los puestos indicados en la query.
+     * Con ello comprobaremos si el puesto del empleado está exento de validación
+     * por parte de su PL en una Solicitud de Vacaciones
+     *
+     * @param idCiaEmpleado el id del Empleado
+     * @return true si tiene uno de los puestos indicados en la query, false en caso contrario.
+     */
+    @Query(value = "SELECT (COUNT(e) > 0) FROM EmEmpleados e WHERE e.idCiaEmpleado = :idCiaEmpleado " +
+            "AND e.idPuesto IN (" + EmpleadoConstants.ROL_JEFE_PROYECTO + ", " +
+                                    EmpleadoConstants.RRHH + ", " + EmpleadoConstants.DIRECTOR + ", " +
+                                    EmpleadoConstants.JEFE_ADMINISTRACION + ", " + EmpleadoConstants.TAM + ", " +
+                                    EmpleadoConstants.SDM + ", " + EmpleadoConstants.KTM + ", " +
+                                    EmpleadoConstants.DIRECTOR_DESARROLLO_NEGOCIO + ", " + EmpleadoConstants.DIRECTOR_PROYECTOS_PRODUCCION + ")")
+    boolean puestoExento(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
 }

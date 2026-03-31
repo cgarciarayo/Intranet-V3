@@ -251,7 +251,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                 }
 
                 List<PrProyectos> proyectsEmployeeListWithoutFilter = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(idCiaEmpleado, diasSolicitados.get(0));
-                List<PrProyectos> proyectsEmployeeList = comprobarFechaFinEquipoDeTrabajoEmpleado(idCiaEmpleado, proyectsEmployeeListWithoutFilter, diasSolicitados);
+                List<PrProyectos> proyectosNoExentosDeValidarPorPL = comprobarExentosDeValidarPorPL(idCiaEmpleado, proyectsEmployeeListWithoutFilter);
+                List<PrProyectos> proyectsEmployeeList = comprobarFechaFinEquipoDeTrabajoEmpleado(idCiaEmpleado, proyectosNoExentosDeValidarPorPL, diasSolicitados);
                 validateDatesRequested(diasSolicitados, empleadoSolicitante, calendariosVacaciones, userLoggedIn);
                 generatedRequest = generateVacationPeriod(diasSolicitados,
                         empleadoSolicitante, calendariosVacaciones, proyectsEmployeeList, userLoggedIn, userUidCia);
@@ -535,9 +536,23 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.debug(LogConstants.LOG_SOLICITUD_VACACIONES_FECHAS,
                 userLoggedIn, fechasSolicitudes.size(), diasSolicitados.stream().map(Date::toLocalDate).collect(Collectors.toList()));
 
+        LocalDate hoyLocal = LocalDate.now();
+        int year = hoyLocal.getYear();
+
+        Date caducidadActual =
+                calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year).getFechaCaducidad();
+        //Calculamos los días consumidos en la solicitud)
+        Date caducidadSiguiente =
+                    calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year+1).getFechaCaducidad();
+
+        if(caducidadSiguiente == null){
+            int actualYear = LocalDate.now().getYear();
+            LocalDate ultimoDia = LocalDate.of(actualYear, 12, 31);
+            caducidadSiguiente = Date.valueOf(ultimoDia);
+        }
         //Calculamos los días consumidos en la solicitud
         ContadorVacacionesDTO contadoresDias = calculateVacationCounters(
-                diasSolicitados, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
+                diasSolicitados, caducidadActual, caducidadSiguiente, diasPresenteEmpleado,
                 diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, diasFuturoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
 
         if (!contadoresDias.isPresent()) {
@@ -548,8 +563,9 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         contadorPresente = diasPresenteEmpleado - contadoresDias.getDiasPresente();
         contadorPasado = diasPasadoEmpleado - contadoresDias.getDiasPasado();
-        contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.getDiasSobreEsfuerzo();
         contadorFuturo = diasFuturoEmpleado - contadoresDias.getDiasFuturo();
+        contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.getDiasSobreEsfuerzo();
+
 
         // Generamos tantas solicitudes como divisiones de fechas se hayan hecho anteriormente
         int i = 0;
@@ -1998,7 +2014,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param caducanDiasPasado         flag que indica si los diasPasadoEmpleado caducan en la fecha caducidad
      * @return Optional<Triple < Integer, Integer, Integer>> (En caso de haber error retorna Optional<Void>)
      */
-    private ContadorVacacionesDTO calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad,
+    private ContadorVacacionesDTO calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad, Date caducidadSiguiente,
                                                                                   Integer diasPresenteEmpleado, Integer diasPasadoEmpleado,
                                                                                   Integer diasSobreEsfuerzoEmpleado,Integer diasFuturoEmpleado, boolean caducanDiasPasado) {
 
@@ -2011,14 +2027,14 @@ public class VacacionesServiceImpl implements VacacionesService {
         for (Date fecha : fechasSolicitadas) {
             LocalDate fechaSolicitada = fecha.toLocalDate();
             /* Caso especial en el que se solicita fecha anterior a la caducidad o días a pasado no caducan */
-            if (diasFuturo > 0 && fechaSolicitada.getYear() == (LocalDate.now().getYear()) + 1) {
-                diasFuturo--;
+            if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
+                diasSobreEsfuerzo--;
             } else if ((diasPasado > 0) && !(fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado)) {
                 diasPasado--;
-            } else if (diasPresente > 0) {     // No quedan días a presente pero sí de sobreesfuerzo
+            } else if (diasPresente > 0 && (fecha.before(caducidadSiguiente) || fecha.equals(caducidadSiguiente))) {     // No quedan días a presente pero sí de sobreesfuerzo
                 diasPresente--;
-            } else if (diasSobreEsfuerzo > 0) {          // No quedan días a pasado pero sí días a presente
-                diasSobreEsfuerzo--;
+            } else if (diasFuturo > 0 && fechaSolicitada.getYear() == (LocalDate.now().getYear()) + 1) {
+                diasFuturo--;
             }
         }
         return new ContadorVacacionesDTO(diasPresente,diasPasado,diasSobreEsfuerzo,diasFuturo);
@@ -2113,6 +2129,45 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+    public List<PrProyectos> comprobarExentosDeValidarPorPL(Integer idCiaEmpleado, List<PrProyectos> projects) throws IntranetException{
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            List<Integer> rolesDelSolicitante = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
+            boolean rolDirector = rolesDelSolicitante.contains(4);
+
+            boolean puestoExentoDeValidar = empleadosRepository.puestoExento(idCiaEmpleado);
+
+            List<PrProyectos> listaNoExentos = new ArrayList<PrProyectos>();
+
+            //Si no tiene:
+            //  - Rol Director
+            //  - Alguno de los siguientes puestos (id): 5, 8, 9, 10, 15, 21, 22, 23, 34
+            if(!rolDirector && !puestoExentoDeValidar){
+                for(PrProyectos proyecto : projects){
+                    Optional<EmEmpleados> pl = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT());
+                    Integer managerDelPL = null;
+                    if(pl.isPresent()) managerDelPL = pl.get().getIdCiaManager();
+
+                    boolean solicitanteEsManagerDelPL = Objects.equals(idCiaEmpleado, managerDelPL) && managerDelPL != null;
+                    boolean solicitanteEsRCDelProyecto = Objects.equals(proyecto.getIdCiaRC(), idCiaEmpleado);
+
+                    //Si no es:
+                    // - Manager del PL
+                    // - RC del proyecto
+                    if(!solicitanteEsManagerDelPL && !solicitanteEsRCDelProyecto){
+                        listaNoExentos.add(proyecto);
+                    }
+                }
+            }
+            return listaNoExentos;
+
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     @Override
     public List<PrProyectos> comprobarFechaFinEquipoDeTrabajoEmpleado(Integer idCiaEmpleado, List<PrProyectos> projects, List<Date> diasSolicitados) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -2182,7 +2237,21 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         }
 
-        if (!calculateVacationCounters(diasSolicitados, fechaCaducidad,
+        LocalDate hoyLocal = LocalDate.now();
+        int year = hoyLocal.getYear();
+        Date caducidadActual =
+                calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year).getFechaCaducidad();
+        //Calculamos los días consumidos en la solicitud)
+        Date caducidadSiguiente =
+                    calendarioService.getVacationDataByIdOfficeAndYear(empleadoSolicitante.getIdOficina(), year+1).getFechaCaducidad();
+
+        if(caducidadSiguiente == null){
+            int actualYear = LocalDate.now().getYear();
+            LocalDate ultimoDia = LocalDate.of(actualYear, 12, 31);
+            caducidadSiguiente = Date.valueOf(ultimoDia);
+        }
+
+        if (!calculateVacationCounters(diasSolicitados, caducidadActual, caducidadSiguiente,
                 empleadoSolicitante.getDiasVacacionesPresente(), empleadoSolicitante.getDiasVacacionesPasado(),
                 empleadoSolicitante.getDiasSobreesfuerzo(),empleadoSolicitante.getDiasVacacionesFuturo(),
                 !empleadoSolicitante.isVacacionesPasadoNoCaducan()).isPresent()) {
@@ -2247,6 +2316,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.info(LogConstants.LOG_ENVIANDO_MAILS_VACACIONES, userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones());
 
         List<String> periodos = new ArrayList<>();
+        List<Date> listaComprobacionEquipoTrabajo = new ArrayList<>();
         List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
         for (VcPeriodosVacaciones per : periodosVacaciones) {
             LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
@@ -2254,13 +2324,17 @@ public class VacacionesServiceImpl implements VacacionesService {
             String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
             String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
             periodos.add(fechaInicio.equals(fechaFin) ? fechaInicioFormated : fechaInicioFormated + " - " + fechaFinFormated);
+            listaComprobacionEquipoTrabajo.add(per.getFechaInicio());
+            listaComprobacionEquipoTrabajo.add(per.getFechaFin());
         }
 
         try {
             switch (tipoOperacion) {
                 case MAIL_OPTION_SAVE:
                     proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(solicitudVacaciones.getIdCiaEmpleado(), new Date(System.currentTimeMillis()));
-                    mailService.solicitudVacaciones(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos);
+                    List<PrProyectos> proyectosNoExentosDeValidarPorPL = comprobarExentosDeValidarPorPL(solicitudVacaciones.getIdCiaEmpleado(), proyectosEmpleadoList);
+                    List<PrProyectos> proyectosValidosFechaFinEqTrabajo = comprobarFechaFinEquipoDeTrabajoEmpleado(solicitudVacaciones.getIdCiaEmpleado(), proyectosNoExentosDeValidarPorPL, listaComprobacionEquipoTrabajo);
+                    mailService.solicitudVacaciones(userLoggedIn, empleadoSolicitante, proyectosValidosFechaFinEqTrabajo, periodos);
                     break;
                 case MAIL_OPTION_CANCEL:
                     proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
@@ -2330,10 +2404,10 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         }
         if (solVac.getIdEstadoVacaciones().equals(13)) {
+            List<VcSolicitudesVacacionesProyecto> listaVcSolicitudes = solicitudesVacacionesProyectoRepository.findByidSolicitudVacacionesLista(solVac.getIdSolicitudVacaciones());
 
-            VcSolicitudesVacacionesProyecto vcSolicitudesVacacionesProyecto = solicitudesVacacionesProyectoRepository.findByidSolicitudVacaciones(solVac.getIdSolicitudVacaciones());
-            if(vcSolicitudesVacacionesProyecto != null) {
-                EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(vcSolicitudesVacacionesProyecto.getIdCiaUsuarioModi())
+            if(!listaVcSolicitudes.isEmpty()) {
+                EmEmpleados rtRechazar = empleadosRepository.findByIdCiaEmpleado(listaVcSolicitudes.get(0).getIdCiaUsuarioModi())
                         .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
                 nombreRtRechazar = rtRechazar.getNombre() + " " + rtRechazar.getPrimerApellido() + " " + rtRechazar.getSegundoApellido();

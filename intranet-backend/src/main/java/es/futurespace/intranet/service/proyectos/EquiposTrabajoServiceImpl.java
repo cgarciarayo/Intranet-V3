@@ -28,6 +28,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -109,6 +110,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                     empleadoEquipo.setFechaInicio(this.formatString(empleado.getFechaInicio()));
                     empleadoEquipo.setFechaFin(this.formatString(empleado.getFechaFin()));
                     empleadoEquipo.setDedicacion(empleado.getDedicacion());
+                    empleadoEquipo.setFechaModi(new java.util.Date());
                     equiposTrabajoRepository.updateFechasEquipoTrabajo(empleadoEquipo.getFechaInicio(), empleadoEquipo.getFechaFin(), empleado.getIdCiaEmpleado(), idProyecto);
                 }
             }
@@ -213,7 +215,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     }
 
     private void createWorkTeam(EmpleadoEquipoDTO empleadoDTO, PrProyectos proyecto) throws MessagingException, IntranetException {
-
+        DateTimeFormatter formatoEntrada = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(empleadoDTO.getIdCiaEmpleado())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         try {
@@ -225,8 +227,19 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             equipoTrabajo.setProyecto(proyecto);
             equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
             equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            equipoTrabajo.setFechaInicio(this.formatString(empleadoDTO.getFechaInicio()));
-            equipoTrabajo.setFechaFin(this.formatString(empleadoDTO.getFechaFin()));
+            if(empleadoDTO.getFechaInicio().charAt(2)=='/'){
+                String fechaInicioFormateada = LocalDate.parse(empleadoDTO.getFechaInicio(), formatoEntrada).toString();
+                equipoTrabajo.setFechaInicio(Date.valueOf(fechaInicioFormateada));
+            }else{
+                equipoTrabajo.setFechaInicio(Date.valueOf(empleadoDTO.getFechaInicio()));
+            }
+
+            if(empleadoDTO.getFechaFin().charAt(2)=='/'){
+                String fechaFinFormateada = LocalDate.parse(empleadoDTO.getFechaFin(), formatoEntrada).toString();
+                equipoTrabajo.setFechaFin(Date.valueOf(fechaFinFormateada));
+            }else{
+                equipoTrabajo.setFechaFin(Date.valueOf(empleadoDTO.getFechaFin()));
+            }
             equipoTrabajo.setDedicacion(empleadoDTO.getDedicacion());
 
             //Mantener este código comentado hasta comprobar que no es necesario en Equipo de Trabajo

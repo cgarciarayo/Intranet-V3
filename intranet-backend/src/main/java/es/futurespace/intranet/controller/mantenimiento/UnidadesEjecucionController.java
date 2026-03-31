@@ -198,4 +198,10 @@ public class UnidadesEjecucionController {
             throw e;
         }
     }
+
+    @GetMapping(value = "/obtenerUnidadesNegocio",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<Integer> unidadesDirector(Integer idCiaEmpleado) throws IntranetException{
+            return unidadesEjecucionService.getUnidadesDirector(idCiaEmpleado);
+    }
 }

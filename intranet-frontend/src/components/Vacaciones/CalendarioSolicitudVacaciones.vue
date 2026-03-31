@@ -133,7 +133,11 @@ export default {
     yearMargin: { Type: Number },
     flagSolicitudVacaciones: { Type: Boolean },
     flagValidacionVacaciones: { Type: Boolean },
-    viewSolicitud: { Type: String }
+    viewSolicitud: { Type: String },
+    calendarItemsList: {
+    type: Array,
+    default: () => []
+  },
   },
   data() {
     return {
@@ -151,7 +155,7 @@ export default {
       comprobarDatos: [],
       empleado: [],
       selectedDatesList: [],
-      calendarItemsList: [],
+      //calendarItemsList: [],
 
       estadosVacaciones: {
         pendientePL: {
@@ -270,22 +274,41 @@ export default {
 
     },
     updateCounters(selectedDate, isSubtraction) {
+      console.log("Selected Date in updateCounters: ", selectedDate);
+      const caducidad = this.getCaducidadPorFecha(selectedDate);
+      console.log("Fecha de Caducidad en updateCounters: ", this.getCaducidadPorFecha(selectedDate).getFullYear());
       let count = isSubtraction ? -1 : 1
-
       /* OPERACION DE SELECCION, RESTA DE CONTADORES*/
       if (count < 0) {
+        let actualYear = new Date().getFullYear();
         if (selectedDate.setHours(0) > this.fechaCaducidad.setHours(0)) {   // Dia seleccionado es POSTERIOR a la fecha de caducidad
           if (this.infoDays.diasVacacionesSobreEsfuerzo > 0) {                     // SI quedan dias de sobreesfuerzo
             this.infoDays.diasVacacionesSobreEsfuerzo += count
+            console.log("Días Sobresfuerzo: " + this.infoDays.diasVacacionesSobreEsfuerzo)
             return true
-          } else if (this.infoDays.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
+          } else if (this.infoDays.diasVacacionesPresente > 0 && (caducidad.getFullYear() == actualYear || 
+            selectedDate <= caducidad)
+          ) {                       // SI quedan dias pendientes PRESENTE
             this.infoDays.diasVacacionesPresente += count
+            console.log("Días Presente: " + this.infoDays.diasVacacionesPresente)
             return true
-          } else if (this.infoDays.diasVacacionesFuturo > 0) {                       // SI quedan dias pendientes FUTURO
+          } else if (this.infoDays.diasVacacionesFuturo > 0 && caducidad.getFullYear() == actualYear+1) {                       // SI quedan dias pendientes FUTURO
             this.infoDays.diasVacacionesFuturo += count
+            console.log("Días Futuro: " + this.infoDays.diasVacacionesFuturo)
             return true
-          } else {                                                    // NO quedan dias pendientes PRESENTE/FUTURO
-            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()), false, false)
+          } else {      
+            if(this.infoDays.diasVacacionesSobreEsfuerzo == 0 && this.infoDays.diasVacacionesPresente == 0
+              && this.infoDays.diasVacacionesFuturo == 0 && this.infoDays.diasVacacionesPasado == 0)   {
+                //No queda ningún día disponible
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'), false, false)
+              }else if(caducidad.getFullYear() === actualYear && this.infoDays.diasVacacionesSobreEsfuerzo == 0 && this.infoDays.diasVacacionesPresente == 0
+              && this.infoDays.diasVacacionesFuturo > 0){
+                //No quedan días diponibles para gastar en el año actual, pero ya hay días futuros
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1254'), false, false)
+              }else {
+                //Resto de casos, indicando fecha de caducidad
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + caducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()), false, false)
+              }                                           
             return false
           }
         } else {                                                // Dia seleccionado es ANTERIOR o IGUAL a la fecha de caducidad
@@ -341,6 +364,19 @@ export default {
           }
         }
       } else return false
+    },
+
+    getCaducidadPorFecha(fechaSeleccionada) {
+      // Convierte la fecha seleccionada a año
+      const yearSeleccionado = new Date(fechaSeleccionada).getFullYear();
+
+      // Busca el registro de caducidad para ese año en calendarItemsList
+      const caducidad = this.calendarItemsList.find(item => {
+        const fechaItem = new Date(item.first);
+        return item.second === "Caducidad" && fechaItem.getFullYear() === yearSeleccionado;
+      });
+
+      return caducidad ? new Date(caducidad.first) : null;
     },
     isFirstDaySelectedPast(daySelected) {
       let today = new Date()

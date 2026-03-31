@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
-import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
@@ -15,11 +14,10 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.entity.rentabilidad.RtPlanning;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
+import es.futurespace.intranet.repository.ia.IaImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
@@ -32,8 +30,9 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
+import jakarta.mail.MessagingException;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,9 +42,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-
-import jakarta.mail.MessagingException;
-import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.sql.Date;
@@ -60,6 +56,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.utils.constants.Constants.USER_LOGGED;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.*;
@@ -772,7 +769,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             LocalDate localDateFechafinNueva= proyecto.getFechaFin().toLocalDate();
 
 
-            if(proyectoBeforeUpdate.getFechaGarantia() != null) {
+            /*if(proyectoBeforeUpdate.getFechaGarantia() != null) {
                 LocalDate localDateFechaGarantia = proyectoBeforeUpdate.getFechaGarantia().toLocalDate();
                 Long diferenciaFechaFin = ChronoUnit.DAYS.between(localDateFechaFinAntigua, localDateFechafinNueva);
                 LocalDate resultDate = localDateFechaGarantia.plusDays(diferenciaFechaFin);
@@ -781,7 +778,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 if(diferenciaFechaFin != 0) {
                     proyectoRepository.updateFechaGarantia(proyecto.getIdProyecto(), nuevaFechaGarantia);
                 }
-            }
+            }*/
 
             //Validar responsables y validadores
             Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
@@ -814,6 +811,11 @@ public class ProyectoServiceImpl implements ProyectoService {
 //                }
 //            }
 
+            boolean ofertaAceptada = Optional.ofNullable(proyectosDTO.getOfertas())
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .anyMatch(oferta -> oferta.getIdEstadoOferta() == 1);
+
             if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyectosDTO.getProyecto().getIdEstadoProyecto())) {
                 // Si el estado del proyecto se cambia a ACUERDO, compruebo si el valor de la oferta es null o no aceptada
                 if (ACUERDO.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto()) {
@@ -822,9 +824,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                         throw new IntranetException(OFFER_VALUE_IS_NULL);
                     } else {
                         // Verificar si hay una oferta y si el estado de la oferta es "1" (aceptada)
-                        if (!CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
-                            boolean ofertaAceptada = proyectosDTO.getOfertas().stream()
-                                    .anyMatch(oferta -> oferta.getIdEstadoOferta() == 1); // Comprobar si alguna oferta está aceptada
+                        if (!CollectionUtils.isEmpty(proyectosDTO.getOfertas())) { // Comprobar si alguna oferta está aceptada
                             if (!ofertaAceptada) {
                                 log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                                 throw new IntranetException(OFFER_STATUS_MUST_BE_ACCEPTED);
@@ -839,12 +839,22 @@ public class ProyectoServiceImpl implements ProyectoService {
                     } else {
                         // Verificar si hay una oferta y si el estado de la oferta es "1" (aceptada)
                         if (!CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
-                            boolean ofertaAceptada = proyectosDTO.getOfertas().stream()
-                                    .anyMatch(oferta -> oferta.getIdEstadoOferta() == 1); // Comprobar si alguna oferta está aceptada
+                             // Comprobar si alguna oferta está aceptada
                             if (!ofertaAceptada) {
                                 log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                                 throw new IntranetException(OFFER_STATUS_MUST_BE_ACCEPTED);
                             }
+                        }
+                    }
+                }else if (PERDIDA.getIdEstadoProyecto() == proyectosDTO.getProyecto().getIdEstadoProyecto()) {
+                    if (CollectionUtils.isEmpty(proyectosDTO.getOfertas())) {
+                        log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                        throw new IntranetException(OFFER_VALUE_IS_NULL_CASE_PERDIDA);
+                    }else{
+                        if(ofertaAceptada) {
+                            System.out.println(OFFER_STATUS_IS_ACCEPTED.toString());
+                            log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
+                            throw new IntranetException(OFFER_STATUS_IS_ACCEPTED);
                         }
                     }
                 }
@@ -855,16 +865,66 @@ public class ProyectoServiceImpl implements ProyectoService {
                 validarEstadosProyectoAnteriorActual(idProyecto, proyecto, proyectoBeforeUpdate);
             }
 
-            //Guardar Proyecto
-            proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
-                    proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
-                    proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
-                    proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
-                    proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
-                    proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
-                    proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
 
-            proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
+            // Inicio de comparación de los datos de entrada con los que ya estaban registrados
+            LocalDate proyectoInicioLocal = pasarALocalDate(proyecto.getFechaInicio());
+            LocalDate proyectoBeforeInicioLocal = pasarALocalDate(proyectoBeforeUpdate.getFechaInicio());
+            boolean cambiosInicio = !Objects.equals(proyectoInicioLocal, proyectoBeforeInicioLocal);
+
+            LocalDate proyectoFinLocal = pasarALocalDate(proyecto.getFechaFin());
+            LocalDate proyectoBeforeFinLocal = pasarALocalDate(proyectoBeforeUpdate.getFechaFin());
+            boolean cambiosFin = !Objects.equals(proyectoFinLocal, proyectoBeforeFinLocal);
+
+            LocalDate proyectoArranqueLocal = pasarALocalDate(proyecto.getFechaArranqueProyecto());
+            LocalDate pbuArranqueLocal = pasarALocalDate(proyectoBeforeUpdate.getFechaArranqueProyecto());
+            boolean cambiosArranque = !Objects.equals(proyectoArranqueLocal, pbuArranqueLocal);
+
+            LocalDate proyectoGarantiaLocal = pasarALocalDate(proyecto.getFechaGarantia());
+            LocalDate pbuGarantiaLocal = pasarALocalDate(proyectoBeforeUpdate.getFechaGarantia());
+            boolean cambiosGarantia = !Objects.equals(proyectoGarantiaLocal, pbuGarantiaLocal);
+
+            boolean hayCambios =
+                    cambiosInicio || cambiosFin || cambiosArranque || cambiosGarantia ||
+                            !Objects.equals(proyecto.getNombre(), proyectoBeforeUpdate.getNombre()) ||
+                            !Objects.equals(proyecto.getIdCliente(), proyectoBeforeUpdate.getIdCliente()) ||
+                            !Objects.equals(proyecto.getIdEstadoProyecto(), proyectoBeforeUpdate.getIdEstadoProyecto()) ||
+                            !Objects.equals(proyecto.getLugar(), proyectoBeforeUpdate.getLugar()) ||
+                            !Objects.equals(proyecto.getIdTipoProyecto(), proyectoBeforeUpdate.getIdTipoProyecto()) ||
+                            !Objects.equals(proyecto.getIdTipoDesarrollo(), proyectoBeforeUpdate.getIdTipoDesarrollo()) ||
+                            !Objects.equals(proyecto.getIdUnidadEjecucion(), proyectoBeforeUpdate.getIdUnidadEjecucion()) ||
+                            !Objects.equals(proyecto.getIdLineasNegocio(), proyectoBeforeUpdate.getIdLineasNegocio()) ||
+                            !Objects.equals(proyecto.getIdProyectoPadre(), proyectoBeforeUpdate.getIdProyectoPadre()) ||
+                            !Objects.equals(proyecto.getIdTipoGestorDocumental(), proyectoBeforeUpdate.getIdTipoGestorDocumental()) ||
+                            !Objects.equals(proyecto.getObservaciones(), proyectoBeforeUpdate.getObservaciones()) ||
+                            !Objects.equals(proyecto.getIdCiaRT(), proyectoBeforeUpdate.getIdCiaRT()) ||
+                            !Objects.equals(proyecto.getIdCiaSegundoRT(), proyectoBeforeUpdate.getIdCiaSegundoRT()) ||
+                            !Objects.equals(proyecto.getIdCiaRC(), proyectoBeforeUpdate.getIdCiaRC()) ||
+                            !Objects.equals(proyecto.getIdCompania(), proyectoBeforeUpdate.getIdCompania());
+
+            if(hayCambios){
+                //Guardar Proyecto
+                proyectoRepository.updateProjectConUsuarioModi(proyecto.getIdProyecto(), proyecto.getNombre(),
+                        proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
+                        proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
+                        proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
+                        proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
+                        proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
+                        proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto(),
+                        SecurityUtils.getCurrentUserUidCia());
+
+                //proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
+            }else{
+                proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
+                        proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
+                        proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
+                        proyecto.getIdLineasNegocio(), proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(),
+                        proyecto.getFechaFin(), proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(),
+                        proyecto.getObservaciones(), proyecto.getIdCiaRT(), proyecto.getIdCiaSegundoRT(),
+                        proyecto.getIdCiaRC(), proyecto.getIdCompania(), proyecto.getFechaArranqueProyecto());
+            }
+            //Fin de comparación de los datos de entrada con los que ya estaban registrados
+
+            //proyectoRepository.updateIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia(),proyecto.getIdProyecto());
 
 
 //            //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
@@ -892,7 +952,136 @@ public class ProyectoServiceImpl implements ProyectoService {
              * añadido desde el formulario.                                               *
              ******************************************************************************/
 
+            DateTimeFormatter formatoEntrada = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+            //Recupero Equipo de Base de Datos
             List<PrEquiposTrabajo> equiposTrabajos = equiposTrabajoRepository.findById(idProyecto);
+            List<Integer> listaIdsBBDD = new ArrayList<>();
+
+            for(PrEquiposTrabajo p: equiposTrabajos){
+                listaIdsBBDD.add(p.getIdEquipoTrabajo());
+            }
+
+            //Recupero Empleados DTO
+            List<EmpleadoEquipoDTO> empleadosFront = proyectosDTO.getEmpleadosEquipo();
+            List<Integer> idsEquipoFront = new ArrayList<>();
+            //Formateo las fechas
+            for(EmpleadoEquipoDTO e: empleadosFront){
+                idsEquipoFront.add(e.getIdEquipoTrabajo());
+                if(e.getFechaInicio().charAt(2)=='/'){
+                    String fechaInicioFormateada = LocalDate.parse(e.getFechaInicio(), formatoEntrada).toString();
+                    e.setFechaInicio(fechaInicioFormateada);
+                }
+
+                if(e.getFechaFin().charAt(2)=='/'){
+                    String fechaFinFormateada = LocalDate.parse(e.getFechaFin(), formatoEntrada).toString();
+                    e.setFechaFin(fechaFinFormateada);
+                }
+            }
+
+            List<EmpleadoEquipoDTO> empleadosNuevosFront = new ArrayList<>();
+            List<EmpleadoEquipoDTO> empleadosPresentes = new ArrayList<>();
+
+            //INICIO ELIMINACIÓN Equipo de Trabajo. Si la lista que viene desde front no tiene un idEquipoTrabajo que sí está en
+            //equiposTrabajos, éste se elimina de BBDD.
+            for(PrEquiposTrabajo p: equiposTrabajos){
+                Integer idIteracionEquipo = p.getIdEquipoTrabajo();
+                if(!idsEquipoFront.contains(idIteracionEquipo)){
+                    equiposTrabajoRepository.deleteByIdEquipoTrabajo(idIteracionEquipo);
+                    
+                }
+            }
+            //FIN ELIMINACIÓN Equipo de Trabajo.
+
+            //INICIO INSERCIÓN Equipo de Trabajo. Creo lista de los nuevos empleados y los envío a creación de equipo de trabajo
+            for(EmpleadoEquipoDTO e: empleadosFront){
+                if(e.getIdEquipoTrabajo()==null ){
+                    empleadosNuevosFront.add(e);
+                }
+                if(e.getIdEquipoTrabajo()!=null ){
+                    empleadosPresentes.add(e);
+                }
+            }
+            if(!empleadosNuevosFront.isEmpty()){
+                equiposTrabajoService.saveEquipoTrabajo(empleadosNuevosFront, proyecto.getIdProyecto());
+            }
+            //FIN INSERCIÓN Equipo de Trabajo.
+
+            //INICIO EDICIÓN Equipo de Trabajo
+            for(PrEquiposTrabajo p: equiposTrabajos){
+                for(EmpleadoEquipoDTO e: empleadosPresentes){
+                    boolean equipoModificado = false;
+                    if(Objects.equals(e.getIdEquipoTrabajo(), p.getIdEquipoTrabajo())){
+                        if(!Objects.equals(e.getDedicacion(), p.getDedicacion())){
+                            p.setDedicacion(e.getDedicacion());
+                            equipoModificado = true;
+                        }
+                        if(!Objects.equals(Date.valueOf(e.getFechaInicio()), p.getFechaInicio())){
+                            p.setFechaInicio(Date.valueOf(e.getFechaInicio()));
+                            equipoModificado = true;
+                        }
+                        if(!Objects.equals(Date.valueOf(e.getFechaFin()), p.getFechaFin())){
+                            p.setFechaFin(Date.valueOf(e.getFechaFin()));
+                            equipoModificado = true;
+                        }
+                        if(!Objects.equals(e.getEstado(), p.getEstado())){
+                            p.setEstado(e.getEstado());
+                            equipoModificado = true;
+                        }
+                        if(equipoModificado){
+                            p.setFechaModi(new java.util.Date());
+                            p.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+                        }
+                    }
+                }
+            }
+
+            //FIN EDICIÓN Equipo de Trabajo
+
+
+
+            //List<PrEquiposTrabajo> copiaEquiposTrabajo = new ArrayList<>();
+
+            /*for(PrEquiposTrabajo p: equiposTrabajos){
+                copiaEquiposTrabajo.add(p);
+            }/
+
+            /*for(PrEquiposTrabajo p: copiaEquiposTrabajo){
+                boolean haCoincidido = false;
+                for(EmpleadoEquipoDTO e: empleadosFront){
+                    if(Objects.equals(p.getIdCiaEmpleado(), e.getIdCiaEmpleado()) &&
+                            !haCoincidido && e.getIdEquipoTrabajo()==null && e.getFechaAlta()==null){
+                        e.setIdEquipoTrabajo(p.getIdEquipoTrabajo());
+                        e.setFechaAlta(p.getFechaAlta());
+                        haCoincidido = true;
+                        //copiaEquiposTrabajo.remove(p);
+                    }
+                }
+            }*/
+
+            /*for(EmpleadoEquipoDTO e: empleadosFront){
+                if(e.getIdEquipoTrabajo()!=null){
+                    for(PrEquiposTrabajo p: equiposTrabajos){
+                        if()
+                    }
+                }
+            }*/
+            //List<PrEquiposTrabajo> empleadosEntidadFront = new ArrayList<>();
+
+            /*for(EmpleadoEquipoDTO e: empleadosPresentes){
+                for(EmpleadoEquipoDTO e2: empleadosNuevosFront){
+                    if(Objects.equals(e.getIdCiaEmpleado(), e2.getIdCiaEmpleado())){
+                        if(!Objects.equals(e.getDedicacion(), e2.getDedicacion())){
+                            if(Date.valueOf(e2.getFechaInicio()).after(Date.valueOf(e.getFechaFin())) ){
+                                empleadosEntrantes.add(e2);
+                            }
+                        }
+                    }
+                }
+            }*/
+
+
+
             List<Integer> idCiaEmpleadosAntiguos = new ArrayList<Integer>();
 
             for(int i=0; i<equiposTrabajos.size(); i++) //Relleno Antiguos
@@ -900,93 +1089,14 @@ public class ProyectoServiceImpl implements ProyectoService {
                 idCiaEmpleadosAntiguos.add(equiposTrabajos.get(i).getIdCiaEmpleado());
             }
 
-            List<EmpleadoEquipoDTO> empleadosNuevos = proyectosDTO.getEmpleadosEquipo();
-            List<Integer> idCiaEmpleados = new ArrayList<Integer>();
-
-
-
-            for(int i=0; i<empleadosNuevos.size(); i++) //Relleno Nuevos
-            {
-                if(!idCiaEmpleadosAntiguos.contains(empleadosNuevos.get(i).getIdCiaEmpleado()))
-                {
-                    idCiaEmpleados.add(empleadosNuevos.get(i).getIdCiaEmpleado());
-                }
-            }
-
-            List<EmpleadoEquipoDTO> emple = new ArrayList<EmpleadoEquipoDTO>();
-
-            /*******************************************************************************************************
-             * Modificación: se ha modificado el bucle "for" para evitar filas duplicadas en el equipo de trabajo  *
-             *******************************************************************************************************/
-
-            for(int i=/*idCiaEmpleadosAntiguos.size()*/0; i < /*dCiaEmpleados.size()*/empleadosNuevos.size(); i++) //Repetidos
-            {
-                for(int j=0; j<idCiaEmpleados.size(); j++)
-                {
-                    if(empleadosNuevos.get(i).getIdCiaEmpleado() == idCiaEmpleados.get(j)){
-                        if(empleadosNuevos.get(i).getDedicacion()==null){
-                            empleadosNuevos.get(i).setDedicacion(10);
-                            empleadosNuevos.get(i).setEstado(1);
-                        }
-                        emple.add(empleadosNuevos.get(i));
-                    }
-                }
-            }
-
-            /* Lista estados para recuperar los estados de cada empleado tal y como nos llega desde el front,
-            antes de realizar el equipo de trabajo en el caso Añadir*/
-            ArrayList<Integer> estados = new ArrayList<>();
-            for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()) {
-                estados.add(empleadoEquipoDTOS.getEstado());
-            }
-
-            if(emple != null) //CASO AÑADIR
-            {
-                equiposTrabajoService.nuevoPeriodoEmpleadoEquipoTrabajo(empleadosNuevos, emple , idProyecto);
-
-            }
-            else { //CASO EDITAR
-                equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
-            }
-
-            /* De momento, no borrar este bloque de código ante posible futura implementación en Equipo de Trabajo (27/08/2024)
-            for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
-                Date fechaFinEquipo = this.formatString(empleadoEquipoDTOS.getFechaFin());
-                Date fechaFinNueva = proyecto.getFechaFin();
-                if(fechaFinEquipo==null || fechaFinNueva.before(fechaFinEquipo)){
-                    equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva,empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
-                }
-            }*/
-
-            for(EmpleadoEquipoDTO empleadoEquipoDTOS : proyectosDTO.getEmpleadosEquipo()){
 
                 /******************************************************************************
                  * Estados posibles de empleado que se reflejan en la BBDD:                   *
                  * 0 => Empleado                                                              *
-                 * 1 => PL Actual (Responsable Técnico)                                       *
-                 * 2 => Fue PL del proyecto                                                   *
-                 * 3 => Estado temporal para identificar la entrada de un nuevo PL            *
+                 * 1 => Es o ha sido PL                                                       *
                  ******************************************************************************/
 
-                if(empleadoEquipoDTOS.getEstado() == null){
-                    empleadoEquipoDTOS.setEstado(empleado);
-                }
 
-                Date fechaFinNueva = proyecto.getFechaFin();
-
-                //Modificaciones de estado y fecha de fin de proyecto si entra un nuevo Responsable Técnico (PL)
-                if(estados.contains(3)){
-                    if(empleadoEquipoDTOS.getEstado() == 1){
-                        equiposTrabajoRepository.updateEstado(PlAntiguo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
-                        equiposTrabajoRepository.updateFechaFinEquipoTrabajo(Date.valueOf(LocalDate.now()), empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
-                    }
-                    else if(empleadoEquipoDTOS.getEstado() == 3){
-                        equiposTrabajoRepository.updateEstado(PlActivo, empleadoEquipoDTOS.getIdCiaEmpleado(), proyecto.getIdProyecto());
-                        equiposTrabajoRepository.updateFechaFinEquipoTrabajo(fechaFinNueva, empleadoEquipoDTOS.getIdCiaEmpleado(),proyecto.getIdProyecto());
-                    }
-                }
-
-            }
 
             //Gestionar Documentación
             //si el usuario no tiene rol de administración, debemos comprobar que documentación se ha subido
@@ -1049,6 +1159,11 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    private LocalDate pasarALocalDate(java.sql.Date fecha) {
+        return (fecha != null) ? fecha.toLocalDate() : null;
+    }
+
+
     private Date formatString(String fecha) {
         if (fecha == null || fecha.isEmpty()) {
             return null;
@@ -1075,9 +1190,11 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (!proyectoBeforeUpdate.getIdEstadoProyecto().equals(proyecto.getIdEstadoProyecto())
                 &&!(
                 //Cambio de propuesta a cierre, perdida, pedido o acuerdo
-                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && Arrays.asList(CIERRE.getIdEstadoProyecto(),ACUERDO.getIdEstadoProyecto(), PEDIDO.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()) ||
+                proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA.getIdEstadoProyecto()) && Arrays.asList(CIERRE.getIdEstadoProyecto(),ACUERDO.getIdEstadoProyecto(), PEDIDO.getIdEstadoProyecto(), PERDIDA.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()) ||
                         // Cambio de Acuerdo a pedido o perdida
-                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && Arrays.asList(PEDIDO.getIdEstadoProyecto(),PERDIDA.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()))) {
+                        // La condición comentada se usará en el caso de que en el listado se vuelva a incluir más de un estado.
+                        //proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && Arrays.asList(PEDIDO.getIdEstadoProyecto()).contains(proyecto.getIdEstadoProyecto()))) {
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto()) && Objects.equals(PEDIDO.getIdEstadoProyecto(), proyecto.getIdEstadoProyecto()))) {
             log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
             throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
         }
@@ -1620,6 +1737,86 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /**
+     * Método que se encarga de ver los proyectos que faltan 3 días para su fecha fin
+     */
+    @Scheduled(cron = "${proyectos.aviso.antesFin}")
+    public void avisarProyectosCercanosAFinalizar(){
+
+        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
+        try {
+            final LocalDate hoy = LocalDate.now();
+            int diasAviso = 3; // valor por defecto
+            List<PrProyectos> proyectosActivos = proyectoRepository.getAllProjectsBeforeFinalDate();
+
+            for (PrProyectos proyecto : proyectosActivos) {
+                if (proyecto.getIdProyecto() == 0) continue;
+
+                if (proyecto.getFechaFin() != null) {
+                    LocalDate fechaFin = proyecto.getFechaFin().toLocalDate();
+                    long diasRestantes = ChronoUnit.DAYS.between(hoy, fechaFin);
+                    if (diasRestantes == diasAviso) {
+                        enviarAvisoFinProyecto(proyecto, (int) diasRestantes);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+        }
+
+    }
+
+
+
+    private void enviarAvisoFinProyecto(PrProyectos proyecto, int diasRestantes) {
+        try {
+            List<String> destinatarios = new ArrayList<>();
+            List<String> cc = new ArrayList<>();
+
+            if (proyecto.getIdCiaRT() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                destinatarios.add(email);
+                            }
+                        });
+            }
+
+            if (proyecto.getIdCiaSegundoRT() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaSegundoRT())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                destinatarios.add(email);
+                            }
+                        });
+            }
+
+            if (proyecto.getIdCiaRC() != null) {
+                empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
+                        .map(EmEmpleados::getEmail)
+                        .ifPresent(email -> {
+                            if(!destinatarios.contains(email)) {
+                                cc.add(email);
+                            }
+                        });
+            }
+
+            if (destinatarios.isEmpty()) {
+                log.info("Proyecto {} sin destinatarios de aviso (RT/RC/2ºRT vacíos)", proyecto.getIdProyecto());
+                return;
+            }
+
+            emailService.cronFinalizacionProyecto(USER_LOGGED, destinatarios, cc, proyecto);
+            log.info("Enviado aviso de fin para proyecto {} a {}", proyecto.getIdProyecto(), destinatarios);
+        } catch (MessagingException me) {
+            log.error("Error enviando aviso de fin para proyecto {}: {}", proyecto.getIdProyecto(), me.getMessage(), me);
+        } catch (Exception e) {
+            log.error("Error general en aviso de fin para proyecto {}: {}", proyecto.getIdProyecto(), e.getMessage(), e);
+        }
+    }
+
+    /**
      * Método Cron que se lanza todos los días a una hora establecida. El objetico es cambiar los estados a un proyecto
      * si se cumplen ciertas casuísticas. Establece un proyecto como finalizado si está en estado pedido o garantía y ha
      * pasado la fecha de  fínalización o la fecha de garantía del mismo. También lo establece en garantía, si está en
@@ -1768,77 +1965,77 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @throws IntranetException
      * @throws ParseException
      */
-    public void cancelEquipoTrabajo(List<EmpleadoEquipoDTO> equipo , Integer idProyecto) throws IntranetException, ParseException {
-
-        try {
-            for(int i=0; i<equipo.size(); i++) //Borrado del anterior equipo de trabajo.
-            {
-                equiposTrabajoRepository.deleteByIdCiaEmpleadoAndIdProyecto(equipo.get(i).getIdCiaEmpleado(), idProyecto);
-            }
-
-            for(int i=0; i<equipo.size(); i++) //Guardado del equipo de trabajo original.
-            {
-                PrEquiposTrabajo prEquiposTrabajo = new PrEquiposTrabajo();
-
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                SimpleDateFormat sdf2 = new SimpleDateFormat("yyyy-MM-dd");
-
-                prEquiposTrabajo.setIdCiaEmpleado(equipo.get(i).getIdCiaEmpleado());
-                prEquiposTrabajo.setIdProyecto(idProyecto);
-                prEquiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                prEquiposTrabajo.setFechaAlta(Calendar.getInstance().getTime());
-                prEquiposTrabajo.setDedicacion(equipo.get(i).getDedicacion());
-
-                /**********************************************************************
-                 * Modificación: si las fechas de inicio y fin llegan con el formato  *
-                 * de DD/MM/AAAA, se convertirán al formato AAAA-MM-DD, si ocurre     *
-                 * el caso contrario, no se realizará ninguna conversión.             *
-                 **********************************************************************/
-
-                String[] parts;
-                String fechaDeInicio = null;
-                parts = equipo.get(i).getFechaInicio().split("/");
-                if(parts.length > 1)
-                {
-                    fechaDeInicio = parts[2] + "-" + parts[1] + "-" + parts[0];
-                }
-                else
-                {
-                    fechaDeInicio = equipo.get(i).getFechaInicio();
-                }
-
-                prEquiposTrabajo.setFechaInicio(Date.valueOf(fechaDeInicio/*equipo.get(i).getFechaInicio()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaInicio()))*/));
-
-                if(equipo.get(i).getFechaFin().equals("")) //Para la "fechaFin" del PL.
-                {
-                    prEquiposTrabajo.setFechaFin(null);
-                }
-                else
-                {
-                    String[] parts2;
-                    String fechaDeFin = null;
-                    parts2 = equipo.get(i).getFechaFin().split("/");
-                    if(parts2.length > 1)
-                    {
-                        fechaDeFin = parts2[2] + "-" + parts2[1] + "-" + parts2[0];
-                    }
-                    else
-                    {
-                        fechaDeFin = equipo.get(i).getFechaFin();
-                    }
-
-                    prEquiposTrabajo.setFechaFin(Date.valueOf(fechaDeFin/*equipo.get(i).getFechaFin()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaFin()))*/));
-                }
-                prEquiposTrabajo.setEstado(1);
-
-                equiposTrabajoRepository.save(prEquiposTrabajo);
-            }
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }
+//    public void cancelEquipoTrabajo(List<EmpleadoEquipoDTO> equipo , Integer idProyecto) throws IntranetException, ParseException {
+//
+//        try {
+//            for(int i=0; i<equipo.size(); i++) //Borrado del anterior equipo de trabajo.
+//            {
+//                equiposTrabajoRepository.deleteByIdCiaEmpleadoAndIdProyecto(equipo.get(i).getIdCiaEmpleado(), idProyecto);
+//            }
+//
+//            for(int i=0; i<equipo.size(); i++) //Guardado del equipo de trabajo original.
+//            {
+//                PrEquiposTrabajo prEquiposTrabajo = new PrEquiposTrabajo();
+//
+//                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+//                SimpleDateFormat sdf2 = new SimpleDateFormat("yyyy-MM-dd");
+//
+//                prEquiposTrabajo.setIdCiaEmpleado(equipo.get(i).getIdCiaEmpleado());
+//                prEquiposTrabajo.setIdProyecto(idProyecto);
+//                prEquiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+//                prEquiposTrabajo.setFechaAlta(Calendar.getInstance().getTime());
+//                prEquiposTrabajo.setDedicacion(equipo.get(i).getDedicacion());
+//
+//                /**********************************************************************
+//                 * Modificación: si las fechas de inicio y fin llegan con el formato  *
+//                 * de DD/MM/AAAA, se convertirán al formato AAAA-MM-DD, si ocurre     *
+//                 * el caso contrario, no se realizará ninguna conversión.             *
+//                 **********************************************************************/
+//
+//                String[] parts;
+//                String fechaDeInicio = null;
+//                parts = equipo.get(i).getFechaInicio().split("/");
+//                if(parts.length > 1)
+//                {
+//                    fechaDeInicio = parts[2] + "-" + parts[1] + "-" + parts[0];
+//                }
+//                else
+//                {
+//                    fechaDeInicio = equipo.get(i).getFechaInicio();
+//                }
+//
+//                prEquiposTrabajo.setFechaInicio(Date.valueOf(fechaDeInicio/*equipo.get(i).getFechaInicio()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaInicio()))*/));
+//
+//                if(equipo.get(i).getFechaFin().equals("")) //Para la "fechaFin" del PL.
+//                {
+//                    prEquiposTrabajo.setFechaFin(null);
+//                }
+//                else
+//                {
+//                    String[] parts2;
+//                    String fechaDeFin = null;
+//                    parts2 = equipo.get(i).getFechaFin().split("/");
+//                    if(parts2.length > 1)
+//                    {
+//                        fechaDeFin = parts2[2] + "-" + parts2[1] + "-" + parts2[0];
+//                    }
+//                    else
+//                    {
+//                        fechaDeFin = equipo.get(i).getFechaFin();
+//                    }
+//
+//                    prEquiposTrabajo.setFechaFin(Date.valueOf(fechaDeFin/*equipo.get(i).getFechaFin()*//*sdf2.format(sdf.parse(equipo.get(i).getFechaFin()))*/));
+//                }
+//                prEquiposTrabajo.setEstado(1);
+//
+//                equiposTrabajoRepository.save(prEquiposTrabajo);
+//            }
+//
+//        } catch (Exception e) {
+//            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+//            throw e;
+//        }
+//    }
 
     /**
      * Mëtodo que da de baja un validador modificando su "fechaFin" a la fecha actual.
@@ -1906,5 +2103,92 @@ public class ProyectoServiceImpl implements ProyectoService {
         Integer tam = cliente.getIdCiaEmpleadoTamSdm();
 
         return Objects.equals(tam, userLogged);
+    }
+
+    @Scheduled(cron = "${proyectos.sinPlanning}")
+    public void avisarProyectosPedidoAcuerdoSinPlanning() {
+        Date fechaInicioMinima = Date.valueOf(LocalDate.now().minusYears(2));
+        List<PrProyectos> proyectosSinPlanning = proyectoRepository.getProyectosSinPlanningByEstados(
+                List.of(ACUERDO.getIdEstadoProyecto(), PEDIDO.getIdEstadoProyecto()),
+                fechaInicioMinima);
+        if (CollectionUtils.isEmpty(proyectosSinPlanning)) {
+            log.info("No hay proyectos en estado acuerdo o pedido sin planning con fecha de inicio en los ultimos dos anos.");
+            return;
+        }
+
+        List<Integer> idsProyectosSinPlanning = proyectosSinPlanning.stream()
+                .map(PrProyectos::getIdProyecto)
+                .collect(Collectors.toList());
+
+        log.info("Proyectos en estado acuerdo o pedido sin planning detectados desde fechaInicio {}: {}",
+                fechaInicioMinima, idsProyectosSinPlanning);
+
+        for (PrProyectos proyecto : proyectosSinPlanning) {
+            Optional<EmEmpleados> plOptional = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT());
+            if (plOptional.isEmpty()) {
+                log.warn("No se envía aviso de proyecto sin planning porque no existe PL. proyectoId={}, idCiaRT={}",
+                        proyecto.getIdProyecto(), proyecto.getIdCiaRT());
+                continue;
+            }
+
+            EmEmpleados pl = plOptional.get();
+            if (pl.getEmail() == null || pl.getEmail().isBlank()) {
+                log.warn("No se envía aviso de proyecto sin planning porque el PL {} no tiene email. proyectoId={}",
+                        pl.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                continue;
+            }
+            EmEmpleados managerDelPl = null;
+            if (pl.getIdCiaManager() != null) {
+                managerDelPl = empleadosRepository.findByIdCiaEmpleado(pl.getIdCiaManager()).orElse(null);
+            }
+
+            emailService.avisoProyectoSinPlanning(pl, managerDelPl, proyecto);
+        }
+    }
+
+    //@Scheduled(cron = "${proyectosPropuestaMasSeisMeses}")
+    public void recuperarProyectosPropuestaMasDeSeisMsees() throws IntranetException {
+        LocalDate fechaLocal = LocalDate.now().minusMonths(6);
+        java.sql.Date fechaSql = java.sql.Date.valueOf(fechaLocal);
+        List<PrProyectos> proyectos3SinOferta = proyectoRepository.getProyectosActivosHaceMasDeSeisMeses(fechaSql);
+        if (CollectionUtils.isEmpty(proyectos3SinOferta)) {
+            log.info("No hay proyectos en propuesta durante más de seis meses, sin cambios de estado y sin oferta.");
+            return;
+        }
+
+        List<Integer> idsProyectosPendientesAviso = proyectos3SinOferta.stream()
+                .map(PrProyectos::getIdProyecto)
+                .collect(Collectors.toList());
+
+        log.info("Proyectos en propuesta durante más de seis meses, sin cambios de estado y sin oferta detectados: {}",
+                idsProyectosPendientesAviso);
+
+        for (PrProyectos proyecto : proyectos3SinOferta) {
+            EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC()).orElse(null);
+            if (rc == null) {
+                log.warn("No se ha encontrado RC para el proyecto {}. Se omite el envío de aviso para ese proyecto.",
+                        proyecto.getIdProyecto());
+                continue;
+            }
+            if (rc.getEmail() == null || rc.getEmail().isBlank()) {
+                log.warn("El RC {} del proyecto {} no tiene email informado. Se omite el envío de aviso para ese proyecto.",
+                        rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                continue;
+            }
+            EmEmpleados managerDelRc = null;
+
+            if (rc.getIdCiaManager() != null) {
+                managerDelRc = empleadosRepository.findByIdCiaEmpleado(rc.getIdCiaManager()).orElse(null);
+                if (managerDelRc == null) {
+                    log.warn("No se ha encontrado manager para el RC {} del proyecto {}. Se enviará el aviso sin copia.",
+                            rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                }
+            } else {
+                log.warn("El RC {} del proyecto {} no tiene manager informado. Se enviará el aviso sin copia.",
+                        rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
+            }
+
+            emailService.avisoProyectosPropuestaTiempoExcesivo(rc, managerDelRc, proyecto);
+        }
     }
 }

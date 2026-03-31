@@ -57,6 +57,7 @@ import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/ConsultaRentabilidad"
 import RentabilidadMensualIngresos from "../views/proyectos/RentabilidadMensualIngresos";
 import ConsultaCalidad from "../views/proyectos/ConsultaCalidad";
+import DescargaExcelCRM from '@/views/proyectos/DescargaExcelCRM.vue';
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
@@ -70,6 +71,7 @@ import store from '@/store'
 import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
 import lineasNegocio from '@/views/mantenimiento/LineasNegocio'
 import { proyectoService } from '../services/proyectos/proyecto.service';
+import MisFichajes from '@/views/fichaje/MisFichajes';
 
 Vue.use(VueRouter)
 
@@ -119,6 +121,12 @@ const routes = [
                 component: Home,
                 props: true,
                 meta: { requiresAuth: true }
+            },
+            {
+                path: '/intranet/fichaje/misFichajes',
+                name: 'misFichajes',
+                component: MisFichajes,
+                meta: { requiresAuth: true, title: i18n.t('menu.personalSpace.timeEntry') }
             },
             {
                 path: '/intranet/ia/semanal',
@@ -206,6 +214,14 @@ const routes = [
                 component: SolicitudVacaciones,
                 beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
                 meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
+            },
+            // CRM
+            {
+                path: '/intranet/proyectos/descargaExcelCRM',
+                name: 'descargaExcelCRM',
+                component: DescargaExcelCRM,
+                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
+                meta: { requiresAuth: true, title: i18n.t('downloadExcelCRM') }
             },
             //PERMISOS
             {

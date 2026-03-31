@@ -24,8 +24,7 @@ import jakarta.servlet.ServletContext;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPEMSWORD_OFERTAS;
-import static es.futurespace.intranet.utils.constants.Constants.MINE_TYPE_OFFICE_SHEET_OFERTAS;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.FILE_READ_ERROR;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.FILE_SIZE_PROBLEM;
 
@@ -160,16 +159,26 @@ public class PedidoController {
         if (filename.endsWith(".xlsx")) {
             // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
             mediaType = MediaType.parseMediaType(MINE_TYPE_OFFICE_SHEET_OFERTAS);
-        } else if (filename.endsWith(".docx")) {                      // Si el fichero es de tipo .docx, .ppt,...
+        } else if (filename.endsWith(".xls")){                       // Para los ficheros .xls
+            mediaType = MediaType.parseMediaType(MINE_TYPE_OFFICE_SHEET_OLD_OFERTAS);
+        } else if (filename.endsWith(".docx") || filename.endsWith(".doc")) { // Si el fichero es de tipo .docx o .doc
             mediaType = MediaType.parseMediaType(MINE_TYPEMSWORD_OFERTAS);
-        } else if (filename.endsWith(".pdf")) {                       // Para los ficheros con .pdf
+        } else if (filename.endsWith(".pdf")) {                      // Para los ficheros .pdf
             mediaType = MediaType.APPLICATION_PDF;
+        } else if (filename.endsWith(".zip")){                       // Para los ficheros .zip
+            mediaType = MediaType.parseMediaType(MINE_TYPE_ZIP_OFERTAS);
+        } else if (filename.endsWith(".txt")){                       // Para los ficheros .txt
+            mediaType = MediaType.parseMediaType(MINE_TYPE_TXT_OFERTAS);
+        } else if(filename.endsWith(".pptx")){                       // Para los ficheros .pptx
+            mediaType = MediaType.parseMediaType(MINE_TYPE_OFFICE_PPTX_OFERTAS);
+        } else if(filename.endsWith(".ppt")){                        // Para los ficheros .ppt
+            mediaType = MediaType.parseMediaType(MINE_TYPE_OFFICE_PPT_OFERTAS);
         } else {
             // Formato de archivo incorrecto incorrecto
             throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
 
-        log.info("-------------> TIPO DE ARCHIVO A DESCARGAR: ", mediaType.toString());
+        log.info("-------------> TIPO DE ARCHIVO A DESCARGAR: " + mediaType.toString());
 
         // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();

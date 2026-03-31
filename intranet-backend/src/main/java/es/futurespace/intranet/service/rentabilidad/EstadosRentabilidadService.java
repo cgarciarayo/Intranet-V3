@@ -1,8 +1,6 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
-import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
-import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.util.Pair;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,4 +46,8 @@ public interface EstadosRentabilidadService {
                                                     Boolean filterActive) throws IntranetException;
 
     boolean getRentProjectRtRc() throws IntranetException;
+
+    Integer checkPermissions2ReadEstadosRentailidad(Integer idProyecto) throws IntranetException;
+
+    List<EstadosRentabilidadHistoricoDTO> getHistoricoRentabilidad(Integer idProyecto) throws IntranetException;
 }
