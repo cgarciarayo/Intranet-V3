@@ -1350,6 +1350,36 @@ public class EmailService {
                     proyecto.getIdProyecto(), e.getMessage(), e);
         }
     }
+    public void avisoProyectoSinPlanning(EmEmpleados pl, EmEmpleados managerDelPl, PrProyectos proyecto) {
+        if (pl == null || pl.getEmail() == null || pl.getEmail().isBlank()) {
+            log.warn("No se puede enviar aviso de proyecto sin planning porque el PL no existe o no tiene email. proyectoId={}",
+                    proyecto.getIdProyecto());
+            return;
+        }
+        List<String> to = List.of(pl.getEmail());
+        List<String> cc = managerDelPl != null && managerDelPl.getEmail() != null && !managerDelPl.getEmail().isBlank()
+                ? List.of(managerDelPl.getEmail())
+                : null;
+        String nombreEstado = proyecto.getEstadoProyecto() != null
+                ? proyecto.getEstadoProyecto().getNombre()
+                : Objects.toString(proyecto.getIdEstadoProyecto(), "");
+        String asunto = String.format("Aviso Proyecto %d con estado %s sin PLANIFICACIÓN",
+                proyecto.getIdProyecto(), nombreEstado);
+        String cuerpo = String.format(
+                "Este es un correo meramente informativo. Se ha detectado que el proyecto %d - %s con estado %s no ha sido PLANIFICADO. Por favor, revise la planificación.",
+                proyecto.getIdProyecto(),
+                Objects.toString(proyecto.getNombre(), ""),
+                nombreEstado);
+
+        try {
+            enviarCorreo(to, cc, null, pl.getNombre(), new TagAlarmaProyecto(asunto, cuerpo));
+            log.info("Aviso enviado para proyecto sin planning. proyectoId={}, to={}, cc={}",
+                    proyecto.getIdProyecto(), to, cc);
+        } catch (MessagingException e) {
+            log.error("Error enviando aviso de proyecto sin planning. proyectoId={}, error={}",
+                    proyecto.getIdProyecto(), e.getMessage(), e);
+        }
+    }
 
     private String getNombreCompleto(EmEmpleados empleado) {
         return String.format("%s %s %s",
