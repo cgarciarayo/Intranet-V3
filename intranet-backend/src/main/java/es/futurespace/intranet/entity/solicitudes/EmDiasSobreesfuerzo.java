@@ -5,7 +5,6 @@ import lombok.Data;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
-import java.sql.Date;
 import java.sql.Timestamp;
 
 @Entity
@@ -35,9 +34,6 @@ public class EmDiasSobreesfuerzo implements Serializable {
     @Column(name = "numeroDias", nullable = false)
     private Integer numeroDias;
 
-    @Column(name = "diasPorConsumir")
-    private Integer diasPorConsumir;
-
     @Column(name = "justificacion", nullable = false)
     private String justificacion;
 
@@ -53,9 +49,6 @@ public class EmDiasSobreesfuerzo implements Serializable {
 
     @Column(name = "fechaModi")
     private Timestamp fechaModi;
-
-    @Column(name = "fechaCaducidad")
-    private Date fechaCaducidad;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
