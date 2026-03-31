@@ -1326,9 +1326,10 @@ public class EmailService {
 
     public void avisoProyectosPropuestaTiempoExcesivo(EmEmpleados rc, EmEmpleados managerDelRc, PrProyectos proyecto){
         List<String> to = Arrays.asList(rc.getEmail());
-        List<String> cc = Arrays.asList(managerDelRc.getEmail());
-        String empleado = getNombreCompleto(rc);
-        String manager = getNombreCompleto(managerDelRc);
+        List<String> cc = null;
+        if (managerDelRc != null && managerDelRc.getEmail() != null && !managerDelRc.getEmail().isBlank()) {
+            cc = Collections.singletonList(managerDelRc.getEmail());
+        }
         String asunto = String.format("Aviso Proyecto %d en Propuesta sin cambios mas de 6 meses", proyecto.getIdProyecto());
         String cuerpo = String.format(
                 "Este es un correo meramente informativo. Se ha detectado que el proyecto %d - %s sigue en propuesta desde hace más de 6 meses " +

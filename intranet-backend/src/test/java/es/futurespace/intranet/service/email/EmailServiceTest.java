@@ -127,4 +127,35 @@ class EmailServiceTest {
         Assertions.assertTrue(message.body.content.contains("proyecto 4775 - Proyecto Demo"));
         Assertions.assertTrue(message.body.content.contains("sin cambios de estado y ni oferta asociada"));
     }
+
+    @Test
+    void avisoProyectosPropuestaTiempoExcesivo_enviaSinCcSiElManagerNoTieneEmail() {
+        EmailService emailService = new EmailService(env, validadoresRepository, graphClient);
+        ReflectionTestUtils.setField(emailService, "activeProfile", "dev");
+
+        EmEmpleados rc = new EmEmpleados();
+        rc.setNombre("Cesar");
+        rc.setPrimerApellido("Augusto");
+        rc.setSegundoApellido("Berroteran");
+        rc.setEmail("rc@futurespace.es");
+
+        EmEmpleados manager = new EmEmpleados();
+        manager.setNombre("Manager");
+        manager.setEmail("");
+
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setIdProyecto(4775);
+        proyecto.setNombre("Proyecto Demo");
+
+        Mockito.when(env.getProperty("azure.mail.from-address")).thenReturn("intranet.test@futurespace.es");
+
+        emailService.avisoProyectosPropuestaTiempoExcesivo(rc, manager, proyecto);
+
+        ArgumentCaptor<UserSendMailParameterSet> parameterCaptor = ArgumentCaptor.forClass(UserSendMailParameterSet.class);
+        Mockito.verify(graphClient.users("intranet.test@futurespace.es")).sendMail(parameterCaptor.capture());
+
+        Message message = parameterCaptor.getValue().message;
+        Assertions.assertEquals(1, message.toRecipients.size());
+        Assertions.assertTrue(message.ccRecipients == null || message.ccRecipients.isEmpty());
+    }
 }

@@ -2125,8 +2125,18 @@ public class ProyectoServiceImpl implements ProyectoService {
         for (PrProyectos proyecto : proyectos3SinOferta) {
             EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
-            EmEmpleados managerDelRc = empleadosRepository.findByIdCiaEmpleado(rc.getIdCiaManager())
-                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+            EmEmpleados managerDelRc = null;
+
+            if (rc.getIdCiaManager() != null) {
+                managerDelRc = empleadosRepository.findByIdCiaEmpleado(rc.getIdCiaManager()).orElse(null);
+                if (managerDelRc == null) {
+                    log.warn("No se ha encontrado manager para el RC {} del proyecto {}. Se enviará el aviso sin copia.",
+                            rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                }
+            } else {
+                log.warn("El RC {} del proyecto {} no tiene manager informado. Se enviará el aviso sin copia.",
+                        rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
+            }
 
             emailService.avisoProyectosPropuestaTiempoExcesivo(rc, managerDelRc, proyecto);
         }

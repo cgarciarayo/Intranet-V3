@@ -126,4 +126,25 @@ class ProyectoServiceImplTest {
         Assertions.assertThrows(IntranetException.class, () -> proyectoService.recuperarProyectosPropuestaMasDeSeisMsees());
         Mockito.verifyNoInteractions(emailService);
     }
+
+    @Test
+    void recuperarProyectosPropuestaMasDeSeisMsees_continuaSinManager() throws Exception {
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setIdProyecto(4775);
+        proyecto.setIdCiaRC(1785);
+
+        EmEmpleados empleadoPrueba = new EmEmpleados();
+        empleadoPrueba.setIdCiaEmpleado(1785);
+        empleadoPrueba.setIdCiaManager(2001);
+        empleadoPrueba.setEmail("prueba@futurespace.es");
+
+        Mockito.when(proyectoRepository.getProyectosActivosHaceMasDeSeisMeses(Mockito.any(Date.class)))
+                .thenReturn(List.of(proyecto));
+        Mockito.when(empleadosRepository.findByIdCiaEmpleado(1785)).thenReturn(Optional.of(empleadoPrueba));
+        Mockito.when(empleadosRepository.findByIdCiaEmpleado(2001)).thenReturn(Optional.empty());
+
+        proyectoService.recuperarProyectosPropuestaMasDeSeisMsees();
+
+        Mockito.verify(emailService).avisoProyectosPropuestaTiempoExcesivo(empleadoPrueba, null, proyecto);
+    }
 }
