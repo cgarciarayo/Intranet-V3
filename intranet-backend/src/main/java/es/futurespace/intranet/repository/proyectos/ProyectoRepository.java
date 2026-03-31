@@ -711,6 +711,43 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
             "ORDER by p.fechaModi ASC LIMIT 1", nativeQuery = true)
     Timestamp getFechaModiEstadoPedidoHistorico(@Param("idProyecto") Integer idProyecto);
 
+    @Query(value = """
+        SELECT p.*
+        FROM PR_PROYECTOS p
+        WHERE p.idEstadoProyecto = 3
+          AND p.fechaInicio IS NOT NULL
+          AND p.fechaInicio >= DATE_SUB(CURDATE(), INTERVAL 2 YEAR)
+          AND NOT EXISTS (
+              SELECT 1
+              FROM PR_OFERTAS o
+              WHERE o.idProyecto = p.idProyecto
+          )
+          AND COALESCE(
+              (
+                  SELECT MAX(ph.fechaModi)
+                  FROM PR_PROYECTOS_H ph
+                  WHERE ph.idProyecto = p.idProyecto
+              ),
+              p.fechaAlta
+        ) < :fechaLimite
+        """, nativeQuery = true)
+    List<PrProyectos> getProyectosActivosHaceMasDeSeisMeses(@Param("fechaLimite") Date fechaLimite);
+
+    @Query("""
+        SELECT p
+        FROM PrProyectos p
+        WHERE p.fechaBaja IS NULL
+          AND p.idEstadoProyecto IN :idsEstado
+          AND p.fechaInicio IS NOT NULL
+          AND p.fechaInicio >= :fechaInicioMinima
+          AND NOT EXISTS (
+              SELECT rp.idEjecucion
+              FROM RtPlanning rp
+              WHERE rp.idProyecto = p.idProyecto
+          )
+        """)
+    List<PrProyectos> getProyectosSinPlanningByEstados(@Param("idsEstado") List<Integer> idsEstado,
+                                                       @Param("fechaInicioMinima") Date fechaInicioMinima);
     @Query("select p.idProyecto from PrProyectos p where p.idCiaRT = :idCiaEmpleado")
     List<Integer> findIdsProyectoByPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
