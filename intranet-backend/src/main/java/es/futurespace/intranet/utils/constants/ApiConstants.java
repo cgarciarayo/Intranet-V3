@@ -69,7 +69,7 @@ public class ApiConstants {
      * The constant EDITAR_PATH.
      */
     public static final String EDITAR_PATH = PATH + "editar";
-    
+
 
     /**
      * The constant EMPLEADO_PATH.
@@ -196,6 +196,11 @@ public class ApiConstants {
      * The constant SOLICITUDES_PATH.
      */
     public static final String SOLICITUDES_PATH = PATH + "solicitudes";
+
+    /**
+     * The constant PROYECTOS_PATH.
+     */
+    public static final String PROYECTOS_PATH = PATH + "proyectos";
 
     /**
      * The constant STATUS_PATH.
@@ -730,6 +735,11 @@ public class ApiConstants {
     public static final String SOLICITUDESCONTROLLER_PATH = API_PATH + SOLICITUDES_PATH + "/sobreesfuerzo";
 
     /**
+     * The constant SOLICITUDESCONTROLLER_INFORME_INGRESOS_ANUALES_PATH.
+     */
+    public static final String INFORME_INGRESOS_ANUALES_CONTROLLER = "/informe-ingresos-anuales";
+
+    /**
      * The constant SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH.
      */
     public static final String SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH = VALIDACION_PATH;
@@ -943,7 +953,7 @@ public class ApiConstants {
     public static final String RENTABILIDADCONTROLLER_OBTENER_PATH = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + PROYECTOS + ORIGIN_VIEW_PATH;
 
     /**
-        * The constant getRentProjectRtRc = /rentabilidad/gestionProyectos
+     * The constant getRentProjectRtRc = /rentabilidad/gestionProyectos
      * */
     public static final String RENTABILIDADCONTROLLER_OBTENERPROYECTOSRENTABILIDAD = RENTABILIDADCONTROLLER_GENERAL_PATH + PATH + "gestionProyectos";
 
