@@ -542,6 +542,30 @@ export default {
   },
 
   methods: {
+    onLiveTotalFromMenu({ fechaIso, activeSeconds }) {
+      if (!fechaIso) return;
+
+      const idx = (this.fechasActual || []).indexOf(fechaIso);
+      if (idx === -1) return;
+
+      const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
+      const dayKey = diasKeys[idx];
+      if (!dayKey) return;
+
+      const totalMinutes = Math.floor(activeSeconds / 60);
+      const horas = Math.floor(totalMinutes / 60);
+      const minutos = totalMinutes % 60;
+
+      const valueDecimal = (horas + minutos / 60)
+        .toFixed(2)
+        .replace(".", ",");
+
+      this.totalesSemana = {
+        ...this.totalesSemana,
+        [dayKey]: valueDecimal,
+      };
+    },
+
     normalizaHoraVisualSinCero(hora) {
       if (!hora) return "";
       hora = String(hora).trim();
@@ -1461,6 +1485,7 @@ export default {
 
   created() {
     EventBus.$on("fichaje:changed", this.onFichajeChangedFromMenu);
+    EventBus.$on("fichaje:live-total", this.onLiveTotalFromMenu);
 
     this.message = this.$t('lOnlyLoading');
 
@@ -1501,6 +1526,7 @@ export default {
   },
   beforeDestroy() {
     EventBus.$off("fichaje:changed", this.onFichajeChangedFromMenu);
+    EventBus.$off("fichaje:live-total", this.onLiveTotalFromMenu);
   },
 
 };

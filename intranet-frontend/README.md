@@ -17,6 +17,12 @@ npm run build
 
 ### Run your end-to-end tests
 ```
+npm run serve
+```
+
+In another terminal:
+
+```
 npm run test:e2e
 ```
 

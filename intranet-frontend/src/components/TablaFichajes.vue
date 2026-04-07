@@ -574,9 +574,21 @@ export default {
       const salida  = this.rows?.[1]?.dias?.[0] || {};
       const descanso = this.rows?.[2]?.dias?.[0] || {}; // 👈 NUEVO
 
+      const pad = (n) => String(n).padStart(2,'0');
+      const d = new Date();
+      const todayIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
       const totals = { L:'0', M:'0', X:'0', J:'0', V:'0', S:'0', D:'0' };
 
-      diasKeys.forEach(k => {
+      diasKeys.forEach((k, idx) => {
+        const fechaIso = this.fechasActual?.[idx];
+
+        // ✅ NO recalcular hoy: lo aporta el menú con pausas
+        if (fechaIso === todayIso) {
+          totals[k] = this.totalesSemana?.[k] ?? '0';
+          return;
+        }
+
         const inMin  = this.parseTimeToMinutes(entrada[k]?.hora);
         const outMin = this.parseTimeToMinutes(salida[k]?.hora);
         const breakMin = this.parseTimeToMinutes(descanso[k]?.hora) || 0;
@@ -796,7 +808,7 @@ export default {
 
       const entrada  = this.rows?.[0]?.dias?.[0] || {};
       const salida   = this.rows?.[1]?.dias?.[0] || {};
-      const descanso = this.rows?.[2]?.dias?.[0] || {}; // 👈 NUEVO
+      const descanso = this.rows?.[2]?.dias?.[0] || {};
 
       const pad = (n) => String(n).padStart(2, "0");
       const d = new Date();
@@ -808,9 +820,9 @@ export default {
 
         const fechaTxt = this.formatFechaDDMMYYYY(fechaIso);
 
-        const hEntrada   = (entrada[diaKey]?.hora || "").trim();
-        const hSalida    = (salida[diaKey]?.hora || "").trim();
-        const hDescanso  = (descanso[diaKey]?.hora || "").trim(); // 👈 NUEVO
+        const hEntrada  = (entrada[diaKey]?.hora || "").trim();
+        const hSalida   = (salida[diaKey]?.hora || "").trim();
+        const hDescanso = (descanso[diaKey]?.hora || "").trim();
 
         const isPast = fechaIso < todayIso;
 
@@ -832,6 +844,7 @@ export default {
         if (entradaCompleta && !this.isValidTimeComplete(hEntrada)) {
           errors.push(`Hora incorrecta en el fichaje de entrada del día ${fechaTxt}`);
         }
+
         if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
           errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
         }
@@ -839,6 +852,7 @@ export default {
         if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
           const eMin = this.toMinutes(hEntrada);
           const sMin = this.toMinutes(hSalida);
+
           if (eMin != null && sMin != null && sMin <= eMin) {
             errors.push(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
           }
@@ -848,11 +862,23 @@ export default {
         // Reglas Descanso
         // =========================
 
-        // Si hay descanso informado, debe ser hh:mm completo y válido
+        let descansoValido = false;
+
         if (hDescanso) {
           const descansoCompleto = /^(\d{1,2}):(\d{2})$/.test(hDescanso);
-          if (!descansoCompleto || !this.isValidTimeComplete(hDescanso)) {
-            errors.push(`Hora incorrecta en el descanso del día ${fechaTxt}`);
+
+          if (!descansoCompleto) {
+            errors.push(`Tiempo de descanso no válido en el día ${fechaTxt}, debe tener formato hh:mm`);
+          } else {
+            const [hh, mm] = hDescanso.split(":").map(Number);
+
+            if (hh < 0 || mm < 0 || mm > 59) {
+              errors.push(`Tiempo de descanso no válido en el día ${fechaTxt}, las horas deben estar entre 0-23 y los minutos entre 0-59`);
+            } else if (hh > 24 || (hh === 24 && mm > 0)) {
+              errors.push(`Tiempo de descanso no válido, introduzca un valor inferior a 24h`);
+            } else {
+              descansoValido = true;
+            }
           }
         }
 
@@ -863,9 +889,9 @@ export default {
 
         // Descanso no puede ser >= (Salida - Entrada)
         if (
+          descansoValido &&
           this.isValidTimeComplete(hEntrada) &&
-          this.isValidTimeComplete(hSalida) &&
-          this.isValidTimeComplete(hDescanso)
+          this.isValidTimeComplete(hSalida)
         ) {
           const eMin = this.toMinutes(hEntrada);
           const sMin = this.toMinutes(hSalida);
