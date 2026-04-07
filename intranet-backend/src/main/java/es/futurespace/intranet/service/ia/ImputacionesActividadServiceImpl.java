@@ -3204,12 +3204,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             return;
         }
 
-        // Rango como LocalDate (sólido aunque vengan java.util.Date / java.sql.Date)
         final LocalDate rangoIni = new java.sql.Date(fechaInicio.getTime()).toLocalDate();
         final LocalDate rangoFin = new java.sql.Date(fechaFin.getTime()).toLocalDate();
 
         int processed = 0;
-        int skippedNoCalendars = 0; // aquí pasa a significar: "sin eventos especiales en BBDD"
+        int skippedNoCalendars = 0;
         int notified = 0;
         int errors = 0;
 
@@ -3233,7 +3232,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         empleado.getIdCiaManager(),
                         empleado.getEmail());
 
-                // 1) "Eventos" de calendario (tabla sparse): festivos/future/jornadas especiales, etc.
+                // 1) Eventos especiales de calendario en el rango
                 log.debug("[IAS][CRON][EMP:{}] (1) getCalendarsByEmployeeAndDates -> calling...", idCiaEmpleado);
                 List<CaCalendarios> calendarios = calendarioService.getCalendarsByEmployeeAndDates(
                         idCiaEmpleado, fechaInicio, fechaFin
@@ -3241,18 +3240,19 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 log.debug("[IAS][CRON][EMP:{}] (1) getCalendarsByEmployeeAndDates -> returned size={}",
                         idCiaEmpleado, (calendarios == null ? "null" : calendarios.size()));
 
-                // Map por fecha: para consultar "qué pasa en este día"
                 Map<LocalDate, CaCalendarios> eventoPorDia = new HashMap<>();
                 if (calendarios != null && !calendarios.isEmpty()) {
                     for (CaCalendarios c : calendarios) {
-                        if (c == null || c.getFechaCalendario() == null) continue;
+                        if (c == null || c.getFechaCalendario() == null) {
+                            continue;
+                        }
                         eventoPorDia.put(c.getFechaCalendario().toLocalDate(), c);
                     }
                 } else {
                     skippedNoCalendars++;
                 }
 
-                // 2) Horas diarias del empleado
+                // 2) Horas diarias estándar del empleado
                 float horasDiariasEmpleado = 0f;
                 if (empleado.getHorasSemanales() != null) {
                     horasDiariasEmpleado = empleado.getHorasSemanales().floatValue() / 5f;
@@ -3272,6 +3272,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     int i = 0;
                     for (Object[] r : rows) {
                         i++;
+
                         if (r == null || r.length < 2) {
                             log.warn("[IAS][CRON][EMP:{}] (3) row inválida (null o length<2) en idx={} -> {}",
                                     idCiaEmpleado, i, r);
@@ -3325,13 +3326,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                 log.debug("[IAS][CRON][EMP:{}] (3) imputadoPorDia.size={}", idCiaEmpleado, imputadoPorDia.size());
 
-                // 4) Detectar días laborables con horas faltantes
-                //    IMPORTANTE: iteramos por TODO el rango (no por calendarios), porque BBDD es sparse.
-                Map<LocalDate, Float> faltas = new LinkedHashMap<>();
+                // 4) Acumulación semanal de horas esperadas e imputadas
+                Map<LocalDate, Float> esperadoPorSemana = new LinkedHashMap<>();
+                Map<LocalDate, Float> imputadoPorSemana = new LinkedHashMap<>();
+
                 int laborablesCount = 0;
                 int noLaborablesCount = 0;
 
-                LocalDate dia = rangoIni;
+                LocalDate inicioReal = rangoIni.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                LocalDate dia = inicioReal;
                 while (!dia.isAfter(rangoFin)) {
 
                     boolean weekend = (dia.getDayOfWeek().getValue() == 6 || dia.getDayOfWeek().getValue() == 7);
@@ -3369,10 +3372,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                 idCiaEmpleado, dia, (evento == null ? "null" : "present"));
                     }
 
-                    // esperado:
-                    // - si hay jornada especial con horas -> usa min(horasDiariasEmpleado, horasTipoJornada)
-                    //   pero si horasDiariasEmpleado=0 (horasSemanales null), cae a horasTipoJornada
-                    // - si no hay jornada especial -> horasDiariasEmpleado
                     float esperado;
                     if (horasTipoJornada > 0f) {
                         esperado = (horasDiariasEmpleado > 0f)
@@ -3387,36 +3386,81 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     log.trace("[IAS][CRON][EMP:{}] (4) fecha={} tipoDia={} horasDiariasEmp={} horasTipoJornada={} esperado={} imputado={}",
                             idCiaEmpleado, dia, tipoDia, horasDiariasEmpleado, horasTipoJornada, esperado, imputado);
 
-                    // Si esperado=0 no tiene sentido marcar falta (empleado sin horasSemanales y sin jornada especial)
-                    if (esperado > 0f && imputado + 0.01f < esperado) {
-                        float falta = esperado - imputado;
-                        faltas.put(dia, falta);
-                        log.debug("[IAS][CRON][EMP:{}] (4) FALTA detectada fecha={} falta={} (esperado={} imputado={})",
-                                idCiaEmpleado, dia, falta, esperado, imputado);
+                    // Acumulación por semana (lunes-domingo)
+                    if (esperado > 0f) {
+                        LocalDate inicioSemana = dia.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+
+                        esperadoPorSemana.merge(inicioSemana, esperado, Float::sum);
+                        imputadoPorSemana.merge(inicioSemana, imputado, Float::sum);
+
+                        log.trace("[IAS][CRON][EMP:{}] (4) acumulación semana={} esperadoSemana={} imputadoSemana={}",
+                                idCiaEmpleado,
+                                inicioSemana,
+                                esperadoPorSemana.get(inicioSemana),
+                                imputadoPorSemana.get(inicioSemana));
                     }
 
                     dia = dia.plusDays(1);
                 }
 
-                log.info("[IAS][CRON][EMP:{}] (4) Resumen: eventosEspecialesEnBBDD={} laborables={} noLaborables={} faltas={}",
-                        idCiaEmpleado, eventoPorDia.size(), laborablesCount, noLaborablesCount, faltas.size());
+                // 5) Detectar semanas incompletas
+                List<IaSemanaIncompletaDTO> semanasIncompletas = new ArrayList<>();
 
-                // 5) Si hay faltas, enviar correo a empleado con CC al manager
-                if (!faltas.isEmpty()) {
+                for (Map.Entry<LocalDate, Float> entry : esperadoPorSemana.entrySet()) {
+                    LocalDate inicioSemanaNatural = entry.getKey();
+                    LocalDate finSemanaNatural = inicioSemanaNatural.plusDays(6);
+
+                    LocalDate inicioSemanaMostrada = inicioSemanaNatural.isBefore(rangoIni)
+                            ? rangoIni
+                            : inicioSemanaNatural;
+
+                    LocalDate finSemanaMostrada = finSemanaNatural.isAfter(rangoFin)
+                            ? rangoFin
+                            : finSemanaNatural;
+
+                    float esperadoSemana = entry.getValue();
+                    float imputadoSemana = imputadoPorSemana.getOrDefault(inicioSemanaNatural, 0f);
+
+                    if (imputadoSemana + 0.01f < esperadoSemana) {
+                        IaSemanaIncompletaDTO dto = new IaSemanaIncompletaDTO();
+                        dto.setFechaInicioSemana(inicioSemanaMostrada);
+                        dto.setFechaFinSemana(finSemanaMostrada);
+                        dto.setHorasEsperadas(esperadoSemana);
+                        dto.setHorasImputadas(imputadoSemana);
+                        dto.setHorasFaltantes(esperadoSemana - imputadoSemana);
+                        semanasIncompletas.add(dto);
+
+                        log.debug("[IAS][CRON][EMP:{}] (5) SEMANA INCOMPLETA detectada semanaNatural={}..{} semanaMostrada={}..{} falta={} (esperado={} imputado={})",
+                                idCiaEmpleado,
+                                inicioSemanaNatural,
+                                finSemanaNatural,
+                                inicioSemanaMostrada,
+                                finSemanaMostrada,
+                                (esperadoSemana - imputadoSemana),
+                                esperadoSemana,
+                                imputadoSemana);
+                    }
+                }
+
+                log.info("[IAS][CRON][EMP:{}] Resumen: eventosEspecialesEnBBDD={} laborables={} noLaborables={} semanasIncompletas={}",
+                        idCiaEmpleado, eventoPorDia.size(), laborablesCount, noLaborablesCount, semanasIncompletas.size());
+
+                // 6) Si hay semanas incompletas, enviar correo a empleado con CC al manager
+                if (!semanasIncompletas.isEmpty()) {
                     EmEmpleados manager = null;
 
                     if (empleado.getIdCiaManager() != null) {
-                        log.debug("[IAS][CRON][EMP:{}] (5) Buscando manager id={}", idCiaEmpleado, empleado.getIdCiaManager());
+                        log.debug("[IAS][CRON][EMP:{}] (6) Buscando manager id={}", idCiaEmpleado, empleado.getIdCiaManager());
                         manager = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaManager()).orElse(null);
                     } else {
-                        log.debug("[IAS][CRON][EMP:{}] (5) empleado sin manager", idCiaEmpleado);
+                        log.debug("[IAS][CRON][EMP:{}] (6) empleado sin manager", idCiaEmpleado);
                     }
 
-                    log.info("[IAS][CRON][EMP:{}] (5) Enviando email. to={} cc(manager)={} faltas.size={} rango={}..{}",
+                    log.info("[IAS][CRON][EMP:{}] (6) Enviando email. to={} cc(manager)={} semanasIncompletas.size={} rango={}..{}",
                             idCiaEmpleado,
                             empleado.getEmail(),
                             (manager == null ? "null" : manager.getEmail()),
-                            faltas.size(),
+                            semanasIncompletas.size(),
                             fechaInicio, fechaFin);
 
                     emailService.cronAvisoImputacionesMesAnteriorPendientes(
@@ -3425,13 +3469,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             manager,
                             fechaInicio.toString(),
                             fechaFin.toString(),
-                            faltas
+                            semanasIncompletas
                     );
 
                     notified++;
-                    log.info("[IAS][CRON][EMP:{}] (5) Email enviado OK", idCiaEmpleado);
+                    log.info("[IAS][CRON][EMP:{}] (6) Email enviado OK", idCiaEmpleado);
                 } else {
-                    log.debug("[IAS][CRON][EMP:{}] END sin faltas (no email). elapsed={}ms",
+                    log.debug("[IAS][CRON][EMP:{}] END sin semanas incompletas (no email). elapsed={}ms",
                             idCiaEmpleado, (System.currentTimeMillis() - tEmp));
                 }
 

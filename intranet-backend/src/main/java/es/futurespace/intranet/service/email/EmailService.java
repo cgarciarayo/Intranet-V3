@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.email;
 import com.microsoft.graph.models.*;
 import com.microsoft.graph.requests.AttachmentCollectionPage;
 import com.microsoft.graph.requests.GraphServiceClient;
+import es.futurespace.intranet.dto.ia.IaSemanaIncompletaDTO;
 import es.futurespace.intranet.dto.mantenimiento.DomicilioEmpleadoEmailDTO;
 import es.futurespace.intranet.email.templates.MailBean;
 import es.futurespace.intranet.email.templates.MailTemplateLoader;
@@ -1379,18 +1380,18 @@ public class EmailService {
             EmEmpleados manager,
             String fechaInicio,
             String fechaFin,
-            Map<LocalDate, Float> faltas
+            List<IaSemanaIncompletaDTO> semanasIncompletas
     ) throws MessagingException {
 
         if (emp == null) return;
         if (emp.isExcluidoNotificaciones()) return;
         if (emp.getEmail() == null || emp.getEmail().isEmpty()) return;
-        if (faltas == null || faltas.isEmpty()) return;
+        if (semanasIncompletas == null || semanasIncompletas.isEmpty()) return;
 
         // TO empleado
         List<String> to = Collections.singletonList(emp.getEmail());
 
-        // CC manager (usa el parámetro manager, no emp.getManager())
+        // CC manager
         List<String> cc = null;
         if (manager != null && manager.getEmail() != null && !manager.getEmail().isEmpty()) {
             cc = Collections.singletonList(manager.getEmail());
@@ -1412,7 +1413,7 @@ public class EmailService {
                         nombreEmpleado.trim(),
                         fechaInicio,
                         fechaFin,
-                        faltas
+                        semanasIncompletas
                 )
         );
     }
