@@ -947,10 +947,16 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             boolean salidaCambiada  = haCambiadoHoraRespectoExtremo(dia.getHoraSalida(), baseSalida);
 
             // ==========================
-            // DESCANSO: detectar cambio real comparando contra BBDD
+            // DESCANSO: validar rango y detectar cambio real comparando contra BBDD
             // ==========================
-            Long descansoSec = dia.getDescansoManual(); // Ajusta esto si realmente en front mandas minutos
+            Long descansoSec = dia.getDescansoManual(); // viene en segundos
             boolean descansoCambiado = false;
+
+            if (descansoSec != null && (descansoSec < 0 || descansoSec > 86400L)) {
+                log.error("MIS_FICHAJES - descanso manual inválido para empleado {} fecha {} valor={}",
+                        idCiaEmpleado, fecha, descansoSec);
+                throw new IntranetException(ErroresEnum.INVALID_REST_TIME);
+            }
 
             AcFichajesHorasTotales htExistente = acHorasTotalesRepository
                     .findByIdCiaEmpleadoAndFechaJornada(idCiaEmpleado, fecha)
