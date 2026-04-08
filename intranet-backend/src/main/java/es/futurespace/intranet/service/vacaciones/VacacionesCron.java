@@ -222,38 +222,46 @@ class VacacionesCron {
     }
 
     /**
-     * Tarea programada para cambiar el estado de las solicitudes de vacaciones a "Disfrutada".
+     * Tarea programada para actualizar el estado de las solicitudes de vacaciones ya finalizadas.
      *
-     * Este método busca todas las solicitudes de vacaciones en estado pendiente
+     * Para las solicitudes pendientes de validación:
      * 10 - Pendiente Validación PL
      * 11 - Pendiente Validación Manager
      * 12 - Pendiente Validación RRHH
+     * se actualiza el estado a "Disfrutada Pendiente Validación de RRHH" (19).
      *
-     * cuya fecha de fin es estrictamente menor o igual a la fecha actual.
-     * Si se encuentran solicitudes que cumplan estas condiciones, su estado es actualizado a "Disfrutada"
-     * (estado 18) de forma automática.
-     *
+     * Para las solicitudes ya validadas:
+     * 16 - Validada
+     * se actualiza el estado a "Disfrutada" (18).
      */
     @Scheduled(cron = "${vacaciones.comprobar.disfrutadas}")
     private void changeVacationRequestStateToEnjoyed() {
         try {
             java.sql.Date fechaLimite = new java.sql.Date(System.currentTimeMillis());
 
-            // Consultar solicitudes en estado pendiente (10, 11, 12) y validada (16) con fechaFin < fecha actual
             List<Object[]> result =
                     periodosVacacionesRepository.findPendingAndValidationVacationRequestsBeforeDate(fechaLimite);
 
             if (!result.isEmpty()) {
                 for (Object[] row : result) {
-                    // Desglose de los datos obtenidos
                     Integer idSolicitudVacaciones = (Integer) row[0];
+                    Integer idEstadoVacaciones = (Integer) row[1];
 
-                    // Actualizar el estado a "Disfrutada"
+                    Integer nuevoEstado = VacacionesConstants.ESTADO_DISFRUTADA;
+                    String descripcion = "Actualizado a Disfrutada por proceso automático";
+
+                    if (PENDIENTE_PL.getIdEstadoVacaciones().equals(idEstadoVacaciones)
+                            || PENDIENTE_MANAGER.getIdEstadoVacaciones().equals(idEstadoVacaciones)
+                            || PENDIENTE_RRHH.getIdEstadoVacaciones().equals(idEstadoVacaciones)) {
+                        nuevoEstado = VacacionesConstants.DISFRUTADA_PENDIENTE_RRHH;
+                        descripcion = "Actualizado a Disfrutada Pendiente de RRHH por proceso automático";
+                    }
+
                     solicitudesVacacionesRepository.updateEstadoVacaciones(
                             idSolicitudVacaciones,
-                            VacacionesConstants.ESTADO_DISFRUTADA,
+                            nuevoEstado,
                             Constants.USER_UIDCIA,
-                            "Actualizado a Disfrutada por proceso automático");
+                            descripcion);
                 }
             }
         } catch (Exception e) {
