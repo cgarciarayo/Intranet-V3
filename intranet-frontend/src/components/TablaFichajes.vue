@@ -803,7 +803,7 @@ export default {
     },
 
     validateAllAndEmit() {
-      const errors = [];
+      const errors = new Set();
       const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
 
       const entrada  = this.rows?.[0]?.dias?.[0] || {};
@@ -829,78 +829,63 @@ export default {
         // =========================
         // Reglas Entrada/Salida
         // =========================
-
-        // día pasado => o ambas o ninguna
         if (isPast) {
           const oneFilled = (!!hEntrada && !hSalida) || (!hEntrada && !!hSalida);
           if (oneFilled) {
-            errors.push(`En días anteriores (${fechaTxt}) es obligatorio informar Entrada y Salida`);
+            errors.add(`En días anteriores (${fechaTxt}) es obligatorio informar Entrada y Salida`);
           }
         }
 
-        const entradaCompleta = /^(\d{1,2}):(\d{2})$/.test(hEntrada);
-        const salidaCompleta  = /^(\d{1,2}):(\d{2})$/.test(hSalida);
+        const entradaValida = this.isValidTimeComplete(hEntrada);
+        const salidaValida = this.isValidTimeComplete(hSalida);
 
-        if (entradaCompleta && !this.isValidTimeComplete(hEntrada)) {
-          errors.push(`Hora incorrecta en el fichaje de entrada del día ${fechaTxt}`);
+        if (/^(\d{1,2}):(\d{2})$/.test(hEntrada) && !entradaValida) {
+          errors.add(`Hora incorrecta en el fichaje de entrada del día ${fechaTxt}`);
         }
 
-        if (salidaCompleta && !this.isValidTimeComplete(hSalida)) {
-          errors.push(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
+        if (/^(\d{1,2}):(\d{2})$/.test(hSalida) && !salidaValida) {
+          errors.add(`Hora incorrecta en el fichaje de salida del día ${fechaTxt}`);
         }
 
-        if (this.isValidTimeComplete(hEntrada) && this.isValidTimeComplete(hSalida)) {
+        let tiempoConexion = null;
+        if (entradaValida && salidaValida) {
           const eMin = this.toMinutes(hEntrada);
           const sMin = this.toMinutes(hSalida);
 
-          if (eMin != null && sMin != null && sMin <= eMin) {
-            errors.push(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
+          if (eMin != null && sMin != null) {
+            if (sMin <= eMin) {
+              errors.add(`El fichaje de salida debe ser posterior al de entrada en el ${fechaTxt}`);
+            } else {
+              tiempoConexion = sMin - eMin;
+            }
           }
         }
 
         // =========================
         // Reglas Descanso
         // =========================
-
-        let descansoValido = false;
-
         if (hDescanso) {
           const descansoCompleto = /^(\d{1,2}):(\d{2})$/.test(hDescanso);
 
           if (!descansoCompleto) {
-            errors.push(`Tiempo de descanso no válido en el día ${fechaTxt}, debe tener formato hh:mm`);
+            errors.add(`Tiempo de descanso no válido en el día ${fechaTxt}`);
           } else {
             const [hh, mm] = hDescanso.split(":").map(Number);
 
-            if (hh < 0 || mm < 0 || mm > 59) {
-              errors.push(`Tiempo de descanso no válido en el día ${fechaTxt}, las horas deben estar entre 0-23 y los minutos entre 0-59`);
-            } else if (hh > 24 || (hh === 24 && mm > 0)) {
-              errors.push(`Tiempo de descanso no válido, introduzca un valor inferior a 24h`);
+            if (hh >= 24) {
+              errors.add(`Tiempo de descanso no válido en el día ${fechaTxt}, introduzca un valor inferior a 24h`);
+            } else if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+              errors.add(`Tiempo de descanso no válido en el día ${fechaTxt}`);
+            } else if (!entradaValida || !salidaValida || tiempoConexion == null) {
+              errors.add(`Tiempo de descanso no válido en el día ${fechaTxt}`);
             } else {
-              descansoValido = true;
-            }
-          }
-        }
+              const dMin = this.breakToMinutes(hDescanso);
 
-        // Si informas descanso, obligas a tener Entrada y Salida completas
-        if (hDescanso && (!this.isValidTimeComplete(hEntrada) || !this.isValidTimeComplete(hSalida))) {
-          errors.push(`Si informas descanso (${fechaTxt}), debes informar Entrada y Salida completas`);
-        }
-
-        // Descanso no puede ser >= (Salida - Entrada)
-        if (
-          descansoValido &&
-          this.isValidTimeComplete(hEntrada) &&
-          this.isValidTimeComplete(hSalida)
-        ) {
-          const eMin = this.toMinutes(hEntrada);
-          const sMin = this.toMinutes(hSalida);
-          const dMin = this.toMinutes(hDescanso);
-
-          if (eMin != null && sMin != null && dMin != null && sMin > eMin) {
-            const jornadaMin = sMin - eMin;
-            if (dMin >= jornadaMin) {
-              errors.push(`El descanso no puede ser mayor o igual que el tiempo entre Entrada y Salida (${fechaTxt})`);
+              if (dMin != null && dMin >= tiempoConexion) {
+                errors.add(
+                  `Tiempo de descanso no válido en el día ${fechaTxt}, el tiempo de descanso debe ser inferior al tiempo total de conexión`
+                );
+              }
             }
           }
         }
@@ -910,14 +895,28 @@ export default {
       const hasIncomplete = !!incompleteInfo;
       const incompleteTooltip = hasIncomplete ? this.buildIncompleteTooltip() : "";
 
+      const errorsArray = Array.from(errors);
+
       this.$emit("validation-errors", {
-        hasErrors: errors.length > 0,
-        errors,
+        hasErrors: errorsArray.length > 0,
+        errors: errorsArray,
         hasIncomplete,
         incompleteTooltip,
       });
 
-      return errors;
+      return errorsArray;
+    },
+
+    breakToMinutes(value) {
+      const m = String(value || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+
+      const hh = Number(m[1]);
+      const mm = Number(m[2]);
+
+      if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+
+      return hh * 60 + mm;
     },
 
     resetObservaciones() {
