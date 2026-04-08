@@ -672,11 +672,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             Map<Integer, List<Date>> vacacionesPorEmpleado = new HashMap<>();
             List<Tuple> tuplaFechas;
             List<Tuple> tuplaObservacion;
+            List<Tuple> tuplaDescansoObservacion;
             List<Tuple> tuplaHistorico;
             Set<Integer> tiposOficina = new HashSet<>();
 
             Map<Integer, Map<LocalDate, String>> observacionesPorEmpleado = new HashMap<>();
             Map<Integer, Map<LocalDate, Integer>> historicoPorEmpleado = new HashMap<>();
+            Map<Integer, Map<LocalDate, String>> descansoObservacionesPorEmpleado = new HashMap<>();
 
             for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales) {
                 acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
@@ -690,12 +692,19 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 // correspondientes del mes desglosado.
                 tuplaFechas = iaImputacionesHorasRepository.fechasPeriodoVacaciones(fechaInicio, fechaFin, acFichajesHorasTotalesDTO.getIdCiaEmpleado());
                 tuplaObservacion = acFichajesRepository.obtenerObservacionesPorEmpleadosYRangoTupla(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), fechaInicio, fechaFin);
-                tuplaHistorico = acHorasTotalesRepository.obtenerRegistroHistrico(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), fechaInicio, fechaFin);
 
+                tuplaHistorico = acHorasTotalesRepository.obtenerRegistroHistrico(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), fechaInicio, fechaFin);
+                tuplaDescansoObservacion = acHorasTotalesRepository.obtenerDescansoObservacionesPorEmpleadoYRango(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), fechaInicio, fechaFin);
                 Map<LocalDate, String> observacionesMap = new HashMap<>();
                 for (Tuple t : tuplaObservacion) {
                     LocalDate fechaTupla = LocalDate.ofInstant(t.get(0, Date.class).toInstant(),  ZoneId.systemDefault());
                     observacionesMap.put(fechaTupla, t.get(1, String.class));
+                }
+
+                Map<LocalDate, String> descansoObservacionesMap = new HashMap<>();
+                for (Tuple t : tuplaDescansoObservacion) {
+                    LocalDate fechaTupla = LocalDate.ofInstant(t.get(0, Date.class).toInstant(), ZoneId.systemDefault());
+                    descansoObservacionesMap.put(fechaTupla, t.get(1, String.class));
                 }
 
                 Map<LocalDate, Integer> historicoFechasMap = new HashMap<>();
@@ -712,6 +721,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
                 if (!historicoFechasMap.isEmpty()) {
                     historicoPorEmpleado.put(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), historicoFechasMap);
+                }
+
+                if (!descansoObservacionesMap.isEmpty()) {
+                    descansoObservacionesPorEmpleado.put(acFichajesHorasTotalesDTO.getIdCiaEmpleado(), descansoObservacionesMap);
                 }
 
                 for(Tuple t: tuplaFechas){
@@ -753,6 +766,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             mapaAuxiliar.put("empleadoYOficina", empleadoYOficina);
             mapaAuxiliar.put("oficinas", oficinaFechasPorId);
             mapaAuxiliar.put("observaciones", observacionesPorEmpleado);
+            mapaAuxiliar.put("descansoObservaciones", descansoObservacionesPorEmpleado);
             mapaAuxiliar.put("historico", historicoPorEmpleado);
 
         } catch (IntranetException e) {
@@ -916,8 +930,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         for (AcFichajesDTO dia : diasSemana) {
 
-            log.info("DIA {} entrada={} salida={} obs='{}'",
-                    dia.getFecha(), dia.getHoraEntrada(), dia.getHoraSalida(), dia.getObservaciones());
+            log.info("DIA {} entrada={} salida={} descansoManual={} obs='{}'",
+                    dia.getFecha(), dia.getHoraEntrada(), dia.getHoraSalida(),
+                    dia.getDescansoManual(), dia.getObservaciones());
 
             java.sql.Date fecha = dia.getFecha();
 
@@ -931,13 +946,18 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             boolean entradaCambiada = haCambiadoHoraRespectoExtremo(dia.getHoraEntrada(), baseEntrada);
             boolean salidaCambiada  = haCambiadoHoraRespectoExtremo(dia.getHoraSalida(), baseSalida);
 
-            // ==========
-            // DESCANSO: detectar cambio real comparando contra BBDD
-            // ==========
-            Long descansoSec = dia.getDescansoManual(); // segundos
+            // ==========================
+            // DESCANSO: validar rango y detectar cambio real comparando contra BBDD
+            // ==========================
+            Long descansoSec = dia.getDescansoManual(); // viene en segundos
             boolean descansoCambiado = false;
 
-            // Cargamos el registro de horas totales (si existe) para comparar
+            if (descansoSec != null && (descansoSec < 0 || descansoSec > 86400L)) {
+                log.error("MIS_FICHAJES - descanso manual inválido para empleado {} fecha {} valor={}",
+                        idCiaEmpleado, fecha, descansoSec);
+                throw new IntranetException(ErroresEnum.INVALID_REST_TIME);
+            }
+
             AcFichajesHorasTotales htExistente = acHorasTotalesRepository
                     .findByIdCiaEmpleadoAndFechaJornada(idCiaEmpleado, fecha)
                     .orElse(null);
@@ -945,15 +965,17 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             Integer descansoAnterior = (htExistente != null) ? htExistente.getDescansoManual() : null;
             Integer descansoNuevo = (descansoSec != null) ? Math.toIntExact(descansoSec) : null;
 
-            // Si tu regla es: null => "no tocar descanso", entonces solo hay cambio si viene no-null y difiere
             if (descansoSec != null) {
                 descansoCambiado = !Objects.equals(descansoAnterior, descansoNuevo);
             }
 
-            // ==========
-            // Justificación obligatoria si modificas algo EXISTENTE (entrada/salida extremos o descanso)
-            // ==========
-            boolean requiereJustificacion = entradaCambiada || salidaCambiada || (descansoCambiado && descansoAnterior != null);
+            // ==========================
+            // Justificación obligatoria si modificas algo EXISTENTE
+            // ==========================
+            boolean requiereJustificacion =
+                    entradaCambiada ||
+                    salidaCambiada ||
+                    (descansoCambiado && descansoAnterior != null);
 
             if (requiereJustificacion &&
                 (dia.getObservaciones() == null || dia.getObservaciones().isBlank())) {
@@ -1036,60 +1058,46 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
 
             // ==========================
-            // DESCANSO MANUAL: SOLO guardar si hay cambio real
+            // DESCANSO MANUAL
             // ==========================
             if (descansoSec != null) {
+                AcFichajesHorasTotales ht = acHorasTotalesRepository
+                        .findByIdCiaEmpleadoAndFechaJornada(idCiaEmpleado, fecha)
+                        .orElseGet(() -> {
+                            AcFichajesHorasTotales nuevo = new AcFichajesHorasTotales();
+                            nuevo.setIdCiaEmpleado(idCiaEmpleado);
+                            nuevo.setFechaJornada(fecha);
+                            nuevo.setTiempoTotal(0);
+                            return nuevo;
+                        });
 
-                if (descansoSec < 0) {
-                    throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
-                }
+                Integer descansoActualBD = ht.getDescansoManual();
+                Integer nuevoDescanso = Math.toIntExact(descansoSec);
 
-                long max = 24L * 3600L;
-                if (descansoSec > max) {
-                    throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
-                }
+                if (!Objects.equals(descansoActualBD, nuevoDescanso)) {
+                    log.info("MIS_FICHAJES - guardando descanso manual para empleado {} fecha {}. Anterior={}, Nuevo={}",
+                            idCiaEmpleado, fecha, descansoActualBD, nuevoDescanso);
 
-                if (descansoCambiado) {
-                    AcFichajesHorasTotales ht = (htExistente != null) ? htExistente : new AcFichajesHorasTotales();
-                    if (htExistente == null) {
-                        ht.setIdCiaEmpleado(idCiaEmpleado);
-                        ht.setFechaJornada(fecha);
+                    ht.setDescansoManual(nuevoDescanso);
+
+                    if (dia.getObservaciones() != null && !dia.getObservaciones().isBlank()) {
+                        ht.setDescansoObservaciones(dia.getObservaciones());
                     }
 
-                    ht.setDescansoManual(descansoNuevo);
                     acHorasTotalesRepository.save(ht);
-
-                    huboOperacionEnDia = true; // solo si realmente cambió
+                    huboOperacionEnDia = true;
                 }
             }
 
-            // ==========================
-            // Propagar OBS a AC_FICHAJES SOLO si hubo cambio real en ese día
-            // (entrada/salida cambiadas o descanso cambiado)
-            // ==========================
-            boolean hayCambioQueJustificaObs = entradaCambiada || salidaCambiada || descansoCambiado;
-
+            // Si para este día hemos dado de alta o modificado algo, lo añadimos al set
             if (huboOperacionEnDia) {
-
-                if (hayCambioQueJustificaObs) {
-                    String obs = dia.getObservaciones();
-                    if (obs != null && !obs.isBlank()) {
-                        int updated = acFichajesRepository.updateObservacionesDiaNative(
-                                idCiaEmpleado,
-                                fecha,
-                                obs.trim(),
-                                idUsuarioActual
-                        );
-
-                        log.info("MIS_FICHAJES - updateObservacionesDiaNative fecha={} empleado={} filasActualizadas={}",
-                                fecha, idCiaEmpleado, updated);
-                    }
-                }
-
                 diasConCambios.add(fecha.toLocalDate());
             }
         }
 
+        // ==========================
+        // RECÁLCULO DE HORAS TOTALES
+        // ==========================
         for (LocalDate fecha : diasConCambios) {
             try {
                 log.info("MIS_FICHAJES - recalculando horas totales para empleado {} día {}",
@@ -1104,7 +1112,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         log.info("MIS_FICHAJES - guardarFichajesSemana OK - empleado {}", idCiaEmpleado);
     }
-
     /**
      * Devuelve el primer fichaje de ENTRADA del día:
      * tipoFichaje ∈ {0, 6}, mínimo horaFichaje.

@@ -784,7 +784,13 @@ public class FichajesCron {
         h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
         h.setFechaJornada(actual.getFechaJornada());
         h.setTiempoTotal(actual.getTiempoTotal());
-        h.setEstado(actual.getIdEstado());
+        Integer estado = actual.getIdEstado();
+        if (estado == null) {
+            estado = ESTADO_FICHAJE_VALIDO;
+            log.warn("AC_FICHAJES_HORAS_TOTALES tiene idEstado NULL (idFichajeHorasTotales={}, idCiaEmpleado={}, fechaJornada={}). Se fuerza estado={}",
+                    actual.getIdFichajeHorasTotales(), actual.getIdCiaEmpleado(), actual.getFechaJornada(), estado);
+        }
+        h.setEstado(estado);
 
         acHorasTotalesHRepository.save(h);
     }
@@ -793,17 +799,12 @@ public class FichajesCron {
 
         if (horasTotales == null) return Math.max(tiempoTotalSegundos, 0);
 
-        Integer descansoSeg = null;
-        try {
-            // Ajusta el getter al nombre real de tu entity
-            descansoSeg = horasTotales.getDescansoManual(); // INT segundos
-        } catch (Exception ignored) {
-            descansoSeg = null;
-        }
-
+        Integer descansoSeg = horasTotales.getDescansoManual(); // INT segundos (entity)
         int d = (descansoSeg == null ? 0 : Math.max(0, descansoSeg));
 
         int finalSeg = tiempoTotalSegundos - d;
         return Math.max(finalSeg, 0);
     }
+
+
 }

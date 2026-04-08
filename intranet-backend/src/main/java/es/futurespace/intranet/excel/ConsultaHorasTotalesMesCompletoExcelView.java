@@ -83,6 +83,7 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
         Map<Integer, Map<LocalDate, Integer>> oficinaFechasPorId = (Map<Integer, Map<LocalDate, Integer>>) mapAuxiliar.get("oficinas");
         Map<Integer, Map<Date, String>> observacionesPorEmpleado = (Map<Integer, Map<Date, String>>) mapAuxiliar.get("observaciones");
         Map<Integer, Map<Date, Integer>> historicoPorEmpleado = (Map<Integer, Map<Date, Integer>>) mapAuxiliar.get("historico");
+        Map<Integer, Map<Date, String>> descansoObservacionesPorEmpleado = (Map<Integer, Map<Date, String>>) mapAuxiliar.get("descansoObservaciones");
 
         java.util.Date fecha = listaHorasTotales.get(0).getFechaInicio();
         LocalDate localDate = null;
@@ -168,6 +169,8 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
             Row filaTiempoHistorico = sheet.createRow(iRow);
             iRow++;
             Row filaObservaciones =  sheet.createRow(iRow);
+            iRow++;
+            Row filaObservacionesDescanso = sheet.createRow(iRow);
 
             Cell idCiaCell = insercionDatos.createCell(numCell);
             idCiaCell.setCellValue(horasTotalesEmpleado.getIdCiaEmpleado());
@@ -188,6 +191,8 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
             tiempoConexionHistorico.setCellValue("Tiempo de conexión Histórico");
             Cell tituloObservaciones = filaObservaciones.createCell(numCell);
             tituloObservaciones.setCellValue("Observaciones");
+            Cell tituloObservacionesDescanso = filaObservacionesDescanso.createCell(numCell);
+            tituloObservacionesDescanso.setCellValue("Observaciones descansos");
 
             numCell++;
             int iCellDias = numCell;
@@ -218,6 +223,11 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
             Map<Date, Integer> listaFichajeHistoricoEmpleado = new HashMap<>();
             if(historicoPorEmpleado.containsKey(horasTotalesEmpleado.getIdCiaEmpleado())){
                 listaFichajeHistoricoEmpleado = historicoPorEmpleado.get(horasTotalesEmpleado.getIdCiaEmpleado());
+            }
+
+            Map<Date, String> listaObservacionesDescansoEmpleado = new HashMap<>();
+            if (descansoObservacionesPorEmpleado.containsKey(horasTotalesEmpleado.getIdCiaEmpleado())) {
+                listaObservacionesDescansoEmpleado = descansoObservacionesPorEmpleado.get(horasTotalesEmpleado.getIdCiaEmpleado());
             }
 
             int totalSemanaSegundos = 0;
@@ -253,6 +263,7 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                 Cell estadoFichaje = filaEstados.createCell(columna);
                 Cell tiempoFichajeHistorico = filaTiempoHistorico.createCell(columna);
                 Cell observacionesFichaje = filaObservaciones.createCell(columna);
+                Cell observacionesDescansoFichaje = filaObservacionesDescanso.createCell(columna);
 
                 fechaFichaje.setCellValue(formatter.format(diasDelMes.get(i)));
                 if(esVacaciones){
@@ -273,6 +284,12 @@ public class ConsultaHorasTotalesMesCompletoExcelView extends AbstractXlsxView {
                     String observacion = listaObservacionesMesEmpleado.get(fechaIteracion);
                     if (observacion != null) {
                         observacionesFichaje.setCellValue(observacion);
+                    }
+
+                    //Observaciones descansos
+                    String observacionDescanso = listaObservacionesDescansoEmpleado.get(fechaIteracion);
+                    if (observacionDescanso != null) {
+                        observacionesDescansoFichaje.setCellValue(observacionDescanso);
                     }
 
                     //Historico diario
