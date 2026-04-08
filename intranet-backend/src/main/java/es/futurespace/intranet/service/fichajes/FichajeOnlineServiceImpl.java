@@ -1061,22 +1061,32 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             // DESCANSO MANUAL
             // ==========================
             if (descansoSec != null) {
-                AcFichajesHorasTotales ht = acHorasTotalesRepository
-                        .findByIdCiaEmpleadoAndFechaJornada(idCiaEmpleado, fecha)
-                        .orElseGet(() -> {
-                            AcFichajesHorasTotales nuevo = new AcFichajesHorasTotales();
-                            nuevo.setIdCiaEmpleado(idCiaEmpleado);
-                            nuevo.setFechaJornada(fecha);
-                            nuevo.setTiempoTotal(0);
-                            return nuevo;
-                        });
+                Optional<AcFichajesHorasTotales> htOpt =
+                        acHorasTotalesRepository.findByIdCiaEmpleadoAndFechaJornada(idCiaEmpleado, fecha);
 
-                Integer descansoActualBD = ht.getDescansoManual();
+                AcFichajesHorasTotales ht;
+                Integer descansoActualBD = null;
+
+                if (htOpt.isPresent()) {
+                    ht = htOpt.get();
+                    descansoActualBD = ht.getDescansoManual();
+                } else {
+                    ht = new AcFichajesHorasTotales();
+                    ht.setIdCiaEmpleado(idCiaEmpleado);
+                    ht.setFechaJornada(fecha);
+                    ht.setTiempoTotal(0);
+                }
+
                 Integer nuevoDescanso = Math.toIntExact(descansoSec);
 
                 if (!Objects.equals(descansoActualBD, nuevoDescanso)) {
                     log.info("MIS_FICHAJES - guardando descanso manual para empleado {} fecha {}. Anterior={}, Nuevo={}",
                             idCiaEmpleado, fecha, descansoActualBD, nuevoDescanso);
+
+                    // SOLO si ya existía: es modificación -> guardar estado anterior en histórico
+                    if (htOpt.isPresent()) {
+                        fichajesCron.guardarHorasTotalesEnHistorico(ht);
+                    }
 
                     ht.setDescansoManual(nuevoDescanso);
 

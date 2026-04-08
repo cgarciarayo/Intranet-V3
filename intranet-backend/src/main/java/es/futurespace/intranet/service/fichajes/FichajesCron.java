@@ -195,8 +195,6 @@ public class FichajesCron {
 
         AcFichajesHorasTotales horasTotales;
         if (existenteOpt.isPresent()) {
-            // Guardamos el estado anterior en AC_FICHAJES_HORAS_TOTALES_H
-            guardarHorasTotalesEnHistorico(existenteOpt.get());
             horasTotales = existenteOpt.get();
         } else {
             horasTotales = new AcFichajesHorasTotales();
@@ -773,7 +771,7 @@ public class FichajesCron {
         }
     }
 
-    private void guardarHorasTotalesEnHistorico(AcFichajesHorasTotales actual) {
+    public void guardarHorasTotalesEnHistorico(AcFichajesHorasTotales actual) {
         if (actual == null || actual.getIdFichajeHorasTotales() == null) {
             return;
         }
@@ -784,6 +782,10 @@ public class FichajesCron {
         h.setIdCiaEmpleado(actual.getIdCiaEmpleado());
         h.setFechaJornada(actual.getFechaJornada());
         h.setTiempoTotal(actual.getTiempoTotal());
+
+        h.setDescansoManual(actual.getDescansoManual());
+        h.setDescansoObservaciones(actual.getDescansoObservaciones());
+
         Integer estado = actual.getIdEstado();
         if (estado == null) {
             estado = ESTADO_FICHAJE_VALIDO;
