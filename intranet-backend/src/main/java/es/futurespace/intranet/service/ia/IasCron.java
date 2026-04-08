@@ -200,10 +200,11 @@ public class IasCron {
         ZoneId zone = ZoneId.of("Europe/Madrid");
 
         LocalDate today;
+        //Para pruebas. En application-dev.properties incluir un overrideDate con formato "yyyy-mm-dd" para simular el último día de mes
         if (overrideDate != null && !overrideDate.isBlank()) {
             today = LocalDate.parse(overrideDate);
             log.warn("[CRON FINAL MES] MODO TEST -> overrideDate aplicado: {}", today);
-        } else {
+        } else { //Para funcionamiento normal
             today = LocalDate.now(zone);
         }
 
