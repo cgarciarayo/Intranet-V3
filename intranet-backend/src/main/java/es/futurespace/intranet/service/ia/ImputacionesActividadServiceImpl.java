@@ -3232,7 +3232,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         empleado.getIdCiaManager(),
                         empleado.getEmail());
 
-                // 1) Eventos especiales de calendario en el rango
+                // 1) Eventos especiales de calendario en el rango del mes
                 log.debug("[IAS][CRON][EMP:{}] (1) getCalendarsByEmployeeAndDates -> calling...", idCiaEmpleado);
                 List<CaCalendarios> calendarios = calendarioService.getCalendarsByEmployeeAndDates(
                         idCiaEmpleado, fechaInicio, fechaFin
@@ -3259,7 +3259,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
                 log.debug("[IAS][CRON][EMP:{}] (2) horasDiariasEmpleado={}", idCiaEmpleado, horasDiariasEmpleado);
 
-                // 3) Horas imputadas por día en el rango
+                // 3) Horas imputadas por día en el rango del mes
                 log.debug("[IAS][CRON][EMP:{}] (3) sumHorasEmpleadoGroupByFecha -> calling...", idCiaEmpleado);
                 Map<LocalDate, Float> imputadoPorDia = new HashMap<>();
                 List<Object[]> rows = imputacionesHorasRepository.sumHorasEmpleadoGroupByFecha(
@@ -3329,34 +3329,42 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 // 4) Acumulación semanal de horas esperadas e imputadas
                 Map<LocalDate, Float> esperadoPorSemana = new LinkedHashMap<>();
                 Map<LocalDate, Float> imputadoPorSemana = new LinkedHashMap<>();
+                Map<LocalDate, Integer> diasEsperadosPorSemana = new LinkedHashMap<>();
 
                 int laborablesCount = 0;
                 int noLaborablesCount = 0;
 
                 LocalDate inicioReal = rangoIni.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                LocalDate finReal = rangoFin.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+
                 LocalDate dia = inicioReal;
-                while (!dia.isAfter(rangoFin)) {
+                while (!dia.isAfter(finReal)) {
+
+                    boolean dentroDelMes = !dia.isBefore(rangoIni) && !dia.isAfter(rangoFin);
 
                     boolean weekend = (dia.getDayOfWeek().getValue() == 6 || dia.getDayOfWeek().getValue() == 7);
                     if (weekend) {
-                        noLaborablesCount++;
-                        log.trace("[IAS][CRON][EMP:{}] (4) Skip weekend: fecha={}", idCiaEmpleado, dia);
+                        if (dentroDelMes) {
+                            noLaborablesCount++;
+                        }
+                        log.trace("[IAS][CRON][EMP:{}] (4) Skip weekend: fecha={} dentroDelMes={}", idCiaEmpleado, dia, dentroDelMes);
                         dia = dia.plusDays(1);
                         continue;
                     }
 
                     CaCalendarios evento = eventoPorDia.get(dia);
 
-                    // Si es día especial por tipoDia (festivo, future, etc) => NO laborable
+                    // Si es festivo / día no laborable => idTipoDia != null
                     Integer tipoDia = (evento != null ? evento.getIdTipoDia() : null);
                     if (tipoDia != null) {
-                        noLaborablesCount++;
-                        log.trace("[IAS][CRON][EMP:{}] (4) Skip dia especial: fecha={} tipoDia={}", idCiaEmpleado, dia, tipoDia);
+                        if (dentroDelMes) {
+                            noLaborablesCount++;
+                        }
+                        log.trace("[IAS][CRON][EMP:{}] (4) Skip dia no laborable: fecha={} tipoDia={} dentroDelMes={}",
+                                idCiaEmpleado, dia, tipoDia, dentroDelMes);
                         dia = dia.plusDays(1);
                         continue;
                     }
-
-                    laborablesCount++;
 
                     float horasTipoJornada = 0f;
                     if (evento != null && evento.getTipoJornada() != null && evento.getTipoJornada().getHoras() != null) {
@@ -3367,38 +3375,32 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                     idCiaEmpleado, dia, evento.getTipoJornada().getHoras(), ex);
                             throw ex;
                         }
+                    }
+
+                    float esperado = 0f;
+                    float imputado = 0f;
+
+                    // SOLO cuenta para el cálculo si la fecha pertenece al mes revisado
+                    if (dentroDelMes) {
+                        laborablesCount++;
+
+                        esperado = (horasTipoJornada > 0f) ? horasTipoJornada : horasDiariasEmpleado;
+                        imputado = imputadoPorDia.getOrDefault(dia, 0f);
+                    }
+
+                    LocalDate inicioSemana = dia.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+
+                    esperadoPorSemana.merge(inicioSemana, esperado, Float::sum);
+                    imputadoPorSemana.merge(inicioSemana, imputado, Float::sum);
+
+                    if (dentroDelMes && esperado > 0f) {
+                        diasEsperadosPorSemana.merge(inicioSemana, 1, Integer::sum);
                     } else {
-                        log.trace("[IAS][CRON][EMP:{}] (4) sin tipoJornada/horas para fecha={} (evento={})",
-                                idCiaEmpleado, dia, (evento == null ? "null" : "present"));
+                        diasEsperadosPorSemana.putIfAbsent(inicioSemana, 0);
                     }
 
-                    float esperado;
-                    if (horasTipoJornada > 0f) {
-                        esperado = (horasDiariasEmpleado > 0f)
-                                ? Math.min(horasDiariasEmpleado, horasTipoJornada)
-                                : horasTipoJornada;
-                    } else {
-                        esperado = horasDiariasEmpleado;
-                    }
-
-                    float imputado = imputadoPorDia.getOrDefault(dia, 0f);
-
-                    log.trace("[IAS][CRON][EMP:{}] (4) fecha={} tipoDia={} horasDiariasEmp={} horasTipoJornada={} esperado={} imputado={}",
-                            idCiaEmpleado, dia, tipoDia, horasDiariasEmpleado, horasTipoJornada, esperado, imputado);
-
-                    // Acumulación por semana (lunes-domingo)
-                    if (esperado > 0f) {
-                        LocalDate inicioSemana = dia.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
-
-                        esperadoPorSemana.merge(inicioSemana, esperado, Float::sum);
-                        imputadoPorSemana.merge(inicioSemana, imputado, Float::sum);
-
-                        log.trace("[IAS][CRON][EMP:{}] (4) acumulación semana={} esperadoSemana={} imputadoSemana={}",
-                                idCiaEmpleado,
-                                inicioSemana,
-                                esperadoPorSemana.get(inicioSemana),
-                                imputadoPorSemana.get(inicioSemana));
-                    }
+                    log.trace("[IAS][CRON][EMP:{}] (4) fecha={} dentroDelMes={} tipoDia={} horasTipoJornada={} esperado={} imputado={} inicioSemana={}",
+                            idCiaEmpleado, dia, dentroDelMes, tipoDia, horasTipoJornada, esperado, imputado, inicioSemana);
 
                     dia = dia.plusDays(1);
                 }
@@ -3410,35 +3412,32 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     LocalDate inicioSemanaNatural = entry.getKey();
                     LocalDate finSemanaNatural = inicioSemanaNatural.plusDays(6);
 
-                    LocalDate inicioSemanaMostrada = inicioSemanaNatural.isBefore(rangoIni)
-                            ? rangoIni
-                            : inicioSemanaNatural;
-
-                    LocalDate finSemanaMostrada = finSemanaNatural.isAfter(rangoFin)
-                            ? rangoFin
-                            : finSemanaNatural;
-
                     float esperadoSemana = entry.getValue();
                     float imputadoSemana = imputadoPorSemana.getOrDefault(inicioSemanaNatural, 0f);
+                    int diasEsperadosSemana = diasEsperadosPorSemana.getOrDefault(inicioSemanaNatural, 0);
+
+                    // Si dentro del mes no hubo ningún día laborable de esa semana, no la mostramos
+                    if (diasEsperadosSemana == 0) {
+                        continue;
+                    }
 
                     if (imputadoSemana + 0.01f < esperadoSemana) {
                         IaSemanaIncompletaDTO dto = new IaSemanaIncompletaDTO();
-                        dto.setFechaInicioSemana(inicioSemanaMostrada);
-                        dto.setFechaFinSemana(finSemanaMostrada);
+                        dto.setFechaInicioSemana(inicioSemanaNatural);
+                        dto.setFechaFinSemana(finSemanaNatural);
                         dto.setHorasEsperadas(esperadoSemana);
                         dto.setHorasImputadas(imputadoSemana);
                         dto.setHorasFaltantes(esperadoSemana - imputadoSemana);
                         semanasIncompletas.add(dto);
 
-                        log.debug("[IAS][CRON][EMP:{}] (5) SEMANA INCOMPLETA detectada semanaNatural={}..{} semanaMostrada={}..{} falta={} (esperado={} imputado={})",
+                        log.debug("[IAS][CRON][EMP:{}] (5) SEMANA INCOMPLETA detectada semanaNatural={}..{} falta={} (esperado={} imputado={} diasEsperados={})",
                                 idCiaEmpleado,
                                 inicioSemanaNatural,
                                 finSemanaNatural,
-                                inicioSemanaMostrada,
-                                finSemanaMostrada,
                                 (esperadoSemana - imputadoSemana),
                                 esperadoSemana,
-                                imputadoSemana);
+                                imputadoSemana,
+                                diasEsperadosSemana);
                     }
                 }
 
