@@ -64,4 +64,5 @@ public interface CalendarioService {
     //Desactiva el calendario del año y oficina correspondiente
     Integer desactivarCalendario(Integer idOficina, Integer periodoAplicacion);
 
+    List<Date> getWorkdaysBetweenDatesCron(Date fechaInicio, Date fechaFin, Integer idOficina);
 }
