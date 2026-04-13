@@ -37,7 +37,6 @@ import es.futurespace.intranet.utils.proyectos.ProyectosUtil;
 import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -69,7 +68,6 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 @Data
 @Service
 @Log4j2
-@EnableScheduling
 public class ProyectoServiceImpl implements ProyectoService {
 
     private final Integer PlActivo = 1;
@@ -2150,7 +2148,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
-    //@Scheduled(cron = "${proyectosPropuestaMasSeisMeses}")
+    @Scheduled(cron = "${proyectosPropuestaMasSeisMeses}")
     public void recuperarProyectosPropuestaMasDeSeisMsees() throws IntranetException {
         LocalDate fechaLocal = LocalDate.now().minusMonths(6);
         java.sql.Date fechaSql = java.sql.Date.valueOf(fechaLocal);
