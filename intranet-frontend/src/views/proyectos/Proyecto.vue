@@ -978,7 +978,6 @@ export default {
   },
   data() {
     return {
-      allowedOfferFileType: false,
       editedItemData: {},
       empleadoEditData: [],
       planningVacia:false,

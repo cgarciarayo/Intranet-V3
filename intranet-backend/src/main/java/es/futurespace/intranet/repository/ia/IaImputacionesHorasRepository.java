@@ -400,4 +400,19 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     List<Tuple> fechasPeriodoVacaciones(@Param("fInicio") Date fInicio,
                                         @Param("fFin") Date fFin,
                                         @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query("""
+    SELECT ih.fechaImputacion, SUM(ih.horasImputadas)
+    FROM IaImputacionesHoras ih
+    JOIN ih.imputacionProyecto ip
+    WHERE ip.periodoImputacion.idCiaEmpleado = :idCiaEmpleado
+      AND ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin
+    GROUP BY ih.fechaImputacion
+""")
+    List<Object[]> sumHorasEmpleadoGroupByFecha(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @Param("fechaInicio") Date fechaInicio,
+            @Param("fechaFin") Date fechaFin
+    );
 }
+
