@@ -7,12 +7,12 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.IasConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import jakarta.mail.MessagingException;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import jakarta.mail.MessagingException;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -20,10 +20,8 @@ import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Calendar;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Value;
 
 @Service
-@EnableScheduling
 @Log4j2
 public class IasCron {
 

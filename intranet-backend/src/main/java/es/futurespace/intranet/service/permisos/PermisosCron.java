@@ -8,9 +8,9 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -20,7 +20,6 @@ import java.util.List;
  * SERVICIO PARA LOS CRON DE SOLICITUDES DE PERMISOS
  */
 @Service
-@EnableScheduling
 @Log4j2
 public class PermisosCron {
 
