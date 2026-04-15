@@ -4,7 +4,7 @@
 http://maven.apache.org/xsd/settings-1.0.0.xsd">
     <servers>
         <server>
-            <id>intranet-dev</id>
+            <id>futurespace-es</id>
             <username>AzureDevOps</username>
             <password>${env.AZURE_ARTIFACTS_PAT}</password>
         </server>
@@ -15,9 +15,9 @@ http://maven.apache.org/xsd/settings-1.0.0.xsd">
             <id>azure</id>
             <repositories>
                 <repository>
-                    <id>intranet-dev</id>
-                    <name>Intranet Dev Feed</name>
-                    <url>https://pkgs.dev.azure.com/futurespace-es/f004011-Intranetv3/_packaging/intranet-dev/maven/v1</url>
+                    <id>futurespace-es</id>
+                    <name>Azure Artifacts</name>
+                    <url>https://pkgs.dev.azure.com/futurespace-es/_packaging/futurespace-es/maven/v1</url>
                     <releases>
                         <enabled>true</enabled>
                     </releases>
@@ -28,9 +28,9 @@ http://maven.apache.org/xsd/settings-1.0.0.xsd">
             </repositories>
             <pluginRepositories>
                 <pluginRepository>
-                    <id>intranet-dev</id>
-                    <name>Intranet Dev Feed</name>
-                    <url>https://pkgs.dev.azure.com/futurespace-es/f004011-Intranetv3/_packaging/intranet-dev/maven/v1</url>
+                    <id>futurespace-es</id>
+                    <name>Azure Artifacts</name>
+                    <url>https://pkgs.dev.azure.com/futurespace-es/_packaging/futurespace-es/maven/v1</url>
                     <releases>
                         <enabled>true</enabled>
                     </releases>

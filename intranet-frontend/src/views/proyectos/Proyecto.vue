@@ -26,7 +26,7 @@
                       {{ n }}
                     </v-tab>
                   </div>
-                  <div v-else-if="!nombreValido || rulesComputed || 
+                  <div v-else-if="!nombreValido || rulesComputed ||
                     proyectoDTO.proyecto.nombre === null || !clienteSelected || proyectoDTO.proyecto.lugar === null ||
                     !changeCompany || proyectoDTO.proyecto.idTipoProyecto == null || proyectoDTO.proyecto.idTipoDesarrollo == null ||
                     proyectoDTO.proyecto.idUnidadEjecucion == null || proyectoDTO.proyecto.fechaInicio == null ||
