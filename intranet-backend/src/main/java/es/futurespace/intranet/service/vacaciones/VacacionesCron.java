@@ -13,20 +13,20 @@ import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServic
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.VacacionesConstants;
+import jakarta.mail.MessagingException;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import jakarta.mail.MessagingException;
+
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
+import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH;
+import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.PENDIENTE_RRHH;
 
 @Service
-@EnableScheduling
 @Log4j2
 class VacacionesCron {
 

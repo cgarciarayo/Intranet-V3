@@ -1,5 +1,6 @@
 package es.futurespace.intranet.email.templates;
 
+import es.futurespace.intranet.utils.enums.RentabilidadEnum;
 import lombok.Getter;
 
 @Getter
@@ -84,7 +85,10 @@ public enum MailTags {
     PROVINCIA("%PROVINCIA%"),
     LOCALIDAD("%LOCALIDAD%"),
     PAIS("%PAIS%"),
-    CUENTABANCARIA("%CUENTABANCARIA%")
+    CUENTABANCARIA("%CUENTABANCARIA%"),
+
+    NOMBRE_EMPLEADO("%NOMBRE_EMPLEADO%"),
+    LISTA_FALTAS("%LISTA_FALTAS%"),
     ;
 
     private final String value;

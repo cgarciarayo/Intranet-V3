@@ -590,7 +590,8 @@ public class CalendarioServiceImpl implements CalendarioService {
     @Override
     public List<CaCalendarios> getCalendarsByEmployeeAndDates(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) throws IntranetException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        // String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        String userLoggedIn = SecurityUtils.getCurrentUserLoginOrSystem(); // CRON-safe
         log.info(LogConstants.LOG_CALENDAR_EMPLOYEE, userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
         Integer userIdOffice = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND))
@@ -926,5 +927,15 @@ public class CalendarioServiceImpl implements CalendarioService {
 
     public void deleteCalendariosVacacionesPorAnio(Integer periodoAplicacion) throws IntranetException {
         calendarioVacacionesRepository.deleteCalendariosVacacionesPorAnio(periodoAplicacion);
+    }
+
+    public List<java.sql.Date> getWorkdaysBetweenDatesCron(Date fechaInicio, Date fechaFin, Integer idOficina) {
+        if (fechaInicio == null || fechaFin == null || idOficina == null) return List.of();
+
+        return calendarioRepository.findWorkdaysBetweenDatesByOffice(
+                new java.sql.Date(fechaInicio.getTime()),
+                new java.sql.Date(fechaFin.getTime()),
+                idOficina
+        );
     }
 }

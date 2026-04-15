@@ -90,4 +90,15 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
             @Param("idTipoDia") Integer idTipoDia
     );
 
+    @Query("""
+       SELECT ca.fechaCalendario
+       FROM CaCalendarios ca
+       WHERE ca.tipoJornada.idOficina = :idOficina
+         AND ca.idTipoDia IS NULL
+         AND ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin
+       ORDER BY ca.fechaCalendario
+       """)
+    List<java.sql.Date> findWorkdaysBetweenDatesByOffice(@Param("fechaInicio") java.sql.Date fechaInicio,
+                                                         @Param("fechaFin") java.sql.Date fechaFin,
+                                                         @Param("idOficina") Integer idOficina);
 }

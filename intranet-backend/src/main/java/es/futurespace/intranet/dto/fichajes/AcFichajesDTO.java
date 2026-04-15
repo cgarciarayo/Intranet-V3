@@ -15,4 +15,5 @@ public class AcFichajesDTO {
     private String horaEntrada;   // "HH:mm" o null
     private String horaSalida;    // "HH:mm" o null
     private String observaciones; // justificación, solo obligatoria en modificaciones
+    private Long descansoManual;
 }
