@@ -50,6 +50,7 @@
                     flat
                     :rules="[rules.required]"
                     autocomplete="username"
+                    name="username"
                   >
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-account</v-icon>
                   </v-text-field>
@@ -64,6 +65,7 @@
                     :rules="[rules.required]"
                     :type="showPassword ? 'text' : 'password'"
                     autocomplete="current-password"
+                    name="current-password"
                   >
                     <v-icon slot="append" @click="showPassword = !showPassword" :color="'grey'">
                       {{ showPassword ? 'mdi-eye' : 'mdi-eye-off' }}
