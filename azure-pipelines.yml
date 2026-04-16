@@ -2,13 +2,19 @@ trigger:
   branches:
     include:
       - develop
+      - preproduccion
+      - master
 
 variables:
   DEV_SERVER_IP: 'TU_IP_DEV'
   DEV_TARGET_PATH: '/data/intranetv3'
+  PRE_TARGET_PATH: '/data/intranetv3'
+  PRO_TARGET_PATH: '/data/intranetv3'
   DOCKER_REGISTRY: 'futurespace.azurecr.io'
   IMAGE_NAME: 'bu00/p4011/intranet-v3'
   DEV_AGENT_POOL: 'Intranet-DEV'
+  PRE_AGENT_POOL: 'Intranet-PRE'
+  PRO_AGENT_POOL: 'Intranet-PRO'
 
 stages:
   - stage: Build
@@ -20,6 +26,19 @@ stages:
         steps:
           - checkout: self
             fetchDepth: 0
+
+          - script: |
+              if [ "$(Build.SourceBranchName)" = "develop" ]; then
+                echo "##vso[task.setvariable variable=IMAGE_TAG]dev"
+              elif [ "$(Build.SourceBranchName)" = "preproduccion" ]; then
+                echo "##vso[task.setvariable variable=IMAGE_TAG]pre"
+              elif [ "$(Build.SourceBranchName)" = "master" ]; then
+                echo "##vso[task.setvariable variable=IMAGE_TAG]pro"
+              else
+                echo "Branch no soportada para despliegue: $(Build.SourceBranchName)"
+                exit 1
+              fi
+            displayName: 'Resolve image tag by branch'
 
           - task: MavenAuthenticate@0
             displayName: 'Authenticate to Azure Artifacts'
@@ -38,7 +57,7 @@ stages:
               mavenOptions: '-Xmx1024m'
 
           - script: |
-              docker build --build-arg AZURE_ARTIFACTS_PAT=$AZURE_ARTIFACTS_PAT -t $(DOCKER_REGISTRY)/$(IMAGE_NAME):dev .
+              docker build --build-arg AZURE_ARTIFACTS_PAT=$AZURE_ARTIFACTS_PAT -t $(DOCKER_REGISTRY)/$(IMAGE_NAME):$(IMAGE_TAG) .
             displayName: 'Build Docker image'
             env:
               AZURE_ARTIFACTS_PAT: $(System.AccessToken)
@@ -50,13 +69,13 @@ stages:
               containerRegistry: 'ACR_CONNECTION'
 
           - script: |
-              docker push $(DOCKER_REGISTRY)/$(IMAGE_NAME):dev
+              docker push $(DOCKER_REGISTRY)/$(IMAGE_NAME):$(IMAGE_TAG)
             displayName: 'Push Docker image'
 
   - stage: Deploy_Dev
     displayName: 'Deploy to DEV'
     dependsOn: Build
-    condition: succeeded()
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
     jobs:
       - job: DeployDevJob
         displayName: 'Deploy in DEV self-hosted agent'
@@ -76,6 +95,60 @@ stages:
               cp deploy/docker-compose.yml $(DEV_TARGET_PATH)/docker-compose.yml
               cp deploy/dev/.env $(DEV_TARGET_PATH)/.env
               cd $(DEV_TARGET_PATH)
+              docker-compose pull
+              docker-compose up -d --remove-orphans
+            displayName: 'Copy compose files and restart stack'
+
+  - stage: Deploy_Pre
+    displayName: 'Deploy to PRE'
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/preproduccion'))
+    jobs:
+      - job: DeployPreJob
+        displayName: 'Deploy in PRE self-hosted agent'
+        pool:
+          name: '$(PRE_AGENT_POOL)'
+        steps:
+          - checkout: self
+
+          - task: Docker@2
+            displayName: 'Login to ACR on PRE agent'
+            inputs:
+              command: login
+              containerRegistry: 'ACR_CONNECTION'
+
+          - script: |
+              mkdir -p $(PRE_TARGET_PATH)
+              cp deploy/docker-compose.yml $(PRE_TARGET_PATH)/docker-compose.yml
+              cp deploy/pre/.env $(PRE_TARGET_PATH)/.env
+              cd $(PRE_TARGET_PATH)
+              docker-compose pull
+              docker-compose up -d --remove-orphans
+            displayName: 'Copy compose files and restart stack'
+
+  - stage: Deploy_Pro
+    displayName: 'Deploy to PRO'
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/master'))
+    jobs:
+      - job: DeployProJob
+        displayName: 'Deploy in PRO self-hosted agent'
+        pool:
+          name: '$(PRO_AGENT_POOL)'
+        steps:
+          - checkout: self
+
+          - task: Docker@2
+            displayName: 'Login to ACR on PRO agent'
+            inputs:
+              command: login
+              containerRegistry: 'ACR_CONNECTION'
+
+          - script: |
+              mkdir -p $(PRO_TARGET_PATH)
+              cp deploy/docker-compose.yml $(PRO_TARGET_PATH)/docker-compose.yml
+              cp deploy/pro/.env $(PRO_TARGET_PATH)/.env
+              cd $(PRO_TARGET_PATH)
               docker-compose pull
               docker-compose up -d --remove-orphans
             displayName: 'Copy compose files and restart stack'

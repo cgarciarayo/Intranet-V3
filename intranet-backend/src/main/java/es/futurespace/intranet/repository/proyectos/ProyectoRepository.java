@@ -751,7 +751,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>,
 
     @Query("select p.idProyecto from PrProyectos p where p.idCiaRT = :idCiaEmpleado")
     List<Integer> findIdsProyectoByPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
- 
+
      @Query(value = """
              SELECT
                  p.idProyecto AS numeroOP,
