@@ -33,4 +33,11 @@ public class AcFichajesHorasTotales {
 
     @Column(name = "estado", length = 1)
     private Integer idEstado;
+
+    @Column(name = "descansoManual")
+    private Integer descansoManual;
+
+    @Column(name = "descansoObservaciones", length = 500)
+    private String descansoObservaciones;
+
 }
