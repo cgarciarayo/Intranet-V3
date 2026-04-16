@@ -513,7 +513,7 @@ public class FichajesCron {
     private final int secondNotificationThresholdHours = 16;  // Segunda notificación
     private final int cutOffThresholdHours = 18;              // Desconexión forzosa
 
-    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
+    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion:0 0 * * * *}")
     public void checkConnectionTimeOfEmployees() {
         log.info(LogConstants.LOG_CRON_CHECK_LOG, USER_LOGGED);
 
