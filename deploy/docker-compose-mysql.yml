@@ -6,7 +6,7 @@ services:
     ports:
       - 3306:3306
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASS}
+      MYSQL_ROOT_PASSWORD: ${BD_PASS}
       TZ: Europe/Madrid
     volumes:
       - db_data:/var/lib/mysql

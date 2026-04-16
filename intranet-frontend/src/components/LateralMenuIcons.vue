@@ -973,11 +973,6 @@
             $t("menu.others.administrationRrhh.consults.PastHolidays")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'descargaExcelCRM' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.downloadExcelCRM")
-          }}</v-list-item-title>
-        </v-list-item>
       </v-list-group>
     </v-list-group>
 

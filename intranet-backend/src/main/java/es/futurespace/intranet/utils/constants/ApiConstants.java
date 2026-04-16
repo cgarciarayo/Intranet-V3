@@ -198,11 +198,6 @@ public class ApiConstants {
     public static final String SOLICITUDES_PATH = PATH + "solicitudes";
 
     /**
-     * The constant PROYECTOS_PATH.
-     */
-    public static final String PROYECTOS_PATH = PATH + "proyectos";
-
-    /**
      * The constant STATUS_PATH.
      */
     public static final String STATUS_PATH = PATH + "status";
@@ -733,11 +728,6 @@ public class ApiConstants {
      * The constant SOLICITUDESCONTROLLER_PATH.
      */
     public static final String SOLICITUDESCONTROLLER_PATH = API_PATH + SOLICITUDES_PATH + "/sobreesfuerzo";
-
-    /**
-     * The constant SOLICITUDESCONTROLLER_INFORME_INGRESOS_ANUALES_PATH.
-     */
-    public static final String INFORME_INGRESOS_ANUALES_CONTROLLER = "/informe-ingresos-anuales";
 
     /**
      * The constant SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH.

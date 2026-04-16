@@ -1002,7 +1002,6 @@
                                                 || flagSelectorEmployeeWorkteam && selectedIdsEmployees.length === 0
                                                 || flagSelectorEmployee && selectedIdsEmployees.length === 0 && !pageTitle == $t('tProductivityReport'))
                                                 || !flagExport"
-               data-test="header-export-button"
                class="mb-4 ml-3" right
                append-icon="el-icon-document"
                color="primary"

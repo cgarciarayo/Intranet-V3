@@ -28,8 +28,7 @@ export const proyectoService = {
     tamEntradaProyectos,
     comprobarValoresPlanning,
     comprobarValoresEjecuciones,
-    eliminarPlanningFueraFecha,
-    exportEconomicReport,
+    eliminarPlanningFueraFecha
 }
   
  function comprobarFechaImputaciones21(fechaInicio, fechaFin, idProyectoPadre){  
@@ -457,17 +456,4 @@ function eliminarPlanningFueraFecha (idProyecto, fechaInicio, fechaFin, userLogg
           }
     })
 }
-
-function exportEconomicReport(){
-    return AXIOS({
-        method: 'post',
-        url: '/proyectos/informe-ingresos-anuales',
-        responseType: 'blob',
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: sessionStorage.getItem("token"),
-        },
-      });
-}
-
 

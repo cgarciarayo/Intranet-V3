@@ -18,18 +18,10 @@ public class MockSecurityTest {
     /**
      * Servicio que mockea la seguridad
      */
-    public static void mockSecurity(String... roles) {
-
+    public static void mockSecurity() {
+        //Mock de la autenticación del usuario
         List<GrantedAuthority> authorities = new ArrayList<>();
-
-        // Si no vienen roles -> usar ROLE_ADMIN por defecto
-        if (roles == null || roles.length == 0) {
-            authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
-        } else {
-            for (String rol : roles) {
-                authorities.add(new SimpleGrantedAuthority(rol));
-            }
-        }
+        authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
 
         AuthenticatedUser user = new AuthenticatedUser(0, "user", "pass", authorities, "");
 

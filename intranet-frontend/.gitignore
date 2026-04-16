@@ -2,16 +2,15 @@
 node_modules
 /dist
 
-/cypress/videos/
-/cypress/screenshots/
-/cypress/downloads/*
-!/cypress/downloads/.gitkeep
+/tests/e2e/videos/
+/tests/e2e/screenshots/
+
+package-lock.json
 
 
 # local env files
 .env.local
 .env.*.local
-cypress.env.json
 
 # Log files
 npm-debug.log*

@@ -57,7 +57,6 @@ import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/ConsultaRentabilidad"
 import RentabilidadMensualIngresos from "../views/proyectos/RentabilidadMensualIngresos";
 import ConsultaCalidad from "../views/proyectos/ConsultaCalidad";
-import DescargaExcelCRM from '@/views/proyectos/DescargaExcelCRM.vue';
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
@@ -214,14 +213,6 @@ const routes = [
                 component: SolicitudVacaciones,
                 beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
                 meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
-            },
-            // CRM
-            {
-                path: '/intranet/proyectos/descargaExcelCRM',
-                name: 'descargaExcelCRM',
-                component: DescargaExcelCRM,
-                beforeEnter: requireRoles(['ROLE_USER', 'ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_DIRECTOR', 'ROLE_RESP_COMERCIAL', 'ROLE_VALIDADOR', 'ROLE_JEFE_PROYECTO']),
-                meta: { requiresAuth: true, title: i18n.t('downloadExcelCRM') }
             },
             //PERMISOS
             {

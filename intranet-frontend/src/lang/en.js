@@ -185,7 +185,6 @@ const messages = {
   lExportProjects: 'You will export all active projects. Are you sure?',
   lExportPastVacationsDays: 'You will export the past vacation days of all active employees. Are you sure?',
   lExportVacationsRT: 'You are going to export the vacations of all the active employees of which you are the RT in the selected period of time. ¿Are you sure?',
-  lExportSuccess: 'Excel exported successfully.',
   lExternalTraining: 'External training',
   lExternalTrainingDescription: 'Hours dedicated to training provided that the trainer/speaker who teaches is not an employee of Future Space. Eg English classes, on-line, face-to-face training and/or attendance at conferences or seminars.',
   lFaxNumber: 'Fax',
@@ -740,7 +739,6 @@ const messages = {
   tOffers: 'Offers',
   tOrders: 'Orders',
   tOkAlert: 'Ok',
-  tDownloadCRM: 'Download CRM',
   tProcessingValidationResponse: 'Processing response',
   tOverexertionDaysValidation: 'Overexertion Validation',
   tOverexertionDays: '',
@@ -1088,7 +1086,6 @@ const messages = {
           employeeManager: 'Employee by Manager',
           holidays: 'Holidays',
           PastHolidays: 'Past holidays',
-          downloadExcelCRM: 'Generate Economic Report',
           projects: "Cost effectiveness",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Quality Project'
