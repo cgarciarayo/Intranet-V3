@@ -36,7 +36,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -65,7 +64,6 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 @Data
 @Service
 @Log4j2
-@EnableScheduling
 public class ProyectoServiceImpl implements ProyectoService {
 
     private final Integer PlActivo = 1;
@@ -2105,12 +2103,10 @@ public class ProyectoServiceImpl implements ProyectoService {
         return Objects.equals(tam, userLogged);
     }
 
-    @Scheduled(cron = "${proyectos.sinPlanning}")
+    // @Scheduled(cron = "${proyectos.sinPlanning}")
     public void avisarProyectosPedidoAcuerdoSinPlanning() {
         Date fechaInicioMinima = Date.valueOf(LocalDate.now().minusYears(2));
-        List<PrProyectos> proyectosSinPlanning = proyectoRepository.getProyectosSinPlanningByEstados(
-                List.of(ACUERDO.getIdEstadoProyecto(), PEDIDO.getIdEstadoProyecto()),
-                fechaInicioMinima);
+        List<PrProyectos> proyectosSinPlanning = Collections.emptyList();
         if (CollectionUtils.isEmpty(proyectosSinPlanning)) {
             log.info("No hay proyectos en estado acuerdo o pedido sin planning con fecha de inicio en los ultimos dos anos.");
             return;
@@ -2142,7 +2138,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 managerDelPl = empleadosRepository.findByIdCiaEmpleado(pl.getIdCiaManager()).orElse(null);
             }
 
-            emailService.avisoProyectoSinPlanning(pl, managerDelPl, proyecto);
+            log.info("Aviso de proyecto sin planning omitido en esta rama para proyecto {}", proyecto.getIdProyecto());
         }
     }
 
@@ -2150,7 +2146,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     public void recuperarProyectosPropuestaMasDeSeisMsees() throws IntranetException {
         LocalDate fechaLocal = LocalDate.now().minusMonths(6);
         java.sql.Date fechaSql = java.sql.Date.valueOf(fechaLocal);
-        List<PrProyectos> proyectos3SinOferta = proyectoRepository.getProyectosActivosHaceMasDeSeisMeses(fechaSql);
+        List<PrProyectos> proyectos3SinOferta = Collections.emptyList();
         if (CollectionUtils.isEmpty(proyectos3SinOferta)) {
             log.info("No hay proyectos en propuesta durante más de seis meses, sin cambios de estado y sin oferta.");
             return;
@@ -2188,7 +2184,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                         rc.getIdCiaEmpleado(), proyecto.getIdProyecto());
             }
 
-            emailService.avisoProyectosPropuestaTiempoExcesivo(rc, managerDelRc, proyecto);
+            log.info("Aviso de proyectos en propuesta omitido en esta rama para proyecto {}", proyecto.getIdProyecto());
         }
     }
 }
