@@ -13,30 +13,26 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.util.Pair;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
-import jakarta.validation.constraints.NotNull;
 
+import javax.sql.DataSource;
+import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
-
-import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.constants.FichajesConstants.*;
@@ -513,7 +509,7 @@ public class FichajesCron {
     private final int secondNotificationThresholdHours = 16;  // Segunda notificación
     private final int cutOffThresholdHours = 18;              // Desconexión forzosa
 
-    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion:0 0 * * * *}")
+    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
     public void checkConnectionTimeOfEmployees() {
         log.info(LogConstants.LOG_CRON_CHECK_LOG, USER_LOGGED);
 
