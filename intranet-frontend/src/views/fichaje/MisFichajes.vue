@@ -349,6 +349,19 @@ export default {
             D: { hora: "", tipoJornada: "" }
           }],
           observacion: "",
+        },
+        {
+          fichaje: "Descanso",
+          dias: [{
+            L: { hora: "", tipoJornada: "" },
+            M: { hora: "", tipoJornada: "" },
+            X: { hora: "", tipoJornada: "" },
+            J: { hora: "", tipoJornada: "" },
+            V: { hora: "", tipoJornada: "" },
+            S: { hora: "", tipoJornada: "" },
+            D: { hora: "", tipoJornada: "" }
+          }],
+          observacion: "",
         }
       ],
       rowsAux: [],
@@ -437,25 +450,29 @@ export default {
 
     const diasKeys = ["L", "M", "X", "J", "V", "S", "D"];
 
-    const curIn  = this.rows?.[0]?.dias?.[0] || {};
-    const curOut = this.rows?.[1]?.dias?.[0] || {};
+    const curIn   = this.rows?.[0]?.dias?.[0] || {};
+    const curOut  = this.rows?.[1]?.dias?.[0] || {};
+    const curRest = this.rows?.[2]?.dias?.[0] || {};
 
-    const baseIn  = this.rowsBeginning?.[0]?.dias?.[0] || {};
-    const baseOut = this.rowsBeginning?.[1]?.dias?.[0] || {};
+    const baseIn   = this.rowsBeginning?.[0]?.dias?.[0] || {};
+    const baseOut  = this.rowsBeginning?.[1]?.dias?.[0] || {};
+    const baseRest = this.rowsBeginning?.[2]?.dias?.[0] || {};
 
     for (const k of diasKeys) {
-      const beforeIn  = (baseIn[k]?.hora  || "").trim();
-      const beforeOut = (baseOut[k]?.hora || "").trim();
+      const beforeIn   = (baseIn[k]?.hora   || "").trim();
+      const beforeOut  = (baseOut[k]?.hora  || "").trim();
+      const beforeRest = (baseRest[k]?.hora || "").trim();
 
       // Si antes NO había nada guardado ese día, crear fichaje nuevo NO exige justificación
-      const hadBefore = !!(beforeIn || beforeOut);
+      const hadBefore = !!(beforeIn || beforeOut || beforeRest);
       if (!hadBefore) continue;
 
-      const nowIn  = (curIn[k]?.hora  || "").trim();
-      const nowOut = (curOut[k]?.hora || "").trim();
+      const nowIn   = (curIn[k]?.hora   || "").trim();
+      const nowOut  = (curOut[k]?.hora  || "").trim();
+      const nowRest = (curRest[k]?.hora || "").trim();
 
       // Si cambia cualquier cosa de un día que ya tenía fichajes, exigimos justificación
-      if (nowIn !== beforeIn || nowOut !== beforeOut) return true;
+      if (nowIn !== beforeIn || nowOut !== beforeOut || nowRest !== beforeRest) return true;
     }
 
     return false;
@@ -524,6 +541,29 @@ export default {
 
 
   methods: {
+  normalizaHoraVisualSinCero(hora) {
+    if (!hora) return "";
+    hora = String(hora).trim();
+    if (/^0[1-9]:\d{2}$/.test(hora)) return hora.substring(1);
+    return hora;
+  },
+
+  hhmmToSeconds(value) {
+    if (value == null) return null;
+    const v = String(value).trim();
+    if (!v) return null;
+
+    const m = v.match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+
+    const h = Number(m[1]);
+    const min = Number(m[2]);
+
+    if (!Number.isInteger(h) || !Number.isInteger(min)) return null;
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+
+    return (h * 3600) + (min * 60);
+  },
 
   getTodayIsoLocal() {
     const pad = (n) => String(n).padStart(2, "0");
@@ -804,26 +844,30 @@ export default {
     const result = [];
     const diasSemana = ["L", "M", "X", "J", "V", "S", "D"];
 
-    const entrada = this.rows[0]?.dias?.[0] || {};
-    const salida  = this.rows[1]?.dias?.[0] || {};
+    const entrada  = this.rows[0]?.dias?.[0] || {};
+    const salida   = this.rows[1]?.dias?.[0] || {};
+    const descanso = this.rows[2]?.dias?.[0] || {};
 
     diasSemana.forEach((dia, index) => {
       const fecha = this.fechasActual[index];
 
       const horaEntrada = this.formateaHoraBackend(entrada[dia]?.hora);
       const horaSalida  = this.formateaHoraBackend(salida[dia]?.hora);
+      const descansoHHmm = this.formateaHoraBackend(descanso[dia]?.hora);
+      const descansoSegundos = descansoHHmm ? this.hhmmToSeconds(descansoHHmm) : null;
 
-      if (
-        (!horaEntrada || horaEntrada === "00:00") &&
-        (!horaSalida  || horaSalida  === "00:00")
-      ) {
-        return;
-      }
+      const hasAny =
+        (horaEntrada && horaEntrada !== "00:00") ||
+        (horaSalida  && horaSalida  !== "00:00") ||
+        (descansoHHmm && descansoHHmm !== "00:00");
+
+      if (!hasAny) return;
 
       result.push({
         fecha: fecha,
         horaEntrada: horaEntrada && horaEntrada !== "00:00" ? horaEntrada : null,
         horaSalida:  horaSalida  && horaSalida  !== "00:00" ? horaSalida  : null,
+        descansoManual: (descansoSegundos != null && descansoSegundos !== 0) ? descansoSegundos : null,
         observaciones: this.observaciones || null
       });
     });
@@ -870,11 +914,14 @@ export default {
 
     this.activaSpinner();
 
-    consultasFichajes
-      .getFichajesSemana(idCiaEmpleado, fechaInicio, fechaFin)
-      .then((response) => {
+    Promise.all([
+      consultasFichajes.getFichajesSemana(idCiaEmpleado, fechaInicio, fechaFin),
+      consultasFichajes.getDescansosManualesSemana(idCiaEmpleado, fechaInicio, fechaFin),
+    ])
+      .then(([response, respDescansos]) => {
         console.log("[cargarFichajesSemana] response completa:", response);
         const fichajes = response.data || [];
+        const descansos = respDescansos?.data || [];
         console.log("[cargarFichajesSemana] fichajes (response.data):", fichajes);
 
         const nuevasRows = [
@@ -895,6 +942,21 @@ export default {
           },
           {
             fichaje: "Salida",
+            dias: [
+              {
+                L: { hora: "", tipoJornada: "" },
+                M: { hora: "", tipoJornada: "" },
+                X: { hora: "", tipoJornada: "" },
+                J: { hora: "", tipoJornada: "" },
+                V: { hora: "", tipoJornada: "" },
+                S: { hora: "", tipoJornada: "" },
+                D: { hora: "", tipoJornada: "" },
+              },
+            ],
+            observacion: "",
+          },
+          {
+            fichaje: "Descanso",
             dias: [
               {
                 L: { hora: "", tipoJornada: "" },
@@ -941,6 +1003,36 @@ export default {
           hora = this.normalizaHoraVisual(hora);
 
           nuevasRows[rowIndex].dias[0][diaKey].hora = hora;
+        });
+
+        descansos.forEach((row) => {
+          const rawFecha = row[0];
+          const descansoSeg = row[1];
+
+          let fecha;
+          if (typeof rawFecha === "string") {
+            fecha = rawFecha.substring(0, 10);
+          } else {
+            fecha = new Date(rawFecha).toISOString().substring(0, 10);
+          }
+
+          const indiceDia = this.fechasActual.indexOf(fecha);
+          if (indiceDia === -1) return;
+
+          const diaKey = diasKeys[indiceDia];
+
+          if (descansoSeg == null) {
+            nuevasRows[2].dias[0][diaKey].hora = "";
+            return;
+          }
+
+          const totalMin = Math.floor(Number(descansoSeg) / 60);
+          const hNum = Math.floor(totalMin / 60);
+          const mNum = totalMin % 60;
+          const hh = String(hNum);
+          const mm = String(mNum).padStart(2, "0");
+
+          nuevasRows[2].dias[0][diaKey].hora = this.normalizaHoraVisualSinCero(`${hh}:${mm}`);
         });
 
         console.log("[cargarFichajesSemana] nuevasRows calculadas:", nuevasRows);

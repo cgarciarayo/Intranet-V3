@@ -7,7 +7,7 @@ export const consultasFichajes = {
   getFichajesSemana,
   saveFichaje,
   getHorasTotalesSemana,
-  exportFichajesEmpleados
+  getDescansosManualesSemana
 }
 
 function getAllFichajesByIdList(listaIds, fechaInicio, fechaFin) {
@@ -114,6 +114,22 @@ function saveFichaje(data) {
       Authorization: sessionStorage.getItem("token"),
     },
   });
+}
+
+function getDescansosManualesSemana(idCiaEmpleado, fechaInicio, fechaFin) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/fichajes/descansosManualesSemana/',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+    },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token'),
+    },
+  })
 }
 
 
