@@ -25,12 +25,12 @@
       id="tabla-principal"
       :key="componenteKey"
     >
-    
+
       <!-- Columna Fichaje -->
       <template v-slot:[`item.fichaje`]="{ item }">
         <div class="px-4 d-flex align-center">
           <span>{{ item.fichaje }}</span>
-        
+
           <v-tooltip
             v-if="(item.fichaje || '').toLowerCase() === 'descanso'"
             bottom
