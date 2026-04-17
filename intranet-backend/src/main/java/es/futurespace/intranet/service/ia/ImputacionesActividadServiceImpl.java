@@ -110,20 +110,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @param consultaIAsEstadoValidacionesExcelView the consulta i as estado validaciones excel view
      * @param emailService                           the email service
      */
-    public ImputacionesActividadServiceImpl(CalendarioService calendarioService,
-                                            PeriodoImputacionesRepository periodoImputacionesRepository,
-                                            IaImputacionesProyectosRepository imputacionesProyectosRepository,
-                                            IaImputacionesHorasRepository imputacionesHorasRepository,
-                                            EmpleadosRepository empleadosRepository,
-                                            ValidadoresRepository validadoresRepository, ProyectoRepository proyectosRepository,
-                                            CalendarioRepository calendarioRepository,
-                                            TiposActividadRepository tiposActividadRepository,
-                                            TipoProyectoRepository tipoProyectoRepository,
-                                            ConsultaIAsExcelView consultaIAsExcelView,
-                                            InformesProductividadExcelView informesProductividadExcelView,
-                                            ConsultaEstadoExcelView consultaEstadoExcelView,
-                                            ProyectoRepository proyectoRepository,
-                                            CtEstadosImputacionesRepository ctEstadosImputacionesRepository,
+    public ImputacionesActividadServiceImpl(CalendarioService calendarioService, PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesProyectosRepository imputacionesProyectosRepository,
+                                            IaImputacionesHorasRepository imputacionesHorasRepository, EmpleadosRepository empleadosRepository, ValidadoresRepository validadoresRepository, ProyectoRepository proyectosRepository,
+                                            CalendarioRepository calendarioRepository, TiposActividadRepository tiposActividadRepository, TipoProyectoRepository tipoProyectoRepository, ConsultaIAsExcelView consultaIAsExcelView,
+                                            InformesProductividadExcelView informesProductividadExcelView, ConsultaEstadoExcelView consultaEstadoExcelView, ProyectoRepository proyectoRepository, CtEstadosImputacionesRepository ctEstadosImputacionesRepository,
                                             ConsultaIAsEstadoValidacionesExcelView consultaIAsEstadoValidacionesExcelView, EmailService emailService) {
 
         this.calendarioService = calendarioService;
@@ -177,13 +167,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     }
 
-    public List<InformesProductividadDTO> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFin,
-                                                                           List<Integer> idsCiaEmpleados,
-                                                                           List<Integer> idsProyectos,
-                                                                           List<Integer> idsUnidadesEjecucion,
-                                                                           List<Integer> lineasNegocio,
-                                                                           boolean conActividad,
-                                                                           List<Integer> idsTiposActividad) {
+    public List<InformesProductividadDTO> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFin, List<Integer> idsCiaEmpleados, List<Integer> idsProyectos, List<Integer> idsUnidadesEjecucion,
+                                                                           List<Integer> lineasNegocio, boolean conActividad, List<Integer> idsTiposActividad) {
 
         try {
             // Declarar variables
@@ -2393,9 +2378,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         saveIASemanaLargoPlazo(primeraImputacionActividadDTO, fechaInicioLargoPlazo, null);
     }
 
-    private void ultimaSemana(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaFinLargoPlazo,
-                              Date ultDomingo, Date ultSabado, Date ultViernes, Date ultJueves, Date ultMiercoles, Date ultMartes,
-                              Date ultLunes, List<ImputacionDTO> ultimaImputacionDTOList, Integer idUltimoPeriodoImputacion) throws IntranetException {
+    void ultimaSemana(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaFinLargoPlazo,
+                      Date ultDomingo, Date ultSabado, Date ultViernes, Date ultJueves, Date ultMiercoles, Date ultMartes,
+                      Date ultLunes, List<ImputacionDTO> ultimaImputacionDTOList, Integer idUltimoPeriodoImputacion) throws IntranetException {
 
         imputaciones.forEach(imputacion -> {
             List<Float> horasImpUltimoPeriodo = new ArrayList<>();
@@ -2486,8 +2471,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return Pair.of(sobreescribir, horas);
     }
 
-    public List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado,
-                                                                   List<Integer> idEmpleados) {
+    public List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado, List<Integer> idEmpleados) {
         try {
             List<Integer> idEstados = new ArrayList<>();
             if (estado == 0 || estado == -1) {
@@ -2584,7 +2568,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    private Integer calculateMonthsDifference(Date fechaInicio, Date fechaFin) {
+    Integer calculateMonthsDifference(Date fechaInicio, Date fechaFin) {
 
         try {
             //Fecha inicio en objeto Calendar
@@ -2611,7 +2595,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    private List<LocalDate> calcularMesesConsultar(Date fechaInicio, Date fechaFin) {
+    List<LocalDate> calcularMesesConsultar(Date fechaInicio, Date fechaFin) {
 
         /************************************************************************************************
          * Modificación: se ha añadido una limitación para que no muestre un mes más del solicitado     *
@@ -2739,15 +2723,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de administrador
      */
     @Override
-    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQuery(String originView,
-                                                                                        List<Integer> idEmpleadoList,
-                                                                                        Date fechaInicio,
-                                                                                        Date fechaFin,
-                                                                                        List<Integer> idManagerList,
-                                                                                        List<Integer> idRTList,
-                                                                                        List<Integer> idProyectoList,
-                                                                                        List<Integer> idUnidadEjecucionList)
-            throws IntranetException {
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQuery(String originView, List<Integer> idEmpleadoList, Date fechaInicio, Date fechaFin, List<Integer> idManagerList,
+                                                                                        List<Integer> idRTList, List<Integer> idProyectoList, List<Integer> idUnidadEjecucionList) throws IntranetException {
 
         List<IaImputacionesProyectos> ias = new ArrayList<>();
         List<Float> horasJornadas = new ArrayList<>();
@@ -2804,10 +2781,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
     }
 
-    private List<IaImputacionesProyectos> obtenerActividadAdministracion(List<Integer> idEmpleadoList, List<Integer> idManagerList,
-                                                                         List<Integer> idRTList, List<Integer> idProyectoList,
-                                                                         List<Integer> idUnidadEjecucionList, Date fechaInicio,
-                                                                         Date fechaFin) {
+    private List<IaImputacionesProyectos> obtenerActividadAdministracion(List<Integer> idEmpleadoList, List<Integer> idManagerList, List<Integer> idRTList, List<Integer> idProyectoList,
+                                                                         List<Integer> idUnidadEjecucionList, Date fechaInicio, Date fechaFin) {
 
         List<IaImputacionesProyectos> ias;
 
@@ -2844,9 +2819,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return ias;
     }
 
-    private List<IaImputacionesProyectos> obtenerActividadManager(List<Integer> idEmpleadoList, List<Integer> idProyectoList,
-                                                                  List<Integer> idUnidadEjecucionList, Date fechaInicio,
-                                                                  Date fechaFin) {
+    private List<IaImputacionesProyectos> obtenerActividadManager(List<Integer> idEmpleadoList, List<Integer> idProyectoList, List<Integer> idUnidadEjecucionList, Date fechaInicio, Date fechaFin) {
 
         List<IaImputacionesProyectos> ias;
 
@@ -3106,18 +3079,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de administrador
      */
     @Override
-    public ModelAndView getConsultaExcel(String originView,
-                                         List<Integer> idEmpleadosList,
-                                         Date fechaInicio,
-                                         Date fechaFin,
-                                         List<Integer> idManagerList,
-                                         List<Integer> idRTList,
-                                         List<Integer> idProyectoList,
-                                         List<Integer> idUnidadEjecucionList,
-                                         List<String> managerAndRTNames,
-                                         HttpServletResponse response,
-                                         String userLogged)
-            throws IntranetException {
+    public ModelAndView getConsultaExcel(String originView, List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, List<Integer> idManagerList, List<Integer> idRTList, List<Integer> idProyectoList,
+                                         List<Integer> idUnidadEjecucionList, List<String> managerAndRTNames, HttpServletResponse response, String userLogged) throws IntranetException {
 
         Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQuery(
                 originView,
@@ -3151,9 +3114,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * Exportación excel de los estados de las validaciones de RT y managers
      **/
     @Override
-    public ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin,
-                                                  List<Integer> idManager, List<Integer> idRT,
-                                                  HttpServletResponse response, String userLogged) throws IntranetException {
+    public ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT, HttpServletResponse response, String userLogged) throws IntranetException {
 
 
         String fechaIni = DateUtil.formatDate(fechaInicio);

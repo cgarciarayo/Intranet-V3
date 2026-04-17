@@ -4,6 +4,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import java.sql.Date;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -90,5 +91,17 @@ public class DateUtil {
     public static boolean isSameMonth(Date firstDate, Date secondDate) {
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy MMMM");
         return Objects.equals(formatter.format(firstDate), formatter.format(secondDate));
+    }
+
+    public static Date parseDate(String date) {
+        if (date == null || date.isEmpty()) {
+            return null;
+        }
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); // Cambia el formato según tus necesidades
+        try {
+            return (Date) formatter.parse(date);
+        } catch (ParseException e) {
+            throw new IllegalArgumentException("Invalid date format: " + date, e);
+        }
     }
 }

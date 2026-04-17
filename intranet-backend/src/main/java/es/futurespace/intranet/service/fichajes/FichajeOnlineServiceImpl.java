@@ -406,8 +406,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return Math.max(totalMs, 0L);
     }
 
-
-
     /**
      * Consulta para obtener la hora y fecha actual del servidor de la base de datos como un String (al usar un string
      * no se ve afectado por los datos de zonas horarias)
